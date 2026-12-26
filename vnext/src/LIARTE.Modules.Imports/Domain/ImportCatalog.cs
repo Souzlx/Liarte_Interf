@@ -5,6 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace LIARTE.Modules.Imports.Domain;
 
+/// <summary>Código interno de produto associado a um NCM. O mesmo NCM pode reunir vários produtos.</summary>
+public sealed record InternalProduct(string Product, string Ncm);
+
 /// <summary>
 /// NCMs acompanhados. A identidade participa da cobertura: ampliar o catálogo ou trocar a fonte
 /// exige uma nova carga, em vez de apresentar lacunas como zero.
@@ -12,6 +15,7 @@ namespace LIARTE.Modules.Imports.Domain;
 public sealed partial class ImportCatalog
 {
     private static readonly Lazy<IReadOnlyDictionary<string, string>> EmbeddedNames = new(LoadNames);
+    private static readonly Lazy<IReadOnlyList<InternalProduct>> EmbeddedProducts = new(LoadProducts);
 
     public ImportCatalog(IEnumerable<string> codes, string source)
     {
@@ -42,6 +46,9 @@ public sealed partial class ImportCatalog
     public string Key { get; }
 
     public IReadOnlyList<string> CodesFor(ImportBase importBase) => importBase == ImportBase.Municipal ? Headings : Codes;
+
+    /// <summary>Cadastro interno restrito aos NCMs deste catálogo, na ordem de cadastro.</summary>
+    public IReadOnlyList<InternalProduct> Products => [.. EmbeddedProducts.Value.Where(item => Codes.Contains(item.Ncm))];
 
     public static ImportCatalog Default(string source) => new(EmbeddedNames.Value.Keys.Where(code => code != "29161110"), source);
 
@@ -80,6 +87,13 @@ public sealed partial class ImportCatalog
         using var stream = typeof(ImportCatalog).Assembly.GetManifestResourceStream("catalogo-ncm.json")
             ?? throw new InvalidOperationException("O catálogo de NCMs não acompanha o módulo.");
         return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)!;
+    }
+
+    private static IReadOnlyList<InternalProduct> LoadProducts()
+    {
+        using var stream = typeof(ImportCatalog).Assembly.GetManifestResourceStream("catalogo-produtos.json")
+            ?? throw new InvalidOperationException("O cadastro de produtos não acompanha o módulo.");
+        return JsonSerializer.Deserialize<InternalProduct[]>(stream, JsonSerializerOptions.Web)!;
     }
 
     [GeneratedRegex("^Ésteres? de etila do ácido acrílico$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]

@@ -11,7 +11,11 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />
+    <ProjectReference Include="../../src/LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />
+    <ProjectReference Include="../../src/LIARTE.Modules.Imports.UI/LIARTE.Modules.Imports.UI.csproj" />
+    <ProjectReference Include="../../tools/LIARTE.Tools/LIARTE.Tools.csproj" />
     <None Include="../fixtures/**/*.json" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/LIARTE.Desktop/Assets/liarte-logo-transparente.png" Link="fixtures/marca.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../tests/fixtures/comex_2026-09.json" Link="fixtures/legado/comex_2026-09.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

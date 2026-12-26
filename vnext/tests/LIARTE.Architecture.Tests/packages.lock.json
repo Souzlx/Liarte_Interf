@@ -222,15 +222,6 @@
         "resolved": "5.0.0",
         "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
       },
-      "SkiaSharp": {
-        "type": "Transitive",
-        "resolved": "3.119.4",
-        "contentHash": "53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q==",
-        "dependencies": {
-          "SkiaSharp.NativeAssets.Win32": "3.119.4",
-          "SkiaSharp.NativeAssets.macOS": "3.119.4"
-        }
-      },
       "SkiaSharp.NativeAssets.Linux": {
         "type": "Transitive",
         "resolved": "3.119.4",
@@ -367,6 +358,7 @@
           "Avalonia.Fonts.Inter": "[12.2.2, )",
           "Avalonia.Themes.Fluent": "[12.2.2, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "LIARTE.Modules.Imports.Reports": "[6.0.0-vnext.1, )",
           "LIARTE.Modules.Imports.UI": "[6.0.0-vnext.1, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.16, )",
           "Microsoft.Extensions.Logging": "[10.0.16, )"
@@ -378,6 +370,13 @@
           "LIARTE.Core": "[6.0.0-vnext.1, )",
           "Microsoft.Data.Sqlite": "[10.0.16, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )"
+        }
+      },
+      "liarte.modules.imports.reports": {
+        "type": "Project",
+        "dependencies": {
+          "LIARTE.Modules.Imports": "[6.0.0-vnext.1, )",
+          "SkiaSharp": "[3.119.4, )"
         }
       },
       "liarte.modules.imports.ui": {
@@ -488,6 +487,16 @@
         "contentHash": "DBqfxE5p/mFWbrJECJHtSUL5PYVjcdFabCdhiolUiMAUNGAI56m2yxKKcpXvWczgNk0YECquO9lC5kh1T9nzig==",
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+        }
+      },
+      "SkiaSharp": {
+        "type": "CentralTransitive",
+        "requested": "[3.119.4, )",
+        "resolved": "3.119.4",
+        "contentHash": "53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q==",
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "3.119.4",
+          "SkiaSharp.NativeAssets.macOS": "3.119.4"
         }
       }
     }

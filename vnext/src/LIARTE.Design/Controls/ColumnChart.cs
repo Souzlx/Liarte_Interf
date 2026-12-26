@@ -12,7 +12,9 @@ namespace LIARTE.Design.Controls;
 /// <param name="Value">Altura aproximada, só para desenho; nulo indica valor indisponível, diferente de zero.</param>
 /// <param name="Text">Valor exato já formatado.</param>
 /// <param name="Emphasized">Destaca o ponto, como o último mês.</param>
-public sealed record ChartPoint(string Label, double? Value, string Text, bool Emphasized = false);
+/// <param name="Reference">Altura da linha de referência; nulo interrompe a linha.</param>
+/// <param name="ReferenceText">Valor exato da referência já formatado.</param>
+public sealed record ChartPoint(string Label, double? Value, string Text, bool Emphasized = false, double? Reference = null, string ReferenceText = "");
 
 /// <summary>Colunas com leitura do valor por mouse ou pelas setas do teclado.</summary>
 public sealed class ColumnChart : Control
@@ -29,11 +31,13 @@ public sealed class ColumnChart : Control
     public static readonly StyledProperty<IBrush?> MutedBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(MutedBrush));
     public static readonly StyledProperty<IBrush?> GridBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(GridBrush));
 
+    public static readonly StyledProperty<IBrush?> ReferenceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(ReferenceBrush));
+
     private int _active = -1;
 
     static ColumnChart()
     {
-        AffectsRender<ColumnChart>(PointsProperty, BarBrushProperty, EmphasisBrushProperty, TextBrushProperty, MutedBrushProperty, GridBrushProperty);
+        AffectsRender<ColumnChart>(PointsProperty, BarBrushProperty, EmphasisBrushProperty, TextBrushProperty, MutedBrushProperty, GridBrushProperty, ReferenceBrushProperty);
         FocusableProperty.OverrideDefaultValue<ColumnChart>(true);
         PointsProperty.Changed.AddClassHandler<ColumnChart>((chart, _) => chart.Activate(-1));
         TitleProperty.Changed.AddClassHandler<ColumnChart>((chart, _) => chart.Describe());
@@ -81,6 +85,12 @@ public sealed class ColumnChart : Control
         set => SetValue(GridBrushProperty, value);
     }
 
+    public IBrush? ReferenceBrush
+    {
+        get => GetValue(ReferenceBrushProperty);
+        set => SetValue(ReferenceBrushProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         // Sem fundo, a área entre as colunas não receberia o mouse.
@@ -98,7 +108,17 @@ public sealed class ColumnChart : Control
             context.DrawLine(grid, new Point(0, y), new Point(plot.Right, y));
         }
 
-        var maximum = points.Max(point => point.Value ?? 0);
+        // O zero sempre faz parte da escala: colunas cortadas exagerariam as diferenças.
+        var maximum = points.Max(point => Math.Max(0, Math.Max(point.Value ?? 0, point.Reference ?? 0)));
+        var minimum = points.Min(point => Math.Min(0, Math.Min(point.Value ?? 0, point.Reference ?? 0)));
+        var span = maximum - minimum;
+        double Y(double value) => span > 0 ? plot.Bottom - ((value - minimum) / span * plot.Height) : plot.Bottom;
+        var zero = Y(0);
+        if (minimum < 0)
+        {
+            context.DrawLine(new Pen(MutedBrush), new Point(0, Math.Round(zero) + 0.5), new Point(plot.Right, Math.Round(zero) + 0.5));
+        }
+
         var slot = plot.Width / points.Count;
         var width = Math.Clamp(slot * 0.56, 1, 52);
         var labels = points.Select(point => Format(point.Label, 11, MutedBrush)).ToArray();
@@ -109,17 +129,19 @@ public sealed class ColumnChart : Control
             var point = points[index];
             if (point.Value is { } value)
             {
-                var height = maximum > 0 ? value / maximum * plot.Height : 0;
-                var bar = new Rect(center - (width / 2), plot.Bottom - height, width, height);
+                var y = Y(value);
+                var bar = new Rect(center - (width / 2), Math.Min(y, zero), width, Math.Abs(zero - y));
+                var radius = Math.Min(4, width / 2);
+                var (above, below) = value < 0 ? (0d, radius) : (radius, 0d);
                 using (context.PushOpacity(_active < 0 || _active == index ? 1 : 0.45))
                 {
-                    context.DrawRectangle(point.Emphasized ? EmphasisBrush : BarBrush, null, new RoundedRect(bar, Math.Min(4, width / 2), Math.Min(4, width / 2), 0, 0));
+                    context.DrawRectangle(point.Emphasized ? EmphasisBrush : BarBrush, null, new RoundedRect(bar, above, above, below, below));
                 }
             }
             else
             {
                 var missing = Format("—", 12, MutedBrush);
-                context.DrawText(missing, new Point(center - (missing.Width / 2), plot.Bottom - missing.Height - 2));
+                context.DrawText(missing, new Point(center - (missing.Width / 2), zero - missing.Height - 2));
             }
 
             // Os rótulos são contados a partir do mês mais recente, que sempre aparece.
@@ -130,9 +152,18 @@ public sealed class ColumnChart : Control
             }
         }
 
+        var dashes = new Pen(ReferenceBrush, 1.5, new DashStyle([4, 3], 0));
+        for (var index = 1; index < points.Count; index++)
+        {
+            if (points[index - 1].Reference is { } from && points[index].Reference is { } to)
+            {
+                context.DrawLine(dashes, new Point((index - 0.5) * slot, Y(from)), new Point((index + 0.5) * slot, Y(to)));
+            }
+        }
+
         if (_active >= 0 && _active < points.Count)
         {
-            var text = Format($"{points[_active].Label}  {points[_active].Text}", 13, TextBrush, FontWeight.SemiBold);
+            var text = Format(Reading(points[_active]), 13, TextBrush, FontWeight.SemiBold);
             var left = Math.Clamp(((_active + 0.5) * slot) - (text.Width / 2), 0, Math.Max(0, Bounds.Width - text.Width));
             context.DrawText(text, new Point(left, 4));
         }
@@ -200,9 +231,12 @@ public sealed class ColumnChart : Control
         InvalidateVisual();
     }
 
+    private static string Reading(ChartPoint point) =>
+        $"{point.Label}, {point.Text}{(point.ReferenceText.Length > 0 ? $" (3 meses: {point.ReferenceText})" : "")}";
+
     private void Describe()
     {
-        var active = _active >= 0 && Points is { } points && _active < points.Count ? $": {points[_active].Label}, {points[_active].Text}" : "";
+        var active = _active >= 0 && Points is { } points && _active < points.Count ? $": {Reading(points[_active])}" : "";
         AutomationProperties.SetName(this, Title + active);
     }
 

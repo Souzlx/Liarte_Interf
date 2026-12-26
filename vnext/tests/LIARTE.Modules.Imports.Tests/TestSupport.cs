@@ -148,7 +148,7 @@ public sealed class DocumentSource(JsonElement document) : IComexSource
     public Task<IReadOnlyList<TradeFact>> FetchAsync(ImportBase importBase, IReadOnlyList<string> codes, MonthRange period, CancellationToken cancellationToken)
     {
         var rows = document.GetProperty(importBase == ImportBase.General ? "general" : "municipal").EnumerateArray().Where(row =>
-            period.Contains(Month.Parse($"{row.GetProperty("year").GetString()}-{row.GetProperty("monthNumber").GetString()}")));
+            codes.Contains(row.GetProperty(importBase == ImportBase.General ? "coNcm" : "headingCode").GetString()) && period.Contains(Month.Parse($"{row.GetProperty("year").GetString()}-{row.GetProperty("monthNumber").GetString()}")));
         using var response = JsonDocument.Parse($$$"""{"data":{"list":[{{{string.Join(',', rows.Select(row => row.GetRawText()))}}}]}}""");
         return Task.FromResult(ComexApiSource.ReadFacts(response.RootElement, importBase, codes, period, cancellationToken));
     }

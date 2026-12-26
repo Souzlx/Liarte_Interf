@@ -3,6 +3,7 @@ using LIARTE.Desktop.ViewModels;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
 using LIARTE.Modules.Imports.Infrastructure;
+using LIARTE.Modules.Imports.Reports;
 using LIARTE.Modules.Imports.UI.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -28,7 +29,8 @@ public sealed class AppHost : IAsyncDisposable
     /// <param name="profile">Perfil já preparado.</param>
     /// <param name="log">Destino dos registros técnicos.</param>
     /// <param name="stageLatency">Demora artificial por etapa da fonte simulada, para que o andamento e o cancelamento sejam visíveis.</param>
-    public static AppHost Create(AppProfile profile, ILoggerProvider? log = null, TimeSpan? stageLatency = null)
+    /// <param name="transport">Transporte HTTP do perfil de trabalho. Os testes sempre informam um; omitido, usa a rede.</param>
+    public static AppHost Create(AppProfile profile, ILoggerProvider? log = null, TimeSpan? stageLatency = null, HttpMessageHandler? transport = null)
     {
         var services = new ServiceCollection();
         services.AddLogging(builder =>
@@ -53,8 +55,11 @@ public sealed class AppHost : IAsyncDisposable
         }
         else
         {
-            services.AddSingleton<IComexSource, DisabledComexSource>();
-            services.AddSingleton(SyncOptions.Default);
+            services.AddSingleton<IComexSource>(_ => new ComexApiSource(
+                transport ?? ComexApiSource.CreateHandler(), Path.Combine(profile.DataDirectory, "pausa-da-fonte.json")));
+
+            // A carga integral transfere mais de 500 MB. Uma publicação nova já a exige; a repetição sem novidade é semanal.
+            services.AddSingleton(SyncOptions.Default with { AuditInterval = TimeSpan.FromDays(7) });
         }
 
         var database = Path.Combine(profile.DataDirectory, "importacoes.sqlite3");
@@ -64,6 +69,11 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton<IImportReader>(provider => new SqliteImportReader(database, provider.GetRequiredService<ImportCatalog>()));
         services.AddSingleton<IBackupService>(provider => new SqliteBackupService(
             database, provider.GetRequiredService<ImportCatalog>(), Path.Combine(profile.DataDirectory, "copias")));
+        services.AddSingleton<IImportSnapshotReader>(provider => (SqliteImportReader)provider.GetRequiredService<IImportReader>());
+        services.AddSingleton<IImportExporter>(provider => new ImportExporter(
+            provider.GetRequiredService<IImportSnapshotReader>(), provider.GetRequiredService<ImportCatalog>(), ReportResources.Load,
+            Path.Combine(profile.DataDirectory, "exportacoes")));
+        services.AddSingleton<ExportViewModel>();
         services.AddSingleton<IQuerySessionStore>(provider => new JsonQuerySessionStore(
             Path.Combine(profile.DataDirectory, "ultima-consulta.json"), provider.GetRequiredService<ImportCatalog>()));
         services.AddSingleton(provider => new ImportSynchronizer(
@@ -71,13 +81,9 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton(provider => new SyncCoordinator(
             provider.GetRequiredService<ImportSynchronizer>(), provider.GetRequiredService<IImportStore>(), provider.GetRequiredService<IBackupService>(),
             provider.GetRequiredService<SyncOptions>(), provider.GetRequiredService<ILogger<SyncCoordinator>>()));
-        services.AddSingleton(provider => profile.IsDemo
-            ? ActivatorUtilities.CreateInstance<ImportsViewModel>(provider)
-            : new ImportsViewModel(provider.GetRequiredService<IImportReader>(), provider.GetRequiredService<IQuerySessionStore>(), provider.GetRequiredService<ILogger<ImportsViewModel>>())
-            {
-                EmptyMessage = "A aquisição do Comex Stat ainda não está habilitada nesta versão. Para conhecer o módulo, abra o aplicativo com o perfil de demonstração.",
-            });
+        services.AddSingleton<ImportsViewModel>();
         services.AddSingleton<HomeViewModel>();
+        services.AddSingleton<BackupsViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<ShellViewModel>();
         return new AppHost(profile, services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));

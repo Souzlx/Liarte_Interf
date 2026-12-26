@@ -26,9 +26,9 @@ Ponto flutuante produziria totais diferentes conforme a ordem da soma. O Python 
 
 A primeira versão agrupava por mês, país e produto no SQLite. O plano mostrava uma árvore temporária ordenando todas as linhas para gerar quase tantos grupos quanto linhas. Ler em sequência e somar em 128 bits reduziu a consulta de 90 mil registros de 304 ms para 65 ms. Reconsiderar se surgirem agregações que caibam em um índice.
 
-## 7. Fonte real desligada
+## 7. Um único ponto de acesso à rede
 
-O adaptador HTTP do Comex Stat existe e está coberto por respostas simuladas, mas o aplicativo não o utiliza. Ligá-lo sem homologação seria tratar um contrato presumido como comprovado. Um teste de arquitetura impede o registro acidental.
+O adaptador do Comex Stat foi homologado em 26/12/2026 e só o `AppHost` o escolhe, no perfil de trabalho. Testes recebem sempre um transporte simulado, e um teste de arquitetura confere as duas regras. A carga integral lê mais de 500 MB; por isso só se repete quando há publicação nova ou uma vez por semana.
 
 ## 8. Conferência na publicação, não em cada consulta
 
@@ -41,3 +41,15 @@ O Figma usa Manrope. O pacote oficial do Avalonia já traz Inter, com licença O
 ## 10. Assistente de IA transversal e somente leitura
 
 Proposta para uma fase posterior, sem código nesta etapa. O modelo interpreta e explica; os serviços em C# consultam e calculam. Veja [o documento completo](0010-assistente-ia.md).
+
+## 11. Gravador próprio de Excel
+
+O arquivo precisa de poucas abas, formatos fixos e valores decimais exatos. Fazer isso aqui evita mais uma dependência e mantém o controle sobre cada número. O gravador escreve o Open XML em sequência, sem carregar a pasta inteira na memória, e recusa valores que o Excel arredondaria. Reconsiderar se surgirem gráficos, fórmulas ou tabelas dinâmicas.
+
+## 12. PDF com SkiaSharp
+
+O Skia já acompanha o Avalonia, com licença MIT, então o PDF não acrescenta componente ao pacote. As fontes e a marca são as do aplicativo e o resultado não depende do computador. O desenho usa ponto flutuante só para posições; os textos chegam prontos.
+
+## 13. Interface sem textos de apoio
+
+Diretriz do responsável em 26/12/2026: ficam números, ações e avisos que mudam uma decisão. Explicações ocasionais vão para a dica. A marca DEMO e as mensagens de erro continuam sempre visíveis.

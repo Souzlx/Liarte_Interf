@@ -3,6 +3,7 @@ using System.Text.Json;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
 using LIARTE.Modules.Imports.Infrastructure;
+using LIARTE.Modules.Imports.UI.ViewModels;
 
 namespace LIARTE.Modules.Imports.Tests;
 
@@ -61,7 +62,38 @@ public sealed class ParityTests(ParityFixture fixture) : IClassFixture<ParityFix
         var selection = ReadSelection(expected.GetProperty("selection"));
         var result = await fixture.Reader.QueryAsync(selection, null, TestContext.Current.CancellationToken);
 
-        Assert.Equal(Normalize(expected, "selection", "name"), Normalize(JsonSerializer.SerializeToElement(Describe(result))));
+        Assert.Equal(Normalize(expected, "selection", "name", "charts"), Normalize(JsonSerializer.SerializeToElement(Describe(result))));
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public async Task Series_do_grafico_iguais_as_copiadas_no_Python(string name)
+    {
+        var expected = fixture.Expected.RootElement.GetProperty("cases").EnumerateArray().Single(item => item.GetProperty("name").GetString() == name);
+        var view = new ResultPresentation(await fixture.Reader.QueryAsync(ReadSelection(expected.GetProperty("selection")), null, TestContext.Current.CancellationToken));
+        var metrics = new Dictionary<string, ChartMetric>
+        {
+            ["value"] = ChartMetric.Value,
+            ["price"] = ChartMetric.Price,
+            ["weight"] = ChartMetric.Weight,
+            ["fob"] = ChartMetric.FobPrice,
+            ["freight"] = ChartMetric.FreightPrice,
+            ["valueChange"] = ChartMetric.Change,
+        };
+        var series = expected.GetProperty("charts").EnumerateObject().ToArray();
+        Assert.Equal(series.Select(item => metrics[item.Name]).Order(), view.Metrics.Select(option => option.Metric).Order());
+        foreach (var item in series)
+        {
+            var metric = metrics[item.Name];
+            Assert.Equal(item.Value.GetProperty("rows").EnumerateArray().Select(row => row.GetString()), view.Table(metric).Split('\n').Skip(1));
+            var summary = view.Summary(metric);
+            Assert.Equal(item.Value.GetProperty("reference").GetBoolean(), summary.Reference.Length > 0);
+            Assert.StartsWith(item.Value.GetProperty("coverage").GetString()!.Replace("/", " de ", StringComparison.Ordinal), summary.Context);
+            if (metric != ChartMetric.Change && item.Value.GetProperty("change").GetString() is { } change && change != "—")
+            {
+                Assert.Contains($" · {change} no mês", summary.Latest.Replace(" %", "%", StringComparison.Ordinal));
+            }
+        }
     }
 
     [Theory]

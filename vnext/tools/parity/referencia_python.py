@@ -216,6 +216,15 @@ def describe(result):
     }
 
 
+def charts(result):
+    """Séries do gráfico mensal como o botão de cópia do LIARTE Python as entrega."""
+    from liarte_desktop.analytics import present
+    return {key: {
+        "rows": ["\t".join([p["period"], p["tableValue"], *([p["tableMoving"]] if item["rollingLabel"] else [])]) for p in item["points"]],
+        "change": item["change"], "coverage": item["coverage"], "reference": item["hasRolling"],
+    } for key, item in present(result.procurement)["series"].items()}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--legado", type=Path, required=True)
@@ -240,7 +249,8 @@ def main():
         assert outcome["status"] == "updated", outcome
         expected = []
         for name, selection in cases(Selection, Period):
-            expected.append({"name": name, **describe(provider.query(selection, Event(), lambda *a: None))})
+            result = provider.query(selection, Event(), lambda *a: None)
+            expected.append({"name": name, **describe(result), "charts": charts(result)})
         options = {kind: provider.options(kind) for kind in ("general", "municipal")}
         provider.close()
         print(f"{len(expected)} casos em {time.perf_counter() - started:.2f} s; commit {commit}")

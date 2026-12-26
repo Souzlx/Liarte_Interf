@@ -7,5 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Domain/catalogo-ncm.json" LogicalName="catalogo-ncm.json" />
+    <EmbeddedResource Include="Domain/catalogo-produtos.json" LogicalName="catalogo-produtos.json" />
   </ItemGroup>
 </Project>

@@ -43,6 +43,26 @@ Necessário só quando uma regra de referência mudar. Use um worktree separado 
 python tools/parity/referencia_python.py --legado CAMINHO_DO_WORKTREE --saida tests/fixtures/paridade
 ```
 
+Para comparar os arquivos exportados, gere o do Python com `exportacao_python.py gerar`, o do VNext rodando os testes com `LIARTE_SAIDA_PARIDADE` apontando para uma pasta, e use `exportacao_python.py comparar`.
+
+## Homologar o Comex Stat
+
+O roteiro consulta um NCM em no máximo dois anos civis, com 6 a 8 pedidos, e guarda as respostas. Ensaie antes, sem rede:
+
+```powershell
+dotnet run --project tools/LIARTE.Tools -- homologar .perfil-dev/ensaio 29161220 2025-11 --ensaio tests/fixtures/paridade/linhas.json
+```
+
+A consulta real troca `--ensaio ARQUIVO` por `--comex-real`. `homologar-catalogo PASTA --comex-real` faz a carga integral, com cerca de 64 pedidos. A homologação de 26/12/2026 está em [EVIDENCIAS.md](EVIDENCIAS.md#homologação-com-o-comex-stat); repita só se o contrato da fonte mudar e **com autorização do responsável.** Se a fonte pedir pausa, o roteiro termina; repita o mesmo comando depois do prazo e ele continua de onde parou.
+
+Depois, confira as mesmas respostas com o motor Python, sem novos pedidos:
+
+```powershell
+python tools/parity/homologacao_python.py --legado CAMINHO_DO_WORKTREE --pasta .perfil-dev/ensaio
+```
+
+Não versione a pasta da homologação.
+
 ## Medir desempenho
 
 ```powershell
@@ -57,7 +77,7 @@ artifacts/bin/LIARTE.Tools/release/LIARTE.Tools.exe semear base.sqlite3 1000000
 artifacts/bin/LIARTE.Tools/release/LIARTE.Tools.exe medir base.sqlite3 10
 ```
 
-Para comparar com o Python, gere as mesmas linhas com `exportar` e use `tools/parity/desempenho_python.py`.
+`medir-exportacao` mede a criação de um arquivo Excel ou PDF. Para comparar com o Python, gere as mesmas linhas com `exportar` e use `tools/parity/desempenho_python.py`.
 
 ## Dependências
 

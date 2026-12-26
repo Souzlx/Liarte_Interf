@@ -19,7 +19,8 @@ public sealed partial class BoundaryTests
     [Theory]
     [InlineData("LIARTE.Modules.Imports/Domain", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Application", "Imports.Infrastructure", "Avalonia")]
     [InlineData("LIARTE.Modules.Imports/Application", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Avalonia")]
-    [InlineData("LIARTE.Modules.Imports.UI", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "SELECT ")]
+    [InlineData("LIARTE.Modules.Imports.UI", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Imports.Reports", "SELECT ")]
+    [InlineData("LIARTE.Modules.Imports.Reports", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Avalonia", "SELECT ")]
     [InlineData("LIARTE.Desktop/Views", "Microsoft.Data.Sqlite", "HttpClient", "Imports.Infrastructure")]
     public void Camada_nao_usa_o_que_pertence_a_outra(string folder, params string[] forbidden)
     {
@@ -32,21 +33,26 @@ public sealed partial class BoundaryTests
         });
     }
 
-    /// <summary>Ponto flutuante só existe para desenhar gráficos.</summary>
+    /// <summary>Ponto flutuante só existe para desenhar gráficos e páginas.</summary>
     [Fact]
     public void Valores_nunca_passam_por_ponto_flutuante()
     {
-        var uses = Files("LIARTE.Modules.Imports").SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line)))
+        var uses = Files("LIARTE.Modules.Imports").Concat(Files("LIARTE.Modules.Imports.Reports").Where(file => Path.GetFileName(file) != "PdfReport.cs")).SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line)))
             .Where(item => FloatingPoint().IsMatch(CommentsAndStrings().Replace(item.Line, "")))
             .Select(item => $"{item.File}: {item.Line.Trim()}").ToArray();
         Assert.All(uses, use => Assert.Matches("ToPlotValue|Fraction|jitter|Aproxima", use));
         Assert.DoesNotContain(" REAL", File.ReadAllText(Path.Combine(Source, "LIARTE.Modules.Imports", "Infrastructure", "Schema.cs")));
     }
 
-    /// <summary>A API real só pode ser ligada ao aplicativo depois da homologação da Fase 02.</summary>
+    /// <summary>A rede entra por um único ponto do aplicativo, e nenhum teste usa o transporte real.</summary>
     [Fact]
-    public void Aplicativo_ainda_nao_registra_a_fonte_real() =>
-        Assert.All(Files("LIARTE.Desktop"), file => Assert.DoesNotContain("ComexApiSource", File.ReadAllText(file)));
+    public void Fonte_real_so_e_escolhida_na_composicao()
+    {
+        Assert.Equal(["AppHost.cs"], Files("LIARTE.Desktop").Concat(Files("LIARTE.Modules.Imports.UI"))
+            .Where(file => File.ReadAllText(file).Contains("ComexApiSource", StringComparison.Ordinal)).Select(Path.GetFileName));
+        var tests = Directory.GetFiles(Path.Combine(Source, "..", "tests"), "*.cs", SearchOption.AllDirectories).Where(file => Path.GetFileName(file) != "BoundaryTests.cs");
+        Assert.All(tests, file => Assert.DoesNotContain("CreateHandler()", File.ReadAllText(file)));
+    }
 
     [Fact]
     public void Pacotes_usam_versao_central_e_arquivo_de_bloqueio() =>

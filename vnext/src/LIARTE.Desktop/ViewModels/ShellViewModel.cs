@@ -14,7 +14,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private readonly AppProfile _profile;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsImports), nameof(IsPreferences), nameof(Location))]
+    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsImports), nameof(IsPreferences))]
     private ObservableObject _page;
 
     public ShellViewModel(
@@ -28,7 +28,12 @@ public sealed partial class ShellViewModel : ObservableObject
         Preferences = preferences;
         _page = home;
         Home.OpenRequested += () => Open("imports");
-        Home.PreferencesRequested += OpenPreferences;
+        Imports.UpdateRequested += () => _ = _coordinator.RequestAsync(force: true);
+        preferences.Backups.Restored += () =>
+        {
+            Preferences!.Refresh();
+            _ = Imports!.OnDatabaseReplacedAsync();
+        };
         coordinator.Changed += () => Dispatcher.UIThread.Post(OnSynchronizationChanged);
     }
 
@@ -39,17 +44,13 @@ public sealed partial class ShellViewModel : ObservableObject
     public bool IsHome => Page == Home;
     public bool IsImports => Page == Imports;
     public bool IsPreferences => Page == Preferences;
-    public string Location => IsHome ? "Início" : IsImports ? "Importações" : "Preferências";
 
     /// <summary>A tela lê a base local primeiro; a atualização começa depois e corre em segundo plano.</summary>
     public async Task StartAsync()
     {
         Preferences.Refresh();
         await Imports.InitializeAsync();
-        if (_profile.IsDemo)
-        {
-            _coordinator.Start();
-        }
+        _coordinator.Start();
     }
 
     [RelayCommand]
@@ -74,7 +75,9 @@ public sealed partial class ShellViewModel : ObservableObject
     private void OnSynchronizationChanged()
     {
         Preferences.Refresh();
-        if (!_coordinator.IsRunning)
+        var running = _coordinator.IsRunning;
+        Imports.ReportAcquisition(running, _coordinator.Progress, Preferences.HasFailure ? Preferences.StateDetail : "");
+        if (!running)
         {
             _ = Imports.OnRevisionMayHaveChangedAsync();
         }

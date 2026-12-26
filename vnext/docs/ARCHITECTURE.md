@@ -10,8 +10,9 @@ O LIARTE VNext é um aplicativo Windows que consulta uma base local. A internet 
 | `LIARTE.Modules.Imports` | Regras, contratos, sincronização e SQLite de Importações | `Core`, Microsoft.Data.Sqlite |
 | `LIARTE.Design` | Cores, estilos, marca, painéis e gráfico | Avalonia |
 | `LIARTE.Modules.Imports.UI` | Telas e ViewModels de Importações | `Design` e o módulo |
+| `LIARTE.Modules.Imports.Reports` | Arquivos Excel e PDF | O módulo e SkiaSharp |
 | `LIARTE.Desktop` | Janela, Home, Preferências e composição | Todos |
-| `LIARTE.Tools` | Massa de volume e medições | Módulo |
+| `LIARTE.Tools` | Massa de volume, medições e homologação | Módulo e `Reports` |
 
 Dentro do módulo há três camadas: `Domain` (regras puras), `Application` (contratos e coordenação) e `Infrastructure` (SQLite, HTTP e fonte simulada). Os testes de arquitetura reprovam dependências no sentido errado.
 
@@ -61,7 +62,13 @@ O filtro usa parâmetros; nenhum texto do usuário entra no SQL. O cancelamento 
 | Etapa gravada foi danificada | A execução é descartada e a próxima refaz a extração |
 | Revisão ativa foi danificada | A conferência integral a substitui pela cópia recém-obtida |
 
-Depois de cada atualização, uma cópia do banco é criada pela API de backup do SQLite e conferida linha a linha. São mantidas cinco. A restauração sempre grava um arquivo novo.
+Depois de cada atualização, uma cópia do banco é criada pela API de backup do SQLite e conferida linha a linha. São mantidas cinco.
+
+Restaurar confere a cópia por inteiro, reserva a gravação, retira o diário (`-wal`) da base atual e troca o arquivo. A base substituída vai para `copias/substituidas` e nunca é excluída. Se houver consulta ou atualização em andamento, a troca é recusada e nada muda.
+
+## Exportação
+
+A tela pede um arquivo com a revisão e os filtros que está mostrando. O exportador lê tudo em uma única transação, grava em um arquivo temporário na pasta de destino, relê e confere, e só então substitui o destino. Cancelar ou falhar mantém o arquivo anterior.
 
 ## Perfis
 

@@ -15,7 +15,7 @@
               <StackPanel Spacing="6" VerticalAlignment="Top">
                 <TextBlock Classes="small muted" Text="{Binding Title}" TextWrapping="Wrap" />
                 <TextBlock Classes="figure" FontSize="22" Text="{Binding Value}" />
-                <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding Detail.Length}" />
               </StackPanel>
             </Border>
           </DataTemplate>
@@ -25,10 +25,10 @@
         <StackPanel Spacing="12">
           <DockPanel>
             <WrapPanel DockPanel.Dock="Right" ItemSpacing="14" VerticalAlignment="Center">
-              <CheckBox Content="Só origens com 1.000 kg ou mais" IsChecked="{Binding RelevantOriginsOnly}" />
+              <CheckBox Content="A partir de 1.000 kg" IsChecked="{Binding RelevantOriginsOnly}" />
               <ComboBox ItemsSource="{Binding OriginOrders}" SelectedIndex="{Binding OriginOrder, Converter={x:Static vm:EnumIndex.Origin}}" AutomationProperties.Name="Ordem das origens" />
             </WrapPanel>
-            <TextBlock Classes="title" Text="Comparação de origens" AutomationProperties.HeadingLevel="2" />
+            <TextBlock Classes="title" Text="Origens" AutomationProperties.HeadingLevel="2" />
           </DockPanel>
           <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <StackPanel MinWidth="820">
@@ -39,8 +39,8 @@
                 <TextBlock Classes="cell number small muted strong" Text="Frete/kg" />
                 <TextBlock Classes="cell number small muted strong" Text="Peso (kg)" />
                 <TextBlock Classes="cell number small muted strong" Text="vs. média" ToolTip.Tip="Preço por kg da origem em relação à média do recorte" />
-                <TextBlock Classes="cell number small muted strong" Text="Mês anterior" ToolTip.Tip="Variação do preço por kg no último mês" />
-                <TextBlock Classes="cell number small muted strong" Text="Meses com peso" />
+                <TextBlock Classes="cell number small muted strong" Text="No mês" ToolTip.Tip="Variação do preço por kg no último mês" />
+                <TextBlock Classes="cell number small muted strong" Text="Meses" ToolTip.Tip="Meses com peso informado" />
               </c:ColumnsPanel>
               <Border Classes="rule" />
               <ItemsControl ItemsSource="{Binding OriginRows}">
@@ -61,11 +61,9 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <TextBlock Classes="muted" Margin="8,14" Text="Nenhuma origem atinge o peso mínimo." IsVisible="{Binding !OriginRows.Count}" />
+              <TextBlock Classes="muted" Margin="8,14" Text="Nenhuma origem" IsVisible="{Binding !OriginRows.Count}" />
             </StackPanel>
           </ScrollViewer>
-          <TextBlock Classes="muted small" TextWrapping="Wrap"
-                     Text="Valores em US$. São preços médios das importações registradas, não cotações nem ofertas de fornecedores." />
         </StackPanel>
       </Border>
     </StackPanel>

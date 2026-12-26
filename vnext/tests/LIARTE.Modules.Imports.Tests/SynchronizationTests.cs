@@ -347,11 +347,11 @@ public sealed class SynchronizationTests : StoreTest
             command.ExecuteNonQuery();
         }
 
-        Assert.Throws<ImportStoreException>(() => Store());
+        Assert.Throws<ImportStoreException>(() => Store().GetStatus());
         File.Delete(Database);
         _ = Store();
         Tamper("PRAGMA user_version=99", changesRows: false);
-        Assert.Throws<ImportStoreException>(() => Store());
+        Assert.Throws<ImportStoreException>(() => Store().GetStatus());
     }
 
     [Fact]

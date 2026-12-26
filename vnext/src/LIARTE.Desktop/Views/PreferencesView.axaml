@@ -20,42 +20,69 @@
         <StackPanel Spacing="14">
           <StackPanel Spacing="4" AutomationProperties.LiveSetting="Polite">
             <TextBlock Classes="title" Classes.danger="{Binding HasFailure}" Text="{Binding StateTitle}" AutomationProperties.HeadingLevel="2" />
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding StateDetail}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding StateDetail}" IsVisible="{Binding StateDetail.Length}" />
           </StackPanel>
           <ProgressBar Classes="share" IsVisible="{Binding IsUpdating}" Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}" AutomationProperties.Name="Andamento da atualização" />
-          <TextBlock TextWrapping="Wrap" IsVisible="{Binding CannotUpdate}"
-                     Text="A aquisição do Comex Stat ainda não está habilitada nesta versão. Para conhecer o módulo, abra o aplicativo com o perfil de demonstração." />
-          <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding CanUpdate}">
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
             <Button Classes="primary" Content="Verificar atualizações" Command="{Binding UpdateCommand}" />
-            <Button Content="Conferir tudo novamente" Command="{Binding AuditCommand}" ToolTip.Tip="Baixa todo o período de novo e compara com a base local" />
+            <Button Content="Baixar tudo de novo" Command="{Binding AuditCommand}" />
             <Button Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding IsUpdating}" />
           </WrapPanel>
           <Border Classes="rule" />
-          <Grid Classes="facts" ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
-            <TextBlock Classes="term" Text="Período coberto" />
+          <Grid Classes="facts" ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Classes="term" Text="Período" />
             <SelectableTextBlock Grid.Column="1" Text="{Binding Coverage}" />
             <TextBlock Grid.Row="1" Classes="term" Text="Publicação" />
             <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Publication}" />
-            <TextBlock Grid.Row="2" Classes="term" Text="Revisão em uso" />
+            <TextBlock Grid.Row="2" Classes="term" Text="Revisão" />
             <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Revision}" />
             <TextBlock Grid.Row="3" Classes="term" Text="Última verificação" />
             <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LastCheck}" />
-            <TextBlock Grid.Row="4" Classes="term" Text="Cópia de recuperação" />
-            <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Backup}" />
-            <TextBlock Grid.Row="5" Classes="term" Text="Pasta do perfil" />
-            <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Profile.Root}" />
+            <TextBlock Grid.Row="4" Classes="term" Text="Pasta" />
+            <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Profile.Root}" />
           </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" DataContext="{Binding Backups}">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="title" Text="Cópias de segurança" AutomationProperties.HeadingLevel="2" />
+          <TextBlock IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" Classes="muted" Text="Nenhuma cópia" />
+          <ItemsControl ItemsSource="{Binding Copies}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:BackupRow">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,4">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted small" Text="{Binding Detail}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="Restaurar" CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Title}"
+                          Command="{Binding $parent[ItemsControl].((vm:BackupsViewModel)DataContext).AskRestoreCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border Classes="notice" IsVisible="{Binding IsConfirming}">
+            <StackPanel Spacing="10">
+              <TextBlock TextWrapping="Wrap" Text="{Binding Question}" AutomationProperties.LiveSetting="Assertive" />
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Classes="primary" Content="Restaurar" Command="{Binding ConfirmRestoreCommand}" />
+                <Button Content="Cancelar" Command="{Binding DismissRestoreCommand}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+          <SelectableTextBlock Classes.danger="{Binding HasFailure}" TextWrapping="Wrap" Text="{Binding Message}"
+                               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
+          <Button Content="Criar cópia" Command="{Binding CreateCommand}" />
         </StackPanel>
       </Border>
 
       <Border Classes="card" IsVisible="{Binding IsDemo}">
         <StackPanel Spacing="12">
           <TextBlock Classes="title" Text="Fonte simulada" AutomationProperties.HeadingLevel="2" />
-          <TextBlock Classes="muted" TextWrapping="Wrap"
-                     Text="Este perfil não acessa o Comex Stat. Escolha o que acontece na próxima atualização e confira que a revisão em uso é preservada em caso de falha." />
           <ComboBox Width="420" HorizontalAlignment="Left" ItemsSource="{Binding Scenarios}" SelectedIndex="{Binding Scenario}" AutomationProperties.Name="Resultado da próxima atualização" />
           <TextBlock Text="{Binding SimulatedRelease}" TextWrapping="Wrap" />
-          <Button Content="Publicar um novo mês na fonte simulada" Command="{Binding PublishSimulatedCommand}" />
+          <Button Content="Publicar novo mês" Command="{Binding PublishSimulatedCommand}" />
         </StackPanel>
       </Border>
     </StackPanel>

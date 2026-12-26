@@ -13,6 +13,7 @@
     <!-- Janela estreita: a navegação vira um trilho de ícones. -->
     <Style Selector="Window.compact Border#Sidebar"><Setter Property="Width" Value="64" /></Style>
     <Style Selector="Window.compact Border#Sidebar TextBlock"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Window.compact Border#Sidebar TextBlock#DemoMark"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="Window.compact Border#Sidebar c|BrandLogo"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="Border#Sidebar Image#Symbol"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="Window.compact Border#Sidebar Image#Symbol"><Setter Property="IsVisible" Value="True" /></Style>
@@ -22,10 +23,8 @@
     <Border x:Name="Sidebar" DockPanel.Dock="Left" Background="{DynamicResource NavBrush}">
       <DockPanel Margin="10,24,10,20">
         <StackPanel DockPanel.Dock="Top">
-          <c:BrandLogo Source="{x:Static v:Brand.Logo}" Height="44" HorizontalAlignment="Left" Margin="8,0,0,8" />
+          <c:BrandLogo Source="{x:Static v:Brand.Logo}" Height="44" HorizontalAlignment="Left" Margin="8,0,0,24" />
           <Image x:Name="Symbol" Source="{x:Static v:Brand.Symbol}" Width="36" Height="36" Margin="0,0,0,16" />
-          <TextBlock Classes="onNavyMuted" FontSize="10" LetterSpacing="0.8" Text="INTELIGÊNCIA CORPORATIVA" Margin="12,0,0,28" />
-          <TextBlock Classes="onNavyMuted" FontSize="11" LetterSpacing="0.6" Text="ÁREAS DE TRABALHO" Margin="12,0,0,10" />
           <Button Classes="nav" Classes.selected="{Binding IsHome}" Command="{Binding OpenHomeCommand}" AutomationProperties.Name="Início" ToolTip.Tip="Início (Ctrl+1)">
             <StackPanel Orientation="Horizontal" Spacing="12">
               <PathIcon Data="{StaticResource HomeIcon}" />
@@ -40,6 +39,11 @@
             </StackPanel>
           </Button>
         </StackPanel>
+        <!-- Também aparece no trilho estreito: dados de demonstração nunca podem passar por reais. -->
+        <Border DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,10,0,0" Padding="7,3" CornerRadius="4" Background="#FFC670" IsVisible="{Binding IsDemo}"
+                ToolTip.Tip="Os dados deste perfil são sintéticos" AutomationProperties.Name="Demonstração, dados sintéticos">
+          <TextBlock x:Name="DemoMark" FontSize="10" FontWeight="Bold" Foreground="#10243C" Text="DEMO" />
+        </Border>
         <Button DockPanel.Dock="Bottom" Classes="nav" Classes.selected="{Binding IsPreferences}" Command="{Binding OpenPreferencesCommand}"
                 AutomationProperties.Name="Preferências" ToolTip.Tip="Preferências (Ctrl+3)">
           <StackPanel Orientation="Horizontal" Spacing="12">
@@ -48,12 +52,6 @@
           </StackPanel>
         </Button>
         <Panel />
-      </DockPanel>
-    </Border>
-    <Border DockPanel.Dock="Top" Height="48" Padding="28,0" Background="{DynamicResource PaperBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,0,1">
-      <DockPanel>
-        <TextBlock DockPanel.Dock="Right" Classes="small strong warning" Text="Demonstração: dados sintéticos" IsVisible="{Binding IsDemo}" />
-        <TextBlock Classes="small muted" Text="{Binding Location}" />
       </DockPanel>
     </Border>
     <ContentControl Content="{Binding Page}" />

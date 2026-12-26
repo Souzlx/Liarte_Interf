@@ -11,6 +11,7 @@ public sealed class ImportsViewModelTests
     private static readonly MonthRange Coverage = new(new Month(2025, 1), new Month(2026, 9));
     private readonly FakeReader _reader = new();
     private readonly FakeSession _session = new();
+    private readonly FakeExporter _exporter = new();
 
     [Fact]
     public async Task Pedido_novo_descarta_o_resultado_do_anterior()
@@ -75,7 +76,7 @@ public sealed class ImportsViewModelTests
         Assert.Equal((0, 0, SortColumn.Fob), (selection.Codes.Count, selection.Places.Count, selection.Sort));
         Assert.Equal(["SP"], selection.States);
         Assert.DoesNotContain(view.Headers, header => header.Column == SortColumn.Cif);
-        Assert.Equal("—", view.View.Purchases[2].Value);
+        Assert.DoesNotContain(view.View.Purchases, card => card.Title.Contains("Frete", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -109,21 +110,84 @@ public sealed class ImportsViewModelTests
     }
 
     [Fact]
-    public async Task Origem_dos_dados_aparece_no_subtitulo()
+    public async Task Origem_dos_dados_acompanha_o_resultado()
     {
         var view = await OpenAsync();
-        Assert.Contains("sintéticos", view.Subtitle);
+        Assert.Contains("sintéticos", view.View!.Provenance);
         _reader.Revision = FakeReader.Active(2) with { Source = "https://api-comexstat.mdic.gov.br" };
         await view.ReloadCommand.ExecuteAsync(null);
-        Assert.StartsWith("Consulta Comex Stat", view.Subtitle);
+        Assert.StartsWith("Comex Stat", view.View.Provenance);
+    }
+
+    [Fact]
+    public async Task Exportar_usa_a_revisao_da_tela_mesmo_depois_de_uma_atualizacao()
+    {
+        var view = await OpenAsync();
+        string? suggested = null;
+        view.Export.AskDestination = (_, name) =>
+        {
+            suggested = name;
+            return Task.FromResult<string?>("destino.xlsx");
+        };
+        _reader.Revision = FakeReader.Active(2);
+        await view.OnRevisionMayHaveChangedAsync();
+        await view.Export.ExportSelectionCommand.ExecuteAsync(null);
+        Assert.StartsWith("DEMONSTRACAO_IMPORTACAO_RECORTE_", suggested);
+        Assert.Equal((1L, ExportScope.Selection, "destino.xlsx"), (_exporter.Request!.RevisionId, _exporter.Request.Scope, _exporter.Request.Destination));
+        Assert.Same(view.View!.Result.Selection, _exporter.Request.Selection);
+        Assert.True(view.Export.HasFile);
+
+        _exporter.Failure = new ExportException("sem espaço");
+        await view.Export.ExportFullCommand.ExecuteAsync(null);
+        Assert.Equal((false, "sem espaço", false), (view.Export.HasFile, view.Export.Error, view.Export.IsExporting));
+    }
+
+    [Fact]
+    public async Task Desistir_do_destino_nao_exporta_e_a_base_municipal_nao_gera_pdf()
+    {
+        var view = await OpenAsync();
+        view.Export.AskDestination = (_, _) => Task.FromResult<string?>(null);
+        await view.Export.ExportFullCommand.ExecuteAsync(null);
+        Assert.Null(_exporter.Request);
+        Assert.True(view.Export.ExportPdfCommand.CanExecute(null));
+        view.Metric = ChartMetric.FreightPrice;
+        await view.SelectBaseCommand.ExecuteAsync(ImportBase.Municipal);
+        Assert.False(view.Export.ExportPdfCommand.CanExecute(null));
+        Assert.True(view.Export.ExportSelectionCommand.CanExecute(null));
+        Assert.Equal(ChartMetric.Value, view.Metric);
+        Assert.DoesNotContain(view.Metrics, option => option.Metric is ChartMetric.FobPrice or ChartMetric.FreightPrice);
+    }
+
+    [Fact]
+    public async Task Restauracao_mais_curta_consulta_de_novo_com_periodo_valido()
+    {
+        var view = await OpenAsync(new Selection { Period = Coverage, States = ["SP"] });
+        var shorter = new MonthRange(Coverage.Start, new Month(2026, 3));
+        _reader.Revision = FakeReader.Active(3) with { Coverage = shorter };
+        await view.OnDatabaseReplacedAsync();
+        Assert.Equal(3, view.View!.Result.Revision.Id);
+        Assert.Equal(PeriodFilter.Default(shorter), view.View.Result.Selection.Period);
+        Assert.Equal(["SP"], view.View.Result.Selection.States);
     }
 
     private async Task<ImportsViewModel> OpenAsync(Selection? saved = null)
     {
         _session.Saved = saved;
-        var view = new ImportsViewModel(_reader, _session, NullLogger<ImportsViewModel>.Instance);
+        var view = new ImportsViewModel(_reader, _session, new ExportViewModel(_exporter, NullLogger<ExportViewModel>.Instance), NullLogger<ImportsViewModel>.Instance);
         await view.InitializeAsync();
         return view;
+    }
+
+    private sealed class FakeExporter : IImportExporter
+    {
+        public ExportRequest? Request { get; private set; }
+        public Exception? Failure { get; set; }
+
+        public Task<ExportResult> ExportAsync(ExportRequest request, IProgress<ExportProgress>? progress, CancellationToken cancellationToken)
+        {
+            Request = request;
+            return Failure is null ? Task.FromResult(new ExportResult(request.Destination, new string('b', 64), 10, 10, null)) : Task.FromException<ExportResult>(Failure);
+        }
     }
 
     private sealed class FakeSession : IQuerySessionStore
@@ -154,7 +218,7 @@ public sealed class ImportsViewModelTests
         public static RevisionInfo Active(long id)
         {
             var publication = new BasePublication(Coverage.End, new DateOnly(2026, 10, 6));
-            return new RevisionInfo(id, new string('a', 64), Coverage, new Publication(publication, publication), DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, "sintetica-teste");
+            return new RevisionInfo(id, new string((char)('a' + id), 64), Coverage, new Publication(publication, publication), DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, "sintetica-teste");
         }
 
         public Hold HoldNext() => _hold = new Hold();

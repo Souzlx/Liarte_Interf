@@ -12,7 +12,7 @@ public sealed record BackupManifest(int Schema, string Catalog, long Revision, s
 
 /// <summary>
 /// Cópias pela API de backup do SQLite, que inclui o conteúdo confirmado no WAL. Só recebem o nome
-/// definitivo depois de conferidas, e a restauração nunca substitui um arquivo existente.
+/// definitivo depois de conferidas. A restauração guarda a base substituída em vez de excluí-la.
 /// </summary>
 public sealed class SqliteBackupService(string databasePath, ImportCatalog catalog, string directory, int keep = 5) : IBackupService
 {
@@ -68,6 +68,128 @@ public sealed class SqliteBackupService(string databasePath, ImportCatalog catal
         catch (SqliteException exception)
         {
             throw SqliteAccess.Translate(exception, cancellationToken);
+        }
+    }
+
+    public IReadOnlyList<BackupInfo> List()
+    {
+        if (!Directory.Exists(directory))
+        {
+            return [];
+        }
+
+        var copies = new List<BackupInfo>();
+        foreach (var folder in Directory.GetDirectories(directory, Prefix + "*"))
+        {
+            try
+            {
+                var file = new FileInfo(Path.Combine(folder, ManifestName));
+                var manifest = JsonSerializer.Deserialize<BackupManifest>(File.ReadAllBytes(file.FullName));
+                if (manifest is { Schema: 1 } && manifest.Catalog == catalog.Key)
+                {
+                    copies.Add(new BackupInfo(
+                        Path.GetFileName(folder), manifest.Revision, new MonthRange(Month.Parse(manifest.Start), Month.Parse(manifest.End)),
+                        file.LastWriteTimeUtc));
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or FormatException)
+            {
+                // Uma cópia ilegível não impede o uso das demais.
+            }
+        }
+
+        return [.. copies.OrderByDescending(copy => copy.CreatedAt).ThenByDescending(copy => copy.Name, StringComparer.Ordinal)];
+    }
+
+    private string Locate(string name) => name == Path.GetFileName(name) && name.StartsWith(Prefix, StringComparison.Ordinal)
+        ? Path.Combine(directory, name)
+        : throw new ImportStoreException("Cópia de recuperação desconhecida.");
+
+    public string? Restore(string name, CancellationToken cancellationToken)
+    {
+        var backup = Locate(name);
+        var temporary = databasePath + ".restaurando-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            Verify(backup, cancellationToken);
+            using var writer = SqliteAccess.AcquireWriter(databasePath);
+            File.Copy(Path.Combine(backup, DatabaseName), temporary);
+            using (var connection = SqliteAccess.Open(temporary, SqliteOpenMode.ReadWrite))
+            {
+                connection.Execute("PRAGMA journal_mode=WAL");
+                Schema.Ensure(connection);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            return Replace(temporary);
+        }
+        catch (SqliteException exception)
+        {
+            throw SqliteAccess.Translate(exception, cancellationToken);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw new ImportStoreException("A base local está em uso ou não pôde ser substituída. Ela foi preservada; tente novamente.", exception);
+        }
+        finally
+        {
+            foreach (var suffix in Sidecars.Prepend(""))
+            {
+                File.Delete(temporary + suffix);
+            }
+        }
+    }
+
+    private static readonly string[] Sidecars = ["-wal", "-shm"];
+
+    private string? Replace(string prepared)
+    {
+        if (!File.Exists(databasePath))
+        {
+            File.Move(prepared, databasePath);
+            return null;
+        }
+
+        Settle();
+        var previous = Path.Combine(directory, "substituidas", $"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}");
+        Directory.CreateDirectory(previous);
+
+        // Um diário antigo ao lado do arquivo novo seria aplicado a ele; por isso sai antes da troca.
+        foreach (var suffix in Sidecars.Where(suffix => File.Exists(databasePath + suffix)))
+        {
+            File.Move(databasePath + suffix, Path.Combine(previous, DatabaseName + suffix));
+        }
+
+        try
+        {
+            File.Replace(prepared, databasePath, Path.Combine(previous, DatabaseName));
+            return previous;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Uma consulta abriu o arquivo neste intervalo: ele fica, e volta a aceitar leitores durante gravações.
+            using var connection = SqliteAccess.Open(databasePath, SqliteOpenMode.ReadWrite);
+            connection.Execute("PRAGMA journal_mode=WAL");
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Incorpora o diário ao arquivo e confirma que ninguém mais o usa. Uma base danificada não permite
+    /// isso e é guardada como está, junto com o diário.
+    /// </summary>
+    private void Settle()
+    {
+        try
+        {
+            using var connection = SqliteAccess.Open(databasePath, SqliteOpenMode.ReadWrite);
+            if (connection.Scalar<string>("PRAGMA journal_mode=DELETE") != "delete")
+            {
+                throw new StoreBusyException("A base local está em uso. Aguarde a consulta terminar e tente novamente.");
+            }
+        }
+        catch (SqliteException exception) when (exception.SqliteErrorCode is raw.SQLITE_CORRUPT or raw.SQLITE_NOTADB)
+        {
         }
     }
 
