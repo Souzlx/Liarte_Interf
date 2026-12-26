@@ -23,6 +23,7 @@ public sealed class ColumnChart : Control
     private const double CalloutHeight = 30;
     private const double DenseSlot = 9;
     private const byte AreaAlpha = 46;
+    private const double ReferenceOpacity = 0.75;
 
     public static readonly StyledProperty<IReadOnlyList<ChartPoint>?> PointsProperty =
         AvaloniaProperty.Register<ColumnChart, IReadOnlyList<ChartPoint>?>(nameof(Points));
@@ -146,13 +147,18 @@ public sealed class ColumnChart : Control
             context.DrawGeometry(area, null, SmoothLine.Geometry(run, zero));
         }
 
-        var outside = new Pen(ReferenceBrush, 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-        var inside = new Pen(SurfaceBrush, 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        // Fina, tracejada e translúcida: é um apoio, e as colunas são a informação principal.
+        var dashes = new DashStyle([4, 3], 0);
+        var outside = new Pen(ReferenceBrush, 1, dashes, lineJoin: PenLineJoin.Round);
+        var inside = new Pen(SurfaceBrush, 1, dashes, lineJoin: PenLineJoin.Round);
         void DrawCurves(Pen pen)
         {
-            foreach (var curve in curves)
+            using (context.PushOpacity(ReferenceOpacity))
             {
-                context.DrawGeometry(null, pen, curve);
+                foreach (var curve in curves)
+                {
+                    context.DrawGeometry(null, pen, curve);
+                }
             }
         }
 
@@ -183,7 +189,6 @@ public sealed class ColumnChart : Control
                 if (!dense)
                 {
                     using (context.PushClip(shape))
-                    using (context.PushOpacity(0.8))
                     {
                         DrawCurves(inside);
                     }

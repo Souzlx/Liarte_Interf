@@ -47,7 +47,7 @@
             <WrapPanel DockPanel.Dock="Top" ItemSpacing="18" LineSpacing="4" Margin="0,0,0,6" IsVisible="{Binding ShowsChart}">
               <TextBlock Classes="strong" Text="{Binding ChartSummary.Latest, FallbackValue=''}" ToolTip.Tip="{Binding ChartSummary.Context, FallbackValue={x:Null}}" />
               <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasChartReference}">
-                <Line StartPoint="0,8" EndPoint="20,8" Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.5" StrokeLineCap="Round" />
+                <Line StartPoint="0,8" EndPoint="20,8" Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1" StrokeDashArray="4,3" Opacity="0.75" />
                 <TextBlock Classes="small muted" VerticalAlignment="Center" Text="{Binding ChartSummary.Reference, FallbackValue=''}" />
               </StackPanel>
             </WrapPanel>
