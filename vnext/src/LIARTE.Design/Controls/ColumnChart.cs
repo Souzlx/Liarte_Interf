@@ -21,6 +21,7 @@ public sealed class ColumnChart : Control
 {
     private const double AxisHeight = 24;
     private const double CalloutHeight = 30;
+    private const double DenseSlot = 9;
 
     public static readonly StyledProperty<IReadOnlyList<ChartPoint>?> PointsProperty =
         AvaloniaProperty.Register<ColumnChart, IReadOnlyList<ChartPoint>?>(nameof(Points));
@@ -33,7 +34,7 @@ public sealed class ColumnChart : Control
 
     public static readonly StyledProperty<IBrush?> ReferenceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(ReferenceBrush));
 
-    /// <summary>Contorno que separa a linha das colunas; é a cor do fundo do gráfico.</summary>
+    /// <summary>Cor do fundo do gráfico, usada pela referência onde ela cruza uma coluna.</summary>
     public static readonly StyledProperty<IBrush?> SurfaceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(SurfaceBrush));
 
     private int _active = -1;
@@ -111,9 +112,9 @@ public sealed class ColumnChart : Control
 
         var plot = new Rect(0, CalloutHeight, Bounds.Width, Math.Max(1, Bounds.Height - AxisHeight - CalloutHeight));
         var grid = new Pen(GridBrush);
-        for (var line = 0; line <= 3; line++)
+        for (var step = 0; step <= 3; step++)
         {
-            var y = Math.Round(plot.Bottom - (plot.Height * line / 3)) + 0.5;
+            var y = Math.Round(plot.Bottom - (plot.Height * step / 3)) + 0.5;
             context.DrawLine(grid, new Point(0, y), new Point(plot.Right, y));
         }
 
@@ -132,6 +133,28 @@ public sealed class ColumnChart : Control
         var width = Math.Clamp(slot * 0.56, 1, 52);
         var labels = points.Select(point => Format(point.Label, 11, MutedBrush)).ToArray();
         var every = Math.Max(1, (int)Math.Ceiling((labels.Max(label => label.Width) + 10) / slot));
+        var lastLabel = Math.Min(((points.Count - 0.5) * slot) - (labels[^1].Width / 2), Bounds.Width - labels[^1].Width);
+
+        // A referência passa por trás das colunas e reaparece dentro delas na cor do fundo, como parte do mesmo desenho.
+        Point?[] line = [.. points.Select((point, index) => point.Reference is { } value ? new Point((index + 0.5) * slot, Y(value)) : (Point?)null)];
+        var curves = Curves(line);
+        var outside = new Pen(ReferenceBrush, 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        var inside = new Pen(SurfaceBrush, 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        void DrawCurves(Pen pen)
+        {
+            foreach (var curve in curves)
+            {
+                context.DrawGeometry(null, pen, curve);
+            }
+        }
+
+        // Entre colunas muito finas, a troca de cor picotaria a linha: elas clareiam e a linha passa inteira por cima.
+        var dense = slot < DenseSlot && curves.Length > 0;
+        if (!dense)
+        {
+            DrawCurves(outside);
+        }
+
         for (var index = 0; index < points.Count; index++)
         {
             var center = (index + 0.5) * slot;
@@ -142,9 +165,20 @@ public sealed class ColumnChart : Control
                 var bar = new Rect(center - (width / 2), Math.Min(y, zero), width, Math.Abs(zero - y));
                 var radius = Math.Min(4, width / 2);
                 var (above, below) = value < 0 ? (0d, radius) : (radius, 0d);
-                using (context.PushOpacity(_active < 0 || _active == index ? 1 : 0.45))
+                var shape = new RoundedRect(bar, above, above, below, below);
+                context.DrawRectangle(SurfaceBrush, null, shape);
+                using (context.PushOpacity(_active == index || (_active < 0 && !dense) ? 1 : 0.45))
                 {
-                    context.DrawRectangle(point.Emphasized ? EmphasisBrush : BarBrush, null, new RoundedRect(bar, above, above, below, below));
+                    context.DrawRectangle(point.Emphasized ? EmphasisBrush : BarBrush, null, shape);
+                }
+
+                if (!dense)
+                {
+                    using (context.PushClip(shape))
+                    using (context.PushOpacity(0.8))
+                    {
+                        DrawCurves(inside);
+                    }
                 }
             }
             else
@@ -157,11 +191,22 @@ public sealed class ColumnChart : Control
             if ((points.Count - 1 - index) % every == 0)
             {
                 var left = Math.Clamp(center - (labels[index].Width / 2), 0, Math.Max(0, Bounds.Width - labels[index].Width));
-                context.DrawText(labels[index], new Point(left, plot.Bottom + 7));
+                if (index == points.Count - 1 || left + labels[index].Width + 6 <= lastLabel)
+                {
+                    context.DrawText(labels[index], new Point(left, plot.Bottom + 7));
+                }
             }
         }
 
-        DrawReference(context, [.. points.Select((point, index) => point.Reference is { } value ? new Point((index + 0.5) * slot, Y(value)) : (Point?)null)]);
+        if (dense)
+        {
+            DrawCurves(outside);
+        }
+
+        if (_active >= 0 && _active < line.Length && line[_active] is { } reading)
+        {
+            context.DrawEllipse(SurfaceBrush, new Pen(ReferenceBrush, 1.5), reading, 3.5, 3.5);
+        }
 
         if (_active >= 0 && _active < points.Count)
         {
@@ -176,38 +221,25 @@ public sealed class ColumnChart : Control
         }
     }
 
-    /// <summary>Cada trecho sem lacunas vira uma curva. O último mês e o mês em leitura recebem um ponto.</summary>
-    private void DrawReference(DrawingContext context, IReadOnlyList<Point?> line)
+    /// <summary>Cada trecho sem lacunas vira uma curva.</summary>
+    private static Geometry[] Curves(IReadOnlyList<Point?> line)
     {
-        var halo = new Pen(SurfaceBrush, 5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-        var stroke = new Pen(ReferenceBrush, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-        for (var start = 0; start < line.Count; start++)
+        var curves = new List<Geometry>();
+        var run = new List<Point>();
+        foreach (var point in line.Append(null))
         {
-            if (line[start] is null)
+            if (point is { } value)
             {
-                continue;
+                run.Add(value);
             }
-
-            var end = start;
-            while (end + 1 < line.Count && line[end + 1] is not null)
+            else if (run.Count > 0)
             {
-                end++;
+                curves.Add(SmoothLine.Geometry(run));
+                run.Clear();
             }
-
-            var run = Enumerable.Range(start, end - start + 1).Select(index => line[index]!.Value).ToArray();
-            var curve = SmoothLine.Geometry(run);
-            context.DrawGeometry(null, halo, curve);
-            context.DrawGeometry(null, stroke, curve);
-            start = end;
         }
 
-        foreach (var index in new[] { line.Count - 1, _active }.Distinct())
-        {
-            if (index >= 0 && index < line.Count && line[index] is { } point)
-            {
-                context.DrawEllipse(ReferenceBrush, new Pen(SurfaceBrush, 2), point, 4.5, 4.5);
-            }
-        }
+        return [.. curves];
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new ChartPeer(this);

@@ -60,6 +60,8 @@ O Inno Setup, usado na versão em Python, instala mas não atualiza. O Velopack 
 
 O aplicativo consulta as dez publicações mais recentes do repositório e ignora as da versão em Python. Se dez publicações do Python saírem depois da última do LIARTE 6, a atualização deixa de ser encontrada até a próxima. Reconsiderar se a empresa exigir instalação para todos os usuários ou distribuição por servidor interno.
 
-## 15. Média do gráfico como curva contínua
+## 15. Média do gráfico como parte das colunas
 
-A linha tracejada em segmentos parecia quebrada. A curva passa pelos valores exatos de cada mês e não os ultrapassa entre eles, o que uma suavização comum faria.
+A linha tracejada em segmentos parecia quebrada e sobreposta. Agora é uma curva fina na cor das colunas, que aparece na cor do fundo onde cruza uma delas. Com colunas muito finas, elas clareiam e a linha passa inteira por cima.
+
+A curva passa pelos valores exatos de cada mês e não os ultrapassa entre eles, o que uma suavização comum faria.
