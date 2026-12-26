@@ -1,4 +1,4 @@
-# Evidências das Fases 01 e 02
+# Evidências
 
 Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windows 11 Pro 26300, .NET 10.0.16, compilação Release. Todos os dados são sintéticos.
 
