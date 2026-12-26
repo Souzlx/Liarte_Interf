@@ -50,7 +50,7 @@ $legacy | ForEach-Object { New-Item -ItemType File -Force $_ -Value 'sentinela' 
 
 $setup = Get-ChildItem $First -Filter '*Setup.exe' | Select-Object -First 1
 $process = Start-Process $setup.FullName -ArgumentList '--silent' -PassThru -Wait
-Assert-That ($process.ExitCode -eq 0) 'instala sem perguntas e sem administrador'
+Assert-That ($process.ExitCode -eq 0) 'instala sem perguntas'
 Assert-That (Test-Path $exe) 'o aplicativo está na pasta do usuário'
 Assert-That (Test-Path $entry) 'aparece em Aplicativos instalados'
 Assert-That (@(Get-Shortcut).Count -eq 2) 'há atalhos na área de trabalho e no menu Iniciar'

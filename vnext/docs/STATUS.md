@@ -1,6 +1,6 @@
 # Estado atual
 
-Fase 02 concluída em 26/12/2026, na branch `feat/vnext-importacoes`. Depende da Fase 01 (`feat/vnext-foundation`). Nada foi mesclado na `main`.
+Fase 03 em revisão desde 26/12/2026, na branch `feat/vnext-instalador`. Ela parte da Fase 02 (`feat/vnext-importacoes`), que parte da Fase 01 (`feat/vnext-foundation`). Nada foi mesclado na `main` e nenhuma versão foi publicada.
 
 ## Pronto e verificado
 
@@ -15,9 +15,16 @@ Fase 02 concluída em 26/12/2026, na branch `feat/vnext-importacoes`. Depende da
 
 Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
+- Instalador do Windows com o .NET incluído, atualização automática e uma janela por perfil. Convive com a versão em Python.
+
+## O que falta para distribuir
+
+- **Certificado de assinatura.** Sem ele, o Windows mostra um aviso ao abrir o instalador.
+- **Autorização para publicar.** O aplicativo procura versões novas nas publicações do GitHub, e ainda não há nenhuma do LIARTE 6.
+- **Teste em outro computador**, de preferência com Windows 10 e com o antivírus da empresa.
+
 ## O que não existe ainda
 
-- Instalador, assinatura e atualização automática.
 - Importação do histórico do Python e o fluxo de Power BI.
 - Estoque, Crédito e assistente de IA. Este último tem só a [proposta de arquitetura](adr/0010-assistente-ia.md).
 - Usuários e permissões.

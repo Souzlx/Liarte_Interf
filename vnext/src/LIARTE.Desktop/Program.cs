@@ -13,7 +13,8 @@ internal static class Program
     {
         // Primeiro de tudo: na instalação, atualização e remoção o executável é chamado só para isto e termina aqui.
         // A versão baixada não é aplicada agora porque outra janela pode estar aberta.
-        VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
+        var restartedByUpdate = false;
+        VelopackApp.Build().SetAutoApplyOnStartup(false).OnRestarted(_ => restartedByUpdate = true).Run();
         LaunchOptions options;
         try
         {
@@ -38,7 +39,8 @@ internal static class Program
         try
         {
             var updates = new VelopackAppUpdates(options.Updates, args, logger);
-            if (updates.Ready is not null)
+            // Se a instalação falhou, tentar de novo agora prenderia o usuário em um ciclo de reinícios.
+            if (updates.Ready is not null && !restartedByUpdate)
             {
                 updates.ApplyAndRestart();
                 return 0;

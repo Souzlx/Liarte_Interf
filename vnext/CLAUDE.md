@@ -38,6 +38,7 @@ As três suítes são independentes e podem rodar ao mesmo tempo depois de um ú
 ## Proibições
 
 - Não acessar o Comex Stat real em testes ou no desenvolvimento: use o perfil `demo`, pois o perfil de trabalho faz uma carga de 64 pedidos. Testes sempre informam um transporte simulado ao `AppHost`. `homologar --comex-real` exige autorização explícita do responsável.
+- Não executar `Setup.exe` nem `ensaiar_instalador.ps1` no computador do usuário: eles alteram atalhos e registro. O CI faz esse ensaio.
 - Não usar dados da empresa, credenciais ou bases reais em código, fixtures, logs ou documentos. O repositório é público.
 - Não apontar perfis para a instalação ou os dados do LIARTE Python.
 - Não apresentar dados sintéticos como reais; fontes simuladas usam o prefixo `sintetica-`.

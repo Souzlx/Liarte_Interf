@@ -70,6 +70,14 @@ Restaurar confere a cópia por inteiro, reserva a gravação, retira o diário (
 
 A tela pede um arquivo com a revisão e os filtros que está mostrando. O exportador lê tudo em uma única transação, grava em um arquivo temporário na pasta de destino, relê e confere, e só então substitui o destino. Cancelar ou falhar mantém o arquivo anterior.
 
+## Instalação e atualização
+
+O instalador coloca o aplicativo em `%LOCALAPPDATA%\LiarteApp`, sem administrador. A remoção apaga essa pasta inteira; por isso os dados ficam fora dela.
+
+Ao abrir, e depois uma vez por dia, o aplicativo procura uma versão nova nas publicações do GitHub. Versões de teste só recebem versões de teste ou estáveis; a estável só recebe estáveis. O pacote é baixado em segundo plano, conferido e instalado por comando ou na abertura seguinte. A troca espera o encerramento normal, com a base já fechada.
+
+Cada perfil aceita uma única janela. Abrir de novo traz a existente para a frente, e assim uma atualização nunca interrompe uma janela em uso.
+
 ## Perfis
 
 Cada perfil tem pasta própria em `%LOCALAPPDATA%\LIARTE-VNext`. O tipo do perfil fica gravado nela, para que uma pasta de demonstração não seja aberta como trabalho. Pastas do LIARTE Python são recusadas.

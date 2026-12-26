@@ -129,3 +129,19 @@ Os valores são medianas. O Python teve três repetições com 100 mil registros
 O tempo de carga não foi comparado: o cliente simulado do Python relê o arquivo de entrada a cada etapa, o que distorceria o resultado.
 
 Medições feitas em outra máquina terão outros valores. Os comandos estão em [CONTRIBUTING.md](CONTRIBUTING.md#medir-desempenho).
+
+## Fase 03: instalador e atualização (26/12/2026)
+
+| Verificação | Onde | Resultado |
+| --- | --- | --- |
+| Testes automatizados | Computador de desenvolvimento | 300 aprovados, nenhuma falha |
+| Instalar, abrir, atualizar e remover | CI, Windows Server 2025, versões sem assinatura | 22 checagens aprovadas |
+| Atualizar a versão portátil | Computador de desenvolvimento, perfil de demonstração | Baixou com a janela aberta e instalou na abertura seguinte |
+| Falha simulada ao instalar | Computador de desenvolvimento | O aplicativo abre na versão atual, sem ciclo de reinícios |
+| Pacotes com vulnerabilidade conhecida | Fontes do NuGet | Nenhum |
+
+O instalador tem 68 MB. A diferença entre duas versões quase iguais ficou em 0,2 MB; versões com mudanças reais terão mais.
+
+No ensaio, a versão em Python é representada por arquivos de teste nas pastas dela, que continuaram intactos.
+
+**Não verificado:** instalação por um usuário sem administrador (a máquina do CI é administradora), Windows 10, antivírus corporativo, atualização vinda do GitHub e convivência com uma instalação real em Python.
