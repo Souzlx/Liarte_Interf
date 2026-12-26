@@ -33,11 +33,14 @@ public sealed class ColumnChart : Control
 
     public static readonly StyledProperty<IBrush?> ReferenceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(ReferenceBrush));
 
+    /// <summary>Contorno que separa a linha das colunas; é a cor do fundo do gráfico.</summary>
+    public static readonly StyledProperty<IBrush?> SurfaceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(SurfaceBrush));
+
     private int _active = -1;
 
     static ColumnChart()
     {
-        AffectsRender<ColumnChart>(PointsProperty, BarBrushProperty, EmphasisBrushProperty, TextBrushProperty, MutedBrushProperty, GridBrushProperty, ReferenceBrushProperty);
+        AffectsRender<ColumnChart>(PointsProperty, BarBrushProperty, EmphasisBrushProperty, TextBrushProperty, MutedBrushProperty, GridBrushProperty, ReferenceBrushProperty, SurfaceBrushProperty);
         FocusableProperty.OverrideDefaultValue<ColumnChart>(true);
         PointsProperty.Changed.AddClassHandler<ColumnChart>((chart, _) => chart.Activate(-1));
         TitleProperty.Changed.AddClassHandler<ColumnChart>((chart, _) => chart.Describe());
@@ -89,6 +92,12 @@ public sealed class ColumnChart : Control
     {
         get => GetValue(ReferenceBrushProperty);
         set => SetValue(ReferenceBrushProperty, value);
+    }
+
+    public IBrush? SurfaceBrush
+    {
+        get => GetValue(SurfaceBrushProperty);
+        set => SetValue(SurfaceBrushProperty, value);
     }
 
     public override void Render(DrawingContext context)
@@ -152,14 +161,7 @@ public sealed class ColumnChart : Control
             }
         }
 
-        var dashes = new Pen(ReferenceBrush, 1.5, new DashStyle([4, 3], 0));
-        for (var index = 1; index < points.Count; index++)
-        {
-            if (points[index - 1].Reference is { } from && points[index].Reference is { } to)
-            {
-                context.DrawLine(dashes, new Point((index - 0.5) * slot, Y(from)), new Point((index + 0.5) * slot, Y(to)));
-            }
-        }
+        DrawReference(context, [.. points.Select((point, index) => point.Reference is { } value ? new Point((index + 0.5) * slot, Y(value)) : (Point?)null)]);
 
         if (_active >= 0 && _active < points.Count)
         {
@@ -171,6 +173,40 @@ public sealed class ColumnChart : Control
         if (IsKeyboardFocusWithin)
         {
             context.DrawRectangle(new Pen(EmphasisBrush, 1.5), new Rect(Bounds.Size).Deflate(1), 4);
+        }
+    }
+
+    /// <summary>Cada trecho sem lacunas vira uma curva. O último mês e o mês em leitura recebem um ponto.</summary>
+    private void DrawReference(DrawingContext context, IReadOnlyList<Point?> line)
+    {
+        var halo = new Pen(SurfaceBrush, 5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        var stroke = new Pen(ReferenceBrush, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+        for (var start = 0; start < line.Count; start++)
+        {
+            if (line[start] is null)
+            {
+                continue;
+            }
+
+            var end = start;
+            while (end + 1 < line.Count && line[end + 1] is not null)
+            {
+                end++;
+            }
+
+            var run = Enumerable.Range(start, end - start + 1).Select(index => line[index]!.Value).ToArray();
+            var curve = SmoothLine.Geometry(run);
+            context.DrawGeometry(null, halo, curve);
+            context.DrawGeometry(null, stroke, curve);
+            start = end;
+        }
+
+        foreach (var index in new[] { line.Count - 1, _active }.Distinct())
+        {
+            if (index >= 0 && index < line.Count && line[index] is { } point)
+            {
+                context.DrawEllipse(ReferenceBrush, new Pen(SurfaceBrush, 2), point, 4.5, 4.5);
+            }
         }
     }
 
