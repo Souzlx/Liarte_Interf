@@ -27,6 +27,9 @@ try
         case ["exportar", var path, var records]:
             Benchmark.Export(path, int.Parse(records, CultureInfo.InvariantCulture));
             return 0;
+        case ["medir-exportacao", var path, var destination, var logo]:
+            await Benchmark.ExportReportAsync(path, destination, logo);
+            return 0;
         case ["homologar", var folder, var ncm, var start, "--ensaio", var rows]:
             using (var document = System.Text.Json.JsonDocument.Parse(await File.ReadAllBytesAsync(rows)))
             {
@@ -45,6 +48,7 @@ try
                   atualizar ARQUIVO.sqlite3 REGISTROS SEMENTE       refaz a base com outra massa
                   ensaio-queda ARQUIVO.sqlite3 REGISTROS QUEDAS     derruba atualizações e confere a base
                   exportar ARQUIVO.jsonl REGISTROS     grava as mesmas linhas para a referência Python
+                  medir-exportacao ARQUIVO.sqlite3 DESTINO.xlsx|.pdf MARCA.png      exporta 12 meses
                   homologar PASTA NCM MES --ensaio LINHAS.json      ensaia a homologação sem rede
                   homologar PASTA NCM MES --comex-real              consulta o Comex Stat (exige autorização)
                 """);

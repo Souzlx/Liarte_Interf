@@ -1,4 +1,4 @@
-# Evidências da Fase 01
+# Evidências das Fases 01 e 02
 
 Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windows 11 Pro 26300, .NET 10.0.16, compilação Release. Todos os dados são sintéticos.
 
@@ -6,9 +6,9 @@ Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windo
 
 | Suíte | Resultado | O que cobre |
 | --- | --- | --- |
-| `LIARTE.Modules.Imports.Tests` | 166 aprovados | Regras, 67 comparações com o Python, SQLite, sincronização, cópias e contrato HTTP simulado |
-| `LIARTE.Desktop.Tests` | 18 aprovados | Fluxo de aceite com SQLite real, filtros, teclado, seis combinações de tamanho e tema |
-| `LIARTE.Architecture.Tests` | 8 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, fonte real desligada |
+| `LIARTE.Modules.Imports.Tests` | 260 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
+| `LIARTE.Desktop.Tests` | 24 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, menus com mouse, teclado, seis combinações de tamanho e tema |
+| `LIARTE.Architecture.Tests` | 9 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, fonte real desligada |
 
 `dotnet list package --vulnerable --include-transitive` não encontrou vulnerabilidade conhecida. As dependências distribuídas usam licenças MIT, Apache 2.0 e, no caso do ANGLE, BSD.
 
@@ -37,7 +37,26 @@ Os números da tela foram conferidos por uma soma independente em Python, direto
 | CIF/kg | US$ 3,253 | 3,2527 |
 | Valor sem peso | US$ 11,99 mi | 1.198.798.851 centavos |
 
-Imagens da janela real: [resumo](evidencias/resumo-claro.png), [valores no tema escuro](evidencias/valores-escuro.png) e [aviso de revisão nova](evidencias/revisao-nova.png). Imagens geradas nos testes sem monitor: [início](evidencias/inicio.png), [registros em 960 × 600](evidencias/registros-960.png) e [filtro aberto](evidencias/filtro-escuro.png).
+Este roteiro é da Fase 01, antes da limpeza dos textos. Imagens atuais, geradas nos testes sem monitor: [início](evidencias/inicio.png), [resumo](evidencias/resumo-claro.png), [compras](evidencias/compras-escuro.png), [registros em 960 × 600](evidencias/registros-960.png), [filtro](evidencias/filtro-escuro.png) e [exportar](evidencias/exportar.png).
+
+## Fase 02
+
+**Excel.** Comparado com o arquivo do Python: 8.141 células em 15 abas, sem diferença de valor, formato, cor ou altura. A validação do Open XML SDK não apontou erros. Não foi aberto no Microsoft Excel, ausente nesta máquina.
+
+**PDF.** Linhas, filtros e nomes de portos iguais aos do Python. As páginas foram desenhadas pelo leitor do Windows e o texto pode ser copiado.
+
+**Homologação ensaiada.** 8 pedidos simulados; o motor Python, lendo as respostas guardadas, chegou aos mesmos totais, meses e origens nas duas bases.
+
+**Executável Release no Windows.** Abriu a janela, carregou a base de demonstração, criou a cópia de segurança e encerrou normalmente, com 191 MB de memória. Rodou em uma área de trabalho separada, sem interação.
+
+**Defeito da Fase 01 encontrado.** Os botões "Aplicar" dos filtros e a escolha da base não respondiam ao mouse, só ao Enter. Corrigido nas duas branches, com teste.
+
+Tempo para exportar 12 meses, incluindo a releitura; uma medição cada:
+
+| Base | Excel | PDF |
+| --- | --- | --- |
+| 100 mil | 3,4 s, 26.664 registros, 80 MB de memória | 1,6 s, 507 páginas, 130 MB |
+| 1 milhão | 15,3 s, 266.664 registros, 120 MB | 11,2 s, 5.064 páginas, 524 MB |
 
 ## Queda do processo durante a atualização
 

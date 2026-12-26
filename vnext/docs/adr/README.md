@@ -41,3 +41,15 @@ O Figma usa Manrope. O pacote oficial do Avalonia já traz Inter, com licença O
 ## 10. Assistente de IA transversal e somente leitura
 
 Proposta para uma fase posterior, sem código nesta etapa. O modelo interpreta e explica; os serviços em C# consultam e calculam. Veja [o documento completo](0010-assistente-ia.md).
+
+## 11. Gravador próprio de Excel
+
+O arquivo precisa de poucas abas, formatos fixos e valores decimais exatos. Fazer isso aqui evita mais uma dependência e mantém o controle sobre cada número. O gravador escreve o Open XML em sequência, sem carregar a pasta inteira na memória, e recusa valores que o Excel arredondaria. Reconsiderar se surgirem gráficos, fórmulas ou tabelas dinâmicas.
+
+## 12. PDF com SkiaSharp
+
+O Skia já acompanha o Avalonia, com licença MIT, então o PDF não acrescenta componente ao pacote. As fontes e a marca são as do aplicativo e o resultado não depende do computador. O desenho usa ponto flutuante só para posições; os textos chegam prontos.
+
+## 13. Interface sem textos de apoio
+
+Diretriz do responsável em 26/12/2026: ficam números, ações e avisos que mudam uma decisão. Explicações ocasionais vão para a dica. A marca DEMO e as mensagens de erro continuam sempre visíveis.

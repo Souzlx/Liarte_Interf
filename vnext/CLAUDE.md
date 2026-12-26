@@ -20,22 +20,24 @@ As três suítes são independentes e podem rodar ao mesmo tempo depois de um ú
 ## Regras de arquitetura
 
 - `Domain` não conhece nada além de `LIARTE.Core`. `Application` define contratos. `Infrastructure` contém SQLite e HTTP. `Imports.UI` e `Desktop/Views` nunca usam SQL nem HTTP. `LIARTE.Architecture.Tests` confere esses limites.
+- `Imports.Reports` gera Excel e PDF: recebe leituras prontas, sem SQL, HTTP nem Avalonia. Ponto flutuante só na geometria de `PdfReport.cs`.
 - `Desktop/Services/AppHost.cs` é o único lugar que escolhe implementações concretas.
 - Consultas da interface leem só a base local. A rede pertence à sincronização.
 - Valores são inteiros (centavos e quilos). Razões usam `ExactRatio`. `double` só aparece na geometria dos gráficos.
 - Falta de cobertura não é zero. Peso zero não gera preço. As bases geral (NCM) e municipal (SH4) nunca são somadas.
 - Uma revisão só fica visível depois de completa, conferida e ativada em uma única transação.
+- A interface não tem subtítulos nem frases explicativas: só números, ações e avisos que mudam uma decisão. Explicação ocasional vai para a dica.
 - Migrações do SQLite são acrescentadas em `Schema.cs`; as existentes não são editadas depois de publicadas.
 
 ## Fontes de verdade
 
 1. As regras do Python no commit `29f9e036f8451b44ef57a05337922d2f82871de7` (`src/liarte_core`, `src/liarte_engine`).
-2. `tests/fixtures/paridade/`, gerado por `tools/parity/referencia_python.py`. Não edite à mão: se um teste divergir, corrija o C# ou registre a mudança.
+2. `tests/fixtures/paridade/`, gerado por `tools/parity/referencia_python.py` e `exportacao_python.py`. Não edite à mão: se um teste divergir, corrija o C# ou registre a mudança.
 3. `docs/PARIDADE.md` lista cada regra e cada diferença intencional. Toda mudança semântica entra ali e aguarda validação do responsável.
 
 ## Proibições
 
-- Não acessar o Comex Stat real em testes ou no desenvolvimento. O adaptador HTTP só roda contra respostas simuladas até a homologação.
+- Não acessar o Comex Stat real em testes ou no desenvolvimento. O adaptador HTTP só roda contra respostas simuladas até a homologação; `homologar --comex-real` exige autorização explícita do responsável.
 - Não registrar `ComexApiSource` no aplicativo antes dessa homologação.
 - Não usar dados da empresa, credenciais ou bases reais em código, fixtures, logs ou documentos. O repositório é público.
 - Não apontar perfis para a instalação ou os dados do LIARTE Python.

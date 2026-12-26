@@ -45,9 +45,23 @@ O gerador [referencia_python.py](../tools/parity/referencia_python.py) executa o
 | Pausa por HTTP 429 e `Retry-After` | `comex_api.py` `ApiPause` | `ComexApiSource.cs` | `Http_429_*`, `Pausa_longa_*` | Equivalente, só simulado |
 | Consulta à API real | `comex_api.py` `ApiClient` | `ComexApiSource.cs` | Respostas simuladas | Pendente de homologação |
 
+## Exportação e gráfico
+
+O gerador [exportacao_python.py](../tools/parity/exportacao_python.py) cria a pasta de trabalho e o PDF com o código Python e compara célula a célula, incluindo formato, cor e altura.
+
+| Funcionalidade | Regra no Python | Implementação C# | Teste | Status |
+| --- | --- | --- | --- | --- |
+| Excel do período completo | `comexstat_importacoes.py` | `Imports.Reports/ImportWorkbook.cs` | `ExportTests`; 8.141 células em 15 abas sem diferença | Igual, salvo (11) |
+| Resumo por município e aba de produtos | idem | idem, `catalogo-produtos.json` | idem | Igual |
+| PDF comercial | regras de 1.000 kg, aeroportos e agrupamento | `Imports.Reports/PdfReport.cs`, `ReportText.cs` | `ExportTests`, 58 linhas iguais | Igual nos dados; (12) no desenho |
+| Excel com os filtros atuais | Não existe | `ImportWorkbook.cs` | `ExportTests` | Diferente (13) |
+| Séries do gráfico, referência de 3 meses e cópia | `liarte_desktop/analytics.py` `present`, `copyTrendData` | `ViewModels/Presentation.cs` | `Series_do_grafico_*`, 67 consultas | Igual |
+| Restaurar cópia pela interface | Não existe | `SqliteBackupService.cs`, Preferências | `Restaurar_*`, `Base_ilegivel_*` | Diferente (3) |
+
 ## Ainda não migrado
 
-Exportação para Excel, relatório em PDF, resumo por município em planilha, mapeamento de produtos, restauração de cópia pela interface, importação do histórico do Python, Estoque e Crédito.
+- **Power BI.** O fluxo atual continua no Python. Mantê-lo, trocá-lo ou encerrá-lo depende de decisão do responsável.
+- Importação do histórico do Python, Estoque e Crédito.
 
 ## Diferenças que aguardam validação
 
@@ -58,6 +72,10 @@ Exportação para Excel, relatório em PDF, resumo por município em planilha, m
 5. **Campos guardados.** Só os campos usados nas regras são gravados; o texto bruto da resposta não é.
 6. **Período inicial.** A primeira abertura mostra os últimos 12 meses disponíveis.
 7. **Valores resumidos.** Milhões aparecem com duas casas decimais; no Python, com uma. O valor exato fica logo abaixo.
-8. **Nomes na tela.** "Referência de 3 meses" e "NCMs com registros" descrevem o cálculo. A URF aparece na tabela sem o código, que continua na dica e no filtro.
+8. **Nomes na tela.** Rótulos curtos, sem frases de apoio. A cobertura da série e a origem dos dados ficam na dica. A URF aparece na tabela sem o código, que continua na dica e no filtro.
 9. **Filtros de UF e URF.** Ficam na barra principal, não em "filtros avançados" como no Figma.
-10. **Relatório.** O botão "Exportar relatório" do Figma não aparece porque a exportação é da Fase 02.
+10. **Um só menu Exportar.** Reúne os dois arquivos Excel e o PDF, no lugar do botão "Exportar relatório" do Figma.
+11. **Largura das colunas de mês.** É fixa no VNext; no Python, varia com o conteúdo. Um valor com mais de 15 dígitos, que o Excel arredondaria, é recusado com mensagem.
+12. **Rodapé do PDF.** Informa revisão, publicação e todos os filtros, por extenso.
+13. **Excel com filtros.** Traz só a base em uso e uma aba "Critérios".
+14. **Registro da exportação.** Cada arquivo deixa um JSON com revisão, critérios e SHA-256 na pasta do perfil. Não contém registros.

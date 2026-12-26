@@ -3,6 +3,7 @@ using System.Text.Json;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
 using LIARTE.Modules.Imports.Infrastructure;
+using LIARTE.Modules.Imports.Reports;
 
 namespace LIARTE.Tools;
 
@@ -90,6 +91,21 @@ internal static class Benchmark
             results,
             filterOptions = new { median = Percentile(options, 0.5), p95 = Percentile(options, 0.95) },
         });
+    }
+
+    /// <summary>Tempo e memória de um arquivo exportado, incluindo a releitura que o confere.</summary>
+    public static async Task ExportReportAsync(string path, string destination, string logo)
+    {
+        var pdf = Path.GetExtension(destination).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
+        var reader = new SqliteImportReader(path, VolumeSource.Catalog);
+        var revision = await reader.GetActiveRevisionAsync(CancellationToken.None) ?? throw new InvalidOperationException("A base não tem dados.");
+        var folder = Path.GetDirectoryName(Path.GetFullPath(destination))!;
+        var exporter = new ImportExporter(reader, VolumeSource.Catalog, () => new ReportAssets(File.ReadAllBytes(logo)), Path.Combine(folder, "exportacoes"));
+        var request = new ExportRequest(
+            pdf ? ExportFormat.Pdf : ExportFormat.Excel, pdf ? ExportScope.Selection : ExportScope.FullPeriod, new Selection { Period = Year }, revision.Id, destination);
+        var clock = Stopwatch.StartNew();
+        var result = await exporter.ExportAsync(request, null, CancellationToken.None);
+        Report(new { result.Records, result.Rows, result.Pages, seconds = clock.Elapsed.TotalSeconds, peakMegabytes = PeakMegabytes(), fileMegabytes = new FileInfo(destination).Length / 1048576d });
     }
 
     /// <summary>Linhas no formato da API, uma por linha do arquivo, para alimentar a referência Python.</summary>
