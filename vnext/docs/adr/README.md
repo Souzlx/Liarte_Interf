@@ -26,9 +26,9 @@ Ponto flutuante produziria totais diferentes conforme a ordem da soma. O Python 
 
 A primeira versão agrupava por mês, país e produto no SQLite. O plano mostrava uma árvore temporária ordenando todas as linhas para gerar quase tantos grupos quanto linhas. Ler em sequência e somar em 128 bits reduziu a consulta de 90 mil registros de 304 ms para 65 ms. Reconsiderar se surgirem agregações que caibam em um índice.
 
-## 7. Fonte real desligada
+## 7. Um único ponto de acesso à rede
 
-O adaptador HTTP do Comex Stat existe e está coberto por respostas simuladas, mas o aplicativo não o utiliza. Ligá-lo sem homologação seria tratar um contrato presumido como comprovado. Um teste de arquitetura impede o registro acidental.
+O adaptador do Comex Stat foi homologado em 26/12/2026 e só o `AppHost` o escolhe, no perfil de trabalho. Testes recebem sempre um transporte simulado, e um teste de arquitetura confere as duas regras. A carga integral lê mais de 500 MB; por isso só se repete quando há publicação nova ou uma vez por semana.
 
 ## 8. Conferência na publicação, não em cada consulta
 

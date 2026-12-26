@@ -53,7 +53,7 @@ O roteiro consulta um NCM em no máximo dois anos civis, com 6 a 8 pedidos, e gu
 dotnet run --project tools/LIARTE.Tools -- homologar .perfil-dev/ensaio 29161220 2025-11 --ensaio tests/fixtures/paridade/linhas.json
 ```
 
-A consulta real troca `--ensaio ARQUIVO` por `--comex-real`. **Só execute com autorização do responsável.** Se a fonte pedir pausa, o roteiro termina; repita o mesmo comando depois do prazo e ele continua de onde parou.
+A consulta real troca `--ensaio ARQUIVO` por `--comex-real`. `homologar-catalogo PASTA --comex-real` faz a carga integral, com cerca de 64 pedidos. A homologação de 26/12/2026 está em [EVIDENCIAS.md](EVIDENCIAS.md#homologação-com-o-comex-stat); repita só se o contrato da fonte mudar e **com autorização do responsável.** Se a fonte pedir pausa, o roteiro termina; repita o mesmo comando depois do prazo e ele continua de onde parou.
 
 Depois, confira as mesmas respostas com o motor Python, sem novos pedidos:
 

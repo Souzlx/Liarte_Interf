@@ -37,8 +37,7 @@ As três suítes são independentes e podem rodar ao mesmo tempo depois de um ú
 
 ## Proibições
 
-- Não acessar o Comex Stat real em testes ou no desenvolvimento. O adaptador HTTP só roda contra respostas simuladas até a homologação; `homologar --comex-real` exige autorização explícita do responsável.
-- Não registrar `ComexApiSource` no aplicativo antes dessa homologação.
+- Não acessar o Comex Stat real em testes ou no desenvolvimento: use o perfil `demo`, pois o perfil de trabalho faz uma carga de 64 pedidos. Testes sempre informam um transporte simulado ao `AppHost`. `homologar --comex-real` exige autorização explícita do responsável.
 - Não usar dados da empresa, credenciais ou bases reais em código, fixtures, logs ou documentos. O repositório é público.
 - Não apontar perfis para a instalação ou os dados do LIARTE Python.
 - Não apresentar dados sintéticos como reais; fontes simuladas usam o prefixo `sintetica-`.

@@ -42,8 +42,8 @@ O gerador [referencia_python.py](../tools/parity/referencia_python.py) executa o
 | Correção e exclusão retroativas | `comex_sync.py` | `ImportSynchronizer.cs` | `Revisao_retroativa_*` | Equivalente |
 | Um escritor por base | `writer_lock` | `SqliteAccess.cs` | `Apenas_um_escritor_por_base` | Equivalente |
 | Cópia, conferência e restauração | `comex_history_backup.py` | `SqliteBackupService.cs` | `Copia_*`, `Retencao_*` | Diferente (3) |
-| Pausa por HTTP 429 e `Retry-After` | `comex_api.py` `ApiPause` | `ComexApiSource.cs` | `Http_429_*`, `Pausa_longa_*` | Equivalente, só simulado |
-| Consulta à API real | `comex_api.py` `ApiClient` | `ComexApiSource.cs` | Respostas simuladas | Pendente de homologação |
+| Pausa por HTTP 429 e `Retry-After` | `comex_api.py` `ApiPause` | `ComexApiSource.cs` | `Http_429_*`, `Pausa_longa_*` | Equivalente; a fonte real ainda não pediu pausa |
+| Consulta à API real | `comex_api.py` `ApiClient` | `ComexApiSource.cs` | Respostas simuladas; [homologação](EVIDENCIAS.md#homologação-com-o-comex-stat) | Igual |
 
 ## Exportação e gráfico
 
@@ -63,7 +63,9 @@ O gerador [exportacao_python.py](../tools/parity/exportacao_python.py) cria a pa
 - **Power BI.** O fluxo atual continua no Python. Mantê-lo, trocá-lo ou encerrá-lo depende de decisão do responsável.
 - Importação do histórico do Python, Estoque e Crédito.
 
-## Diferenças que aguardam validação
+## Diferenças aprovadas
+
+O responsável aprovou as diferenças 1 a 14 em 26/12/2026.
 
 1. **Limite por registro.** O Python aceita até 256 dígitos por métrica. O VNext guarda 64 bits e recusa um registro maior com mensagem explícita. Os totais não têm limite.
 2. **Conferência das linhas.** O Python revalida o período ao carregá-lo. O VNext confere ao publicar, auditar, copiar e restaurar. Uma edição manual do arquivo entre esses momentos não é percebida pela consulta.
@@ -79,3 +81,7 @@ O gerador [exportacao_python.py](../tools/parity/exportacao_python.py) cria a pa
 12. **Rodapé do PDF.** Informa revisão, publicação e todos os filtros, por extenso.
 13. **Excel com filtros.** Traz só a base em uso e uma aba "Critérios".
 14. **Registro da exportação.** Cada arquivo deixa um JSON com revisão, critérios e SHA-256 na pasta do perfil. Não contém registros.
+
+## Diferença que aguarda validação
+
+15. **Nova carga integral sem publicação nova.** O Python a repete a cada 24 horas; o VNext, a cada 7 dias. Cada carga lê mais de 500 MB da fonte pública. Uma publicação nova continua disparando a carga na hora, e "Baixar tudo de novo" a força. O que muda é o prazo para notar uma correção que a fonte faça sem alterar a data de publicação.

@@ -7,8 +7,8 @@ Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windo
 | Suíte | Resultado | O que cobre |
 | --- | --- | --- |
 | `LIARTE.Modules.Imports.Tests` | 260 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
-| `LIARTE.Desktop.Tests` | 24 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, menus com mouse, teclado, seis combinações de tamanho e tema |
-| `LIARTE.Architecture.Tests` | 9 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, fonte real desligada |
+| `LIARTE.Desktop.Tests` | 25 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, menus com mouse, teclado, seis combinações de tamanho e tema |
+| `LIARTE.Architecture.Tests` | 9 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, ponto único de acesso à rede |
 
 `dotnet list package --vulnerable --include-transitive` não encontrou vulnerabilidade conhecida. As dependências distribuídas usam licenças MIT, Apache 2.0 e, no caso do ANGLE, BSD.
 
@@ -45,7 +45,20 @@ Este roteiro é da Fase 01, antes da limpeza dos textos. Imagens atuais, geradas
 
 **PDF.** Linhas, filtros e nomes de portos iguais aos do Python. As páginas foram desenhadas pelo leitor do Windows e o texto pode ser copiado.
 
-**Homologação ensaiada.** 8 pedidos simulados; o motor Python, lendo as respostas guardadas, chegou aos mesmos totais, meses e origens nas duas bases.
+### Homologação com o Comex Stat
+
+Autorizada pelo responsável e executada em 26/12/2026, em pastas separadas.
+
+| Carga | Pedidos | Recusados | Registros (geral e municipal) | Tempo |
+| --- | --- | --- | --- | --- |
+| 1 NCM, nov/2025 a nov/2026 | 8 | 0 | 232 e 2.888 | 6 s |
+| 35 NCMs, jan/1997 a nov/2026 | 64 | 0 | 167.772 e 1.278.272 | 3 min 45 s |
+
+Nas duas, o motor Python leu as respostas guardadas e chegou aos mesmos totais, meses e origens nas duas bases. A base completa ocupa 48 MB.
+
+Consulta com essa base, em leitor novo (mediana de 5): 13 ms para 12 meses e 170 ms para toda a base geral; 35 ms e 649 ms na municipal. O executável Release a abriu, verificou a publicação e encerrou normalmente.
+
+**Defeito encontrado com os dados reais.** Ao trocar de base, o seletor da métrica ficava em branco. Corrigido, com teste.
 
 **Executável Release no Windows.** Abriu a janela, carregou a base de demonstração, criou a cópia de segurança e encerrou normalmente, com 191 MB de memória. Rodou em uma área de trabalho separada, sem interação.
 
@@ -111,7 +124,7 @@ Mesmas linhas e mesmos recortes, com a referência `29f9e036` em Python 3.13. Os
 
 Os valores são medianas. O Python teve três repetições com 100 mil registros e uma só com 1 milhão, esta com outros testes rodando na máquina: trate a coluna de 1 milhão do Python como ordem de grandeza. O pico de memória dele foi de 396 MB e 3.422 MB, incluindo a carga.
 
-"Abrir o período" compara a primeira consulta de cada lado. O Python lê, revalida e converte todas as linhas do período antes de responder; o VNext confere as linhas na publicação ([diferença 2](PARIDADE.md#diferenças-que-aguardam-validação)). Parte do ganho vem dessa escolha, não da linguagem. Repetir uma consulta já feita leva poucos milissegundos nos dois.
+"Abrir o período" compara a primeira consulta de cada lado. O Python lê, revalida e converte todas as linhas do período antes de responder; o VNext confere as linhas na publicação ([diferença 2](PARIDADE.md#diferenças-aprovadas)). Parte do ganho vem dessa escolha, não da linguagem. Repetir uma consulta já feita leva poucos milissegundos nos dois.
 
 O tempo de carga não foi comparado: o cliente simulado do Python relê o arquivo de entrada a cada etapa, o que distorceria o resultado.
 
