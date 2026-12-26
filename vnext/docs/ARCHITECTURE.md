@@ -1,0 +1,70 @@
+# Arquitetura
+
+O LIARTE VNext é um aplicativo Windows que consulta uma base local. A internet é usada apenas para atualizar essa base, em segundo plano; consultar nunca depende dela.
+
+## Projetos
+
+| Projeto | Responsabilidade | Pode usar |
+| --- | --- | --- |
+| `LIARTE.Core` | Perfil, cadastro de módulos, busca sem acentos, gravação atômica | Só o .NET |
+| `LIARTE.Modules.Imports` | Regras, contratos, sincronização e SQLite de Importações | `Core`, Microsoft.Data.Sqlite |
+| `LIARTE.Design` | Cores, estilos, marca, painéis e gráfico | Avalonia |
+| `LIARTE.Modules.Imports.UI` | Telas e ViewModels de Importações | `Design` e o módulo |
+| `LIARTE.Desktop` | Janela, Home, Preferências e composição | Todos |
+| `LIARTE.Tools` | Massa de volume e medições | Módulo |
+
+Dentro do módulo há três camadas: `Domain` (regras puras), `Application` (contratos e coordenação) e `Infrastructure` (SQLite, HTTP e fonte simulada). Os testes de arquitetura reprovam dependências no sentido errado.
+
+Um módulo novo, como Estoque, entra com o mesmo par `Modules.X` e `Modules.X.UI` e uma linha no `AppHost`.
+
+## Da fonte à tela
+
+```mermaid
+flowchart LR
+    F[IComexSource] --> S[ImportSynchronizer]
+    S --> E[Etapas por base e ano]
+    E --> V[Conferência integral]
+    V --> A[Troca da revisão ativa]
+    A --> B[(SQLite)]
+    B --> R[SqliteImportReader]
+    R --> U[ViewModels e telas]
+```
+
+1. O sincronizador lê a publicação das duas bases e planeja uma etapa por base e ano civil.
+2. Cada etapa aceita é gravada de forma imutável e invisível às consultas. Se algo falhar, a próxima tentativa continua dali.
+3. Ao final, a publicação é lida de novo. Se mudou, a execução é descartada.
+4. Todas as linhas gravadas são relidas e conferidas por SHA-256.
+5. Uma única transação cria a revisão e a torna ativa. Antes dela, as consultas veem a revisão anterior; depois, a nova. Não existe estado intermediário.
+
+A revisão anterior continua no arquivo até a próxima publicação.
+
+## Consultas
+
+Cada consulta abre uma conexão, fixa uma revisão dentro de uma transação de leitura e devolve indicadores, meses, origens e registros juntos. Por isso os números da tela sempre combinam, mesmo se uma atualização terminar no meio.
+
+O filtro usa parâmetros; nenhum texto do usuário entra no SQL. O cancelamento chama `sqlite3_interrupt`, porque o provedor ADO.NET ignora `Cancel`. As últimas oito análises ficam em memória, identificadas pela revisão e pelo recorte.
+
+## Exatidão
+
+- Dinheiro é guardado em centavos e peso em quilos, como inteiros de 64 bits por registro. Um registro acima disso é recusado, nunca truncado.
+- Totais usam inteiros sem limite. Preços por kg são frações exatas, arredondadas apenas ao virar texto.
+- A ordenação por preço usa uma chave binária de 24 bytes que preserva a ordem das frações.
+- Frete e seguro são nulos na base municipal, porque a fonte não os publica.
+
+## Concorrência e falhas
+
+| Situação | Resultado |
+| --- | --- |
+| Duas instâncias tentam atualizar | A segunda é recusada; a reserva é um arquivo aberto com exclusividade, que o Windows libera se o processo cair |
+| Consulta durante a publicação | Lê a revisão que estava ativa ao começar (modo WAL) |
+| Queda de rede, HTTP 429 ou cancelamento | Etapas aceitas permanecem e a revisão ativa não muda |
+| Etapa gravada foi danificada | A execução é descartada e a próxima refaz a extração |
+| Revisão ativa foi danificada | A conferência integral a substitui pela cópia recém-obtida |
+
+Depois de cada atualização, uma cópia do banco é criada pela API de backup do SQLite e conferida linha a linha. São mantidas cinco. A restauração sempre grava um arquivo novo.
+
+## Perfis
+
+Cada perfil tem pasta própria em `%LOCALAPPDATA%\LIARTE-VNext`. O tipo do perfil fica gravado nela, para que uma pasta de demonstração não seja aberta como trabalho. Pastas do LIARTE Python são recusadas.
+
+Os logs ficam em `logs/`, guardam sete dias e não registram valores nem filtros.
