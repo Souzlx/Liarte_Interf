@@ -7,7 +7,7 @@ using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Imports.UI.ViewModels;
 
-public sealed record Indicator(string Title, string Value, string Detail, string? Exact = null);
+public sealed record Indicator(string Title, string Value, string Detail = "", string? Exact = null);
 
 public sealed record OriginShare(string Country, string Value, string Share, double Fraction);
 
@@ -58,14 +58,13 @@ public sealed partial class ResultPresentation
         var general = _analysis.Base == ImportBase.General;
         ValueName = general ? "CIF" : "FOB";
         Hero = new Indicator(
-            $"VALOR {ValueName}", ExactNumbers.CompactMoney(total.ValueCents), general ? "FOB + frete + seguro" : "A base municipal não publica frete, seguro nem CIF",
-            ExactNumbers.Money(total.ValueCents));
-        var unweighed = total.UnweighedCents.IsZero ? "Média ponderada pelo peso" : $"Inclui {ExactNumbers.CompactMoney(total.UnweighedCents)} sem peso informado";
+            $"Valor {ValueName}", ExactNumbers.CompactMoney(total.ValueCents), "", ExactNumbers.Money(total.ValueCents));
         Indicators =
         [
-            new Indicator("Peso líquido", ExactNumbers.Format(total.Kg) + " kg", $"{ExactNumbers.Format(total.Records)} registros"),
-            new Indicator($"Média {ValueName}/kg", Price(total.UnitPrice), unweighed),
-            new Indicator(general ? "NCMs com registros" : "SH4 com registros", ExactNumbers.Format(_analysis.Codes.Count), OriginCount(_analysis.Origins.Count)),
+            new Indicator("Peso (kg)", ExactNumbers.Format(total.Kg)),
+            new Indicator(PricePerKg, Price(total.UnitPrice), total.UnweighedCents.IsZero ? "" : $"{ExactNumbers.CompactMoney(total.UnweighedCents)} sem peso"),
+            new Indicator(general ? "NCMs" : "SH4", ExactNumbers.Format(_analysis.Codes.Count)),
+            new Indicator("Origens", ExactNumbers.Format(_analysis.Origins.Count)),
         ];
         Shares = BuildShares(4);
         Months = [.. _analysis.Months.Reverse().Select(month => new MonthRow(
@@ -90,8 +89,7 @@ public sealed partial class ResultPresentation
     public bool HasNoRecords => Records.Count == 0;
     public bool HasCosts => _analysis.Base == ImportBase.General;
     public string Provenance =>
-        $"Publicação de {Result.Revision.Publication.CommonLatest.InlineLabel} · revisão {Result.Revision.Id} · conferida em {Result.Revision.CheckedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
-    public string Description => _analysis.ProductLabel.Length > 0 ? _analysis.ProductLabel : $"{_analysis.Codes.Count} classificações";
+        $"{(Result.Revision.IsSimulated ? "Dados sintéticos" : "Comex Stat")} · publicação de {Result.Revision.Publication.CommonLatest.InlineLabel} · revisão {Result.Revision.Id} · conferida em {Result.Revision.CheckedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
 
     private static readonly IReadOnlyList<MetricOption> GeneralMetrics =
     [
@@ -120,7 +118,7 @@ public sealed partial class ResultPresentation
         if (metric != ChartMetric.Change)
         {
             var change = ExactRatio.Change(last.Value, values.Count > 1 ? values[^2].Value : null);
-            latest += change is null ? " · sem mês anterior comparável" : $" · {Percent(change)} em relação ao mês anterior";
+            latest += change is null ? "" : $" · {Percent(change)} no mês";
         }
 
         var context = metric switch
@@ -149,7 +147,7 @@ public sealed partial class ResultPresentation
     }
 
     private static string ReferenceName(ChartMetric metric) =>
-        metric is ChartMetric.Value or ChartMetric.Weight ? "Média mensal de 3 meses" : "Média ponderada de 3 meses";
+        metric is ChartMetric.Value or ChartMetric.Weight ? "Média mensal de 3 meses" : "Média de 3 meses";
 
     private static string Text(ChartMetric metric, ExactRatio? value) => metric switch
     {
@@ -203,19 +201,12 @@ public sealed partial class ResultPresentation
         var previous = _analysis.Months.Count > 1 ? _analysis.Months[^2] : null;
         var change = ExactRatio.Change(latest.Total.UnitPrice, previous?.Total.UnitPrice);
         var reference = latest.RollingPriceValid ? latest.Rolling!.UnitPrice : null;
-        return
-        [
-            new Indicator(
-                $"{latest.Month.Label} · {PricePerKg}", Price(latest.Total.UnitPrice),
-                latest.Total.UnitPrice is null ? "Sem peso informado no mês" : change is null ? "Sem mês anterior comparável" : $"{Percent(change)} em relação ao mês anterior"),
-            new Indicator(
-                $"Referência de 3 meses · {PricePerKg}", Price(reference),
-                reference is null ? "Exige três meses seguidos com registros e peso" : $"Último mês {Percent(ExactRatio.Change(latest.Total.UnitPrice, reference))} em relação à referência"),
-            new Indicator(
-                "Frete no CIF", HasCosts ? Number(_analysis.Total.FreightShare, 1, " %") : "—",
-                HasCosts ? $"{Price(_analysis.Total.FreightPerKg)} em frete por kg" : "A base municipal não publica frete"),
-            new Indicator("Três principais origens", Number(_analysis.TopThreeShare, 1, " %"), $"Do valor {ValueName}, entre {OriginCount(_analysis.Origins.Count)}"),
-        ];
+        var latestPrice = new Indicator($"{PricePerKg} em {latest.Month.InlineLabel}", Price(latest.Total.UnitPrice), change is null ? "" : $"{Percent(change)} no mês");
+        var rolling = new Indicator($"{PricePerKg} em 3 meses", Price(reference));
+        var share = new Indicator("Três maiores origens", Number(_analysis.TopThreeShare, 1, " %"));
+        return HasCosts
+            ? [latestPrice, rolling, new Indicator("Frete no CIF", Number(_analysis.Total.FreightShare, 1, " %"), $"{Price(_analysis.Total.FreightPerKg)}/kg"), share]
+            : [latestPrice, rolling, share];
     }
 
     private IReadOnlyList<OriginShare> BuildShares(int limit)
@@ -247,8 +238,6 @@ public sealed partial class ResultPresentation
     /// <summary>O código da URF ocupa a coluna sem ajudar a leitura; o rótulo completo fica na dica e no filtro.</summary>
     [GeneratedRegex("^[0-9]{7} - ")]
     private static partial Regex CustomsCode();
-
-    private static string OriginCount(int count) => count == 1 ? "1 origem" : $"{count} origens";
 
     private static string Amount(long? cents) => cents is { } value ? Number(ExactRatio.Create(value, 100), 2) : "—";
 

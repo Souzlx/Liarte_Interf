@@ -29,9 +29,8 @@ public sealed partial class HomeViewModel : ObservableObject
     public ImportsViewModel Imports { get; }
     public bool HasQuery => Imports.View is not null;
     public bool HasNoData => Imports.View is null && !Imports.IsLoading;
-    public string Period => Imports.View?.Result.Selection.Period.Label ?? "";
     public string Scope => Imports.View is { } view
-        ? $"{view.Description} · base {(view.HasCosts ? "geral" : "municipal")}{(view.Result.Selection.HasFilters ? " · com filtros" : "")}"
+        ? $"{view.ValueName} · {view.Result.Selection.Period.Label}{(view.HasCosts ? "" : " · base municipal")}{(view.Result.Selection.HasFilters ? " · com filtros" : "")}"
         : "";
     public Indicator? Value => Imports.View?.Hero;
     public IReadOnlyList<Indicator> Indicators => Imports.View?.Indicators ?? [];

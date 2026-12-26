@@ -16,14 +16,7 @@ public static class Converters
 
 public sealed partial class ImportsView : UserControl
 {
-    private const double ShortHeight = 640;
-
-    public ImportsView()
-    {
-        InitializeComponent();
-        // Em janelas baixas o título cede lugar aos dados; o nome da área continua no topo.
-        SizeChanged += (_, e) => Heading.IsVisible = e.NewSize.Height >= ShortHeight;
-    }
+    public ImportsView() => InitializeComponent();
 
     private void OnPeriodOpened(object? sender, EventArgs e) => (DataContext as ImportsViewModel)?.Period.Begin();
 

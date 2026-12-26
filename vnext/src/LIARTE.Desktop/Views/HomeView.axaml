@@ -1,58 +1,42 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:imports="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:imports="using:LIARTE.Modules.Imports.UI.ViewModels"
              x:Class="LIARTE.Desktop.Views.HomeView" x:DataType="vm:HomeViewModel">
   <ScrollViewer>
     <StackPanel Margin="28,28,28,28" Spacing="20" MaxWidth="1240">
-      <StackPanel Spacing="4">
-        <TextBlock Classes="display" Text="Sua central de inteligência." AutomationProperties.HeadingLevel="1" />
-        <TextBlock Classes="muted" TextWrapping="Wrap" Text="Mercado, preços e origens em um só lugar, sempre a partir da base deste computador." />
-      </StackPanel>
+      <TextBlock Classes="display" Text="Início" AutomationProperties.HeadingLevel="1" />
 
       <Border Classes="hero" Padding="32,30">
-        <c:AdaptiveRow Breakpoint="780" Spacing="32">
-          <StackPanel Spacing="14" VerticalAlignment="Center">
-            <TextBlock Classes="onNavy" FontSize="26" FontWeight="SemiBold" LetterSpacing="-0.5" TextWrapping="Wrap" Text="Mercado de importações" AutomationProperties.HeadingLevel="2" />
-            <TextBlock Classes="onNavyMuted" TextWrapping="Wrap" Text="{Binding Module.Description}" />
-            <Button Classes="onHero" HorizontalAlignment="Left" Content="Abrir Importações" Command="{Binding OpenImportsCommand}" />
-          </StackPanel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
           <Panel>
-            <StackPanel Spacing="8" VerticalAlignment="Center" IsVisible="{Binding HasQuery}">
-              <TextBlock Classes="small strong iris" Text="{Binding Period}" TextWrapping="Wrap" />
-              <TextBlock Classes="figure onNavy" FontSize="34" Text="{Binding Value.Value, FallbackValue=''}" ToolTip.Tip="{Binding Value.Exact, FallbackValue=''}" />
-              <TextBlock Classes="small onNavyMuted" Text="{Binding Value.Detail, FallbackValue=''}" TextWrapping="Wrap" />
+            <StackPanel Spacing="8" IsVisible="{Binding HasQuery}">
+              <TextBlock Classes="onNavy strong" Text="Importações" AutomationProperties.HeadingLevel="2" />
+              <TextBlock Classes="figure onNavy" FontSize="38" Text="{Binding Value.Value, FallbackValue=''}" ToolTip.Tip="{Binding Value.Exact, FallbackValue=''}" />
               <TextBlock Classes="small onNavyMuted" Text="{Binding Scope}" TextWrapping="Wrap" />
             </StackPanel>
-            <StackPanel Spacing="10" VerticalAlignment="Center" IsVisible="{Binding HasNoData}">
-              <TextBlock Classes="onNavy strong" TextWrapping="Wrap" Text="A base local ainda não tem dados." />
-              <Button Classes="onHero" HorizontalAlignment="Left" Content="Ver a base local" Command="{Binding OpenPreferencesCommand}" />
-            </StackPanel>
+            <TextBlock Classes="onNavy strong" VerticalAlignment="Center" Text="Importações ainda sem dados" IsVisible="{Binding HasNoData}" />
           </Panel>
-        </c:AdaptiveRow>
+          <Button Grid.Column="1" Classes="onHero" VerticalAlignment="Center" Content="Abrir" AutomationProperties.Name="Abrir Importações" Command="{Binding OpenImportsCommand}" IsVisible="{Binding !HasNoData}" />
+          <Button Grid.Column="1" Classes="onHero" VerticalAlignment="Center" Content="Atualizar" Command="{Binding OpenPreferencesCommand}" IsVisible="{Binding HasNoData}" />
+        </Grid>
       </Border>
 
       <Border Classes="card" IsVisible="{Binding HasQuery}">
-        <StackPanel Spacing="16">
-          <DockPanel>
-            <Button DockPanel.Dock="Right" Classes="link" Content="Abrir última consulta" Command="{Binding OpenImportsCommand}" />
-            <TextBlock Classes="title" Text="Continue de onde parou" AutomationProperties.HeadingLevel="2" />
-          </DockPanel>
-          <ItemsControl ItemsSource="{Binding Indicators}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <c:AdaptiveRow Breakpoint="620" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="imports:Indicator">
-                <StackPanel Spacing="4">
-                  <TextBlock Classes="small muted" Text="{Binding Title}" />
-                  <TextBlock Classes="figure" FontSize="20" Text="{Binding Value}" />
-                  <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
-                </StackPanel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Indicators}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel ItemSpacing="44" LineSpacing="14" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="imports:Indicator">
+              <StackPanel Spacing="4" MinWidth="96">
+                <TextBlock Classes="small muted" Text="{Binding Title}" />
+                <TextBlock Classes="figure" FontSize="20" Text="{Binding Value}" />
+                <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding Detail.Length}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </Border>
     </StackPanel>
   </ScrollViewer>

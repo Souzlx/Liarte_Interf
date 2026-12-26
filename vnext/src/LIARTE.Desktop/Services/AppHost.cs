@@ -82,7 +82,7 @@ public sealed class AppHost : IAsyncDisposable
             : new ImportsViewModel(provider.GetRequiredService<IImportReader>(), provider.GetRequiredService<IQuerySessionStore>(),
                 provider.GetRequiredService<ExportViewModel>(), provider.GetRequiredService<ILogger<ImportsViewModel>>())
             {
-                EmptyMessage = "A aquisição do Comex Stat ainda não está habilitada nesta versão. Para conhecer o módulo, abra o aplicativo com o perfil de demonstração.",
+                EmptyMessage = "A atualização pelo Comex Stat ainda não está habilitada.",
             });
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<BackupsViewModel>();

@@ -91,7 +91,7 @@ public sealed class ParityTests(ParityFixture fixture) : IClassFixture<ParityFix
             Assert.StartsWith(item.Value.GetProperty("coverage").GetString()!.Replace("/", " de ", StringComparison.Ordinal), summary.Context);
             if (metric != ChartMetric.Change && item.Value.GetProperty("change").GetString() is { } change && change != "—")
             {
-                Assert.Contains($" · {change} em relação", summary.Latest.Replace(" %", "%", StringComparison.Ordinal));
+                Assert.Contains($" · {change} no mês", summary.Latest.Replace(" %", "%", StringComparison.Ordinal));
             }
         }
     }

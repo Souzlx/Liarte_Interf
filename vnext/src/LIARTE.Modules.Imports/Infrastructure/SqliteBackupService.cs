@@ -89,7 +89,7 @@ public sealed class SqliteBackupService(string databasePath, ImportCatalog catal
                 {
                     copies.Add(new BackupInfo(
                         Path.GetFileName(folder), manifest.Revision, new MonthRange(Month.Parse(manifest.Start), Month.Parse(manifest.End)),
-                        file.LastWriteTimeUtc, new FileInfo(Path.Combine(folder, DatabaseName)).Length));
+                        file.LastWriteTimeUtc));
                 }
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or FormatException)
@@ -100,8 +100,6 @@ public sealed class SqliteBackupService(string databasePath, ImportCatalog catal
 
         return [.. copies.OrderByDescending(copy => copy.CreatedAt).ThenByDescending(copy => copy.Name, StringComparer.Ordinal)];
     }
-
-    public void Check(string name, CancellationToken cancellationToken) => Verify(Locate(name), cancellationToken);
 
     private string Locate(string name) => name == Path.GetFileName(name) && name.StartsWith(Prefix, StringComparison.Ordinal)
         ? Path.Combine(directory, name)

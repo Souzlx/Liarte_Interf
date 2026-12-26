@@ -122,7 +122,7 @@ public sealed class RecoveryTests : StoreTest
         var bytes = await File.ReadAllBytesAsync(file, Token);
         bytes[^10] ^= 1;
         await File.WriteAllBytesAsync(file, bytes, Token);
-        Assert.Throws<ImportStoreException>(() => service.Check(name, Token));
+        Assert.Throws<ImportStoreException>(() => service.Verify(copy, Token));
         Assert.Throws<ImportStoreException>(() => service.Restore(name, Token));
         Assert.Equal(expected.Revision, (await QueryAsync()).Revision);
         Assert.False(Directory.Exists(Path.Combine(Backups, "substituidas")));

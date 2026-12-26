@@ -76,7 +76,7 @@ public sealed class ImportsViewModelTests
         Assert.Equal((0, 0, SortColumn.Fob), (selection.Codes.Count, selection.Places.Count, selection.Sort));
         Assert.Equal(["SP"], selection.States);
         Assert.DoesNotContain(view.Headers, header => header.Column == SortColumn.Cif);
-        Assert.Equal("—", view.View.Purchases[2].Value);
+        Assert.DoesNotContain(view.View.Purchases, card => card.Title.Contains("Frete", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -110,13 +110,13 @@ public sealed class ImportsViewModelTests
     }
 
     [Fact]
-    public async Task Origem_dos_dados_aparece_no_subtitulo()
+    public async Task Origem_dos_dados_acompanha_o_resultado()
     {
         var view = await OpenAsync();
-        Assert.Contains("sintéticos", view.Subtitle);
+        Assert.Contains("sintéticos", view.View!.Provenance);
         _reader.Revision = FakeReader.Active(2) with { Source = "https://api-comexstat.mdic.gov.br" };
         await view.ReloadCommand.ExecuteAsync(null);
-        Assert.StartsWith("Consulta Comex Stat", view.Subtitle);
+        Assert.StartsWith("Comex Stat", view.View.Provenance);
     }
 
     [Fact]

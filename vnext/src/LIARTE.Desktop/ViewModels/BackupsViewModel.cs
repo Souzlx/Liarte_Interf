@@ -1,18 +1,17 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LIARTE.Modules.Imports.Application;
-using LIARTE.Modules.Imports.Domain;
 using Microsoft.Extensions.Logging;
 
 namespace LIARTE.Desktop.ViewModels;
 
 public sealed record BackupRow(BackupInfo Info)
 {
-    public string Title => $"Revisão {Info.Revision}, de {Info.CreatedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
-    public string Detail => $"{Info.Coverage.Label} · {ExactNumbers.Format(Math.Max(1, Info.Bytes / 1024))} KB";
+    public string Title => $"{Info.CreatedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
+    public string Detail => Info.Coverage.Label;
 }
 
-/// <summary>Cópias de recuperação: criar, conferir e restaurar. Uma operação por vez, fora da interface.</summary>
+/// <summary>Cópias de recuperação: criar e restaurar, sempre com conferência. Uma operação por vez, fora da interface.</summary>
 public sealed partial class BackupsViewModel(IBackupService service, ILogger<BackupsViewModel> logger) : ObservableObject
 {
     [ObservableProperty]
@@ -20,7 +19,7 @@ public sealed partial class BackupsViewModel(IBackupService service, ILogger<Bac
     private IReadOnlyList<BackupRow> _copies = [];
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CreateCommand), nameof(CheckCommand), nameof(AskRestoreCommand), nameof(ConfirmRestoreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand), nameof(AskRestoreCommand), nameof(ConfirmRestoreCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -40,7 +39,7 @@ public sealed partial class BackupsViewModel(IBackupService service, ILogger<Bac
     public bool IsEmpty => Copies.Count == 0;
     public bool IsConfirming => Pending is not null;
     public string Question => Pending is null ? ""
-        : $"Usar a cópia da {Pending.Title.ToLowerInvariant()} no lugar da base local? A base atual será guardada na pasta de cópias.";
+        : $"Voltar para a cópia de {Pending.Title}? Os dados atuais serão guardados.";
 
     private bool IsIdle => !IsBusy;
 
@@ -54,17 +53,10 @@ public sealed partial class BackupsViewModel(IBackupService service, ILogger<Bac
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private Task CreateAsync() => RunAsync("Criando e conferindo a cópia", () =>
+    private Task CreateAsync() => RunAsync("Criando a cópia", () =>
         service.EnsureBackup(CancellationToken.None) is null
-            ? "A base local ainda não tem uma revisão para copiar."
-            : "A revisão em uso tem uma cópia conferida.");
-
-    [RelayCommand(CanExecute = nameof(IsIdle))]
-    private Task CheckAsync(BackupRow row) => RunAsync("Conferindo a cópia", () =>
-    {
-        service.Check(row.Info.Name, CancellationToken.None);
-        return $"{row.Title}: cópia íntegra.";
-    });
+            ? "Ainda não há dados para copiar."
+            : "Cópia em dia.");
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private void AskRestore(BackupRow row) => Pending = row;
@@ -82,11 +74,11 @@ public sealed partial class BackupsViewModel(IBackupService service, ILogger<Bac
 
         Pending = null;
         var restored = false;
-        await RunAsync("Conferindo e restaurando a cópia", () =>
+        await RunAsync("Restaurando", () =>
         {
             var previous = service.Restore(row.Info.Name, CancellationToken.None);
             restored = true;
-            return $"{row.Title} restaurada.{(previous is null ? "" : $" A base anterior foi guardada em {previous}.")}";
+            return previous is null ? "Cópia restaurada." : $"Cópia restaurada. Dados anteriores em {previous}";
         });
         if (restored)
         {

@@ -10,15 +10,25 @@
     <ProgressBar DockPanel.Dock="Top" Classes="thin" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static v:Converters.Opacity}}"
                  AutomationProperties.Name="Consultando a base local" />
     <StackPanel DockPanel.Dock="Top" Margin="28,22,28,0" Spacing="16">
-      <StackPanel x:Name="Heading" Spacing="4">
-        <TextBlock Classes="display" Text="Inteligência de importações" AutomationProperties.HeadingLevel="1" />
-        <TextBlock Classes="muted" Text="{Binding Subtitle}" TextWrapping="Wrap" />
-      </StackPanel>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Classes="display" Text="Importações" ToolTip.Tip="{Binding View.Provenance, FallbackValue={x:Null}}" AutomationProperties.HeadingLevel="1" />
+        <Button x:Name="ExportButton" Grid.Column="1" VerticalAlignment="Center" Content="Exportar" IsVisible="{Binding HasResult}" IsEnabled="{Binding Export.CanExport}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Width="230" Spacing="2">
+                <Button Classes="option" Click="OnExportSelected" Command="{Binding Export.ExportFullCommand}" Content="Excel do período completo" ToolTip.Tip="Bases geral e municipal, sem os demais filtros" />
+                <Button Classes="option" Click="OnExportSelected" Command="{Binding Export.ExportSelectionCommand}" Content="Excel com os filtros atuais" />
+                <Button Classes="option" Click="OnExportSelected" Command="{Binding Export.ExportPdfCommand}" Content="PDF com os filtros atuais" ToolTip.Tip="{Binding Export.PdfHint}" ToolTip.ShowOnDisabled="True" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
 
       <Border Classes="notice" IsVisible="{Binding IsOutdated}">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="Consultar a revisão em uso" Command="{Binding ReloadCommand}" />
-          <TextBlock Classes="warning" TextWrapping="Wrap" Text="A base local passou a usar outra revisão. Este resultado continua sendo o da revisão anterior." />
+          <Button DockPanel.Dock="Right" Content="Atualizar" Command="{Binding ReloadCommand}" />
+          <TextBlock Classes="warning" TextWrapping="Wrap" VerticalAlignment="Center" Text="Há dados mais recentes." />
         </DockPanel>
       </Border>
       <Border Classes="notice error" IsVisible="{Binding HasError}">
@@ -26,70 +36,64 @@
           <Button DockPanel.Dock="Right" Content="Tentar novamente" Command="{Binding RetryCommand}" />
           <StackPanel>
             <TextBlock Classes="danger strong" TextWrapping="Wrap" Text="{Binding Error}" />
-            <TextBlock Classes="danger" TextWrapping="Wrap" IsVisible="{Binding HasResult}" Text="O último resultado aceito continua na tela." />
           </StackPanel>
         </DockPanel>
       </Border>
 
-      <Border Classes="card" Padding="10" IsVisible="{Binding HasResult}">
-        <WrapPanel ItemSpacing="8" LineSpacing="8">
-          <Button x:Name="PeriodPill" AutomationProperties.Name="Período" AutomationProperties.HelpText="{Binding Period.Summary}">
-            <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnPeriodOpened">
-                <StackPanel Width="340" Spacing="10" DataContext="{Binding Period}" KeyDown="OnPeriodKeyDown">
-                  <TextBlock Classes="title" Text="Período" />
-                  <WrapPanel ItemSpacing="6" LineSpacing="6">
-                    <Button Content="Último mês" Command="{Binding PresetCommand}" CommandParameter="1" />
-                    <Button Content="12 meses" Command="{Binding PresetCommand}" CommandParameter="12" />
-                    <Button Content="Ano atual" Command="{Binding PresetCommand}" CommandParameter="-1" />
-                    <Button Content="Tudo" Command="{Binding PresetCommand}" CommandParameter="0" />
-                  </WrapPanel>
-                  <TextBlock Classes="muted small" Text="Mês inicial" />
-                  <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding Start}" HorizontalAlignment="Stretch" MaxDropDownHeight="280" AutomationProperties.Name="Mês inicial" />
-                  <TextBlock Classes="muted small" Text="Mês final" />
-                  <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding End}" HorizontalAlignment="Stretch" MaxDropDownHeight="280" AutomationProperties.Name="Mês final" />
-                  <TextBlock Classes="danger small" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                  <Button Classes="primary" HorizontalAlignment="Right" Content="Aplicar" Command="{Binding ApplyCommand}" Click="OnPeriodApplied" />
-                </StackPanel>
-              </Flyout>
-            </Button.Flyout>
-            <TextBlock Text="{Binding Period.Summary}" />
-          </Button>
-          <Button x:Name="BasePill" AutomationProperties.Name="Base de dados" AutomationProperties.HelpText="{Binding BaseSummary}">
-            <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedLeft">
-                <StackPanel Width="320" Spacing="8">
-                  <TextBlock Classes="title" Text="Base de dados" />
-                  <TextBlock Classes="muted small" TextWrapping="Wrap" Text="As bases têm classificações e valores diferentes e nunca são somadas." />
-                  <Button HorizontalAlignment="Stretch" Click="OnBaseSelected" Command="{Binding SelectBaseCommand}" CommandParameter="{x:Static domain:ImportBase.General}">
-                    <StackPanel>
-                      <TextBlock Classes="strong" Text="Geral" />
-                      <TextBlock Classes="muted small" TextWrapping="Wrap" Text="NCM, URF, FOB, frete, seguro e CIF" />
-                    </StackPanel>
-                  </Button>
-                  <Button HorizontalAlignment="Stretch" Click="OnBaseSelected" Command="{Binding SelectBaseCommand}" CommandParameter="{x:Static domain:ImportBase.Municipal}">
-                    <StackPanel>
-                      <TextBlock Classes="strong" Text="Municipal" />
-                      <TextBlock Classes="muted small" TextWrapping="Wrap" Text="SH4, município fiscal e FOB" />
-                    </StackPanel>
-                  </Button>
-                </StackPanel>
-              </Flyout>
-            </Button.Flyout>
-            <TextBlock Text="{Binding BaseSummary}" />
-          </Button>
-          <v:FilterPill DataContext="{Binding Products}" />
-          <v:FilterPill DataContext="{Binding Countries}" />
-          <v:FilterPill DataContext="{Binding States}" />
-          <v:FilterPill DataContext="{Binding Places}" />
-          <Button Classes="link" Content="Limpar filtros" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
-          <Button Classes="link" Content="Cancelar consulta" Command="{Binding CancelCommand}" IsVisible="{Binding ShowsRefreshing}" />
-        </WrapPanel>
-      </Border>
+      <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasResult}">
+        <Button x:Name="PeriodPill" Classes="pill" AutomationProperties.Name="Período" AutomationProperties.HelpText="{Binding Period.Summary}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnPeriodOpened">
+              <StackPanel Width="340" Spacing="10" DataContext="{Binding Period}" KeyDown="OnPeriodKeyDown">
+                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                  <Button Content="Último mês" Command="{Binding PresetCommand}" CommandParameter="1" />
+                  <Button Content="12 meses" Command="{Binding PresetCommand}" CommandParameter="12" />
+                  <Button Content="Ano atual" Command="{Binding PresetCommand}" CommandParameter="-1" />
+                  <Button Content="Tudo" Command="{Binding PresetCommand}" CommandParameter="0" />
+                </WrapPanel>
+                <TextBlock Classes="muted small" Text="Mês inicial" />
+                <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding Start}" HorizontalAlignment="Stretch" MaxDropDownHeight="280" AutomationProperties.Name="Mês inicial" />
+                <TextBlock Classes="muted small" Text="Mês final" />
+                <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding End}" HorizontalAlignment="Stretch" MaxDropDownHeight="280" AutomationProperties.Name="Mês final" />
+                <TextBlock Classes="danger small" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <Button Classes="primary" HorizontalAlignment="Right" Content="Aplicar" Command="{Binding ApplyCommand}" Click="OnPeriodApplied" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+          <TextBlock Text="{Binding Period.Summary}" />
+        </Button>
+        <Button x:Name="BasePill" Classes="pill" AutomationProperties.Name="Base de dados" AutomationProperties.HelpText="{Binding BaseSummary}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Width="240" Spacing="2">
+                <Button Classes="option" Click="OnBaseSelected" Command="{Binding SelectBaseCommand}" CommandParameter="{x:Static domain:ImportBase.General}">
+                  <StackPanel>
+                    <TextBlock Classes="strong" Text="Geral" />
+                    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="NCM, URF e CIF" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="option" Click="OnBaseSelected" Command="{Binding SelectBaseCommand}" CommandParameter="{x:Static domain:ImportBase.Municipal}">
+                  <StackPanel>
+                    <TextBlock Classes="strong" Text="Municipal" />
+                    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="SH4, município e FOB" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+          <TextBlock Text="{Binding BaseSummary}" />
+        </Button>
+        <v:FilterPill DataContext="{Binding Products}" />
+        <v:FilterPill DataContext="{Binding Countries}" />
+        <v:FilterPill DataContext="{Binding States}" />
+        <v:FilterPill DataContext="{Binding Places}" />
+        <Button Classes="link" Content="Limpar filtros" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
+        <Button Classes="link" Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding ShowsRefreshing}" />
+      </WrapPanel>
 
       <Border Classes="notice progress" IsVisible="{Binding Export.IsExporting}">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="Cancelar exportação" Command="{Binding Export.CancelCommand}" />
+          <Button DockPanel.Dock="Right" Content="Cancelar" AutomationProperties.Name="Cancelar exportação" Command="{Binding Export.CancelCommand}" />
           <StackPanel Spacing="6" Margin="0,0,16,0" VerticalAlignment="Center">
             <TextBlock TextWrapping="Wrap" Text="{Binding Export.Message}" />
             <ProgressBar Classes="share" Maximum="100" Value="{Binding Export.Progress}" AutomationProperties.Name="Andamento da exportação" />
@@ -98,74 +102,39 @@
       </Border>
       <Border Classes="notice progress" IsVisible="{Binding Export.HasFile}">
         <WrapPanel ItemSpacing="8" LineSpacing="8" AutomationProperties.LiveSetting="Polite">
-          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Export.FileSummary, StringFormat='Arquivo salvo: {0}'}" />
-          <Button Content="Abrir arquivo" Command="{Binding Export.OpenFileCommand}" />
-          <Button Content="Abrir pasta" Command="{Binding Export.OpenFolderCommand}" />
-          <Button Classes="link" Content="Fechar aviso" Command="{Binding Export.DismissCommand}" />
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Export.FileSummary}" />
+          <Button Content="Abrir" Command="{Binding Export.OpenFileCommand}" />
+          <Button Content="Mostrar na pasta" Command="{Binding Export.OpenFolderCommand}" />
+          <Button Classes="icon" Command="{Binding Export.DismissCommand}" AutomationProperties.Name="Fechar aviso" ToolTip.Tip="Fechar"><PathIcon Data="{StaticResource CloseIcon}" /></Button>
         </WrapPanel>
       </Border>
       <Border Classes="notice error" IsVisible="{Binding Export.HasError}">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="Fechar aviso" Command="{Binding Export.DismissCommand}" />
+          <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding Export.DismissCommand}" AutomationProperties.Name="Fechar aviso" ToolTip.Tip="Fechar"><PathIcon Data="{StaticResource CloseIcon}" /></Button>
           <TextBlock Classes="danger" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Export.Error}" AutomationProperties.LiveSetting="Assertive" />
         </DockPanel>
       </Border>
 
-      <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasResult}">
-        <TabStrip Classes="sections" SelectedIndex="{Binding Section}" AutomationProperties.Name="Visões de Importações">
-          <TabStripItem Content="Resumo" />
-          <TabStripItem Content="Compras" />
-          <TabStripItem Content="Registros" />
-        </TabStrip>
-        <Button x:Name="ExportButton" Grid.Column="1" Content="Exportar" IsEnabled="{Binding Export.CanExport}">
-          <Button.Flyout>
-            <Flyout Placement="BottomEdgeAlignedRight">
-              <StackPanel Width="340" Spacing="8">
-                <TextBlock Classes="title" Text="Exportar" />
-                <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding View.Result.Revision.Id, StringFormat='O arquivo usa a revisão {0}, a mesma dos números na tela.', FallbackValue=''}" />
-                <Button HorizontalAlignment="Stretch" Click="OnExportSelected" Command="{Binding Export.ExportFullCommand}" AutomationProperties.Name="Excel do período completo">
-                  <StackPanel>
-                    <TextBlock Classes="strong" Text="Excel do período completo" />
-                    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="As duas bases, resumos, abas mensais e produtos, sem os demais filtros" />
-                  </StackPanel>
-                </Button>
-                <Button HorizontalAlignment="Stretch" Click="OnExportSelected" Command="{Binding Export.ExportSelectionCommand}" AutomationProperties.Name="Excel do recorte atual">
-                  <StackPanel>
-                    <TextBlock Classes="strong" Text="Excel do recorte atual" />
-                    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="A base, os filtros e a busca em uso, com uma aba que descreve os critérios" />
-                  </StackPanel>
-                </Button>
-                <Button HorizontalAlignment="Stretch" Click="OnExportSelected" Command="{Binding Export.ExportPdfCommand}" AutomationProperties.Name="PDF comercial">
-                  <StackPanel>
-                    <TextBlock Classes="strong" Text="PDF comercial" />
-                    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding Export.PdfHint}" />
-                  </StackPanel>
-                </Button>
-              </StackPanel>
-            </Flyout>
-          </Button.Flyout>
-        </Button>
-      </Grid>
+      <TabStrip Classes="sections" SelectedIndex="{Binding Section}" IsVisible="{Binding HasResult}" AutomationProperties.Name="Visões de Importações">
+        <TabStripItem Content="Resumo" />
+        <TabStripItem Content="Compras" />
+        <TabStripItem Content="Registros" />
+      </TabStrip>
     </StackPanel>
-
-    <Border DockPanel.Dock="Bottom" Padding="28,10" IsVisible="{Binding HasResult}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1,0,0">
-      <TextBlock Classes="muted small" Text="{Binding View.Provenance, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
-    </Border>
 
     <Panel Margin="28,16,12,16">
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460" IsVisible="{Binding ShowsFirstLoading}">
-        <TextBlock Classes="title" TextAlignment="Center" Text="Abrindo a base local…" />
+        <TextBlock Classes="title" TextAlignment="Center" Text="Abrindo…" />
         <Button HorizontalAlignment="Center" Content="Cancelar" Command="{Binding CancelCommand}" />
       </StackPanel>
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460" IsVisible="{Binding ShowsCoverageMissing}">
-        <TextBlock Classes="title" TextAlignment="Center" Text="A base local ainda não tem dados" />
+        <TextBlock Classes="title" TextAlignment="Center" Text="Sem dados" />
         <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap"
                    Text="{Binding EmptyMessage}" />
-        <Button HorizontalAlignment="Center" Content="Verificar de novo" Command="{Binding RetryCommand}" />
+        <Button HorizontalAlignment="Center" Content="Tentar de novo" Command="{Binding RetryCommand}" />
       </StackPanel>
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460" IsVisible="{Binding View.IsEmpty, FallbackValue=False}">
-        <TextBlock Classes="title" TextAlignment="Center" Text="Nenhuma importação neste recorte" />
-        <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap" Text="O período está coberto pela base local, mas não há registros com os filtros escolhidos." />
+        <TextBlock Classes="title" TextAlignment="Center" Text="Nenhuma importação encontrada" />
         <Button HorizontalAlignment="Center" Content="Limpar filtros" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
       </StackPanel>
       <Panel IsVisible="{Binding ShowsContent}">

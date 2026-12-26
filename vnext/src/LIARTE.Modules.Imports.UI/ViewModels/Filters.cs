@@ -16,7 +16,7 @@ public sealed partial class FilterOption(string value, string label) : Observabl
 }
 
 /// <summary>Seleção múltipla em rascunho: nada é consultado até "Aplicar".</summary>
-public sealed partial class MultiSelectFilter(string title, string allLabel, Func<Task> apply) : ObservableObject
+public sealed partial class MultiSelectFilter(string title, Func<Task> apply) : ObservableObject
 {
     private const int VisibleLimit = 300;
     private IReadOnlyList<FilterOption> _options = [];
@@ -26,6 +26,10 @@ public sealed partial class MultiSelectFilter(string title, string allLabel, Fun
 
     [ObservableProperty]
     private string _summary = "";
+
+    /// <summary>Há um filtro aplicado; o botão se destaca dos que mostram tudo.</summary>
+    [ObservableProperty]
+    private bool _isActive;
 
     [ObservableProperty]
     private string _search = "";
@@ -48,10 +52,11 @@ public sealed partial class MultiSelectFilter(string title, string allLabel, Fun
         Values = values;
         Summary = values.Count switch
         {
-            0 => allLabel,
+            0 => Title,
             1 => known.First(option => option.Value == values[0]).Label,
-            _ => $"{values.Count} selecionados",
+            _ => $"{Title}: {values.Count}",
         };
+        IsActive = values.Count > 0;
         Begin();
     }
 

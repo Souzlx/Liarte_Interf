@@ -42,11 +42,10 @@ public sealed partial class ExportViewModel(IImportExporter exporter, ILogger<Ex
     public bool HasFile => File is not null;
     public bool CanExport => _result is not null && !IsExporting;
     public bool CanExportPdf => CanExport && _result!.Selection.Base == ImportBase.General;
-    public string FileSummary => File is not { } file ? ""
-        : $"{Path.GetFileName(file.Path)} · {(file.Pages is { } pages ? $"{ExactNumbers.Format(file.Rows)} linhas em {pages} {(pages == 1 ? "página" : "páginas")}" : $"{ExactNumbers.Format(file.Records)} registros conferidos")}";
+    public string FileSummary => File is { } file ? Path.GetFileName(file.Path) : "";
     public string PdfHint => _result?.Selection.Base == ImportBase.Municipal
-        ? "Disponível na base geral, que publica NCM, URF e CIF"
-        : "Relação comercial em A4 com os filtros atuais: só registros acima de 1.000 kg, sem aeroportos";
+        ? "Disponível só na base geral"
+        : "Registros acima de 1.000 kg, sem aeroportos";
 
     /// <summary>O próximo arquivo usa exatamente este resultado, mesmo que a base seja atualizada depois.</summary>
     public void Use(ImportQueryResult result)

@@ -5,7 +5,7 @@
     <DockPanel>
       <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" Margin="16,12">
         <TextBox x:Name="SearchBox" Text="{Binding Search}" Width="420" MaxLength="250"
-                 PlaceholderText="Buscar por produto, NCM, origem, UF, local ou mês" AutomationProperties.Name="Buscar nos registros">
+                 PlaceholderText="Produto, NCM, origem, UF, local ou mês" AutomationProperties.Name="Buscar nos registros">
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding SearchRecordsCommand}" />
           </TextBox.KeyBindings>
@@ -62,7 +62,7 @@
             </ListBox>
           </DockPanel>
         </ScrollViewer>
-        <TextBlock Classes="muted" HorizontalAlignment="Center" Text="Nenhum registro corresponde à busca." IsVisible="{Binding View.HasNoRecords, FallbackValue=False}" />
+        <TextBlock Classes="muted" HorizontalAlignment="Center" Text="Nenhum registro encontrado" IsVisible="{Binding View.HasNoRecords, FallbackValue=False}" />
       </Panel>
     </DockPanel>
   </Border>

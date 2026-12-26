@@ -78,7 +78,7 @@ public sealed partial class PreferencesViewModel : ObservableObject
     /// <summary>Sem fonte habilitada não há comando de atualização para oferecer.</summary>
     public bool CanUpdate => IsDemo;
     public bool CannotUpdate => !CanUpdate;
-    public IReadOnlyList<string> Themes { get; } = ["Igual ao Windows", "Claro", "Escuro"];
+    public IReadOnlyList<string> Themes { get; } = ["Automático", "Claro", "Escuro"];
     public IReadOnlyList<string> Scenarios { get; } =
         ["Concluir sem falhas", "Perder a conexão no meio", "Receber um pedido de pausa (HTTP 429)", "Mudar a publicação durante a carga"];
 
@@ -118,21 +118,21 @@ public sealed partial class PreferencesViewModel : ObservableObject
                 SyncState.Paused => ("A fonte pediu uma pausa", status.Error + kept),
                 SyncState.Cancelled => ("Atualização cancelada", "As etapas já recebidas serão aproveitadas na próxima atualização." + kept),
                 SyncState.Checking or SyncState.Syncing => ("Atualização interrompida", "Ela continuará da última etapa aceita." + kept),
-                _ when status.Active is not null => ("Base local pronta", "As consultas funcionam sem internet."),
-                _ => ("Base local sem dados", CanUpdate ? "A primeira atualização ainda não terminou." : ""),
+                _ when status.Active is not null => ("Base local atualizada", ""),
+                _ => ("Base local sem dados", ""),
             };
         if (status.Active is { } active)
         {
             Coverage = active.Coverage.Label;
-            Publication = $"{active.Publication.CommonLatest.Label}, divulgada em {active.Publication.General.Updated:dd/MM/yyyy}";
-            Revision = $"{active.Id}, aceita em {active.AcceptedAt.ToLocalTime():dd/MM/yyyy HH:mm} · {active.Digest[..12]}";
+            Publication = $"{active.Publication.CommonLatest.Label}, em {active.Publication.General.Updated:dd/MM/yyyy}";
+            Revision = $"{active.Id}, de {active.AcceptedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
         }
 
         LastCheck = status.LastCheck is { } check ? $"{check.ToLocalTime():dd/MM/yyyy HH:mm}" : "—";
         if (_simulated is not null)
         {
             Scenario = (int)_simulated.Fault;
-            SimulatedRelease = $"Última publicação da fonte simulada: {new Month(2026, 9).Add(_simulated.Release).InlineLabel}";
+            SimulatedRelease = $"Último mês publicado: {new Month(2026, 9).Add(_simulated.Release).InlineLabel}";
             PublishSimulatedCommand.NotifyCanExecuteChanged();
         }
     }

@@ -203,14 +203,14 @@ public sealed class AcceptanceTests
 
         // Cada escolha do menu gera o arquivo correspondente e informa onde ele está.
         imports.Export.AskDestination = (_, name) => Task.FromResult<string?>(Path.Combine(profile.Folder, name));
-        foreach (var (choice, extension) in new[] { ("Excel do período completo", ".xlsx"), ("Excel do recorte atual", ".xlsx"), ("PDF comercial", ".pdf") })
+        foreach (var (choice, extension) in new[] { ("Excel do período completo", ".xlsx"), ("Excel com os filtros atuais", ".xlsx"), ("PDF com os filtros atuais", ".pdf") })
         {
             Click(window, "Exportar");
             var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == "Exportar").Flyout!;
             var content = (Control)flyout.Content!;
             var popup = TopLevel.GetTopLevel(content)!;
             Capture(popup, "exportar-" + theme);
-            Press(popup, content.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == choice));
+            Press(popup, content.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == choice));
             await TestApp.WaitUntilAsync(() => !imports.Export.IsExporting && (imports.Export.HasFile || imports.Export.HasError), choice);
             Assert.Equal("", imports.Export.Error);
             Assert.False(flyout.IsOpen);
@@ -254,8 +254,6 @@ public sealed class AcceptanceTests
         await TestApp.WaitUntilAsync(() => !preferences.IsUpdating && preferences.Backups.Copies.Count == 2, "segunda cópia");
         var backups = preferences.Backups;
         var original = backups.Copies.Single(copy => copy.Info.Revision == before.Revision.Id);
-        await backups.CheckCommand.ExecuteAsync(original);
-        Assert.Contains("íntegra", backups.Message);
         backups.AskRestoreCommand.Execute(original);
         window.UpdateLayout();
         Capture(window, "restaurar-" + theme);
@@ -307,6 +305,8 @@ public sealed class AcceptanceTests
                 var right = button.TranslatePoint(new Point(button.Bounds.Width, 0), window)!.Value.X;
                 Assert.True(right <= width + 0.5, $"{name}: '{button.Content}' termina em {right} de {width}");
             });
+            Assert.All(window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Classes.Contains("figure")), figure =>
+                Assert.False(figure.TextLayout.TextLines.Any(line => line.HasCollapsed || line.HasOverflowed), $"{name}: número cortado '{figure.Text}'"));
             if (name == "registros")
             {
                 // Regressão: colunas proporcionais já foram medidas com largura zero no cabeçalho.

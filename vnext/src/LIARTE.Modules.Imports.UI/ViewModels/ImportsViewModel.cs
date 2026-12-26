@@ -87,10 +87,10 @@ public sealed partial class ImportsViewModel : ObservableObject
         _session = session;
         _logger = logger;
         Period = new PeriodFilter(ApplyFiltersAsync);
-        Products = new MultiSelectFilter("Produtos", "Todos os produtos", ApplyFiltersAsync);
-        Countries = new MultiSelectFilter("Origens", "Todas as origens", ApplyFiltersAsync);
-        States = new MultiSelectFilter("UF", "Todas as UFs", ApplyFiltersAsync);
-        Places = new MultiSelectFilter("URF", "Todas as URFs", ApplyFiltersAsync);
+        Products = new MultiSelectFilter("Produtos", ApplyFiltersAsync);
+        Countries = new MultiSelectFilter("Origens", ApplyFiltersAsync);
+        States = new MultiSelectFilter("UF", ApplyFiltersAsync);
+        Places = new MultiSelectFilter("URF", ApplyFiltersAsync);
     }
 
     public ExportViewModel Export { get; }
@@ -115,15 +115,11 @@ public sealed partial class ImportsViewModel : ObservableObject
 
     public IReadOnlyList<string> OriginOrders { get; } = ["Maior peso", "Menor preço por kg", "Maior valor"];
 
-    /// <summary>A origem dos números vem da revisão consultada; dados simulados nunca são atribuídos ao Comex Stat.</summary>
-    public string Subtitle => View is not { } view ? "Valores nominais em US$"
-        : view.Result.Revision.IsSimulated ? "Dados sintéticos de demonstração · valores nominais em US$" : "Consulta Comex Stat · valores nominais em US$";
-
     public bool HasResult => View is not null;
     public bool HasError => Error.Length > 0;
     public bool ShowsContent => View is { IsEmpty: false };
     /// <summary>Quem compõe o aplicativo troca o texto quando o perfil não tem fonte de atualização.</summary>
-    public string EmptyMessage { get; init; } = "A consulta aparece aqui assim que a primeira atualização terminar. O andamento fica em Preferências.";
+    public string EmptyMessage { get; init; } = "A primeira atualização está em andamento.";
     public bool ShowsCoverageMissing => View is null && !IsLoading && !HasError;
     public bool ShowsFirstLoading => View is null && IsLoading;
     public bool ShowsRefreshing => View is not null && IsLoading;
@@ -310,7 +306,7 @@ public sealed partial class ImportsViewModel : ObservableObject
         }
 
         Headers = BuildHeaders(selection, value.HasCosts);
-        foreach (var name in new[] { nameof(Metrics), nameof(SelectedMetric), nameof(ChartPoints), nameof(ChartTitle), nameof(ChartSummary), nameof(HasChartReference), nameof(OriginRows), nameof(RecordWidths), nameof(Headers), nameof(PageLabel), nameof(Subtitle) })
+        foreach (var name in new[] { nameof(Metrics), nameof(SelectedMetric), nameof(ChartPoints), nameof(ChartTitle), nameof(ChartSummary), nameof(HasChartReference), nameof(OriginRows), nameof(RecordWidths), nameof(Headers), nameof(PageLabel) })
         {
             OnPropertyChanged(new PropertyChangedEventArgs(name));
         }
@@ -433,7 +429,7 @@ public sealed partial class ImportsViewModel : ObservableObject
     {
         _options = options;
         IsMunicipal = selection.Base == ImportBase.Municipal;
-        BaseSummary = IsMunicipal ? "Base municipal · FOB" : "Base geral · CIF";
+        BaseSummary = IsMunicipal ? "Base municipal" : "Base geral";
         Period.Update(_revision!.Coverage, selection.Period);
         Products.Title = IsMunicipal ? "Posições SH4" : "Produtos";
         Products.Update(options.Codes.Select(option => new FilterOption(option.Code, $"{option.Code} · {option.Name}")), selection.Codes);
