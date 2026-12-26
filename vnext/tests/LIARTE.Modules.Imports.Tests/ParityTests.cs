@@ -142,27 +142,49 @@ public sealed class ParityTests(ParityFixture fixture) : IClassFixture<ParityFix
         {
             totals = new
             {
-                records = analysis.Total.Records, fob = analysis.Total.FobCents.ToString(), value = analysis.Total.ValueCents.ToString(),
-                kg = analysis.Total.Kg.ToString(), codes = analysis.Codes.Count, countries = analysis.Origins.Count,
-                money = ExactNumbers.Money(analysis.Total.ValueCents), price = Ratio(analysis.Total.UnitPrice, 3),
+                records = analysis.Total.Records,
+                fob = analysis.Total.FobCents.ToString(),
+                value = analysis.Total.ValueCents.ToString(),
+                kg = analysis.Total.Kg.ToString(),
+                codes = analysis.Codes.Count,
+                countries = analysis.Origins.Count,
+                money = ExactNumbers.Money(analysis.Total.ValueCents),
+                price = Ratio(analysis.Total.UnitPrice, 3),
             },
             monthly = analysis.Months.Select(month => new[] { month.Month.ToString(), month.Total.ValueCents.ToString() }),
-            table_count = records.Total, page = records.Page, pages = records.Pages,
+            table_count = records.Total,
+            page = records.Page,
+            pages = records.Pages,
             months = analysis.Months.Select(month => new
             {
-                month = month.Month.ToString(), total = Describe(month.Total), rolling = Describe(month.Rolling), rolling_valid = month.RollingPriceValid,
+                month = month.Month.ToString(),
+                total = Describe(month.Total),
+                rolling = Describe(month.Rolling),
+                rolling_valid = month.RollingPriceValid,
             }),
             origins = analysis.Origins.Select(origin => new
             {
-                country = origin.Country, total = Describe(origin.Total), latest = Describe(origin.Latest), previous = Describe(origin.Previous),
+                country = origin.Country,
+                total = Describe(origin.Total),
+                latest = Describe(origin.Latest),
+                previous = Describe(origin.Previous),
                 priced_months = origin.PricedMonths,
                 price_change = Ratio(ExactRatio.Change(origin.Latest.UnitPrice, origin.Previous?.UnitPrice), 4),
             }),
-            top_three_share = Ratio(analysis.TopThreeShare, 6), product_label = analysis.ProductLabel, codes = analysis.Codes,
+            top_three_share = Ratio(analysis.TopThreeShare, 6),
+            product_label = analysis.ProductLabel,
+            codes = analysis.Codes,
             rows = records.Rows.Select(row => new
             {
-                month = row.Fact.Month.ToString(), code = row.Fact.Code, product = row.Product, state = row.StateCode, country = row.Country,
-                place = row.Fact.Place, fob = row.Fact.FobCents.ToString(), value = row.ValueCents.ToString(), kg = row.Fact.Kg.ToString(),
+                month = row.Fact.Month.ToString(),
+                code = row.Fact.Code,
+                product = row.Product,
+                state = row.StateCode,
+                country = row.Country,
+                place = row.Fact.Place,
+                fob = row.Fact.FobCents.ToString(),
+                value = row.ValueCents.ToString(),
+                kg = row.Fact.Kg.ToString(),
                 price = row.UnitPrice is { } price ? price.Denominator.IsOne ? price.Numerator.ToString() : $"{price.Numerator}/{price.Denominator}" : null,
             }),
         };

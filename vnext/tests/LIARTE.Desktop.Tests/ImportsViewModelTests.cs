@@ -64,7 +64,11 @@ public sealed class ImportsViewModelTests
     {
         var view = await OpenAsync(new Selection
         {
-            Period = Coverage, Codes = ["29161220"], Places = ["SANTOS"], States = ["SP"], Sort = SortColumn.Cif,
+            Period = Coverage,
+            Codes = ["29161220"],
+            Places = ["SANTOS"],
+            States = ["SP"],
+            Sort = SortColumn.Cif,
         });
         await view.SelectBaseCommand.ExecuteAsync(ImportBase.Municipal);
         var selection = view.View!.Result.Selection;

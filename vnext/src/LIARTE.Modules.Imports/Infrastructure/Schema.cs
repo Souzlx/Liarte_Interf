@@ -1,5 +1,5 @@
-using Microsoft.Data.Sqlite;
 using LIARTE.Modules.Imports.Application;
+using Microsoft.Data.Sqlite;
 
 namespace LIARTE.Modules.Imports.Infrastructure;
 

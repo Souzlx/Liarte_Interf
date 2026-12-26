@@ -62,9 +62,15 @@ internal static class Benchmark
             var result = await warm.QueryAsync(selection, null, CancellationToken.None);
             results.Add(new
             {
-                scenario = name, repetitions, median = Percentile(fresh, 0.5), p95 = Percentile(fresh, 0.95),
-                repeatMedian = Percentile(cached, 0.5), repeatP95 = Percentile(cached, 0.95),
-                records = result.Analysis.Total.Records, valueCents = result.Analysis.Total.ValueCents.ToString(), matches = result.Records.Total,
+                scenario = name,
+                repetitions,
+                median = Percentile(fresh, 0.5),
+                p95 = Percentile(fresh, 0.95),
+                repeatMedian = Percentile(cached, 0.5),
+                repeatP95 = Percentile(cached, 0.95),
+                records = result.Analysis.Total.Records,
+                valueCents = result.Analysis.Total.ValueCents.ToString(),
+                matches = result.Records.Total,
             });
         }
 
@@ -76,8 +82,12 @@ internal static class Benchmark
 
         Report(new
         {
-            runtime = Environment.Version.ToString(), system = Environment.OSVersion.VersionString, processors = Environment.ProcessorCount,
-            fileMegabytes = new FileInfo(path).Length / 1048576d, peakMegabytes = PeakMegabytes(), results,
+            runtime = Environment.Version.ToString(),
+            system = Environment.OSVersion.VersionString,
+            processors = Environment.ProcessorCount,
+            fileMegabytes = new FileInfo(path).Length / 1048576d,
+            peakMegabytes = PeakMegabytes(),
+            results,
             filterOptions = new { median = Percentile(options, 0.5), p95 = Percentile(options, 0.95) },
         });
     }
@@ -99,8 +109,12 @@ internal static class Benchmark
             {
                 var row = new Dictionary<string, string>
                 {
-                    ["year"] = $"{fact.Month.Year}", ["monthNumber"] = $"{fact.Month.Number:00}", ["state"] = fact.State, ["country"] = fact.Country,
-                    ["metricFOB"] = Money(fact.FobCents), ["metricKG"] = $"{fact.Kg}",
+                    ["year"] = $"{fact.Month.Year}",
+                    ["monthNumber"] = $"{fact.Month.Number:00}",
+                    ["state"] = fact.State,
+                    ["country"] = fact.Country,
+                    ["metricFOB"] = Money(fact.FobCents),
+                    ["metricKG"] = $"{fact.Kg}",
                 };
                 if (importBase == ImportBase.General)
                 {
@@ -139,6 +153,7 @@ internal static class Benchmark
 
     private static void Report(object value) => Console.WriteLine(JsonSerializer.Serialize(value, new JsonSerializerOptions
     {
-        WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     }));
 }

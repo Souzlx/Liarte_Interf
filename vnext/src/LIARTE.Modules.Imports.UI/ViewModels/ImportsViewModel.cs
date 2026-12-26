@@ -180,7 +180,12 @@ public sealed partial class ImportsViewModel : ObservableObject
     [RelayCommand]
     private Task ClearFiltersAsync() => View is null ? Task.CompletedTask : RunAsync(View.Result.Selection with
     {
-        Codes = [], Countries = [], States = [], Places = [], Search = "", Page = 1,
+        Codes = [],
+        Countries = [],
+        States = [],
+        Places = [],
+        Search = "",
+        Page = 1,
     });
 
     [RelayCommand]
@@ -195,7 +200,10 @@ public sealed partial class ImportsViewModel : ObservableObject
         var current = View.Result.Selection;
         return RunAsync(current with
         {
-            Base = importBase, Codes = [], Places = [], Page = 1,
+            Base = importBase,
+            Codes = [],
+            Places = [],
+            Page = 1,
             Sort = current.Sort is SortColumn.Freight or SortColumn.Insurance or SortColumn.Cif ? SortColumn.Fob : current.Sort,
         });
     }
@@ -256,7 +264,12 @@ public sealed partial class ImportsViewModel : ObservableObject
 
     private Task ApplyFiltersAsync() => View is null ? Task.CompletedTask : RunAsync(View.Result.Selection with
     {
-        Period = Period.Value!, Codes = Products.Values, Countries = Countries.Values, States = States.Values, Places = Places.Values, Page = 1,
+        Period = Period.Value!,
+        Codes = Products.Values,
+        Countries = Countries.Values,
+        States = States.Values,
+        Places = Places.Values,
+        Page = 1,
     });
 
     private async Task<MonthRange?> ActiveCoverageAsync()

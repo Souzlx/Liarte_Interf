@@ -104,14 +104,30 @@ public sealed class StubSource : IComexSource
 
     public static TradeFact Fact(Month month, string ncm, string country, long fobCents, long kg, long freight = 10_00, long insurance = 1_00) => new()
     {
-        Base = ImportBase.General, Month = month, Code = ncm, Description = "Descrição de teste", State = "São Paulo", Country = country,
-        Place = "0817800 - PORTO DE SANTOS", FobCents = fobCents, FreightCents = freight, InsuranceCents = insurance, Kg = kg,
+        Base = ImportBase.General,
+        Month = month,
+        Code = ncm,
+        Description = "Descrição de teste",
+        State = "São Paulo",
+        Country = country,
+        Place = "0817800 - PORTO DE SANTOS",
+        FobCents = fobCents,
+        FreightCents = freight,
+        InsuranceCents = insurance,
+        Kg = kg,
     };
 
     public static TradeFact CityFact(Month month, string heading, string country, long fobCents, long kg) => new()
     {
-        Base = ImportBase.Municipal, Month = month, Code = heading, Description = "Posição de teste", State = "São Paulo", Country = country,
-        Place = "Santos - SP", FobCents = fobCents, Kg = kg,
+        Base = ImportBase.Municipal,
+        Month = month,
+        Code = heading,
+        Description = "Posição de teste",
+        State = "São Paulo",
+        Country = country,
+        Place = "Santos - SP",
+        FobCents = fobCents,
+        Kg = kg,
     };
 
     private void Record(string call)

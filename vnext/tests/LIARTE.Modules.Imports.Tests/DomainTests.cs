@@ -95,7 +95,9 @@ public sealed class DomainTests
         Assert.Throws<FormatException>(() => SourceLabels.Heading("29161220"));
         Assert.Throws<ArgumentException>(() => new Selection
         {
-            Period = new MonthRange(new Month(2026, 1), new Month(2026, 1)), Base = ImportBase.Municipal, Codes = ["29161220"],
+            Period = new MonthRange(new Month(2026, 1), new Month(2026, 1)),
+            Base = ImportBase.Municipal,
+            Codes = ["29161220"],
         }.Validated());
     }
 
@@ -106,7 +108,9 @@ public sealed class DomainTests
         Assert.Throws<ImportContractException>(() => (fact with { FreightCents = 0, InsuranceCents = 0 }).Validated());
         Assert.Throws<ArgumentException>(() => new Selection
         {
-            Period = new MonthRange(new Month(2026, 1), new Month(2026, 1)), Base = ImportBase.Municipal, Sort = SortColumn.Cif,
+            Period = new MonthRange(new Month(2026, 1), new Month(2026, 1)),
+            Base = ImportBase.Municipal,
+            Sort = SortColumn.Cif,
         }.Validated());
     }
 
