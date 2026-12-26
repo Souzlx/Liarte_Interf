@@ -167,7 +167,7 @@ public sealed class ImportsViewModelTests
             }
 
             return Failure is null
-                ? new ImportQueryResult(selection.Validated(), Revision!, MarketAnalysis.Build(selection.Period, selection.Base, []), new RecordPage([], 0, 1, 1))
+                ? new ImportQueryResult(selection.Validated(), Revision!, MarketAnalysis.Build(selection.Period, selection.Base, [], []), new RecordPage([], 0, 1, 1))
                 : throw Failure;
         }
 

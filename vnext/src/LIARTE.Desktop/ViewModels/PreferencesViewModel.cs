@@ -132,7 +132,7 @@ public sealed partial class PreferencesViewModel : ObservableObject
         if (_simulated is not null)
         {
             Scenario = (int)_simulated.Fault;
-            SimulatedRelease = $"Última publicação da fonte simulada: {new Month(2026, 9).Add(_simulated.Release).Label}";
+            SimulatedRelease = $"Última publicação da fonte simulada: {new Month(2026, 9).Add(_simulated.Release).InlineLabel}";
             PublishSimulatedCommand.NotifyCanExecuteChanged();
         }
     }

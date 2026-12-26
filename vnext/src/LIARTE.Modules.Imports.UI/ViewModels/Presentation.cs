@@ -80,7 +80,7 @@ public sealed partial class ResultPresentation
     public bool HasNoRecords => Records.Count == 0;
     public bool HasCosts => _analysis.Base == ImportBase.General;
     public string Provenance =>
-        $"Publicação de {Result.Revision.Publication.CommonLatest.Label} · revisão {Result.Revision.Id} · conferida em {Result.Revision.CheckedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
+        $"Publicação de {Result.Revision.Publication.CommonLatest.InlineLabel} · revisão {Result.Revision.Id} · conferida em {Result.Revision.CheckedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
     public string Description => _analysis.ProductLabel.Length > 0 ? _analysis.ProductLabel : $"{_analysis.Codes.Count} classificações";
 
     public IReadOnlyList<ChartPoint> Series(ChartMetric metric)

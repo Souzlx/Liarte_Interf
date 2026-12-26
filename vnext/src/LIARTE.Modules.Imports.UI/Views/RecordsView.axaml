@@ -23,7 +23,7 @@
         </Grid>
       </Border>
       <Panel>
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
           <DockPanel MinWidth="1120">
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1">
               <ItemsControl ItemsSource="{Binding Headers}">

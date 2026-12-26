@@ -3,15 +3,15 @@
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="CanvasBrush" Color="#F0F3F5" />
       <SolidColorBrush x:Key="PaperBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
       <SolidColorBrush x:Key="SubtleBrush" Color="#E9EEF3" />
       <SolidColorBrush x:Key="HoverBrush" Color="#DDE5EC" />
       <SolidColorBrush x:Key="StrokeBrush" Color="#DAE3E8" />
       <SolidColorBrush x:Key="FieldStrokeBrush" Color="#7F93A5" />
       <SolidColorBrush x:Key="InkBrush" Color="#152B3F" />
       <SolidColorBrush x:Key="MutedBrush" Color="#536B80" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#536B80" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#536B80" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#536B80" />
       <SolidColorBrush x:Key="AccentBrush" Color="#007C88" />
       <SolidColorBrush x:Key="PrimaryBrush" Color="#1655A6" />
       <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#114686" />
@@ -26,15 +26,15 @@
     <ResourceDictionary x:Key="Dark">
       <SolidColorBrush x:Key="CanvasBrush" Color="#101923" />
       <SolidColorBrush x:Key="PaperBrush" Color="#182430" />
+      <SolidColorBrush x:Key="TextControlBackground" Color="#182430" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#182430" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#182430" />
       <SolidColorBrush x:Key="SubtleBrush" Color="#223140" />
       <SolidColorBrush x:Key="HoverBrush" Color="#2C3E50" />
       <SolidColorBrush x:Key="StrokeBrush" Color="#2B3B4B" />
       <SolidColorBrush x:Key="FieldStrokeBrush" Color="#7489A0" />
       <SolidColorBrush x:Key="InkBrush" Color="#F1F5F9" />
       <SolidColorBrush x:Key="MutedBrush" Color="#B9C6D3" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#B9C6D3" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#B9C6D3" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#B9C6D3" />
       <SolidColorBrush x:Key="AccentBrush" Color="#5BC8DB" />
       <SolidColorBrush x:Key="PrimaryBrush" Color="#3D7BE0" />
       <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#2B6BD7" />

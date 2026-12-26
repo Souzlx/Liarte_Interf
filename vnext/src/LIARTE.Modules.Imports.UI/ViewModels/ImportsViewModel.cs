@@ -101,6 +101,8 @@ public sealed partial class ImportsViewModel : ObservableObject
     public bool HasResult => View is not null;
     public bool HasError => Error.Length > 0;
     public bool ShowsContent => View is { IsEmpty: false };
+    /// <summary>Quem compõe o aplicativo troca o texto quando o perfil não tem fonte de atualização.</summary>
+    public string EmptyMessage { get; init; } = "A consulta aparece aqui assim que a primeira atualização terminar. O andamento fica em Preferências.";
     public bool ShowsCoverageMissing => View is null && !IsLoading && !HasError;
     public bool ShowsFirstLoading => View is null && IsLoading;
     public bool ShowsRefreshing => View is not null && IsLoading;

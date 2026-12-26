@@ -10,7 +10,7 @@
     <ProgressBar DockPanel.Dock="Top" Classes="thin" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static v:Converters.Opacity}}"
                  AutomationProperties.Name="Consultando a base local" />
     <StackPanel DockPanel.Dock="Top" Margin="28,22,28,0" Spacing="16">
-      <StackPanel Spacing="4">
+      <StackPanel x:Name="Heading" Spacing="4">
         <TextBlock Classes="display" Text="Inteligência de importações" AutomationProperties.HeadingLevel="1" />
         <TextBlock Classes="muted" Text="{Binding Subtitle}" TextWrapping="Wrap" />
       </StackPanel>
@@ -36,7 +36,7 @@
           <Button x:Name="PeriodPill" AutomationProperties.Name="Período" AutomationProperties.HelpText="{Binding Period.Summary}">
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnPeriodOpened">
-                <StackPanel Width="340" Spacing="10" DataContext="{Binding Period}">
+                <StackPanel Width="340" Spacing="10" DataContext="{Binding Period}" KeyDown="OnPeriodKeyDown">
                   <TextBlock Classes="title" Text="Período" />
                   <WrapPanel ItemSpacing="6" LineSpacing="6">
                     <Button Content="Último mês" Command="{Binding PresetCommand}" CommandParameter="1" />
@@ -49,7 +49,7 @@
                   <TextBlock Classes="muted small" Text="Mês final" />
                   <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding End}" HorizontalAlignment="Stretch" MaxDropDownHeight="280" AutomationProperties.Name="Mês final" />
                   <TextBlock Classes="danger small" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                  <Button Classes="primary" HorizontalAlignment="Right" Content="Aplicar" Command="{Binding ApplyCommand}" Click="OnPeriodApplied" IsDefault="True" />
+                  <Button Classes="primary" HorizontalAlignment="Right" Content="Aplicar" Command="{Binding ApplyCommand}" Click="OnPeriodApplied" />
                 </StackPanel>
               </Flyout>
             </Button.Flyout>
@@ -106,7 +106,7 @@
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460" IsVisible="{Binding ShowsCoverageMissing}">
         <TextBlock Classes="title" TextAlignment="Center" Text="A base local ainda não tem dados" />
         <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap"
-                   Text="A consulta aparece aqui assim que a primeira atualização terminar. O andamento fica em Preferências." />
+                   Text="{Binding EmptyMessage}" />
         <Button HorizontalAlignment="Center" Content="Verificar de novo" Command="{Binding RetryCommand}" />
       </StackPanel>
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460" IsVisible="{Binding View.IsEmpty, FallbackValue=False}">

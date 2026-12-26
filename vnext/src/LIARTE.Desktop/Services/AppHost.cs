@@ -71,7 +71,12 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton(provider => new SyncCoordinator(
             provider.GetRequiredService<ImportSynchronizer>(), provider.GetRequiredService<IImportStore>(), provider.GetRequiredService<IBackupService>(),
             provider.GetRequiredService<SyncOptions>(), provider.GetRequiredService<ILogger<SyncCoordinator>>()));
-        services.AddSingleton<ImportsViewModel>();
+        services.AddSingleton(provider => profile.IsDemo
+            ? ActivatorUtilities.CreateInstance<ImportsViewModel>(provider)
+            : new ImportsViewModel(provider.GetRequiredService<IImportReader>(), provider.GetRequiredService<IQuerySessionStore>(), provider.GetRequiredService<ILogger<ImportsViewModel>>())
+            {
+                EmptyMessage = "A aquisição do Comex Stat ainda não está habilitada nesta versão. Para conhecer o módulo, abra o aplicativo com o perfil de demonstração.",
+            });
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<ShellViewModel>();

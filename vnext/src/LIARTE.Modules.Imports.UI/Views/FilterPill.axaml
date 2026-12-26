@@ -4,7 +4,7 @@
   <Button x:Name="Pill" MaxWidth="260" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Summary}">
     <Button.Flyout>
       <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnOpened">
-        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Width="340" Height="400" RowSpacing="8">
+        <Grid KeyDown="OnKeyDown" RowDefinitions="Auto,Auto,Auto,*,Auto" Width="340" Height="400" RowSpacing="8">
           <TextBlock Classes="title" Text="{Binding Title}" />
           <TextBox x:Name="SearchBox" Grid.Row="1" Text="{Binding Search}" PlaceholderText="Buscar na lista" AutomationProperties.Name="Buscar na lista" />
           <TextBlock Grid.Row="2" Classes="muted small" Text="{Binding Hint}" TextWrapping="Wrap"
@@ -22,7 +22,7 @@
           </ScrollViewer>
           <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto">
             <Button Classes="link" Content="Desmarcar tudo" Command="{Binding ClearCommand}" />
-            <Button Grid.Column="2" Classes="primary" Content="Aplicar" Command="{Binding ApplyCommand}" Click="OnApplied" IsDefault="True" />
+            <Button Grid.Column="2" Classes="primary" Content="Aplicar" Command="{Binding ApplyCommand}" Click="OnApplied" />
           </Grid>
         </Grid>
       </Flyout>

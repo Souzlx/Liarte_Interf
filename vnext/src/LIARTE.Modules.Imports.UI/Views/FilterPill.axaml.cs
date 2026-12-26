@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using LIARTE.Modules.Imports.UI.ViewModels;
 
@@ -12,6 +13,17 @@ public sealed partial class FilterPill : UserControl
     {
         (DataContext as MultiSelectFilter)?.Begin();
         SearchBox.Focus();
+    }
+
+    /// <summary>IsDefault não recebe a tecla dentro de um painel suspenso.</summary>
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && DataContext is MultiSelectFilter filter)
+        {
+            e.Handled = true;
+            Pill.Flyout?.Hide();
+            filter.ApplyCommand.Execute(null);
+        }
     }
 
     private void OnApplied(object? sender, RoutedEventArgs e) => Pill.Flyout?.Hide();

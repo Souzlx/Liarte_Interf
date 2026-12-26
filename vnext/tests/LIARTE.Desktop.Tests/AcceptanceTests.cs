@@ -96,6 +96,7 @@ public sealed class AcceptanceTests
         Assert.False(host.Shell.IsDemo);
         Assert.False(host.Shell.Imports.HasResult);
         Assert.True(host.Shell.Imports.ShowsCoverageMissing);
+        Assert.Contains("ainda não está habilitada", host.Shell.Imports.EmptyMessage);
         Click(window, "Preferências");
         Assert.False(host.Shell.Preferences.UpdateCommand.CanExecute(null));
         Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), button => button.IsEffectivelyVisible && button.Content as string == "Verificar atualizações");
@@ -122,11 +123,41 @@ public sealed class AcceptanceTests
         Assert.True(host.Shell.IsHome);
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Filtro_aberto_busca_seleciona_e_aplica(bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync();
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        host.Shell.OpenCommand.Execute("imports");
+        Click(window, "Produtos");
+        var pill = window.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == "Produtos");
+        var content = (Control)((Flyout)pill.Flyout!).Content!;
+        var popup = TopLevel.GetTopLevel(content)!;
+        var search = content.GetVisualDescendants().OfType<TextBox>().Single();
+        search.Focus();
+        popup.KeyTextInput("álcool iso");
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        popup.UpdateLayout();
+        var option = Assert.Single(content.GetVisualDescendants().OfType<CheckBox>(), item => item.IsEffectivelyVisible);
+        option.IsChecked = true;
+        Capture(popup, $"filtro-{(dark ? "escuro" : "claro")}");
+        popup.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.View!.Result.Selection.Codes.Count == 1, "filtro aplicado");
+        Assert.Equal(["29051220"], host.Shell.Imports.View!.Result.Selection.Codes);
+        Assert.All(host.Shell.Imports.View.Result.Records.Rows, row => Assert.Equal("29051220", row.Fact.Code));
+    }
+
     /// <summary>Todo controle acionável precisa de nome para o leitor de tela, e nenhum texto pode sair da janela.</summary>
     [AvaloniaTheory]
     [InlineData(1440, 900, false)]
     [InlineData(1440, 900, true)]
     [InlineData(960, 640, false)]
+    [InlineData(960, 600, false)]  // 1440 × 900 com escala de 150%
+    [InlineData(1093, 614, true)]  // 1366 × 768 com escala de 125%
     [InlineData(760, 560, true)]
     public async Task Telas_cabem_na_janela_e_tem_nomes_acessiveis(double width, double height, bool dark)
     {
@@ -188,7 +219,7 @@ public sealed class AcceptanceTests
     }
 
     /// <summary>Gera imagens somente quando LIARTE_CAPTURAS aponta para uma pasta.</summary>
-    private static void Capture(MainWindow window, string name)
+    private static void Capture(TopLevel window, string name)
     {
         var frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);
