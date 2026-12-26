@@ -71,6 +71,21 @@ Tempo para exportar 12 meses, incluindo a releitura; uma medição cada:
 | 100 mil | 3,4 s, 26.664 registros, 80 MB de memória | 1,6 s, 507 páginas, 130 MB |
 | 1 milhão | 15,3 s, 266.664 registros, 120 MB | 11,2 s, 5.064 páginas, 524 MB |
 
+### Conferência com os totais do próprio Comex
+
+Em 26/12/2026, os totais já somados pelo Comex Stat foram comparados com a soma dos registros da base. É um caminho independente: a base guarda registros detalhados e o Comex calculou os totais por conta própria.
+
+| Recorte | Grupos | Diferenças |
+| --- | --- | --- |
+| Geral, 1997 a 2025, por NCM e ano | 924 | 0 |
+| Municipal, 1997 a 2025, por SH4 e ano | 551 | 0 |
+| Geral, janeiro a novembro de 2026, por NCM e mês | 385 | 0 |
+| Municipal, janeiro a novembro de 2026, por SH4 e mês | 209 | 0 |
+
+Foram comparados FOB, frete, seguro, CIF e peso na base geral, e FOB e peso na municipal. A publicação era a mesma nos dois lados: novembro de 2026.
+
+Cuidado ao repetir: sem detalhe mensal, o Comex aplica os meses do período a todos os anos. De janeiro de 1997 a novembro de 2026, ele soma só de janeiro a novembro de cada ano. Peça anos completos ou use o detalhe mensal.
+
 ## Queda do processo durante a atualização
 
 `LIARTE.Tools ensaio-queda` encerrou à força 20 processos em momentos variados de uma atualização de 100 mil registros. Depois de cada queda, conferiu o total e todas as linhas.
