@@ -22,6 +22,7 @@ public sealed class ColumnChart : Control
     private const double AxisHeight = 24;
     private const double CalloutHeight = 30;
     private const double DenseSlot = 9;
+    private const byte AreaAlpha = 46;
 
     public static readonly StyledProperty<IReadOnlyList<ChartPoint>?> PointsProperty =
         AvaloniaProperty.Register<ColumnChart, IReadOnlyList<ChartPoint>?>(nameof(Points));
@@ -137,7 +138,14 @@ public sealed class ColumnChart : Control
 
         // A referência passa por trás das colunas e reaparece dentro delas na cor do fundo, como parte do mesmo desenho.
         Point?[] line = [.. points.Select((point, index) => point.Reference is { } value ? new Point((index + 0.5) * slot, Y(value)) : (Point?)null)];
-        var curves = Curves(line);
+        var runs = Runs(line);
+        var curves = runs.Select(run => SmoothLine.Geometry(run)).ToArray();
+        var area = AreaBrush(plot, zero);
+        foreach (var run in runs)
+        {
+            context.DrawGeometry(area, null, SmoothLine.Geometry(run, zero));
+        }
+
         var outside = new Pen(ReferenceBrush, 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
         var inside = new Pen(SurfaceBrush, 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
         void DrawCurves(Pen pen)
@@ -221,10 +229,10 @@ public sealed class ColumnChart : Control
         }
     }
 
-    /// <summary>Cada trecho sem lacunas vira uma curva.</summary>
-    private static Geometry[] Curves(IReadOnlyList<Point?> line)
+    /// <summary>Trechos contínuos: um mês sem referência interrompe a curva.</summary>
+    private static List<Point[]> Runs(IReadOnlyList<Point?> line)
     {
-        var curves = new List<Geometry>();
+        var runs = new List<Point[]>();
         var run = new List<Point>();
         foreach (var point in line.Append(null))
         {
@@ -234,12 +242,34 @@ public sealed class ColumnChart : Control
             }
             else if (run.Count > 0)
             {
-                curves.Add(SmoothLine.Geometry(run));
+                runs.Add([.. run]);
                 run.Clear();
             }
         }
 
-        return [.. curves];
+        return runs;
+    }
+
+    /// <summary>Sombra na cor da referência, mais presente longe do zero e ausente sobre ele.</summary>
+    private LinearGradientBrush? AreaBrush(Rect plot, double zero)
+    {
+        if (ReferenceBrush is not ISolidColorBrush { Color: var color })
+        {
+            return null;
+        }
+
+        var strong = new Color(AreaAlpha, color.R, color.G, color.B);
+        return new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, plot.Top, RelativeUnit.Absolute),
+            EndPoint = new RelativePoint(0, plot.Bottom, RelativeUnit.Absolute),
+            GradientStops =
+            {
+                new GradientStop(strong, 0),
+                new GradientStop(new Color(0, color.R, color.G, color.B), (zero - plot.Top) / plot.Height),
+                new GradientStop(strong, 1),
+            },
+        };
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new ChartPeer(this);

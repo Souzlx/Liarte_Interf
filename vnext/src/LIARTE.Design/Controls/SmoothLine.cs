@@ -44,18 +44,26 @@ public static class SmoothLine
         return controls;
     }
 
-    public static Geometry Geometry(IReadOnlyList<Point> points)
+    /// <param name="points">Pontos da curva.</param>
+    /// <param name="baseline">Quando informada, fecha a área entre a curva e essa altura.</param>
+    public static Geometry Geometry(IReadOnlyList<Point> points, double? baseline = null)
     {
         var geometry = new StreamGeometry();
         using var context = geometry.Open();
-        context.BeginFigure(points[0], isFilled: false);
+        context.BeginFigure(points[0], isFilled: baseline is not null);
         var controls = Controls(points);
         for (var index = 0; index < controls.Count; index++)
         {
             context.CubicBezierTo(controls[index].First, controls[index].Second, points[index + 1]);
         }
 
-        context.EndFigure(isClosed: false);
+        if (baseline is { } y)
+        {
+            context.LineTo(new Point(points[^1].X, y));
+            context.LineTo(new Point(points[0].X, y));
+        }
+
+        context.EndFigure(isClosed: baseline is not null);
         return geometry;
     }
 }
