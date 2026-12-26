@@ -18,6 +18,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="Velopack" />
+    <Using Include="LIARTE.Core" />
     <InternalsVisibleTo Include="LIARTE.Desktop.Tests" />
   </ItemGroup>
 </Project>

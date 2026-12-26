@@ -1,10 +1,8 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LIARTE.Core;
-using LIARTE.Modules.Imports.Domain;
 
-namespace LIARTE.Modules.Imports.UI.ViewModels;
+namespace LIARTE.Modules.UI.ViewModels;
 
 public sealed partial class FilterOption(string value, string label) : ObservableObject
 {

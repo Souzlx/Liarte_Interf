@@ -3,7 +3,7 @@ using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace LIARTE.Modules.Imports.Domain;
+namespace LIARTE.Core;
 
 /// <summary>Razão exata. Só vira texto arredondado na apresentação; nunca passa por double.</summary>
 public readonly record struct ExactRatio : IComparable<ExactRatio>

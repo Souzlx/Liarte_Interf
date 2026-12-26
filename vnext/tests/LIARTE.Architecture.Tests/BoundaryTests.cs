@@ -12,7 +12,7 @@ public sealed partial class BoundaryTests
     public void Nucleo_e_modulo_nao_conhecem_a_interface()
     {
         Assert.DoesNotContain(References(typeof(Core.AppProfile).Assembly), IsUiOrStorage);
-        Assert.DoesNotContain(References(typeof(Modules.Imports.Domain.Month).Assembly), name => name.StartsWith("Avalonia", StringComparison.Ordinal));
+        Assert.DoesNotContain(References(typeof(Modules.Imports.Domain.ImportCatalog).Assembly), name => name.StartsWith("Avalonia", StringComparison.Ordinal));
         Assert.DoesNotContain(References(typeof(Design.Controls.ColumnChart).Assembly), name => name.StartsWith("LIARTE", StringComparison.Ordinal) || name.StartsWith("Microsoft.Data", StringComparison.Ordinal));
     }
 
@@ -37,7 +37,7 @@ public sealed partial class BoundaryTests
     [Fact]
     public void Valores_nunca_passam_por_ponto_flutuante()
     {
-        var uses = Files("LIARTE.Modules.Imports").Concat(Files("LIARTE.Modules.Imports.Reports").Where(file => Path.GetFileName(file) != "PdfReport.cs")).SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line)))
+        var uses = Files("LIARTE.Core").Concat(Files("LIARTE.Documents")).Concat(Files("LIARTE.Modules.Imports")).Concat(Files("LIARTE.Modules.Imports.Reports").Where(file => Path.GetFileName(file) != "PdfReport.cs")).SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line)))
             .Where(item => FloatingPoint().IsMatch(CommentsAndStrings().Replace(item.Line, "")))
             .Select(item => $"{item.File}: {item.Line.Trim()}").ToArray();
         Assert.All(uses, use => Assert.Matches("ToPlotValue|Fraction|jitter|Aproxima", use));

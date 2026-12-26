@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Numerics;
 using System.Text;
-using LIARTE.Core;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
 using Microsoft.Data.Sqlite;

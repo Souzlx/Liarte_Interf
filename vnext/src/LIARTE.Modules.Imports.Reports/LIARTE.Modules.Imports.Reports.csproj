@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />
+    <ProjectReference Include="../LIARTE.Documents/LIARTE.Documents.csproj" />
     <PackageReference Include="SkiaSharp" />
+    <Using Include="LIARTE.Core" />
+    <Using Include="LIARTE.Documents" />
     <InternalsVisibleTo Include="LIARTE.Modules.Imports.Tests" />
   </ItemGroup>
 </Project>

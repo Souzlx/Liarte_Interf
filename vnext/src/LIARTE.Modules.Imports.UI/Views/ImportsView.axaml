@@ -1,5 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:v="using:LIARTE.Modules.Imports.UI.Views"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:v="using:LIARTE.Modules.Imports.UI.Views" xmlns:ui="using:LIARTE.Modules.UI.Views"
              xmlns:domain="using:LIARTE.Modules.Imports.Domain"
              x:Class="LIARTE.Modules.Imports.UI.Views.ImportsView" x:DataType="vm:ImportsViewModel">
   <UserControl.KeyBindings>
@@ -7,7 +7,7 @@
     <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
   </UserControl.KeyBindings>
   <DockPanel>
-    <ProgressBar DockPanel.Dock="Top" Classes="thin" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static v:Converters.Opacity}}"
+    <ProgressBar DockPanel.Dock="Top" Classes="thin" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static ui:Converters.Opacity}}"
                  AutomationProperties.Name="Consultando a base local" />
     <StackPanel DockPanel.Dock="Top" Margin="28,22,28,0" Spacing="16">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
@@ -41,27 +41,7 @@
       </Border>
 
       <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasResult}">
-        <Button x:Name="PeriodPill" Classes="pill" AutomationProperties.Name="Período" AutomationProperties.HelpText="{Binding Period.Summary}">
-          <Button.Flyout>
-            <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnPeriodOpened">
-              <StackPanel Width="340" Spacing="10" DataContext="{Binding Period}" KeyDown="OnPeriodKeyDown">
-                <WrapPanel ItemSpacing="6" LineSpacing="6">
-                  <Button Content="Último mês" Command="{Binding PresetCommand}" CommandParameter="1" />
-                  <Button Content="12 meses" Command="{Binding PresetCommand}" CommandParameter="12" />
-                  <Button Content="Ano atual" Command="{Binding PresetCommand}" CommandParameter="-1" />
-                  <Button Content="Tudo" Command="{Binding PresetCommand}" CommandParameter="0" />
-                </WrapPanel>
-                <TextBlock Classes="muted small" Text="Mês inicial" />
-                <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding Start}" HorizontalAlignment="Stretch" MaxDropDownHeight="280" AutomationProperties.Name="Mês inicial" />
-                <TextBlock Classes="muted small" Text="Mês final" />
-                <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding End}" HorizontalAlignment="Stretch" MaxDropDownHeight="280" AutomationProperties.Name="Mês final" />
-                <TextBlock Classes="danger small" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                <Button Classes="primary" HorizontalAlignment="Right" Content="Aplicar" Command="{Binding ApplyCommand}" Click="OnPeriodApplied" />
-              </StackPanel>
-            </Flyout>
-          </Button.Flyout>
-          <TextBlock Text="{Binding Period.Summary}" />
-        </Button>
+        <ui:PeriodPill DataContext="{Binding Period}" />
         <Button x:Name="BasePill" Classes="pill" AutomationProperties.Name="Base de dados" AutomationProperties.HelpText="{Binding BaseSummary}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedLeft">
@@ -83,37 +63,15 @@
           </Button.Flyout>
           <TextBlock Text="{Binding BaseSummary}" />
         </Button>
-        <v:FilterPill DataContext="{Binding Products}" />
-        <v:FilterPill DataContext="{Binding Countries}" />
-        <v:FilterPill DataContext="{Binding States}" />
-        <v:FilterPill DataContext="{Binding Places}" />
+        <ui:FilterPill DataContext="{Binding Products}" />
+        <ui:FilterPill DataContext="{Binding Countries}" />
+        <ui:FilterPill DataContext="{Binding States}" />
+        <ui:FilterPill DataContext="{Binding Places}" />
         <Button Classes="link" Content="Limpar filtros" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
         <Button Classes="link" Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding ShowsRefreshing}" />
       </WrapPanel>
 
-      <Border Classes="notice progress" IsVisible="{Binding Export.IsExporting}">
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Content="Cancelar" AutomationProperties.Name="Cancelar exportação" Command="{Binding Export.CancelCommand}" />
-          <StackPanel Spacing="6" Margin="0,0,16,0" VerticalAlignment="Center">
-            <TextBlock TextWrapping="Wrap" Text="{Binding Export.Message}" />
-            <ProgressBar Classes="share" Maximum="100" Value="{Binding Export.Progress}" AutomationProperties.Name="Andamento da exportação" />
-          </StackPanel>
-        </DockPanel>
-      </Border>
-      <Border Classes="notice progress" IsVisible="{Binding Export.HasFile}">
-        <WrapPanel ItemSpacing="8" LineSpacing="8" AutomationProperties.LiveSetting="Polite">
-          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Export.FileSummary}" />
-          <Button Content="Abrir" Command="{Binding Export.OpenFileCommand}" />
-          <Button Content="Mostrar na pasta" Command="{Binding Export.OpenFolderCommand}" />
-          <Button Classes="icon" Command="{Binding Export.DismissCommand}" AutomationProperties.Name="Fechar aviso" ToolTip.Tip="Fechar"><PathIcon Data="{StaticResource CloseIcon}" /></Button>
-        </WrapPanel>
-      </Border>
-      <Border Classes="notice error" IsVisible="{Binding Export.HasError}">
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding Export.DismissCommand}" AutomationProperties.Name="Fechar aviso" ToolTip.Tip="Fechar"><PathIcon Data="{StaticResource CloseIcon}" /></Button>
-          <TextBlock Classes="danger" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Export.Error}" AutomationProperties.LiveSetting="Assertive" />
-        </DockPanel>
-      </Border>
+      <ui:ExportStatus DataContext="{Binding Export}" />
 
       <TabStrip Classes="sections" SelectedIndex="{Binding Section}" IsVisible="{Binding HasResult}" AutomationProperties.Name="Visões de Importações">
         <TabStripItem Content="Resumo" />

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LIARTE.Core/LIARTE.Core.csproj" />
+    <ProjectReference Include="../LIARTE.Design/LIARTE.Design.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <Using Include="LIARTE.Core" />
+  </ItemGroup>
+</Project>

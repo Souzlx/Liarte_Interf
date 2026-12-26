@@ -2,6 +2,8 @@
   <Folder Name="/src/">
     <Project Path="src/LIARTE.Core/LIARTE.Core.csproj" />
     <Project Path="src/LIARTE.Design/LIARTE.Design.csproj" />
+    <Project Path="src/LIARTE.Documents/LIARTE.Documents.csproj" />
+    <Project Path="src/LIARTE.Modules.UI/LIARTE.Modules.UI.csproj" />
     <Project Path="src/LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />
     <Project Path="src/LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />
     <Project Path="src/LIARTE.Modules.Imports.UI/LIARTE.Modules.Imports.UI.csproj" />

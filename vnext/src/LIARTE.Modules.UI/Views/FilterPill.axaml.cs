@@ -1,9 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using LIARTE.Modules.Imports.UI.ViewModels;
+using LIARTE.Modules.UI.ViewModels;
 
-namespace LIARTE.Modules.Imports.UI.Views;
+namespace LIARTE.Modules.UI.Views;
 
 public sealed partial class FilterPill : UserControl
 {

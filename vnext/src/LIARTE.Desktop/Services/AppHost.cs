@@ -1,4 +1,3 @@
-using LIARTE.Core;
 using LIARTE.Desktop.ViewModels;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;

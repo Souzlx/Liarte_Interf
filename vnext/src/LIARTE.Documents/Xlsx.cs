@@ -5,9 +5,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
-using LIARTE.Modules.Imports.Domain;
 
-namespace LIARTE.Modules.Imports.Reports;
+namespace LIARTE.Documents;
 
 internal enum CellKind
 {
@@ -46,7 +45,7 @@ internal readonly record struct Cell(CellKind Kind, string Value, bool HasCents 
 
     private static Cell Exact(BigInteger units, int decimals) => Digits(units) <= ExcelDigits
         ? new(CellKind.Number, Decimal(units, decimals), decimals > 0)
-        : throw new Application.ExportException("Um valor tem mais de 15 dígitos e o Excel o arredondaria. O arquivo não foi gerado.");
+        : throw new ExportException("Um valor tem mais de 15 dígitos e o Excel o arredondaria. O arquivo não foi gerado.");
 
     private static string Decimal(BigInteger units, int decimals)
     {

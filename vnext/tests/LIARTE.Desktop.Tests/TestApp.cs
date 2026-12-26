@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
-using LIARTE.Core;
 using LIARTE.Desktop.Services;
 using LIARTE.Desktop.Views;
 

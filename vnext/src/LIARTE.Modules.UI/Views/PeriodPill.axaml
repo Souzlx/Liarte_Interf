@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.UI.ViewModels"
+             x:Class="LIARTE.Modules.UI.Views.PeriodPill" x:DataType="vm:PeriodFilter">
+  <Button x:Name="Pill" Classes="pill" AutomationProperties.Name="Período" AutomationProperties.HelpText="{Binding Summary}">
+    <Button.Flyout>
+      <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnOpened">
+        <StackPanel Width="340" Spacing="10" KeyDown="OnKeyDown">
+          <WrapPanel ItemSpacing="6" LineSpacing="6">
+            <Button Content="Último mês" Command="{Binding PresetCommand}" CommandParameter="1" />
+            <Button Content="12 meses" Command="{Binding PresetCommand}" CommandParameter="12" />
+            <Button Content="Ano atual" Command="{Binding PresetCommand}" CommandParameter="-1" />
+            <Button Content="Tudo" Command="{Binding PresetCommand}" CommandParameter="0" />
+          </WrapPanel>
+          <TextBlock Classes="muted small" Text="Mês inicial" />
+          <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding Start}" HorizontalAlignment="Stretch" MaxDropDownHeight="280" AutomationProperties.Name="Mês inicial" />
+          <TextBlock Classes="muted small" Text="Mês final" />
+          <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding End}" HorizontalAlignment="Stretch" MaxDropDownHeight="280" AutomationProperties.Name="Mês final" />
+          <TextBlock Classes="danger small" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <Button Classes="primary" HorizontalAlignment="Right" Content="Aplicar" Command="{Binding ApplyCommand}" Click="OnApplied" />
+        </StackPanel>
+      </Flyout>
+    </Button.Flyout>
+    <TextBlock Text="{Binding Summary}" />
+  </Button>
+</UserControl>

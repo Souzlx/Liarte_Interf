@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.UI.ViewModels"
+             x:Class="LIARTE.Modules.UI.Views.ExportStatus" x:DataType="vm:ExportJobViewModel">
+  <Panel>
+    <Border Classes="notice progress" IsVisible="{Binding IsExporting}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Cancelar" AutomationProperties.Name="Cancelar exportação" Command="{Binding CancelCommand}" />
+        <StackPanel Spacing="6" Margin="0,0,16,0" VerticalAlignment="Center">
+          <TextBlock TextWrapping="Wrap" Text="{Binding Message}" />
+          <ProgressBar Classes="share" Maximum="100" Value="{Binding Progress}" AutomationProperties.Name="Andamento da exportação" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <StackPanel Spacing="16">
+      <Border Classes="notice progress" IsVisible="{Binding HasFile}">
+        <WrapPanel ItemSpacing="8" LineSpacing="8" AutomationProperties.LiveSetting="Polite">
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding FileSummary}" />
+          <Button Content="Abrir" Command="{Binding OpenFileCommand}" />
+          <Button Content="Mostrar na pasta" Command="{Binding OpenFolderCommand}" />
+          <Button Classes="icon" Command="{Binding DismissCommand}" AutomationProperties.Name="Fechar aviso" ToolTip.Tip="Fechar"><PathIcon Data="{StaticResource CloseIcon}" /></Button>
+        </WrapPanel>
+      </Border>
+      <Border Classes="notice error" IsVisible="{Binding HasError}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding DismissCommand}" AutomationProperties.Name="Fechar aviso" ToolTip.Tip="Fechar"><PathIcon Data="{StaticResource CloseIcon}" /></Button>
+          <TextBlock Classes="danger" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Error}" AutomationProperties.LiveSetting="Assertive" />
+        </DockPanel>
+      </Border>
+    </StackPanel>
+  </Panel>
+</UserControl>

@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using LIARTE.Core;
 using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Imports.Application;

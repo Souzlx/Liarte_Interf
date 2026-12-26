@@ -4,8 +4,12 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../LIARTE.Design/LIARTE.Design.csproj" />
+    <ProjectReference Include="../LIARTE.Modules.UI/LIARTE.Modules.UI.csproj" />
     <ProjectReference Include="../LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />
     <PackageReference Include="Avalonia" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <Using Include="LIARTE.Core" />
+    <Using Include="LIARTE.Modules.UI.ViewModels" />
+    <Using Include="LIARTE.Modules.UI.Views" />
   </ItemGroup>
 </Project>

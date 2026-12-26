@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LIARTE.Core;
 using LIARTE.Modules.Imports.UI.ViewModels;
 
 namespace LIARTE.Desktop.ViewModels;

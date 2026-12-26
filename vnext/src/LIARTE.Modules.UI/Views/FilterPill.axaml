@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels"
-             x:Class="LIARTE.Modules.Imports.UI.Views.FilterPill" x:DataType="vm:MultiSelectFilter">
+             xmlns:vm="using:LIARTE.Modules.UI.ViewModels"
+             x:Class="LIARTE.Modules.UI.Views.FilterPill" x:DataType="vm:MultiSelectFilter">
   <Button x:Name="Pill" Classes="pill" Classes.active="{Binding IsActive}" MaxWidth="260" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Summary}">
     <Button.Flyout>
       <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnOpened">

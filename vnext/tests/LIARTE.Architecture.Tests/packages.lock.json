@@ -365,6 +365,12 @@
           "Velopack": "[1.2.161, )"
         }
       },
+      "liarte.documents": {
+        "type": "Project",
+        "dependencies": {
+          "LIARTE.Core": "[6.0.0-beta.1, )"
+        }
+      },
       "liarte.modules.imports": {
         "type": "Project",
         "dependencies": {
@@ -376,6 +382,7 @@
       "liarte.modules.imports.reports": {
         "type": "Project",
         "dependencies": {
+          "LIARTE.Documents": "[6.0.0-beta.1, )",
           "LIARTE.Modules.Imports": "[6.0.0-beta.1, )",
           "SkiaSharp": "[3.119.4, )"
         }
@@ -386,7 +393,17 @@
           "Avalonia": "[12.2.2, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "LIARTE.Design": "[6.0.0-beta.1, )",
-          "LIARTE.Modules.Imports": "[6.0.0-beta.1, )"
+          "LIARTE.Modules.Imports": "[6.0.0-beta.1, )",
+          "LIARTE.Modules.UI": "[6.0.0-beta.1, )"
+        }
+      },
+      "liarte.modules.ui": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.2.2, )",
+          "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "LIARTE.Core": "[6.0.0-beta.1, )",
+          "LIARTE.Design": "[6.0.0-beta.1, )"
         }
       },
       "Avalonia": {

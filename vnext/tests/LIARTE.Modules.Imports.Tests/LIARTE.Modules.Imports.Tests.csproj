@@ -8,6 +8,8 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <Using Include="Xunit" />
+    <Using Include="LIARTE.Core" />
+    <Using Include="LIARTE.Documents" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />

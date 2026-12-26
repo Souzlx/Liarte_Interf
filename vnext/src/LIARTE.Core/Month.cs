@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
-namespace LIARTE.Modules.Imports.Domain;
+namespace LIARTE.Core;
 
 /// <summary>Mês civil do contrato NCM (a partir de 1997), ordenável e armazenável como inteiro.</summary>
 public readonly record struct Month : IComparable<Month>
