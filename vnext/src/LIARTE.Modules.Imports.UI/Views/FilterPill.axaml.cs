@@ -26,5 +26,5 @@ public sealed partial class FilterPill : UserControl
         }
     }
 
-    private void OnApplied(object? sender, RoutedEventArgs e) => Pill.Flyout?.Hide();
+    private void OnApplied(object? sender, RoutedEventArgs e) => Pill.CloseAfterClick();
 }

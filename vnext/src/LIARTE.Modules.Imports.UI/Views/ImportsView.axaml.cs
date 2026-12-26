@@ -35,7 +35,7 @@ public sealed partial class ImportsView : UserControl
         }
     }
 
-    private void OnPeriodApplied(object? sender, RoutedEventArgs e) => PeriodPill.Flyout?.Hide();
+    private void OnPeriodApplied(object? sender, RoutedEventArgs e) => PeriodPill.CloseAfterClick();
 
-    private void OnBaseSelected(object? sender, RoutedEventArgs e) => BasePill.Flyout?.Hide();
+    private void OnBaseSelected(object? sender, RoutedEventArgs e) => BasePill.CloseAfterClick();
 }

@@ -151,6 +151,42 @@ public sealed class AcceptanceTests
         Assert.All(host.Shell.Imports.View.Result.Records.Rows, row => Assert.Equal("29051220", row.Fact.Code));
     }
 
+    /// <summary>Regressão: fechar o menu no próprio clique impedia o comando do botão.</summary>
+    [AvaloniaFact]
+    public async Task Botoes_dos_menus_executam_com_o_mouse()
+    {
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync();
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        var imports = host.Shell.Imports;
+        Section(host, 0);
+        window.UpdateLayout();
+        void Choose(string pill, Func<Button, bool> choice)
+        {
+            Click(window, pill);
+            var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == pill).Flyout!;
+            var content = (Control)flyout.Content!;
+            Press(TopLevel.GetTopLevel(content)!, content.GetVisualDescendants().OfType<Button>().Single(choice));
+            Assert.False(flyout.IsOpen);
+        }
+
+        Choose("Base de dados", button => button.CommandParameter is Modules.Imports.Domain.ImportBase.Municipal);
+        await TestApp.WaitUntilAsync(() => !imports.IsLoading && !imports.View!.HasCosts, "base municipal");
+        var end = imports.View!.Result.Selection.Period.End;
+        Choose("Período", button =>
+        {
+            imports.Period.Start = imports.Period.Months.Single(option => option.Month == end);
+            return button.Content as string == "Aplicar";
+        });
+        await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Selection.Period.Start == end, "período aplicado");
+        Choose("Origens", button =>
+        {
+            imports.Countries.Visible.Single(option => option.Value == "China").IsSelected = true;
+            return button.Content as string == "Aplicar";
+        });
+        await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Selection.Countries.Count == 1, "origem aplicada");
+    }
+
     /// <summary>Todo controle acionável precisa de nome para o leitor de tela, e nenhum texto pode sair da janela.</summary>
     [AvaloniaTheory]
     [InlineData(1440, 900, false)]
@@ -211,6 +247,13 @@ public sealed class AcceptanceTests
         window.UpdateLayout();
         var button = window.GetVisualDescendants().OfType<Button>().First(item =>
             item.IsEffectivelyVisible && (AutomationProperties.GetName(item) == name || item.Content as string == name));
+        Press(window, button);
+    }
+
+    private static void Press(TopLevel window, Button button)
+    {
+        button.BringIntoView();
+        window.UpdateLayout();
         var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
         window.MouseDown(center, MouseButton.Left);
         window.MouseUp(center, MouseButton.Left);
