@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -13,6 +14,7 @@ using LIARTE.Desktop.Services;
 using LIARTE.Desktop.Views;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.UI.Views;
+using LIARTE.Tools;
 
 namespace LIARTE.Desktop.Tests;
 
@@ -89,18 +91,51 @@ public sealed class AcceptanceTests
     }
 
     [AvaloniaFact]
-    public async Task Perfil_de_trabalho_nao_recebe_dados_sinteticos_nem_oferece_atualizacao()
+    public async Task Perfil_de_trabalho_explica_a_falha_e_carrega_na_nova_tentativa()
     {
-        await using var profile = new TestProfile("padrao");
+        using var rows = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "fixtures", "linhas.json"), TestContext.Current.CancellationToken));
+        var transport = new RefusingThenAnswering(new SimulatedComexHandler(rows.RootElement));
+        await using var profile = new TestProfile("padrao", transport);
         var (host, window) = await profile.OpenAsync();
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.EmptyMessage.Length > 0 && !host.Shell.Imports.IsAcquiring, "falha da primeira carga");
         Assert.False(host.Shell.IsDemo);
-        Assert.False(host.Shell.Imports.HasResult);
         Assert.True(host.Shell.Imports.ShowsCoverageMissing);
-        Assert.Contains("ainda não está habilitada", host.Shell.Imports.EmptyMessage);
-        Click(window, "Preferências");
-        Assert.False(host.Shell.Preferences.UpdateCommand.CanExecute(null));
-        Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), button => button.IsEffectivelyVisible && button.Content as string == "Verificar atualizações");
+        Assert.Contains("recusou a consulta", host.Shell.Imports.EmptyMessage);
         Assert.False(Directory.Exists(Path.Combine(profile.Folder, "dados", "copias")));
+
+        host.Shell.OpenCommand.Execute("imports");
+        transport.Answers = true;
+        Click(window, "Tentar de novo");
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "carga completa");
+        Assert.Equal("1997-01", host.Shell.Imports.View!.Result.Revision.Coverage.Start.ToString());
+        Assert.Equal("2026-09", host.Shell.Imports.View.Result.Revision.Coverage.End.ToString());
+        await TestApp.WaitUntilAsync(() => Directory.Exists(Path.Combine(profile.Folder, "dados", "copias")), "cópia de segurança");
+    }
+
+    [AvaloniaFact]
+    public async Task Trocar_a_base_mantem_a_metrica_visivel_no_seletor()
+    {
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync();
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        host.Shell.OpenCommand.Execute("imports");
+        window.UpdateLayout();
+        var selector = window.GetVisualDescendants().OfType<ComboBox>().Single(box => AutomationProperties.GetName(box) == "Métrica do gráfico");
+        foreach (var (target, label) in new[] { (Modules.Imports.Domain.ImportBase.Municipal, "Valor FOB"), (Modules.Imports.Domain.ImportBase.General, "Valor CIF") })
+        {
+            await host.Shell.Imports.SelectBaseCommand.ExecuteAsync(target);
+            await TestApp.WaitUntilAsync(() => !host.Shell.Imports.IsLoading, "troca de base");
+            window.UpdateLayout();
+            Assert.Equal(label, (selector.SelectedItem as Modules.Imports.UI.ViewModels.MetricOption)?.Label);
+        }
+    }
+
+    private sealed class RefusingThenAnswering(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        public bool Answers { get; set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Answers ? base.SendAsync(request, cancellationToken) : Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.Forbidden));
     }
 
     [AvaloniaFact]

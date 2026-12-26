@@ -75,9 +75,6 @@ public sealed partial class PreferencesViewModel : ObservableObject
     public BackupsViewModel Backups { get; }
     public bool IsDemo => _simulated is not null;
 
-    /// <summary>Sem fonte habilitada não há comando de atualização para oferecer.</summary>
-    public bool CanUpdate => IsDemo;
-    public bool CannotUpdate => !CanUpdate;
     public IReadOnlyList<string> Themes { get; } = ["Automático", "Claro", "Escuro"];
     public IReadOnlyList<string> Scenarios { get; } =
         ["Concluir sem falhas", "Perder a conexão no meio", "Receber um pedido de pausa (HTTP 429)", "Mudar a publicação durante a carga"];
@@ -168,7 +165,7 @@ public sealed partial class PreferencesViewModel : ObservableObject
         }
     }
 
-    private bool IsIdle => CanUpdate && !IsUpdating;
+    private bool IsIdle => !IsUpdating;
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private void Update() => Request(audit: false);

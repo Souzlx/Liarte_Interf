@@ -128,10 +128,11 @@
         <Button HorizontalAlignment="Center" Content="Cancelar" Command="{Binding CancelCommand}" />
       </StackPanel>
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460" IsVisible="{Binding ShowsCoverageMissing}">
-        <TextBlock Classes="title" TextAlignment="Center" Text="Sem dados" />
+        <TextBlock Classes="title" TextAlignment="Center" Text="{Binding EmptyTitle}" />
+        <ProgressBar Classes="share" Width="320" Margin="0,4" Value="{Binding AcquisitionProgress}" IsVisible="{Binding IsAcquiring}" AutomationProperties.Name="Andamento da carga" />
         <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap"
-                   Text="{Binding EmptyMessage}" />
-        <Button HorizontalAlignment="Center" Content="Tentar de novo" Command="{Binding RetryCommand}" />
+                   Text="{Binding EmptyMessage}" IsVisible="{Binding EmptyMessage.Length}" />
+        <Button HorizontalAlignment="Center" Content="Tentar de novo" Command="{Binding RequestUpdateCommand}" IsVisible="{Binding !IsAcquiring}" />
       </StackPanel>
       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" MaxWidth="460" IsVisible="{Binding View.IsEmpty, FallbackValue=False}">
         <TextBlock Classes="title" TextAlignment="Center" Text="Nenhuma importação encontrada" />

@@ -28,7 +28,7 @@ public sealed partial class ShellViewModel : ObservableObject
         Preferences = preferences;
         _page = home;
         Home.OpenRequested += () => Open("imports");
-        Home.PreferencesRequested += OpenPreferences;
+        Imports.UpdateRequested += () => _ = _coordinator.RequestAsync(force: true);
         preferences.Backups.Restored += () =>
         {
             Preferences!.Refresh();
@@ -50,10 +50,7 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         Preferences.Refresh();
         await Imports.InitializeAsync();
-        if (_profile.IsDemo)
-        {
-            _coordinator.Start();
-        }
+        _coordinator.Start();
     }
 
     [RelayCommand]
@@ -78,7 +75,9 @@ public sealed partial class ShellViewModel : ObservableObject
     private void OnSynchronizationChanged()
     {
         Preferences.Refresh();
-        if (!_coordinator.IsRunning)
+        var running = _coordinator.IsRunning;
+        Imports.ReportAcquisition(running, _coordinator.Progress, Preferences.HasFailure ? Preferences.StateDetail : "");
+        if (!running)
         {
             _ = Imports.OnRevisionMayHaveChangedAsync();
         }

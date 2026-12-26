@@ -20,6 +20,7 @@ public sealed partial class ImportsViewModel : ObservableObject
     private CancellationTokenSource? _query;
     private Selection? _requested;
     private RevisionInfo? _revision;
+    private bool _isSwitchingMetrics;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasResult), nameof(ShowsCoverageMissing), nameof(ShowsFirstLoading), nameof(ShowsContent))]
@@ -80,6 +81,17 @@ public sealed partial class ImportsViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasFilters;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EmptyTitle))]
+    private bool _isAcquiring;
+
+    [ObservableProperty]
+    private double _acquisitionProgress;
+
+    /// <summary>Etapa da primeira carga ou o motivo de ela não ter terminado.</summary>
+    [ObservableProperty]
+    private string _emptyMessage = "";
+
     public ImportsViewModel(IImportReader reader, IQuerySessionStore session, ExportViewModel export, ILogger<ImportsViewModel> logger)
     {
         Export = export;
@@ -92,6 +104,9 @@ public sealed partial class ImportsViewModel : ObservableObject
         States = new MultiSelectFilter("UF", ApplyFiltersAsync);
         Places = new MultiSelectFilter("URF", ApplyFiltersAsync);
     }
+
+    /// <summary>Pedido de nova tentativa quando ainda não há base. A tela não conhece a sincronização.</summary>
+    public event Action? UpdateRequested;
 
     public ExportViewModel Export { get; }
 
@@ -109,7 +124,7 @@ public sealed partial class ImportsViewModel : ObservableObject
     /// <summary>A lista troca com a base e a seleção vazia que ela emite nesse momento não é uma escolha.</summary>
     public MetricOption? SelectedMetric
     {
-        get => Metrics.FirstOrDefault(option => option.Metric == Metric);
+        get => _isSwitchingMetrics ? null : Metrics.FirstOrDefault(option => option.Metric == Metric);
         set => Metric = value?.Metric ?? Metric;
     }
 
@@ -118,8 +133,7 @@ public sealed partial class ImportsViewModel : ObservableObject
     public bool HasResult => View is not null;
     public bool HasError => Error.Length > 0;
     public bool ShowsContent => View is { IsEmpty: false };
-    /// <summary>Quem compõe o aplicativo troca o texto quando o perfil não tem fonte de atualização.</summary>
-    public string EmptyMessage { get; init; } = "A primeira atualização está em andamento.";
+    public string EmptyTitle => IsAcquiring ? "Baixando dados" : "Sem dados";
     public bool ShowsCoverageMissing => View is null && !IsLoading && !HasError;
     public bool ShowsFirstLoading => View is null && IsLoading;
     public bool ShowsRefreshing => View is not null && IsLoading;
@@ -149,6 +163,17 @@ public sealed partial class ImportsViewModel : ObservableObject
         var saved = await Task.Run(_session.Load);
         await RunAsync(saved);
     }
+
+    /// <summary>Andamento da carga. Só aparece enquanto não há dados para mostrar.</summary>
+    public void ReportAcquisition(bool running, SyncProgress? progress, string failure)
+    {
+        IsAcquiring = running;
+        AcquisitionProgress = (progress?.Fraction ?? 0) * 100;
+        EmptyMessage = running ? progress?.Message ?? "" : failure;
+    }
+
+    [RelayCommand]
+    private void RequestUpdate() => UpdateRequested?.Invoke();
 
     /// <summary>Chamado quando a sincronização termina; não troca números que o usuário esteja lendo.</summary>
     public async Task OnRevisionMayHaveChangedAsync()
@@ -306,7 +331,12 @@ public sealed partial class ImportsViewModel : ObservableObject
         }
 
         Headers = BuildHeaders(selection, value.HasCosts);
-        foreach (var name in new[] { nameof(Metrics), nameof(SelectedMetric), nameof(ChartPoints), nameof(ChartTitle), nameof(ChartSummary), nameof(HasChartReference), nameof(OriginRows), nameof(RecordWidths), nameof(Headers), nameof(PageLabel) })
+        // O seletor precisa passar por vazio: com a lista nova, ele ignora um valor que julga já ter recebido.
+        _isSwitchingMetrics = true;
+        OnPropertyChanged(nameof(SelectedMetric));
+        OnPropertyChanged(nameof(Metrics));
+        _isSwitchingMetrics = false;
+        foreach (var name in new[] { nameof(SelectedMetric), nameof(ChartPoints), nameof(ChartTitle), nameof(ChartSummary), nameof(HasChartReference), nameof(OriginRows), nameof(RecordWidths), nameof(Headers), nameof(PageLabel) })
         {
             OnPropertyChanged(new PropertyChangedEventArgs(name));
         }

@@ -23,9 +23,7 @@
             <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding StateDetail}" IsVisible="{Binding StateDetail.Length}" />
           </StackPanel>
           <ProgressBar Classes="share" IsVisible="{Binding IsUpdating}" Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}" AutomationProperties.Name="Andamento da atualização" />
-          <TextBlock TextWrapping="Wrap" IsVisible="{Binding CannotUpdate}"
-                     Text="A atualização pelo Comex Stat ainda não está habilitada." />
-          <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding CanUpdate}">
+          <WrapPanel ItemSpacing="8" LineSpacing="8">
             <Button Classes="primary" Content="Verificar atualizações" Command="{Binding UpdateCommand}" />
             <Button Content="Baixar tudo de novo" Command="{Binding AuditCommand}" />
             <Button Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding IsUpdating}" />

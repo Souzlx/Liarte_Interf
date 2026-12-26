@@ -44,10 +44,15 @@ public sealed partial class BoundaryTests
         Assert.DoesNotContain(" REAL", File.ReadAllText(Path.Combine(Source, "LIARTE.Modules.Imports", "Infrastructure", "Schema.cs")));
     }
 
-    /// <summary>A API real só pode ser ligada ao aplicativo depois da homologação da Fase 02.</summary>
+    /// <summary>A rede entra por um único ponto do aplicativo, e nenhum teste usa o transporte real.</summary>
     [Fact]
-    public void Aplicativo_ainda_nao_registra_a_fonte_real() =>
-        Assert.All(Files("LIARTE.Desktop"), file => Assert.DoesNotContain("ComexApiSource", File.ReadAllText(file)));
+    public void Fonte_real_so_e_escolhida_na_composicao()
+    {
+        Assert.Equal(["AppHost.cs"], Files("LIARTE.Desktop").Concat(Files("LIARTE.Modules.Imports.UI"))
+            .Where(file => File.ReadAllText(file).Contains("ComexApiSource", StringComparison.Ordinal)).Select(Path.GetFileName));
+        var tests = Directory.GetFiles(Path.Combine(Source, "..", "tests"), "*.cs", SearchOption.AllDirectories).Where(file => Path.GetFileName(file) != "BoundaryTests.cs");
+        Assert.All(tests, file => Assert.DoesNotContain("CreateHandler()", File.ReadAllText(file)));
+    }
 
     [Fact]
     public void Pacotes_usam_versao_central_e_arquivo_de_bloqueio() =>

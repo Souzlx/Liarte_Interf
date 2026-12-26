@@ -14,7 +14,7 @@ public sealed partial class HomeViewModel : ObservableObject
         Imports = imports;
         imports.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(ImportsViewModel.View) or nameof(ImportsViewModel.IsLoading))
+            if (e.PropertyName is nameof(ImportsViewModel.View) or nameof(ImportsViewModel.IsLoading) or nameof(ImportsViewModel.EmptyTitle))
             {
                 OnPropertyChanged(string.Empty);
             }
@@ -22,8 +22,6 @@ public sealed partial class HomeViewModel : ObservableObject
     }
 
     public event Action? OpenRequested;
-
-    public event Action? PreferencesRequested;
 
     public ModuleDescriptor Module { get; }
     public ImportsViewModel Imports { get; }
@@ -37,7 +35,4 @@ public sealed partial class HomeViewModel : ObservableObject
 
     [RelayCommand]
     private void OpenImports() => OpenRequested?.Invoke();
-
-    [RelayCommand]
-    private void OpenPreferences() => PreferencesRequested?.Invoke();
 }

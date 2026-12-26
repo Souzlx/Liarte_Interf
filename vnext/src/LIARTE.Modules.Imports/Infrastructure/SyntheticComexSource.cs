@@ -198,17 +198,3 @@ public sealed class SyntheticComexSource : IComexSource
         }
     }
 }
-
-/// <summary>Perfil de trabalho sem aquisição habilitada: informa a indisponibilidade em vez de simular dados.</summary>
-public sealed class DisabledComexSource : IComexSource
-{
-    public string Name => ComexApiSource.SourceName;
-
-    public Task<BasePublication> GetPublicationAsync(ImportBase importBase, CancellationToken cancellationToken) => throw Unavailable();
-
-    public Task<IReadOnlyList<TradeFact>> FetchAsync(
-        ImportBase importBase, IReadOnlyList<string> codes, MonthRange period, CancellationToken cancellationToken) => throw Unavailable();
-
-    private static SourceUnavailableException Unavailable() =>
-        new("A aquisição do Comex Stat ainda não está habilitada nesta versão. Nenhum dado foi baixado.");
-}

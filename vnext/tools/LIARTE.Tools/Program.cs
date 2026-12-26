@@ -4,7 +4,7 @@ using LIARTE.Modules.Imports.Domain;
 using LIARTE.Modules.Imports.Infrastructure;
 using LIARTE.Tools;
 
-// Ferramentas de desenvolvimento. Só "homologar --comex-real" acessa a rede; o restante usa dados sintéticos.
+// Ferramentas de desenvolvimento. Só as homologações com "--comex-real" acessam a rede; o restante usa dados sintéticos.
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 try
 {
@@ -39,6 +39,8 @@ try
 
         case ["homologar", var folder, var ncm, var start, "--comex-real"]:
             return await Homologation.RunAsync(folder, ncm, Month.Parse(start), ComexApiSource.CreateHandler(), false, Console.Out, CancellationToken.None) ? 0 : 1;
+        case ["homologar-catalogo", var folder, "--comex-real"]:
+            return await Homologation.RunCatalogAsync(folder, ComexApiSource.CreateHandler(), false, Console.Out, CancellationToken.None) ? 0 : 1;
         default:
             Console.Error.WriteLine("""
                 Uso:
@@ -51,6 +53,7 @@ try
                   medir-exportacao ARQUIVO.sqlite3 DESTINO.xlsx|.pdf MARCA.png      exporta 12 meses
                   homologar PASTA NCM MES --ensaio LINHAS.json      ensaia a homologação sem rede
                   homologar PASTA NCM MES --comex-real              consulta o Comex Stat (exige autorização)
+                  homologar-catalogo PASTA --comex-real             carga integral, cerca de 64 pedidos (exige autorização)
                 """);
             return 2;
     }

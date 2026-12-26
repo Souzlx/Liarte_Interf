@@ -61,7 +61,7 @@ def main():
     differences = []
     with tempfile.TemporaryDirectory() as directory:
         provider = HistoricalComexProvider(
-            Path(directory), codes=[expected["ncm"]], client_factory=lambda *a, **k: FakeClient(document), sync_options={"first_month": expected["inicio"]})
+            Path(directory), codes=expected.get("ncms") or [expected["ncm"]], client_factory=lambda *a, **k: FakeClient(document), sync_options={"first_month": expected["inicio"]})
         outcome = provider.synchronize(Event(), lambda *a: None, force=True)
         assert outcome["status"] == "updated", outcome
         for name, kind in (("geral", "general"), ("municipal", "municipal")):

@@ -11,8 +11,8 @@ using LIARTE.Modules.Imports.Infrastructure;
 namespace LIARTE.Tools;
 
 /// <summary>
-/// Homologação do contrato do Comex Stat com o menor número de pedidos possível: um NCM e no máximo
-/// dois anos civis, em uma pasta própria. Guarda as respostas para que a referência Python confira os
+/// Homologação do contrato do Comex Stat em uma pasta própria: um NCM em no máximo dois anos civis ou,
+/// depois dela, a carga integral do catálogo, igual à primeira atualização do aplicativo. Guarda as respostas para que a referência Python confira os
 /// mesmos dados sem consultar a fonte outra vez.
 /// </summary>
 public static class Homologation
@@ -23,10 +23,19 @@ public static class Homologation
 
     /// <returns>Verdadeiro quando todas as conferências passaram.</returns>
     public static async Task<bool> RunAsync(
-        string folder, string ncm, Month start, HttpMessageHandler transport, bool simulated, TextWriter output, CancellationToken cancellationToken, TimeProvider? time = null)
+        string folder, string ncm, Month start, HttpMessageHandler transport, bool simulated, TextWriter output, CancellationToken cancellationToken, TimeProvider? time = null) =>
+        await RunAsync(folder, new ImportCatalog([ncm], ComexApiSource.SourceName), start, transport, simulated, output, cancellationToken, time).ConfigureAwait(false);
+
+    /// <summary>Todos os NCMs desde o início da série. São dois pedidos por ano civil e quatro de publicação.</summary>
+    public static async Task<bool> RunCatalogAsync(
+        string folder, HttpMessageHandler transport, bool simulated, TextWriter output, CancellationToken cancellationToken, TimeProvider? time = null) =>
+        await RunAsync(folder, ImportCatalog.Default(ComexApiSource.SourceName), Month.First, transport, simulated, output, cancellationToken, time).ConfigureAwait(false);
+
+    private static async Task<bool> RunAsync(
+        string folder, ImportCatalog catalog, Month start, HttpMessageHandler transport, bool simulated, TextWriter output, CancellationToken cancellationToken, TimeProvider? time)
     {
         var clock = time ?? TimeProvider.System;
-        if (start.Year < clock.GetUtcNow().Year - 1)
+        if (catalog.Codes.Count == 1 && start.Year < clock.GetUtcNow().Year - 1)
         {
             throw new InvalidOperationException("Escolha um mês inicial do ano atual ou do anterior: a homologação não faz cargas longas.");
         }
@@ -39,7 +48,6 @@ public static class Homologation
 
         Directory.CreateDirectory(folder);
         using var recorder = new RecordingHandler(transport, Path.Combine(folder, "respostas"), clock);
-        var catalog = new ImportCatalog([ncm], ComexApiSource.SourceName);
         var store = new SqliteImportStore(database, catalog, clock);
         var source = new ComexApiSource(recorder, Path.Combine(folder, "pausa.json"), time: clock);
         var synchronizer = new ImportSynchronizer(store, source, SyncOptions.Default with { FirstMonth = start }, clock);
@@ -73,7 +81,7 @@ public static class Homologation
         var report = new
         {
             simulado = simulated,
-            ncm,
+            ncms = catalog.Codes,
             inicio = revision.Coverage.Start.ToString(),
             fim = revision.Coverage.End.ToString(),
             publicacao = revision.Publication.General.Updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),

@@ -24,8 +24,8 @@ public sealed record ComexApiOptions(
 }
 
 /// <summary>
-/// Adaptador do contrato público do Comex Stat. Está coberto por respostas simuladas; a homologação
-/// com a API real é uma etapa separada e ele ainda não é registrado no aplicativo.
+/// Adaptador do contrato público do Comex Stat, homologado com a API real em 26/12/2026.
+/// Os testes usam só respostas simuladas.
 /// </summary>
 public sealed partial class ComexApiSource : IComexSource
 {

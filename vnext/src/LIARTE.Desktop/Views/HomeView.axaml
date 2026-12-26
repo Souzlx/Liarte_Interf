@@ -13,10 +13,9 @@
               <TextBlock Classes="figure onNavy" FontSize="38" Text="{Binding Value.Value, FallbackValue=''}" ToolTip.Tip="{Binding Value.Exact, FallbackValue=''}" />
               <TextBlock Classes="small onNavyMuted" Text="{Binding Scope}" TextWrapping="Wrap" />
             </StackPanel>
-            <TextBlock Classes="onNavy strong" VerticalAlignment="Center" Text="Importações ainda sem dados" IsVisible="{Binding HasNoData}" />
+            <TextBlock Classes="onNavy strong" VerticalAlignment="Center" Text="{Binding Imports.EmptyTitle}" IsVisible="{Binding HasNoData}" />
           </Panel>
-          <Button Grid.Column="1" Classes="onHero" VerticalAlignment="Center" Content="Abrir" AutomationProperties.Name="Abrir Importações" Command="{Binding OpenImportsCommand}" IsVisible="{Binding !HasNoData}" />
-          <Button Grid.Column="1" Classes="onHero" VerticalAlignment="Center" Content="Atualizar" Command="{Binding OpenPreferencesCommand}" IsVisible="{Binding HasNoData}" />
+          <Button Grid.Column="1" Classes="onHero" VerticalAlignment="Center" Content="Abrir" AutomationProperties.Name="Abrir Importações" Command="{Binding OpenImportsCommand}" />
         </Grid>
       </Border>
 

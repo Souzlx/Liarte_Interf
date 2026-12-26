@@ -29,7 +29,8 @@ public sealed class AppHost : IAsyncDisposable
     /// <param name="profile">Perfil já preparado.</param>
     /// <param name="log">Destino dos registros técnicos.</param>
     /// <param name="stageLatency">Demora artificial por etapa da fonte simulada, para que o andamento e o cancelamento sejam visíveis.</param>
-    public static AppHost Create(AppProfile profile, ILoggerProvider? log = null, TimeSpan? stageLatency = null)
+    /// <param name="transport">Transporte HTTP do perfil de trabalho. Os testes sempre informam um; omitido, usa a rede.</param>
+    public static AppHost Create(AppProfile profile, ILoggerProvider? log = null, TimeSpan? stageLatency = null, HttpMessageHandler? transport = null)
     {
         var services = new ServiceCollection();
         services.AddLogging(builder =>
@@ -54,8 +55,11 @@ public sealed class AppHost : IAsyncDisposable
         }
         else
         {
-            services.AddSingleton<IComexSource, DisabledComexSource>();
-            services.AddSingleton(SyncOptions.Default);
+            services.AddSingleton<IComexSource>(_ => new ComexApiSource(
+                transport ?? ComexApiSource.CreateHandler(), Path.Combine(profile.DataDirectory, "pausa-da-fonte.json")));
+
+            // A carga integral transfere mais de 500 MB. Uma publicação nova já a exige; a repetição sem novidade é semanal.
+            services.AddSingleton(SyncOptions.Default with { AuditInterval = TimeSpan.FromDays(7) });
         }
 
         var database = Path.Combine(profile.DataDirectory, "importacoes.sqlite3");
@@ -77,13 +81,7 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton(provider => new SyncCoordinator(
             provider.GetRequiredService<ImportSynchronizer>(), provider.GetRequiredService<IImportStore>(), provider.GetRequiredService<IBackupService>(),
             provider.GetRequiredService<SyncOptions>(), provider.GetRequiredService<ILogger<SyncCoordinator>>()));
-        services.AddSingleton(provider => profile.IsDemo
-            ? ActivatorUtilities.CreateInstance<ImportsViewModel>(provider)
-            : new ImportsViewModel(provider.GetRequiredService<IImportReader>(), provider.GetRequiredService<IQuerySessionStore>(),
-                provider.GetRequiredService<ExportViewModel>(), provider.GetRequiredService<ILogger<ImportsViewModel>>())
-            {
-                EmptyMessage = "A atualização pelo Comex Stat ainda não está habilitada.",
-            });
+        services.AddSingleton<ImportsViewModel>();
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<BackupsViewModel>();
         services.AddSingleton<PreferencesViewModel>();

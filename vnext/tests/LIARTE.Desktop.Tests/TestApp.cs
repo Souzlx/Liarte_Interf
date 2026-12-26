@@ -31,8 +31,15 @@ public static class TestApp
     }
 }
 
+/// <summary>Nenhum teste chega à rede, mesmo por engano.</summary>
+public sealed class NoNetworkHandler : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+        throw new InvalidOperationException("Teste tentou acessar a rede: " + request.RequestUri);
+}
+
 /// <summary>Perfil temporário que pode ser fechado e reaberto, como o aplicativo faria.</summary>
-public sealed class TestProfile(string name = "demo") : IAsyncDisposable
+public sealed class TestProfile(string name = "demo", HttpMessageHandler? transport = null) : IAsyncDisposable
 {
     private AppHost? _host;
     private Window? _window;
@@ -44,7 +51,7 @@ public sealed class TestProfile(string name = "demo") : IAsyncDisposable
         await CloseAsync();
         var profile = AppProfile.Resolve(name, Folder);
         profile.Prepare();
-        _host = AppHost.Create(profile, stageLatency: TimeSpan.Zero);
+        _host = AppHost.Create(profile, stageLatency: TimeSpan.Zero, transport: transport ?? new NoNetworkHandler());
         var window = new MainWindow { DataContext = _host.Shell, Width = width, Height = height };
         _window = window;
         window.Show();

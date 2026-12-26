@@ -11,6 +11,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/LIARTE.Desktop/LIARTE.Desktop.csproj" />
+    <ProjectReference Include="../../tools/LIARTE.Tools/LIARTE.Tools.csproj" />
+    <None Include="../fixtures/paridade/linhas.json" Link="fixtures/linhas.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Avalonia.Headless.XUnit" />
     <PackageReference Include="Avalonia.Skia" />
   </ItemGroup>
