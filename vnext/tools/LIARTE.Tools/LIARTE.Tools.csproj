@@ -5,6 +5,7 @@
   <ItemGroup>
     <Using Include="LIARTE.Core" />
     <ProjectReference Include="../../src/LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />
+    <ProjectReference Include="../../src/LIARTE.Modules.Inventory/LIARTE.Modules.Inventory.csproj" />
     <ProjectReference Include="../../src/LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />
   </ItemGroup>
 </Project>

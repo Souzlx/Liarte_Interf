@@ -77,7 +77,7 @@ internal sealed class ImportWorkbook(
         writer.Complete(
             $"{(snapshot.Revision.IsSimulated ? "Dados sintéticos — " : "")}Importações Comex Stat — {_period.Start} a {_period.End}",
             "Análise de importações por NCM e módulo municipal SH4",
-            $"{ReportText.Provenance(snapshot.Revision)}. Dados Gerais por NCM e base municipal SH4 são separados.", now);
+            $"{ReportText.Provenance(snapshot.Revision)}. Dados Gerais por NCM e base municipal SH4 são separados.", now, "LIARTE, Comex Stat, importações, NCM");
         _written = writer.Contents;
         return records;
     }

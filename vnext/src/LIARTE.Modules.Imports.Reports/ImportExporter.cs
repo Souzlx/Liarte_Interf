@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using System.Text.Json;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
@@ -26,39 +25,18 @@ public sealed class ImportExporter(IImportSnapshotReader reader, ImportCatalog c
             throw new ExportException("O PDF comercial usa a base geral, por NCM e URF. Troque a base para gerar o relatório.");
         }
 
-        var destination = Path.GetFullPath(request.Destination);
-        if (!string.Equals(Path.GetExtension(destination), pdf ? ".pdf" : ".xlsx", StringComparison.OrdinalIgnoreCase))
-        {
-            throw new ExportException($"Escolha um arquivo {(pdf ? ".pdf" : ".xlsx")}.");
-        }
-
-        var temporary = Path.Combine(Path.GetDirectoryName(destination)!, $".liarte-{Guid.NewGuid():N}{Path.GetExtension(destination)}");
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            var (records, rows, pages, revision) = await reader.ReadSnapshotAsync(
-                request.Selection.Period, request.RevisionId,
-                snapshot => pdf ? WritePdf(snapshot, request, temporary, progress, cancellationToken) : WriteExcel(snapshot, request, temporary, progress, cancellationToken),
-                cancellationToken).ConfigureAwait(false);
-            progress?.Report(new ExportProgress(0.98, "Salvando o arquivo conferido"));
-            var digest = await DigestAsync(temporary, cancellationToken).ConfigureAwait(false);
-            cancellationToken.ThrowIfCancellationRequested();
-            File.Move(temporary, destination, overwrite: true);
-            Record(request, destination, digest, records, revision);
-            return new ExportResult(destination, digest, records, rows, pages);
-        }
-        catch (UnauthorizedAccessException exception)
-        {
-            throw new ExportException($"Não foi possível salvar {Path.GetFileName(destination)}. Se ele estiver aberto, feche-o e tente novamente.", exception);
-        }
-        catch (Exception exception) when (exception is IOException or InvalidDataException or System.Xml.XmlException)
-        {
-            throw new ExportException($"Não foi possível salvar {Path.GetFileName(destination)}. Confira o espaço em disco e, se o arquivo estiver aberto, feche-o.", exception);
-        }
-        finally
-        {
-            Discard(temporary);
-        }
+        var (destination, digest, (records, rows, pages, revision)) = await DocumentFile.PublishAsync(
+            request.Destination, pdf ? ".pdf" : ".xlsx", async temporary =>
+            {
+                var result = await reader.ReadSnapshotAsync(
+                    request.Selection.Period, request.RevisionId,
+                    snapshot => pdf ? WritePdf(snapshot, request, temporary, progress, cancellationToken) : WriteExcel(snapshot, request, temporary, progress, cancellationToken),
+                    cancellationToken).ConfigureAwait(false);
+                progress?.Report(new ExportProgress(0.98, "Salvando o arquivo conferido"));
+                return result;
+            }, cancellationToken).ConfigureAwait(false);
+        Record(request, destination, digest, records, revision);
+        return new ExportResult(destination, digest, records, rows, pages);
     }
 
     private (long, long, int?, RevisionInfo) WriteExcel(
@@ -66,7 +44,7 @@ public sealed class ImportExporter(IImportSnapshotReader reader, ImportCatalog c
     {
         var workbook = new ImportWorkbook(snapshot, catalog, request, progress);
         long records;
-        using (var stream = Create(path))
+        using (var stream = DocumentFile.Create(path))
         {
             records = workbook.Write(stream, _time.GetUtcNow(), cancellationToken);
             stream.Flush(flushToDisk: true);
@@ -90,7 +68,7 @@ public sealed class ImportExporter(IImportSnapshotReader reader, ImportCatalog c
         progress?.Report(new ExportProgress(0.65, "Montando as páginas"));
         int pages;
         using (var report = new PdfReport(assets()))
-        using (var stream = Create(path))
+        using (var stream = DocumentFile.Create(path))
         {
             pages = report.Write(stream, rows, snapshot.Revision, request.Selection, _time.GetUtcNow(), cancellationToken);
             stream.Flush(flushToDisk: true);
@@ -116,25 +94,6 @@ public sealed class ImportExporter(IImportSnapshotReader reader, ImportCatalog c
                 criteria = ReportText.Criteria(revision, request).ToDictionary(item => item.Name, item => item.Value),
                 revision = new { revision.Id, revision.Digest, revision.Source, revision.AcceptedAt, revision.CheckedAt, revision.Publication },
             }));
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
-
-    private static FileStream Create(string path) => new(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1 << 16);
-
-    private static async Task<string> DigestAsync(string path, CancellationToken cancellationToken)
-    {
-        await using var stream = File.OpenRead(path);
-        return Convert.ToHexStringLower(await SHA256.HashDataAsync(stream, cancellationToken).ConfigureAwait(false));
-    }
-
-    private static void Discard(string path)
-    {
-        try
-        {
-            File.Delete(path);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

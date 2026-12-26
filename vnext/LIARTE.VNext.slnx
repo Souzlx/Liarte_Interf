@@ -4,6 +4,7 @@
     <Project Path="src/LIARTE.Design/LIARTE.Design.csproj" />
     <Project Path="src/LIARTE.Documents/LIARTE.Documents.csproj" />
     <Project Path="src/LIARTE.Modules.UI/LIARTE.Modules.UI.csproj" />
+    <Project Path="src/LIARTE.Modules.Inventory/LIARTE.Modules.Inventory.csproj" />
     <Project Path="src/LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />
     <Project Path="src/LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />
     <Project Path="src/LIARTE.Modules.Imports.UI/LIARTE.Modules.Imports.UI.csproj" />
@@ -13,6 +14,7 @@
     <Project Path="tests/LIARTE.Architecture.Tests/LIARTE.Architecture.Tests.csproj" />
     <Project Path="tests/LIARTE.Desktop.Tests/LIARTE.Desktop.Tests.csproj" />
     <Project Path="tests/LIARTE.Modules.Imports.Tests/LIARTE.Modules.Imports.Tests.csproj" />
+    <Project Path="tests/LIARTE.Modules.Inventory.Tests/LIARTE.Modules.Inventory.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/LIARTE.Tools/LIARTE.Tools.csproj" />
