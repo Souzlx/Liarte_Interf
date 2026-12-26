@@ -256,6 +256,13 @@
           "LIARTE.Modules.Imports": "[6.0.0-vnext.1, )"
         }
       },
+      "liarte.tools": {
+        "type": "Project",
+        "dependencies": {
+          "LIARTE.Modules.Imports": "[6.0.0-vnext.1, )",
+          "LIARTE.Modules.Imports.Reports": "[6.0.0-vnext.1, )"
+        }
+      },
       "Avalonia": {
         "type": "CentralTransitive",
         "requested": "[12.2.2, )",
