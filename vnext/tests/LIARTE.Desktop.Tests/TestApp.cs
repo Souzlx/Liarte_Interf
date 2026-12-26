@@ -39,7 +39,7 @@ public sealed class NoNetworkHandler : HttpMessageHandler
 }
 
 /// <summary>Perfil temporário que pode ser fechado e reaberto, como o aplicativo faria.</summary>
-public sealed class TestProfile(string name = "demo", HttpMessageHandler? transport = null) : IAsyncDisposable
+public sealed class TestProfile(string name = "demo", HttpMessageHandler? transport = null, IAppUpdates? updates = null) : IAsyncDisposable
 {
     private AppHost? _host;
     private Window? _window;
@@ -51,7 +51,7 @@ public sealed class TestProfile(string name = "demo", HttpMessageHandler? transp
         await CloseAsync();
         var profile = AppProfile.Resolve(name, Folder);
         profile.Prepare();
-        _host = AppHost.Create(profile, stageLatency: TimeSpan.Zero, transport: transport ?? new NoNetworkHandler());
+        _host = AppHost.Create(profile, stageLatency: TimeSpan.Zero, transport: transport ?? new NoNetworkHandler(), updates: updates);
         var window = new MainWindow { DataContext = _host.Shell, Width = width, Height = height };
         _window = window;
         window.Show();

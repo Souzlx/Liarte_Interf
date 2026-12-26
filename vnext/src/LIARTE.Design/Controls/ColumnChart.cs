@@ -21,6 +21,9 @@ public sealed class ColumnChart : Control
 {
     private const double AxisHeight = 24;
     private const double CalloutHeight = 30;
+    private const double DenseSlot = 9;
+    private const byte AreaAlpha = 46;
+    private const double ReferenceOpacity = 0.75;
 
     public static readonly StyledProperty<IReadOnlyList<ChartPoint>?> PointsProperty =
         AvaloniaProperty.Register<ColumnChart, IReadOnlyList<ChartPoint>?>(nameof(Points));
@@ -33,11 +36,14 @@ public sealed class ColumnChart : Control
 
     public static readonly StyledProperty<IBrush?> ReferenceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(ReferenceBrush));
 
+    /// <summary>Cor do fundo do gráfico, que impede a referência de transparecer em uma coluna esmaecida.</summary>
+    public static readonly StyledProperty<IBrush?> SurfaceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(SurfaceBrush));
+
     private int _active = -1;
 
     static ColumnChart()
     {
-        AffectsRender<ColumnChart>(PointsProperty, BarBrushProperty, EmphasisBrushProperty, TextBrushProperty, MutedBrushProperty, GridBrushProperty, ReferenceBrushProperty);
+        AffectsRender<ColumnChart>(PointsProperty, BarBrushProperty, EmphasisBrushProperty, TextBrushProperty, MutedBrushProperty, GridBrushProperty, ReferenceBrushProperty, SurfaceBrushProperty);
         FocusableProperty.OverrideDefaultValue<ColumnChart>(true);
         PointsProperty.Changed.AddClassHandler<ColumnChart>((chart, _) => chart.Activate(-1));
         TitleProperty.Changed.AddClassHandler<ColumnChart>((chart, _) => chart.Describe());
@@ -91,6 +97,12 @@ public sealed class ColumnChart : Control
         set => SetValue(ReferenceBrushProperty, value);
     }
 
+    public IBrush? SurfaceBrush
+    {
+        get => GetValue(SurfaceBrushProperty);
+        set => SetValue(SurfaceBrushProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         // Sem fundo, a área entre as colunas não receberia o mouse.
@@ -102,9 +114,9 @@ public sealed class ColumnChart : Control
 
         var plot = new Rect(0, CalloutHeight, Bounds.Width, Math.Max(1, Bounds.Height - AxisHeight - CalloutHeight));
         var grid = new Pen(GridBrush);
-        for (var line = 0; line <= 3; line++)
+        for (var step = 0; step <= 3; step++)
         {
-            var y = Math.Round(plot.Bottom - (plot.Height * line / 3)) + 0.5;
+            var y = Math.Round(plot.Bottom - (plot.Height * step / 3)) + 0.5;
             context.DrawLine(grid, new Point(0, y), new Point(plot.Right, y));
         }
 
@@ -123,6 +135,30 @@ public sealed class ColumnChart : Control
         var width = Math.Clamp(slot * 0.56, 1, 52);
         var labels = points.Select(point => Format(point.Label, 11, MutedBrush)).ToArray();
         var every = Math.Max(1, (int)Math.Ceiling((labels.Max(label => label.Width) + 10) / slot));
+        var lastLabel = Math.Min(((points.Count - 0.5) * slot) - (labels[^1].Width / 2), Bounds.Width - labels[^1].Width);
+
+        // A referência e a sombra dela ficam atrás das colunas e aparecem só entre elas.
+        Point?[] line = [.. points.Select((point, index) => point.Reference is { } value ? new Point((index + 0.5) * slot, Y(value)) : (Point?)null)];
+        var runs = Runs(line);
+        var curves = runs.Select(run => SmoothLine.Geometry(run)).ToArray();
+        var area = AreaBrush(plot, zero);
+        foreach (var run in runs)
+        {
+            context.DrawGeometry(area, null, SmoothLine.Geometry(run, zero));
+        }
+
+        // Fina, tracejada e translúcida: é um apoio, e as colunas são a informação principal.
+        var dashes = new Pen(ReferenceBrush, 1, new DashStyle([4, 3], 0), lineJoin: PenLineJoin.Round);
+        using (context.PushOpacity(ReferenceOpacity))
+        {
+            foreach (var curve in curves)
+            {
+                context.DrawGeometry(null, dashes, curve);
+            }
+        }
+
+        // Entre colunas muito finas quase não há vão: elas clareiam e deixam a linha transparecer.
+        var dense = slot < DenseSlot && curves.Length > 0;
         for (var index = 0; index < points.Count; index++)
         {
             var center = (index + 0.5) * slot;
@@ -133,9 +169,15 @@ public sealed class ColumnChart : Control
                 var bar = new Rect(center - (width / 2), Math.Min(y, zero), width, Math.Abs(zero - y));
                 var radius = Math.Min(4, width / 2);
                 var (above, below) = value < 0 ? (0d, radius) : (radius, 0d);
-                using (context.PushOpacity(_active < 0 || _active == index ? 1 : 0.45))
+                var shape = new RoundedRect(bar, above, above, below, below);
+                if (!dense)
                 {
-                    context.DrawRectangle(point.Emphasized ? EmphasisBrush : BarBrush, null, new RoundedRect(bar, above, above, below, below));
+                    context.DrawRectangle(SurfaceBrush, null, shape);
+                }
+
+                using (context.PushOpacity(_active == index || (_active < 0 && !dense) ? 1 : 0.45))
+                {
+                    context.DrawRectangle(point.Emphasized ? EmphasisBrush : BarBrush, null, shape);
                 }
             }
             else
@@ -148,17 +190,16 @@ public sealed class ColumnChart : Control
             if ((points.Count - 1 - index) % every == 0)
             {
                 var left = Math.Clamp(center - (labels[index].Width / 2), 0, Math.Max(0, Bounds.Width - labels[index].Width));
-                context.DrawText(labels[index], new Point(left, plot.Bottom + 7));
+                if (index == points.Count - 1 || left + labels[index].Width + 6 <= lastLabel)
+                {
+                    context.DrawText(labels[index], new Point(left, plot.Bottom + 7));
+                }
             }
         }
 
-        var dashes = new Pen(ReferenceBrush, 1.5, new DashStyle([4, 3], 0));
-        for (var index = 1; index < points.Count; index++)
+        if (_active >= 0 && _active < line.Length && line[_active] is { } reading)
         {
-            if (points[index - 1].Reference is { } from && points[index].Reference is { } to)
-            {
-                context.DrawLine(dashes, new Point((index - 0.5) * slot, Y(from)), new Point((index + 0.5) * slot, Y(to)));
-            }
+            context.DrawEllipse(SurfaceBrush, new Pen(ReferenceBrush, 1.5), reading, 3.5, 3.5);
         }
 
         if (_active >= 0 && _active < points.Count)
@@ -172,6 +213,49 @@ public sealed class ColumnChart : Control
         {
             context.DrawRectangle(new Pen(EmphasisBrush, 1.5), new Rect(Bounds.Size).Deflate(1), 4);
         }
+    }
+
+    /// <summary>Trechos contínuos: um mês sem referência interrompe a curva.</summary>
+    private static List<Point[]> Runs(IReadOnlyList<Point?> line)
+    {
+        var runs = new List<Point[]>();
+        var run = new List<Point>();
+        foreach (var point in line.Append(null))
+        {
+            if (point is { } value)
+            {
+                run.Add(value);
+            }
+            else if (run.Count > 0)
+            {
+                runs.Add([.. run]);
+                run.Clear();
+            }
+        }
+
+        return runs;
+    }
+
+    /// <summary>Sombra na cor da referência, mais presente longe do zero e ausente sobre ele.</summary>
+    private LinearGradientBrush? AreaBrush(Rect plot, double zero)
+    {
+        if (ReferenceBrush is not ISolidColorBrush { Color: var color })
+        {
+            return null;
+        }
+
+        var strong = new Color(AreaAlpha, color.R, color.G, color.B);
+        return new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, plot.Top, RelativeUnit.Absolute),
+            EndPoint = new RelativePoint(0, plot.Bottom, RelativeUnit.Absolute),
+            GradientStops =
+            {
+                new GradientStop(strong, 0),
+                new GradientStop(new Color(0, color.R, color.G, color.B), (zero - plot.Top) / plot.Height),
+                new GradientStop(strong, 1),
+            },
+        };
     }
 
     protected override AutomationPeer OnCreateAutomationPeer() => new ChartPeer(this);

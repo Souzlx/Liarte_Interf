@@ -235,7 +235,7 @@
       "liarte.modules.imports": {
         "type": "Project",
         "dependencies": {
-          "LIARTE.Core": "[6.0.0-vnext.1, )",
+          "LIARTE.Core": "[6.0.0-beta.1, )",
           "Microsoft.Data.Sqlite": "[10.0.16, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )"
         }
@@ -243,7 +243,7 @@
       "liarte.modules.imports.reports": {
         "type": "Project",
         "dependencies": {
-          "LIARTE.Modules.Imports": "[6.0.0-vnext.1, )",
+          "LIARTE.Modules.Imports": "[6.0.0-beta.1, )",
           "SkiaSharp": "[3.119.4, )"
         }
       },
@@ -252,15 +252,15 @@
         "dependencies": {
           "Avalonia": "[12.2.2, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "LIARTE.Design": "[6.0.0-vnext.1, )",
-          "LIARTE.Modules.Imports": "[6.0.0-vnext.1, )"
+          "LIARTE.Design": "[6.0.0-beta.1, )",
+          "LIARTE.Modules.Imports": "[6.0.0-beta.1, )"
         }
       },
       "liarte.tools": {
         "type": "Project",
         "dependencies": {
-          "LIARTE.Modules.Imports": "[6.0.0-vnext.1, )",
-          "LIARTE.Modules.Imports.Reports": "[6.0.0-vnext.1, )"
+          "LIARTE.Modules.Imports": "[6.0.0-beta.1, )",
+          "LIARTE.Modules.Imports.Reports": "[6.0.0-beta.1, )"
         }
       },
       "Avalonia": {
@@ -318,6 +318,28 @@
           "SkiaSharp.NativeAssets.Win32": "3.119.4",
           "SkiaSharp.NativeAssets.macOS": "3.119.4"
         }
+      }
+    },
+    "net10.0/win-x64": {
+      "Microsoft.Win32.Registry": {
+        "type": "Transitive",
+        "resolved": "5.0.0",
+        "contentHash": "dDoKi0PnDz31yAyETfRntsLArTlVAVzUzCIvvEDsDsucrl33Dl8pIJG06ePTJTI3tGpeyHS9Cq7Foc/s4EeKcg=="
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "SQLitePCLRaw.lib.e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
       }
     }
   }

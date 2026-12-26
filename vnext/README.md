@@ -4,7 +4,11 @@ Nova geração do LIARTE em C#, .NET 10 e Avalonia. Fica isolada nesta pasta e c
 
 O módulo de Importações está completo: dados do Comex Stat, consulta, gráficos, Excel, PDF e cópias de segurança. O que está pronto e o que falta está em [docs/STATUS.md](docs/STATUS.md).
 
-## Executar
+## Instalar
+
+O instalador ainda não foi publicado. O CI gera um, sem assinatura, no job `instalador` de cada PR. Não é preciso instalar o .NET nem ter acesso de administrador.
+
+## Executar pelo código
 
 Requisitos: Windows 10 ou 11 x64 e [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 

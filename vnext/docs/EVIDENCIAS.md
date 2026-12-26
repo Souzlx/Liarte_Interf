@@ -1,4 +1,4 @@
-# Evidências das Fases 01 e 02
+# Evidências
 
 Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windows 11 Pro 26300, .NET 10.0.16, compilação Release. Todos os dados são sintéticos.
 
@@ -71,6 +71,21 @@ Tempo para exportar 12 meses, incluindo a releitura; uma medição cada:
 | 100 mil | 3,4 s, 26.664 registros, 80 MB de memória | 1,6 s, 507 páginas, 130 MB |
 | 1 milhão | 15,3 s, 266.664 registros, 120 MB | 11,2 s, 5.064 páginas, 524 MB |
 
+### Conferência com os totais do próprio Comex
+
+Em 26/12/2026, os totais já somados pelo Comex Stat foram comparados com a soma dos registros da base. É um caminho independente: a base guarda registros detalhados e o Comex calculou os totais por conta própria.
+
+| Recorte | Grupos | Diferenças |
+| --- | --- | --- |
+| Geral, 1997 a 2025, por NCM e ano | 924 | 0 |
+| Municipal, 1997 a 2025, por SH4 e ano | 551 | 0 |
+| Geral, janeiro a novembro de 2026, por NCM e mês | 385 | 0 |
+| Municipal, janeiro a novembro de 2026, por SH4 e mês | 209 | 0 |
+
+Foram comparados FOB, frete, seguro, CIF e peso na base geral, e FOB e peso na municipal. A publicação era a mesma nos dois lados: novembro de 2026.
+
+Cuidado ao repetir: sem detalhe mensal, o Comex aplica os meses do período a todos os anos. De janeiro de 1997 a novembro de 2026, ele soma só de janeiro a novembro de cada ano. Peça anos completos ou use o detalhe mensal.
+
 ## Queda do processo durante a atualização
 
 `LIARTE.Tools ensaio-queda` encerrou à força 20 processos em momentos variados de uma atualização de 100 mil registros. Depois de cada queda, conferiu o total e todas as linhas.
@@ -129,3 +144,19 @@ Os valores são medianas. O Python teve três repetições com 100 mil registros
 O tempo de carga não foi comparado: o cliente simulado do Python relê o arquivo de entrada a cada etapa, o que distorceria o resultado.
 
 Medições feitas em outra máquina terão outros valores. Os comandos estão em [CONTRIBUTING.md](CONTRIBUTING.md#medir-desempenho).
+
+## Fase 03: instalador e atualização (26/12/2026)
+
+| Verificação | Onde | Resultado |
+| --- | --- | --- |
+| Testes automatizados | Computador de desenvolvimento | 300 aprovados, nenhuma falha |
+| Instalar, abrir, atualizar e remover | CI, Windows Server 2025, versões sem assinatura | 22 checagens aprovadas |
+| Atualizar a versão portátil | Computador de desenvolvimento, perfil de demonstração | Baixou com a janela aberta e instalou na abertura seguinte |
+| Falha simulada ao instalar | Computador de desenvolvimento | O aplicativo abre na versão atual, sem ciclo de reinícios |
+| Pacotes com vulnerabilidade conhecida | Fontes do NuGet | Nenhum |
+
+O instalador tem 68 MB. A diferença entre duas versões quase iguais ficou em 0,2 MB; versões com mudanças reais terão mais.
+
+No ensaio, a versão em Python é representada por arquivos de teste nas pastas dela, que continuaram intactos.
+
+**Não verificado:** instalação por um usuário sem administrador (a máquina do CI é administradora), Windows 10, antivírus corporativo, atualização vinda do GitHub e convivência com uma instalação real em Python.

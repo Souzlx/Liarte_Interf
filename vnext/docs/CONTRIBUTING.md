@@ -79,6 +79,25 @@ artifacts/bin/LIARTE.Tools/release/LIARTE.Tools.exe medir base.sqlite3 10
 
 `medir-exportacao` mede a criação de um arquivo Excel ou PDF. Para comparar com o Python, gere as mesmas linhas com `exportar` e use `tools/parity/desempenho_python.py`.
 
+## Gerar o instalador
+
+```powershell
+./tools/empacotar.ps1
+```
+
+Requer PowerShell 7. O resultado fica em `artifacts/instalador`. Para testar sem instalar, extraia `LiarteApp-win-Portable.zip` e abra com `--profile demo`.
+
+`tools/ensaiar_instalador.ps1` instala, atualiza e remove de verdade. Ele cria atalhos e altera o registro, então roda no CI, em máquina descartável. O instalador de cada execução fica nos artefatos do job `instalador`.
+
+## Publicar uma versão
+
+**Só com autorização do responsável.**
+
+1. Defina a versão em `Directory.Build.props`.
+2. Gere o pacote na mesma pasta que contém a versão anterior, com `-SignParams` e o certificado.
+3. Anexe à publicação do GitHub o `Setup.exe`, os arquivos `.nupkg` e `releases.win.json`. Sem este último, a atualização não encontra a versão.
+4. Marque como prévia toda versão com sufixo, como `-beta.1`.
+
 ## Dependências
 
 As versões ficam em `Directory.Packages.props` e os arquivos `packages.lock.json` são versionados. Ao atualizar um pacote, confira licença e vulnerabilidades e inclua os arquivos de bloqueio no mesmo commit.

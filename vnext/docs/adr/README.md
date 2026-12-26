@@ -53,3 +53,15 @@ O Skia já acompanha o Avalonia, com licença MIT, então o PDF não acrescenta 
 ## 13. Interface sem textos de apoio
 
 Diretriz do responsável em 26/12/2026: ficam números, ações e avisos que mudam uma decisão. Explicações ocasionais vão para a dica. A marca DEMO e as mensagens de erro continuam sempre visíveis.
+
+## 14. Velopack para instalar e atualizar
+
+O Inno Setup, usado na versão em Python, instala mas não atualiza. O Velopack faz os dois, tem licença MIT, não traz outras dependências e também gera pacotes para macOS e Linux, previstos na Fase 06. Instala por usuário, sem administrador.
+
+O aplicativo consulta as dez publicações mais recentes do repositório e ignora as da versão em Python. Se dez publicações do Python saírem depois da última do LIARTE 6, a atualização deixa de ser encontrada até a próxima. Reconsiderar se a empresa exigir instalação para todos os usuários ou distribuição por servidor interno.
+
+## 15. Média do gráfico como parte das colunas
+
+A linha tracejada em segmentos parecia quebrada e sobreposta. Agora é uma curva tracejada, fina e translúcida, na cor das colunas e atrás delas, porque as colunas são a informação principal. A área entre a curva e o zero recebe uma sombra suave. Com colunas muito finas, elas clareiam e a linha transparece.
+
+A curva passa pelos valores exatos de cada mês e não os ultrapassa entre eles, o que uma suavização comum faria.

@@ -130,6 +130,39 @@ public sealed class AcceptanceTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task Versao_baixada_so_e_instalada_por_comando()
+    {
+        var updates = new FakeUpdates();
+        await using var profile = new TestProfile(updates: updates);
+        var (host, window) = await profile.OpenAsync();
+        await TestApp.WaitUntilAsync(() => updates.Checks == 1, "verificação ao abrir");
+        await TestApp.WaitUntilAsync(() => host.Shell.HasUpdate, "aviso de versão nova");
+        Assert.Equal(0, updates.Applied);
+        var closing = false;
+        host.Shell.RestartRequested += () => closing = true;
+        window.UpdateLayout();
+        Capture(window, "atualizar-claro");
+        host.Shell.InstallUpdateCommand.Execute(null);
+        Assert.Equal(1, updates.Applied);
+        Assert.True(closing);
+    }
+
+    private sealed class FakeUpdates : IAppUpdates
+    {
+        public int Checks { get; private set; }
+        public int Applied { get; private set; }
+        public string? Ready => Checks > 0 ? "6.0.1" : null;
+
+        public Task CheckAsync(CancellationToken cancellationToken)
+        {
+            Checks++;
+            return Task.CompletedTask;
+        }
+
+        public void ApplyAndRestart() => Applied++;
+    }
+
     private sealed class RefusingThenAnswering(HttpMessageHandler inner) : DelegatingHandler(inner)
     {
         public bool Answers { get; set; }

@@ -6,7 +6,7 @@ Cada fase começa com aprovação. As datas dependem das validações indicadas.
 | --- | --- | --- |
 | 01 | Fundação e fatia de Importações com dados simulados | Concluída; veja [STATUS.md](STATUS.md) |
 | 02 | Importações completa: homologação do Comex Stat, exportação Excel e PDF, cópias pela interface, gráficos restantes | Concluída; veja [STATUS.md](STATUS.md) |
-| 03 | Pacote assinado, instalador, atualização e convivência com a versão Python | Certificado de assinatura e máquina de teste |
+| 03 | Pacote assinado, instalador, atualização e convivência com a versão Python | Instalador e atualização prontos; faltam o certificado e a máquina de teste. Veja [STATUS.md](STATUS.md) |
 | 04 | Estoque | Regras e amostras aprovadas |
 | 05 | Crédito | Contrato de integração com o Tiino |
 | 06 | macOS e Linux | Demanda confirmada |

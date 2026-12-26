@@ -30,7 +30,8 @@ public sealed class AppHost : IAsyncDisposable
     /// <param name="log">Destino dos registros técnicos.</param>
     /// <param name="stageLatency">Demora artificial por etapa da fonte simulada, para que o andamento e o cancelamento sejam visíveis.</param>
     /// <param name="transport">Transporte HTTP do perfil de trabalho. Os testes sempre informam um; omitido, usa a rede.</param>
-    public static AppHost Create(AppProfile profile, ILoggerProvider? log = null, TimeSpan? stageLatency = null, HttpMessageHandler? transport = null)
+    /// <param name="updates">Atualização do aplicativo; omitida quando ele não foi instalado.</param>
+    public static AppHost Create(AppProfile profile, ILoggerProvider? log = null, TimeSpan? stageLatency = null, HttpMessageHandler? transport = null, IAppUpdates? updates = null)
     {
         var services = new ServiceCollection();
         services.AddLogging(builder =>
@@ -41,6 +42,7 @@ public sealed class AppHost : IAsyncDisposable
             }
         });
         services.AddSingleton(profile);
+        services.AddSingleton(updates ?? new NoAppUpdates());
         services.AddSingleton(new UserSettingsStore(profile.SettingsFile));
         services.AddSingleton(new ModuleRegistry(
             [new ModuleDescriptor("imports", "Importações", "Preços, volumes e origens das importações brasileiras, consultados na base local.", IsAvailable: true)]));
