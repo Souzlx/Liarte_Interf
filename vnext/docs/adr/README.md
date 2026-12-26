@@ -62,6 +62,6 @@ O aplicativo consulta as dez publicações mais recentes do repositório e ignor
 
 ## 15. Média do gráfico como parte das colunas
 
-A linha tracejada em segmentos parecia quebrada e sobreposta. Agora é uma curva tracejada, fina e translúcida, porque as colunas são a informação principal. Ela tem a cor das colunas e aparece na cor do fundo onde cruza uma delas. Com colunas muito finas, elas clareiam e a linha passa inteira por cima. A área entre a curva e o zero recebe uma sombra suave da mesma cor, atrás das colunas.
+A linha tracejada em segmentos parecia quebrada e sobreposta. Agora é uma curva tracejada, fina e translúcida, na cor das colunas e atrás delas, porque as colunas são a informação principal. A área entre a curva e o zero recebe uma sombra suave. Com colunas muito finas, elas clareiam e a linha transparece.
 
 A curva passa pelos valores exatos de cada mês e não os ultrapassa entre eles, o que uma suavização comum faria.

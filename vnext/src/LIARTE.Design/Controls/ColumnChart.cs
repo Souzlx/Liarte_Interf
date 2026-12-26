@@ -36,7 +36,7 @@ public sealed class ColumnChart : Control
 
     public static readonly StyledProperty<IBrush?> ReferenceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(ReferenceBrush));
 
-    /// <summary>Cor do fundo do gráfico, usada pela referência onde ela cruza uma coluna.</summary>
+    /// <summary>Cor do fundo do gráfico, que impede a referência de transparecer em uma coluna esmaecida.</summary>
     public static readonly StyledProperty<IBrush?> SurfaceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(SurfaceBrush));
 
     private int _active = -1;
@@ -137,7 +137,7 @@ public sealed class ColumnChart : Control
         var every = Math.Max(1, (int)Math.Ceiling((labels.Max(label => label.Width) + 10) / slot));
         var lastLabel = Math.Min(((points.Count - 0.5) * slot) - (labels[^1].Width / 2), Bounds.Width - labels[^1].Width);
 
-        // A referência passa por trás das colunas e reaparece dentro delas na cor do fundo, como parte do mesmo desenho.
+        // A referência e a sombra dela ficam atrás das colunas e aparecem só entre elas.
         Point?[] line = [.. points.Select((point, index) => point.Reference is { } value ? new Point((index + 0.5) * slot, Y(value)) : (Point?)null)];
         var runs = Runs(line);
         var curves = runs.Select(run => SmoothLine.Geometry(run)).ToArray();
@@ -148,27 +148,17 @@ public sealed class ColumnChart : Control
         }
 
         // Fina, tracejada e translúcida: é um apoio, e as colunas são a informação principal.
-        var dashes = new DashStyle([4, 3], 0);
-        var outside = new Pen(ReferenceBrush, 1, dashes, lineJoin: PenLineJoin.Round);
-        var inside = new Pen(SurfaceBrush, 1, dashes, lineJoin: PenLineJoin.Round);
-        void DrawCurves(Pen pen)
+        var dashes = new Pen(ReferenceBrush, 1, new DashStyle([4, 3], 0), lineJoin: PenLineJoin.Round);
+        using (context.PushOpacity(ReferenceOpacity))
         {
-            using (context.PushOpacity(ReferenceOpacity))
+            foreach (var curve in curves)
             {
-                foreach (var curve in curves)
-                {
-                    context.DrawGeometry(null, pen, curve);
-                }
+                context.DrawGeometry(null, dashes, curve);
             }
         }
 
-        // Entre colunas muito finas, a troca de cor picotaria a linha: elas clareiam e a linha passa inteira por cima.
+        // Entre colunas muito finas quase não há vão: elas clareiam e deixam a linha transparecer.
         var dense = slot < DenseSlot && curves.Length > 0;
-        if (!dense)
-        {
-            DrawCurves(outside);
-        }
-
         for (var index = 0; index < points.Count; index++)
         {
             var center = (index + 0.5) * slot;
@@ -180,18 +170,14 @@ public sealed class ColumnChart : Control
                 var radius = Math.Min(4, width / 2);
                 var (above, below) = value < 0 ? (0d, radius) : (radius, 0d);
                 var shape = new RoundedRect(bar, above, above, below, below);
-                context.DrawRectangle(SurfaceBrush, null, shape);
+                if (!dense)
+                {
+                    context.DrawRectangle(SurfaceBrush, null, shape);
+                }
+
                 using (context.PushOpacity(_active == index || (_active < 0 && !dense) ? 1 : 0.45))
                 {
                     context.DrawRectangle(point.Emphasized ? EmphasisBrush : BarBrush, null, shape);
-                }
-
-                if (!dense)
-                {
-                    using (context.PushClip(shape))
-                    {
-                        DrawCurves(inside);
-                    }
                 }
             }
             else
@@ -209,11 +195,6 @@ public sealed class ColumnChart : Control
                     context.DrawText(labels[index], new Point(left, plot.Bottom + 7));
                 }
             }
-        }
-
-        if (dense)
-        {
-            DrawCurves(outside);
         }
 
         if (_active >= 0 && _active < line.Length && line[_active] is { } reading)
