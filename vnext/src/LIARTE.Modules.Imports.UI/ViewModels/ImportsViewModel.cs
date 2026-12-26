@@ -1,0 +1,405 @@
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using LIARTE.Design.Controls;
+using LIARTE.Modules.Imports.Application;
+using LIARTE.Modules.Imports.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace LIARTE.Modules.Imports.UI.ViewModels;
+
+/// <summary>
+/// Consulta de Importações. Cada pedido novo cancela o anterior, e um resultado só é exibido se ainda
+/// for o último pedido. Em falha ou cancelamento, o último resultado aceito permanece na tela.
+/// </summary>
+public sealed partial class ImportsViewModel : ObservableObject
+{
+    private readonly IImportReader _reader;
+    private readonly IQuerySessionStore _session;
+    private readonly ILogger<ImportsViewModel> _logger;
+    private CancellationTokenSource? _query;
+    private Selection? _requested;
+    private RevisionInfo? _revision;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasResult), nameof(ShowsCoverageMissing), nameof(ShowsFirstLoading), nameof(ShowsContent))]
+    private ResultPresentation? _view;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsCoverageMissing), nameof(ShowsFirstLoading), nameof(ShowsRefreshing))]
+    [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
+    private bool _isLoading;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasError), nameof(ShowsCoverageMissing))]
+    private string _error = "";
+
+    /// <summary>A sincronização ativou outra revisão depois desta consulta.</summary>
+    [ObservableProperty]
+    private bool _isOutdated;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsSummary), nameof(ShowsPurchases), nameof(ShowsRecords))]
+    private int _section;
+
+    [ObservableProperty]
+    private bool _isMunicipal;
+
+    [ObservableProperty]
+    private string _baseSummary = "Base geral · CIF";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ChartPoints), nameof(ChartTitle))]
+    private ChartMetric _metric;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsChart), nameof(ValuesToggleLabel))]
+    private bool _showsValues;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OriginRows))]
+    private OriginOrder _originOrder;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OriginRows))]
+    private bool _relevantOriginsOnly;
+
+    [ObservableProperty]
+    private string _search = "";
+
+    [ObservableProperty]
+    private int _pageSize = 50;
+
+    [ObservableProperty]
+    private bool _hasFilters;
+
+    public ImportsViewModel(IImportReader reader, IQuerySessionStore session, ILogger<ImportsViewModel> logger)
+    {
+        _reader = reader;
+        _session = session;
+        _logger = logger;
+        Period = new PeriodFilter(ApplyFiltersAsync);
+        Products = new MultiSelectFilter("Produtos", "Todos os produtos", ApplyFiltersAsync);
+        Countries = new MultiSelectFilter("Origens", "Todas as origens", ApplyFiltersAsync);
+        States = new MultiSelectFilter("UF", "Todas as UFs", ApplyFiltersAsync);
+        Places = new MultiSelectFilter("URF", "Todas as URFs", ApplyFiltersAsync);
+    }
+
+    public PeriodFilter Period { get; }
+    public MultiSelectFilter Products { get; }
+    public MultiSelectFilter Countries { get; }
+    public MultiSelectFilter States { get; }
+    public MultiSelectFilter Places { get; }
+    public IReadOnlyList<int> PageSizes => Selection.PageSizes;
+    public IReadOnlyList<string> Metrics { get; } = ["Valor", "Peso", "Preço por kg"];
+    public IReadOnlyList<string> OriginOrders { get; } = ["Maior peso", "Menor preço por kg", "Maior valor"];
+
+    /// <summary>A origem dos números vem da revisão consultada; dados simulados nunca são atribuídos ao Comex Stat.</summary>
+    public string Subtitle => View is not { } view ? "Valores nominais em US$"
+        : view.Result.Revision.IsSimulated ? "Dados sintéticos de demonstração · valores nominais em US$" : "Consulta Comex Stat · valores nominais em US$";
+
+    public bool HasResult => View is not null;
+    public bool HasError => Error.Length > 0;
+    public bool ShowsContent => View is { IsEmpty: false };
+    /// <summary>Quem compõe o aplicativo troca o texto quando o perfil não tem fonte de atualização.</summary>
+    public string EmptyMessage { get; init; } = "A consulta aparece aqui assim que a primeira atualização terminar. O andamento fica em Preferências.";
+    public bool ShowsCoverageMissing => View is null && !IsLoading && !HasError;
+    public bool ShowsFirstLoading => View is null && IsLoading;
+    public bool ShowsRefreshing => View is not null && IsLoading;
+    public bool ShowsSummary => Section == 0;
+    public bool ShowsPurchases => Section == 1;
+    public bool ShowsRecords => Section == 2;
+    public bool ShowsChart => !ShowsValues;
+    public string ValuesToggleLabel => ShowsValues ? "Ver gráfico" : "Ver valores";
+    public IReadOnlyList<ChartPoint> ChartPoints => View?.Series(Metric) ?? [];
+    public string ChartTitle => $"Evolução mensal, {Metrics[(int)Metric].ToLowerInvariant()}";
+    public IReadOnlyList<OriginRow> OriginRows => View?.Origins(OriginOrder, RelevantOriginsOnly) ?? [];
+    public string RecordWidths => View?.HasCosts != false ? "68,1.6*,82,44,1.1*,1.4*,122,98,88,122,98,74" : "72,2*,64,44,1.1*,1.8*,140,120,96";
+    public IReadOnlyList<SortHeader> Headers { get; private set; } = [];
+    public bool CanGoBack => View is { Result.Records.Page: > 1 };
+    public bool CanGoForward => View is { } view && view.Result.Records.Page < view.Result.Records.Pages;
+    public string PageLabel => View is { } view ? $"Página {view.Result.Records.Page} de {view.Result.Records.Pages}" : "";
+
+    /// <summary>Lê a base local e refaz a última consulta aceita. Não acessa a rede.</summary>
+    public async Task InitializeAsync()
+    {
+        // Desde já: sem isso a tela afirmaria "sem dados" enquanto a sessão é lida.
+        IsLoading = true;
+        var saved = await Task.Run(_session.Load);
+        await RunAsync(saved);
+    }
+
+    /// <summary>Chamado quando a sincronização termina; não troca números que o usuário esteja lendo.</summary>
+    public async Task OnRevisionMayHaveChangedAsync()
+    {
+        try
+        {
+            var active = await _reader.GetActiveRevisionAsync(CancellationToken.None);
+            if (active is null || IsLoading)
+            {
+                return;
+            }
+
+            if (View is null)
+            {
+                await InitializeAsync();
+            }
+            else
+            {
+                IsOutdated = active.Id != View.Result.Revision.Id;
+            }
+        }
+        catch (ImportStoreException exception)
+        {
+            _logger.LogWarning(exception, "Não foi possível verificar a revisão ativa.");
+        }
+    }
+
+    [RelayCommand]
+    private Task RetryAsync() => RunAsync(_requested ?? View?.Result.Selection);
+
+    /// <summary>Consulta a revisão mais recente. Quem acompanhava o último mês passa a ver o novo último mês.</summary>
+    [RelayCommand]
+    private async Task ReloadAsync()
+    {
+        var selection = View?.Result.Selection;
+        if (selection is not null && View is { } view && view.Result.Revision.Coverage.End == selection.Period.End
+            && await ActiveCoverageAsync() is { } coverage && coverage.End > selection.Period.End)
+        {
+            var shift = coverage.End.Index - selection.Period.End.Index;
+            var start = selection.Period.Start == view.Result.Revision.Coverage.Start ? selection.Period.Start : selection.Period.Start.Add(shift);
+            selection = selection with { Period = new MonthRange(start, coverage.End), Page = 1 };
+        }
+
+        await RunAsync(selection);
+    }
+
+    [RelayCommand(CanExecute = nameof(IsLoading))]
+    private void Cancel() => _query?.Cancel();
+
+    [RelayCommand]
+    private Task ClearFiltersAsync() => View is null ? Task.CompletedTask : RunAsync(View.Result.Selection with
+    {
+        Codes = [],
+        Countries = [],
+        States = [],
+        Places = [],
+        Search = "",
+        Page = 1,
+    });
+
+    [RelayCommand]
+    private Task SelectBaseAsync(ImportBase importBase)
+    {
+        if (View is null || View.Result.Selection.Base == importBase)
+        {
+            return Task.CompletedTask;
+        }
+
+        // Códigos e locais têm significados diferentes em cada base; levar o filtro produziria outro recorte.
+        var current = View.Result.Selection;
+        return RunAsync(current with
+        {
+            Base = importBase,
+            Codes = [],
+            Places = [],
+            Page = 1,
+            Sort = current.Sort is SortColumn.Freight or SortColumn.Insurance or SortColumn.Cif ? SortColumn.Fob : current.Sort,
+        });
+    }
+
+    [RelayCommand]
+    private Task SortAsync(SortColumn column)
+    {
+        if (View is null)
+        {
+            return Task.CompletedTask;
+        }
+
+        var current = View.Result.Selection;
+        var descending = current.Sort == column ? !current.Descending : column >= SortColumn.Fob;
+        return RunAsync(current with { Sort = column, Descending = descending, Page = 1 });
+    }
+
+    [RelayCommand]
+    private Task SearchRecordsAsync() => View is null ? Task.CompletedTask : RunAsync(View.Result.Selection with { Search = Search.Trim(), Page = 1 });
+
+    [RelayCommand(CanExecute = nameof(CanGoBack))]
+    private Task PreviousPageAsync() => MoveAsync(-1);
+
+    [RelayCommand(CanExecute = nameof(CanGoForward))]
+    private Task NextPageAsync() => MoveAsync(1);
+
+    [RelayCommand]
+    private void ToggleValues() => ShowsValues = !ShowsValues;
+
+    partial void OnPageSizeChanged(int value)
+    {
+        if (View is { } view && view.Result.Selection.PageSize != value)
+        {
+            _ = RunAsync(view.Result.Selection with { PageSize = value, Page = 1 });
+        }
+    }
+
+    partial void OnViewChanged(ResultPresentation? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        var selection = value.Result.Selection;
+        Headers = BuildHeaders(selection, value.HasCosts);
+        foreach (var name in new[] { nameof(ChartPoints), nameof(ChartTitle), nameof(OriginRows), nameof(RecordWidths), nameof(Headers), nameof(PageLabel), nameof(Subtitle) })
+        {
+            OnPropertyChanged(new PropertyChangedEventArgs(name));
+        }
+
+        PreviousPageCommand.NotifyCanExecuteChanged();
+        NextPageCommand.NotifyCanExecuteChanged();
+    }
+
+    private Task MoveAsync(int offset) =>
+        RunAsync(View!.Result.Selection with { Page = View.Result.Records.Page + offset });
+
+    private Task ApplyFiltersAsync() => View is null ? Task.CompletedTask : RunAsync(View.Result.Selection with
+    {
+        Period = Period.Value!,
+        Codes = Products.Values,
+        Countries = Countries.Values,
+        States = States.Values,
+        Places = Places.Values,
+        Page = 1,
+    });
+
+    private async Task<MonthRange?> ActiveCoverageAsync()
+    {
+        try
+        {
+            return (await _reader.GetActiveRevisionAsync(CancellationToken.None))?.Coverage;
+        }
+        catch (ImportStoreException exception)
+        {
+            _logger.LogWarning(exception, "Não foi possível ler a cobertura ativa.");
+            return null;
+        }
+    }
+
+    private async Task RunAsync(Selection? selection)
+    {
+        if (_query is { } previous)
+        {
+            await previous.CancelAsync();
+        }
+
+        var query = _query = new CancellationTokenSource();
+        _requested = selection;
+        IsLoading = true;
+        Error = "";
+        try
+        {
+            var revision = await _reader.GetActiveRevisionAsync(query.Token);
+            if (revision is null)
+            {
+                return;
+            }
+
+            // Uma sessão antiga pode pedir meses que esta base não cobre; o padrão é mostrado no lugar.
+            if (selection is null || (View is null && !revision.Coverage.Contains(selection.Period)))
+            {
+                selection = new Selection { Period = PeriodFilter.Default(revision.Coverage) };
+            }
+
+            var result = await _reader.QueryAsync(selection, null, query.Token);
+            var options = await _reader.GetOptionsAsync(result.Selection.Period, result.Selection.Base, query.Token);
+            var view = await Task.Run(() => new ResultPresentation(result), query.Token);
+            if (_query != query)
+            {
+                return;
+            }
+
+            _revision = result.Revision;
+            IsOutdated = false;
+            ShowFilters(result.Selection, options);
+            View = view;
+            _ = Task.Run(() => SaveSession(result.Selection with { Page = result.Records.Page }), CancellationToken.None);
+        }
+        catch (OperationCanceledException)
+        {
+            RestoreFilters(query);
+        }
+        catch (Exception exception) when (exception is CoverageUnavailableException or ImportStoreException or ImportContractException or ArgumentException)
+        {
+            if (_query == query)
+            {
+                Error = exception.Message;
+                RestoreFilters(query);
+            }
+
+            _logger.LogWarning("Consulta não concluída: {Message}", exception.Message);
+        }
+        finally
+        {
+            if (_query == query)
+            {
+                IsLoading = false;
+            }
+        }
+    }
+
+    private void SaveSession(Selection selection)
+    {
+        try
+        {
+            _session.Save(selection);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(exception, "A última consulta não pôde ser guardada.");
+        }
+    }
+
+    private FilterOptions? _options;
+
+    private void RestoreFilters(CancellationTokenSource query)
+    {
+        if (_query == query && View is { } view && _options is { } options)
+        {
+            ShowFilters(view.Result.Selection, options);
+        }
+    }
+
+    private void ShowFilters(Selection selection, FilterOptions options)
+    {
+        _options = options;
+        IsMunicipal = selection.Base == ImportBase.Municipal;
+        BaseSummary = IsMunicipal ? "Base municipal · FOB" : "Base geral · CIF";
+        Period.Update(_revision!.Coverage, selection.Period);
+        Products.Title = IsMunicipal ? "Posições SH4" : "Produtos";
+        Products.Update(options.Codes.Select(option => new FilterOption(option.Code, $"{option.Code} · {option.Name}")), selection.Codes);
+        Countries.Update(options.Countries.Select(country => new FilterOption(country, country)), selection.Countries);
+        States.Update(options.States.Select(state => new FilterOption(state, state)), selection.States);
+        Places.Title = IsMunicipal ? "Municípios" : "URF";
+        Places.Update(options.Places.Select(place => new FilterOption(place, place)), selection.Places);
+        Search = selection.Search;
+        PageSize = selection.PageSize;
+        HasFilters = selection.HasFilters || selection.Search.Length > 0;
+    }
+
+    private IReadOnlyList<SortHeader> BuildHeaders(Selection selection, bool costs)
+    {
+        (SortColumn Column, string Title)[] columns =
+        [
+            (SortColumn.Period, "Mês"), (SortColumn.Product, "Produto"), (SortColumn.Code, costs ? "NCM" : "SH4"), (SortColumn.State, "UF"),
+            (SortColumn.Country, "Origem"), (SortColumn.Place, costs ? "URF" : "Município"), (SortColumn.Fob, "FOB"), (SortColumn.Freight, "Frete"),
+            (SortColumn.Insurance, "Seguro"), (SortColumn.Cif, "CIF"), (SortColumn.Weight, "Peso (kg)"), (SortColumn.UnitPrice, costs ? "CIF/kg" : "FOB/kg"),
+        ];
+        return [.. columns.Where(item => costs || item.Column is not (SortColumn.Freight or SortColumn.Insurance or SortColumn.Cif)).Select(item =>
+        {
+            var active = selection.Sort == item.Column;
+            var title = active ? $"{item.Title} {(selection.Descending ? "↓" : "↑")}" : item.Title;
+            var name = active ? $"{item.Title}, ordem {(selection.Descending ? "decrescente" : "crescente")}" : $"Ordenar por {item.Title}";
+            return new SortHeader(item.Column, title, item.Column >= SortColumn.Fob, name, SortCommand);
+        })];
+    }
+}

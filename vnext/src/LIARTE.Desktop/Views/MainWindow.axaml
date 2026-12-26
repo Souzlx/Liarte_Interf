@@ -1,0 +1,61 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:v="using:LIARTE.Desktop.Views" xmlns:c="using:LIARTE.Design.Controls"
+        x:Class="LIARTE.Desktop.Views.MainWindow" x:DataType="vm:ShellViewModel"
+        Title="LIARTE" Icon="avares://LIARTE.Desktop/Assets/liarte.ico" Width="1440" Height="900" MinWidth="760" MinHeight="560"
+        WindowStartupLocation="CenterScreen">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding OpenHomeCommand}" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding OpenCommand}" CommandParameter="imports" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding OpenPreferencesCommand}" />
+  </Window.KeyBindings>
+  <Window.Styles>
+    <Style Selector="Border#Sidebar"><Setter Property="Width" Value="220" /></Style>
+    <!-- Janela estreita: a navegação vira um trilho de ícones. -->
+    <Style Selector="Window.compact Border#Sidebar"><Setter Property="Width" Value="64" /></Style>
+    <Style Selector="Window.compact Border#Sidebar TextBlock"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Window.compact Border#Sidebar c|BrandLogo"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Border#Sidebar Image#Symbol"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Window.compact Border#Sidebar Image#Symbol"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="Border#Sidebar PathIcon"><Setter Property="Width" Value="17" /><Setter Property="Height" Value="17" /></Style>
+  </Window.Styles>
+  <DockPanel>
+    <Border x:Name="Sidebar" DockPanel.Dock="Left" Background="{DynamicResource NavBrush}">
+      <DockPanel Margin="10,24,10,20">
+        <StackPanel DockPanel.Dock="Top">
+          <c:BrandLogo Source="{x:Static v:Brand.Logo}" Height="44" HorizontalAlignment="Left" Margin="8,0,0,8" />
+          <Image x:Name="Symbol" Source="{x:Static v:Brand.Symbol}" Width="36" Height="36" Margin="0,0,0,16" />
+          <TextBlock Classes="onNavyMuted" FontSize="10" LetterSpacing="0.8" Text="INTELIGÊNCIA CORPORATIVA" Margin="12,0,0,28" />
+          <TextBlock Classes="onNavyMuted" FontSize="11" LetterSpacing="0.6" Text="ÁREAS DE TRABALHO" Margin="12,0,0,10" />
+          <Button Classes="nav" Classes.selected="{Binding IsHome}" Command="{Binding OpenHomeCommand}" AutomationProperties.Name="Início" ToolTip.Tip="Início (Ctrl+1)">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <PathIcon Data="{StaticResource HomeIcon}" />
+              <TextBlock Text="Início" />
+            </StackPanel>
+          </Button>
+          <Button Classes="nav" Classes.selected="{Binding IsImports}" Command="{Binding OpenCommand}" CommandParameter="imports" Margin="0,4,0,0"
+                  AutomationProperties.Name="Importações" ToolTip.Tip="Importações (Ctrl+2)">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <PathIcon Data="{StaticResource ImportsIcon}" />
+              <TextBlock Text="Importações" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+        <Button DockPanel.Dock="Bottom" Classes="nav" Classes.selected="{Binding IsPreferences}" Command="{Binding OpenPreferencesCommand}"
+                AutomationProperties.Name="Preferências" ToolTip.Tip="Preferências (Ctrl+3)">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource SettingsIcon}" />
+            <TextBlock Text="Preferências" />
+          </StackPanel>
+        </Button>
+        <Panel />
+      </DockPanel>
+    </Border>
+    <Border DockPanel.Dock="Top" Height="48" Padding="28,0" Background="{DynamicResource PaperBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Classes="small strong warning" Text="Demonstração: dados sintéticos" IsVisible="{Binding IsDemo}" />
+        <TextBlock Classes="small muted" Text="{Binding Location}" />
+      </DockPanel>
+    </Border>
+    <ContentControl Content="{Binding Page}" />
+  </DockPanel>
+</Window>

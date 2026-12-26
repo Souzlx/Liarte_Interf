@@ -1,0 +1,114 @@
+# 10. Assistente de IA transversal e somente leitura
+
+**Estado:** proposta. A implementação depende da homologação de Importações e da aprovação do responsável pelo projeto. Nada deste documento existe no código.
+
+## Contexto
+
+O LIARTE deve permitir perguntas em português sobre Importações e, quando existirem, Estoque e Crédito. Um modelo de linguagem interpreta bem uma pergunta, mas pode errar contas e afirmar o que não sabe. Os números do LIARTE são exatos e rastreáveis, e isso não pode se perder na resposta.
+
+## Decisão
+
+O modelo interpreta a pergunta, pede operações de uma lista fechada e explica o resultado. Quem consulta e calcula são os serviços em C#.
+
+```mermaid
+flowchart LR
+    P[Pergunta] --> A[Assistente]
+    A <--> M[Modelo local ou externo]
+    A --> V[Autorização e validação]
+    V --> I[Importações]
+    V --> E[Estoque]
+    V --> C[Crédito]
+    I --> R[Resultado e proveniência]
+    E --> R
+    C --> R
+    R --> A
+    A --> T[Resposta com números inseridos pelo C#]
+```
+
+### Limites entre módulos
+
+- O assistente será um módulo próprio. Ele conhecerá os contratos de `Application` de cada módulo e nenhuma tela, SQL ou cliente HTTP.
+- Os módulos não conhecerão o assistente nem uns aos outros. Uma pergunta que cruza módulos vira uma operação em cada um, e o assistente apresenta os resultados lado a lado.
+- A composição continua em `AppHost`. Sem o assistente registrado, o aplicativo funciona igual.
+
+### Operações permitidas
+
+- Cada operação tem nome, parâmetros tipados, limites e resultado definidos em C#. O modelo só preenche parâmetros.
+- Os parâmetros passam pela mesma validação da interface. Um NCM inexistente ou um período sem cobertura é recusado do mesmo jeito.
+- Não há operação que receba SQL, caminho de arquivo, endereço ou código.
+- Todas são de leitura. Atualizar a base, restaurar cópias e mudar preferências ficam fora da lista, assim como qualquer escrita em ERP, Comex Stat, Tiino ou bases corporativas.
+- Há limite de operações por pergunta, de linhas por resultado e de tempo. O usuário pode cancelar.
+
+### Números e proveniência
+
+- O modelo indica qual campo do resultado quer mostrar; o texto do número é escrito pelo C#, com o mesmo formato das telas.
+- Um número escrito pelo próprio modelo que não corresponda a um campo devolvido invalida a resposta. Nesse caso, aparece só o resultado da consulta.
+- Toda resposta traz base, filtros, período, revisão, publicação da fonte e data da conferência. Um comando abre a mesma consulta no módulo.
+- As operações de uma resposta usam a mesma revisão de cada módulo.
+- Período sem cobertura, peso ausente e resultado vazio são situações diferentes e são ditas como tal. Dado ausente nunca é tratado como zero nem estimado.
+- Dados sintéticos continuam identificados.
+
+### Autorização
+
+- A permissão combina usuário, módulo e operação, e é negada por padrão.
+- A verificação ocorre no C#, antes de cada operação. Instruções ao modelo não são controle de acesso.
+- O modelo recebe apenas a lista de operações que o usuário pode usar.
+- Hoje o LIARTE VNext não tem usuários: `ModuleRegistry` informa se um módulo está disponível, não quem pode usá-lo. A identidade precisa vir de um provedor corporativo, a definir. Um login fictício não serve.
+
+### Dados enviados ao modelo
+
+| Classe | Exemplo | Modelo local | Modelo externo |
+| --- | --- | --- | --- |
+| Pública | Totais do Comex Stat | Permitido | Exige habilitação pelo responsável |
+| Interna | Estoque, consumo, custos | Conforme permissão | Bloqueado sem política e autorização específicas |
+| Restrita | Dados pessoais, financeiros, crédito | Conforme permissão | Bloqueado sem política e autorização específicas |
+
+- Cada operação declara a classe do seu resultado. A saída para um modelo externo é decidida por essa classe, no C#.
+- A pergunta digitada também pode conter dado restrito. Por isso, um modelo externo só fica disponível se a política cobrir o texto livre.
+- O registro guarda usuário, operação, parâmetros não sensíveis, revisão e resultado da autorização. Perguntas e respostas não são gravadas por padrão.
+
+### Texto que vem dos dados
+
+Descrições, nomes e observações são dados, nunca instruções. Uma frase maliciosa em um cadastro pode enganar o modelo; como só existem operações de leitura autorizadas, ela não consegue alterar nada nem ampliar o acesso.
+
+### Fornecedor e funcionamento offline
+
+- Um único contrato interno separará o assistente do modelo. Serão possíveis modelo local, API externa ou os dois, com escolha por classe de dado.
+- O contrato será definido junto com a primeira integração real. Antes disso, seria um palpite.
+- Sem modelo ou sem internet, o assistente informa que está indisponível. Consultas, filtros e exportações não dependem dele.
+
+## O que já existe e será reaproveitado
+
+| Necessidade | No código atual |
+| --- | --- |
+| Consulta independente da interface | `IImportReader` |
+| Parâmetros tipados e validados | `Selection` |
+| Números exatos e já calculados | `MarketAnalysis`, `ExactRatio` |
+| Filtros e proveniência com o resultado | `ImportQueryResult` traz `Selection` e `RevisionInfo` |
+| Mesma revisão em várias consultas | Parâmetro `revisionId` de `QueryAsync` |
+| Ausência de cobertura explícita | `CoverageUnavailableException` |
+| Identificação de dados sintéticos | `RevisionInfo.IsSimulated` |
+
+Esses contratos têm uso hoje, na interface, nos testes e em `LIARTE.Tools`. **Nenhuma abstração, dependência, projeto ou configuração foi criada para o assistente.**
+
+## Alternativas recusadas
+
+- **Modelo gerando SQL:** contorna as regras de cobertura, de bases separadas e de autorização.
+- **Enviar as linhas para o modelo calcular:** perde exatidão e expõe mais dados que o necessário.
+- **Um assistente por módulo:** repete autorização e proveniência e impede perguntas que cruzam áreas.
+- **Servidor separado:** acrescenta operação e rede sem necessidade para um aplicativo local. Reconsiderar se a autorização corporativa exigir.
+
+## Condições para começar
+
+1. Importações homologada com a fonte real.
+2. Provedor de identidade e permissões definidos.
+3. Política de dados aprovada, por classe e por tipo de modelo.
+4. Conjunto de perguntas com respostas esperadas, incluindo ausência de dado, pedido proibido e tentativa de instrução escondida nos dados.
+5. Aprovação do responsável pelo projeto.
+
+## Como será aceito
+
+- Todo número da resposta coincide com o da consulta aberta no módulo.
+- Pedido não autorizado é recusado antes de ler dados.
+- Nenhuma operação de escrita é alcançável, conferido por teste de arquitetura.
+- Com o modelo desligado, as suítes atuais passam sem mudança.

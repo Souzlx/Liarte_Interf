@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../LIARTE.Core/LIARTE.Core.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <InternalsVisibleTo Include="LIARTE.Modules.Imports.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Domain/catalogo-ncm.json" LogicalName="catalogo-ncm.json" />
+  </ItemGroup>
+</Project>

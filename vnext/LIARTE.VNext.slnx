@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LIARTE.Core/LIARTE.Core.csproj" />
+    <Project Path="src/LIARTE.Design/LIARTE.Design.csproj" />
+    <Project Path="src/LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />
+    <Project Path="src/LIARTE.Modules.Imports.UI/LIARTE.Modules.Imports.UI.csproj" />
+    <Project Path="src/LIARTE.Desktop/LIARTE.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LIARTE.Architecture.Tests/LIARTE.Architecture.Tests.csproj" />
+    <Project Path="tests/LIARTE.Desktop.Tests/LIARTE.Desktop.Tests.csproj" />
+    <Project Path="tests/LIARTE.Modules.Imports.Tests/LIARTE.Modules.Imports.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/LIARTE.Tools/LIARTE.Tools.csproj" />
+  </Folder>
+</Solution>

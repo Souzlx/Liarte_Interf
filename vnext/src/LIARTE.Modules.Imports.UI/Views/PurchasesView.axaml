@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Imports.UI.Views.PurchasesView" x:DataType="vm:ImportsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="16" Margin="0,0,16,0">
+      <ItemsControl ItemsSource="{Binding View.Purchases, FallbackValue={x:Null}}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <c:AdaptiveRow Breakpoint="860" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:Indicator">
+            <Border Classes="card">
+              <StackPanel Spacing="6" VerticalAlignment="Top">
+                <TextBlock Classes="small muted" Text="{Binding Title}" TextWrapping="Wrap" />
+                <TextBlock Classes="figure" FontSize="22" Text="{Binding Value}" />
+                <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <DockPanel>
+            <WrapPanel DockPanel.Dock="Right" ItemSpacing="14" VerticalAlignment="Center">
+              <CheckBox Content="Só origens com 1.000 kg ou mais" IsChecked="{Binding RelevantOriginsOnly}" />
+              <ComboBox ItemsSource="{Binding OriginOrders}" SelectedIndex="{Binding OriginOrder, Converter={x:Static vm:EnumIndex.Origin}}" AutomationProperties.Name="Ordem das origens" />
+            </WrapPanel>
+            <TextBlock Classes="title" Text="Comparação de origens" AutomationProperties.HeadingLevel="2" />
+          </DockPanel>
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <StackPanel MinWidth="820">
+              <c:ColumnsPanel Widths="1.6*,.8*,.8*,.8*,1*,.9*,1.1*,.9*" Height="32">
+                <TextBlock Classes="cell small muted strong" Text="Origem" />
+                <TextBlock Classes="cell number small muted strong" Text="FOB/kg" />
+                <TextBlock Classes="cell number small muted strong" Text="{Binding View.PricePerKg, FallbackValue=''}" />
+                <TextBlock Classes="cell number small muted strong" Text="Frete/kg" />
+                <TextBlock Classes="cell number small muted strong" Text="Peso (kg)" />
+                <TextBlock Classes="cell number small muted strong" Text="vs. média" ToolTip.Tip="Preço por kg da origem em relação à média do recorte" />
+                <TextBlock Classes="cell number small muted strong" Text="Mês anterior" ToolTip.Tip="Variação do preço por kg no último mês" />
+                <TextBlock Classes="cell number small muted strong" Text="Meses com peso" />
+              </c:ColumnsPanel>
+              <Border Classes="rule" />
+              <ItemsControl ItemsSource="{Binding OriginRows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OriginRow">
+                    <Border BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,0,1">
+                      <c:ColumnsPanel Widths="1.6*,.8*,.8*,.8*,1*,.9*,1.1*,.9*" Height="38">
+                        <TextBlock Classes="cell strong" Text="{Binding Country}" />
+                        <TextBlock Classes="cell number" Text="{Binding Fob}" />
+                        <TextBlock Classes="cell number strong" Text="{Binding Price}" />
+                        <TextBlock Classes="cell number" Text="{Binding Freight}" />
+                        <TextBlock Classes="cell number" Text="{Binding Weight}" />
+                        <TextBlock Classes="cell number" Text="{Binding Versus}" />
+                        <TextBlock Classes="cell number" Text="{Binding Change}" />
+                        <TextBlock Classes="cell number" Text="{Binding Months}" />
+                      </c:ColumnsPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="muted" Margin="8,14" Text="Nenhuma origem atinge o peso mínimo." IsVisible="{Binding !OriginRows.Count}" />
+            </StackPanel>
+          </ScrollViewer>
+          <TextBlock Classes="muted small" TextWrapping="Wrap"
+                     Text="Valores em US$. São preços médios das importações registradas, não cotações nem ofertas de fornecedores." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

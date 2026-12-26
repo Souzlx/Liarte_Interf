@@ -1,0 +1,99 @@
+# Evidências da Fase 01
+
+Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windows 11 Pro 26300, .NET 10.0.16, compilação Release. Todos os dados são sintéticos.
+
+## Testes automatizados
+
+| Suíte | Resultado | O que cobre |
+| --- | --- | --- |
+| `LIARTE.Modules.Imports.Tests` | 166 aprovados | Regras, 67 comparações com o Python, SQLite, sincronização, cópias e contrato HTTP simulado |
+| `LIARTE.Desktop.Tests` | 18 aprovados | Fluxo de aceite com SQLite real, filtros, teclado, seis combinações de tamanho e tema |
+| `LIARTE.Architecture.Tests` | 8 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, fonte real desligada |
+
+`dotnet list package --vulnerable --include-transitive` não encontrou vulnerabilidade conhecida. As dependências distribuídas usam licenças MIT, Apache 2.0 e, no caso do ANGLE, BSD.
+
+## Roteiro na janela real do Windows
+
+Executável Release, operado por UI Automation, tela a 100%.
+
+| Passo | Observado |
+| --- | --- |
+| Abrir o aplicativo | Janela em 1,3 s (cinco aberturas); 4,9 s na primeira após compilar. 173 MB de memória |
+| Início → Importações → Registros | Telas corretas; busca "porto china" devolveu 226 registros |
+| Redimensionar até 760 × 560 | Menu vira barra de ícones; botões continuam visíveis |
+| Atualizar com queda de rede simulada | "A revisão 1 continua disponível para consulta." A consulta seguiu na revisão 1 |
+| Fechar e reabrir | Mesma revisão e mesma busca |
+| Retomar | Publicou a revisão 2, com outubro. A tela avisou e só trocou os números após o comando |
+| Rede | Nenhuma conexão TCP do processo nos dois perfis |
+| Perfil de trabalho | Vazio, com o motivo explicado; nenhum dado sintético |
+
+Os números da tela foram conferidos por uma soma independente em Python, direto no arquivo SQLite:
+
+| Indicador | Tela | Soma independente |
+| --- | --- | --- |
+| Valor CIF | US$ 320.159.576,50 | 32.015.957.650 centavos |
+| Peso | 98.429.041 kg | 98.429.041 |
+| Registros e origens | 1.499 e 10 | 1.499 e 10 |
+| CIF/kg | US$ 3,253 | 3,2527 |
+| Valor sem peso | US$ 11,99 mi | 1.198.798.851 centavos |
+
+Imagens da janela real: [resumo](evidencias/resumo-claro.png), [valores no tema escuro](evidencias/valores-escuro.png) e [aviso de revisão nova](evidencias/revisao-nova.png). Imagens geradas nos testes sem monitor: [início](evidencias/inicio.png), [registros em 960 × 600](evidencias/registros-960.png) e [filtro aberto](evidencias/filtro-escuro.png).
+
+## Queda do processo durante a atualização
+
+`LIARTE.Tools ensaio-queda` encerrou à força 20 processos em momentos variados de uma atualização de 100 mil registros. Depois de cada queda, conferiu o total e todas as linhas.
+
+- 20 quedas, 0 inconsistências: sempre a revisão anterior inteira ou a nova inteira.
+- Em 14 verificações havia etapas prontas, e a tentativa seguinte continuou delas.
+- A última atualização terminou normalmente; nenhuma reserva de escrita ficou presa.
+
+O ensaio cobre a queda do processo, não a falta de energia.
+
+## Desempenho
+
+Massa sintética de janeiro de 2023 a setembro de 2026; 90% dos registros na base geral. Tempos em milissegundos.
+
+**Processo novo** (abre o .NET, o SQLite e consulta 12 meses), 10 execuções:
+
+| Registros | Mediana | P95 | Arquivo |
+| --- | --- | --- | --- |
+| 100 mil | 192 | 246 | 3,9 MB |
+| 1 milhão | 497 | 557 | 35,7 MB |
+
+O cache de disco do Windows não foi esvaziado entre as execuções. Portanto, não é uma medição com disco frio.
+
+**Aplicativo aberto, recorte novo** (sem resultado guardado):
+
+| Consulta | 100 mil: mediana / P95 | 1 milhão: mediana / P95 |
+| --- | --- | --- |
+| 12 meses | 27 / 31 | 166 / 309 |
+| Todo o período | 65 / 158 | 609 / 692 |
+| 12 meses, 1 NCM e 2 origens | 6 / 10 | 29 / 43 |
+| Todo o período, por CIF/kg | 99 / 199 | 945 / 995 |
+| Todo o período, com busca | 91 / 114 | 838 / 986 |
+| Todo o período, página 500 | 63 / 92 | 612 / 733 |
+
+Foram 15 repetições com 100 mil registros e 10 com 1 milhão; com 10, o P95 é o maior valor. O pico de memória do medidor ficou em 73 MB nos dois volumes. A carga completa levou 2,6 s e 10,2 s, com pico de 132 MB e 378 MB.
+
+O plano de execução usa a chave primária do manifesto e a dos registros. A primeira versão ordenava tudo em uma árvore temporária para agrupar; a troca está explicada na [decisão 6](adr/README.md).
+
+### Comparação com o Python
+
+Mesmas linhas e mesmos recortes, com a referência `29f9e036` em Python 3.13. Os totais e as contagens foram idênticos em todas as consultas medidas nos dois lados.
+
+| Situação | Python, 100 mil | VNext, 100 mil | Python, 1 milhão | VNext, 1 milhão |
+| --- | --- | --- | --- | --- |
+| Abrir 12 meses | 4.366 ms | 192 ms | 51.515 ms | 497 ms |
+| Abrir todo o período | 17.706 ms | Não medido em processo novo | 195.648 ms | Não medido em processo novo |
+| Período aberto, novo recorte de 12 meses | 81 ms | 27 ms | 1.150 ms | 166 ms |
+| Período aberto, todo o período | 419 ms | 65 ms | 4.499 ms | 609 ms |
+| Período aberto, por CIF/kg | 1.781 ms | 99 ms | 21.140 ms | 945 ms |
+| Período aberto, com busca | 1.399 ms | 91 ms | 11.824 ms | 838 ms |
+
+Os valores são medianas. O Python teve três repetições com 100 mil registros e uma só com 1 milhão, esta com outros testes rodando na máquina: trate a coluna de 1 milhão do Python como ordem de grandeza. O pico de memória dele foi de 396 MB e 3.422 MB, incluindo a carga.
+
+"Abrir o período" compara a primeira consulta de cada lado. O Python lê, revalida e converte todas as linhas do período antes de responder; o VNext confere as linhas na publicação ([diferença 2](PARIDADE.md#diferenças-que-aguardam-validação)). Parte do ganho vem dessa escolha, não da linguagem. Repetir uma consulta já feita leva poucos milissegundos nos dois.
+
+O tempo de carga não foi comparado: o cliente simulado do Python relê o arquivo de entrada a cada etapa, o que distorceria o resultado.
+
+Medições feitas em outra máquina terão outros valores. Os comandos estão em [CONTRIBUTING.md](CONTRIBUTING.md#medir-desempenho).

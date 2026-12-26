@@ -1,0 +1,43 @@
+# LIARTE VNext
+
+Estas instruções valem somente para `vnext/`. O restante do repositório é o LIARTE em Python, em produção: não altere, mova nem remova nada fora desta pasta (exceto `.github/workflows/vnext.yml`).
+
+## Comandos
+
+Execute a partir de `vnext/`. O SDK exigido está em `global.json`.
+
+```powershell
+dotnet restore LIARTE.VNext.slnx --locked-mode
+dotnet build LIARTE.VNext.slnx --no-restore
+dotnet test tests/LIARTE.Modules.Imports.Tests --no-build
+dotnet test tests/LIARTE.Desktop.Tests --no-build
+dotnet test tests/LIARTE.Architecture.Tests --no-build
+dotnet run --project src/LIARTE.Desktop -- --profile demo
+```
+
+As três suítes são independentes e podem rodar ao mesmo tempo depois de um único build.
+
+## Regras de arquitetura
+
+- `Domain` não conhece nada além de `LIARTE.Core`. `Application` define contratos. `Infrastructure` contém SQLite e HTTP. `Imports.UI` e `Desktop/Views` nunca usam SQL nem HTTP. `LIARTE.Architecture.Tests` confere esses limites.
+- `Desktop/Services/AppHost.cs` é o único lugar que escolhe implementações concretas.
+- Consultas da interface leem só a base local. A rede pertence à sincronização.
+- Valores são inteiros (centavos e quilos). Razões usam `ExactRatio`. `double` só aparece na geometria dos gráficos.
+- Falta de cobertura não é zero. Peso zero não gera preço. As bases geral (NCM) e municipal (SH4) nunca são somadas.
+- Uma revisão só fica visível depois de completa, conferida e ativada em uma única transação.
+- Migrações do SQLite são acrescentadas em `Schema.cs`; as existentes não são editadas depois de publicadas.
+
+## Fontes de verdade
+
+1. As regras do Python no commit `29f9e036f8451b44ef57a05337922d2f82871de7` (`src/liarte_core`, `src/liarte_engine`).
+2. `tests/fixtures/paridade/`, gerado por `tools/parity/referencia_python.py`. Não edite à mão: se um teste divergir, corrija o C# ou registre a mudança.
+3. `docs/PARIDADE.md` lista cada regra e cada diferença intencional. Toda mudança semântica entra ali e aguarda validação do responsável.
+
+## Proibições
+
+- Não acessar o Comex Stat real em testes ou no desenvolvimento. O adaptador HTTP só roda contra respostas simuladas até a homologação.
+- Não registrar `ComexApiSource` no aplicativo antes dessa homologação.
+- Não usar dados da empresa, credenciais ou bases reais em código, fixtures, logs ou documentos. O repositório é público.
+- Não apontar perfis para a instalação ou os dados do LIARTE Python.
+- Não apresentar dados sintéticos como reais; fontes simuladas usam o prefixo `sintetica-`.
+- Não fazer push, merge, release, exclusão de branch ou alteração da `main` sem autorização explícita.

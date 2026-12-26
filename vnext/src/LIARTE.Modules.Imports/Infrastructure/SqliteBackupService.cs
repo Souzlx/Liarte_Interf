@@ -1,0 +1,181 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using LIARTE.Core;
+using LIARTE.Modules.Imports.Application;
+using LIARTE.Modules.Imports.Domain;
+using Microsoft.Data.Sqlite;
+using SQLitePCL;
+
+namespace LIARTE.Modules.Imports.Infrastructure;
+
+public sealed record BackupManifest(int Schema, string Catalog, long Revision, string Digest, string Start, string End, string Sha256);
+
+/// <summary>
+/// Cópias pela API de backup do SQLite, que inclui o conteúdo confirmado no WAL. Só recebem o nome
+/// definitivo depois de conferidas, e a restauração nunca substitui um arquivo existente.
+/// </summary>
+public sealed class SqliteBackupService(string databasePath, ImportCatalog catalog, string directory, int keep = 5) : IBackupService
+{
+    private const string DatabaseName = "importacoes.sqlite3";
+    private const string ManifestName = "manifesto.json";
+    private const int PagesPerStep = 2048;
+
+    private string Prefix => catalog.Key[..16] + "-";
+
+    public string? EnsureBackup(CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(keep, 1);
+        try
+        {
+            using var source = SqliteAccess.Open(databasePath, SqliteOpenMode.ReadWrite);
+            using var snapshot = source.BeginTransaction(deferred: true);
+            var revision = StoreMapping.ReadRevision(source, catalog, null);
+            if (revision is null)
+            {
+                return null;
+            }
+
+            var destination = Path.Combine(directory, $"{Prefix}{revision.Id:D8}-{revision.Digest[..16]}");
+            if (Directory.Exists(destination))
+            {
+                return destination;
+            }
+
+            Directory.CreateDirectory(directory);
+            var temporary = Path.Combine(directory, ".backup-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(temporary);
+            try
+            {
+                var copy = Path.Combine(temporary, DatabaseName);
+                Copy(source, copy, cancellationToken);
+                var manifest = new BackupManifest(
+                    1, catalog.Key, revision.Id, revision.Digest, revision.Coverage.Start.ToString(), revision.Coverage.End.ToString(), Digest(copy));
+                AtomicFile.Write(Path.Combine(temporary, ManifestName), JsonSerializer.SerializeToUtf8Bytes(manifest));
+                Verify(temporary, cancellationToken);
+                Directory.Move(temporary, destination);
+            }
+            finally
+            {
+                if (Directory.Exists(temporary))
+                {
+                    Directory.Delete(temporary, recursive: true);
+                }
+            }
+
+            Retain(destination);
+            return destination;
+        }
+        catch (SqliteException exception)
+        {
+            throw SqliteAccess.Translate(exception, cancellationToken);
+        }
+    }
+
+    /// <summary>Confere checksum, estrutura do SQLite, revisão e cada fato da cópia.</summary>
+    public BackupManifest Verify(string backup, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var manifest = JsonSerializer.Deserialize<BackupManifest>(File.ReadAllBytes(Path.Combine(backup, ManifestName)));
+            var copy = Path.Combine(backup, DatabaseName);
+            if (manifest is not { Schema: 1 } || manifest.Catalog != catalog.Key || Digest(copy) != manifest.Sha256)
+            {
+                throw new ImportStoreException("A cópia de recuperação falhou na verificação de integridade.");
+            }
+
+            using var connection = SqliteAccess.Open(copy, SqliteOpenMode.ReadOnly);
+            using var interrupt = connection.InterruptOn(cancellationToken);
+            var revision = StoreMapping.ReadRevision(connection, catalog, null);
+            if (connection.Scalar<string>("PRAGMA quick_check") != "ok" || connection.Scalar<object>("PRAGMA foreign_key_check") is not null
+                || revision is null || revision.Id != manifest.Revision || revision.Digest != manifest.Digest)
+            {
+                throw new ImportStoreException("A cópia de recuperação está inválida.");
+            }
+
+            var members = StoreVerifier.ActiveMembers(connection, revision.Id);
+            if (!StoreVerifier.Covers(members, revision.Coverage)
+                || revision.Digest != StoreMapping.RevisionDigest(
+                    catalog.Key, StoreMapping.Serialize(revision.Publication), members.Select(member => (member.Base, member.Month, member.Digest))))
+            {
+                throw new ImportStoreException("A cobertura da cópia de recuperação está divergente.");
+            }
+
+            StoreVerifier.Verify(connection, members, cancellationToken);
+            return manifest;
+        }
+        catch (SqliteException exception)
+        {
+            throw SqliteAccess.Translate(exception, cancellationToken);
+        }
+        catch (Exception exception) when (exception is IOException or JsonException)
+        {
+            throw new ImportStoreException("A cópia de recuperação está incompleta.", exception);
+        }
+    }
+
+    /// <summary>Recupera para um nome novo; a base atual nunca é substituída.</summary>
+    public void RestoreToNewFile(string backup, string destination, CancellationToken cancellationToken)
+    {
+        Verify(backup, cancellationToken);
+        if (new[] { "", "-wal", "-shm" }.Any(suffix => File.Exists(destination + suffix)))
+        {
+            throw new ImportStoreException("Escolha um arquivo novo; a base atual será preservada.");
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(destination))!);
+        var temporary = destination + ".restaurando-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.Copy(Path.Combine(backup, DatabaseName), temporary);
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(temporary, destination, overwrite: false);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
+    private static void Copy(SqliteConnection source, string path, CancellationToken cancellationToken)
+    {
+        using var target = SqliteAccess.Open(path, SqliteOpenMode.ReadWriteCreate);
+        using (var backup = raw.sqlite3_backup_init(target.Handle!, "main", source.Handle!, "main"))
+        {
+            if (backup.IsInvalid)
+            {
+                throw new ImportStoreException("Não foi possível iniciar a cópia de recuperação.");
+            }
+
+            int status;
+            do
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                status = raw.sqlite3_backup_step(backup, PagesPerStep);
+            }
+            while (status == raw.SQLITE_OK);
+            if (status != raw.SQLITE_DONE)
+            {
+                throw new ImportStoreException("Não foi possível concluir a cópia de recuperação.");
+            }
+        }
+
+        // A cópia é um arquivo único, sem depender de WAL ou memória compartilhada.
+        target.Execute("PRAGMA journal_mode=DELETE");
+    }
+
+    private void Retain(string current)
+    {
+        foreach (var older in Directory.GetDirectories(directory, Prefix + "*")
+            .Where(candidate => !string.Equals(candidate, current, StringComparison.OrdinalIgnoreCase))
+            .OrderDescending(StringComparer.Ordinal).Skip(keep - 1))
+        {
+            Directory.Delete(older, recursive: true);
+        }
+    }
+
+    private static string Digest(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexStringLower(SHA256.HashData(stream));
+    }
+}

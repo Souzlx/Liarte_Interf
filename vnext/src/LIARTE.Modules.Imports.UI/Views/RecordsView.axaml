@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Imports.UI.Views.RecordsView" x:DataType="vm:ImportsViewModel">
+  <Border Classes="card" Padding="0" Margin="0,0,16,0" ClipToBounds="True">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" Margin="16,12">
+        <TextBox x:Name="SearchBox" Text="{Binding Search}" Width="420" MaxLength="250"
+                 PlaceholderText="Buscar por produto, NCM, origem, UF, local ou mês" AutomationProperties.Name="Buscar nos registros">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding SearchRecordsCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <Button Grid.Column="1" Content="Buscar" Command="{Binding SearchRecordsCommand}" />
+      </Grid>
+      <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1,0,0" Padding="16,8">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+          <TextBlock Classes="muted small" Text="{Binding View.PageSummary, FallbackValue=''}" />
+          <TextBlock Grid.Column="1" Classes="muted small" Text="Linhas" />
+          <ComboBox Grid.Column="2" ItemsSource="{Binding PageSizes}" SelectedItem="{Binding PageSize}" AutomationProperties.Name="Linhas por página" />
+          <Button Grid.Column="3" Content="Anterior" Command="{Binding PreviousPageCommand}" />
+          <TextBlock Grid.Column="4" Classes="small" Text="{Binding PageLabel}" />
+          <Button Grid.Column="5" Content="Próxima" Command="{Binding NextPageCommand}" />
+        </Grid>
+      </Border>
+      <Panel>
+        <ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <DockPanel MinWidth="1120">
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1">
+              <ItemsControl ItemsSource="{Binding Headers}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <c:ColumnsPanel Widths="{Binding RecordWidths}" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SortHeader">
+                    <Button Classes="header" Classes.numeric="{Binding IsNumeric}" Content="{Binding Title}" Command="{Binding Command}"
+                            CommandParameter="{Binding Column}" AutomationProperties.Name="{Binding Name}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <ListBox x:Name="Rows" Classes="rows" ItemsSource="{Binding View.Records, FallbackValue={x:Null}}" AutomationProperties.Name="Registros de importação">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:RecordRow">
+                  <c:ColumnsPanel Widths="{Binding $parent[ListBox].((vm:ImportsViewModel)DataContext).RecordWidths}" ToolTip.Tip="{Binding Description}" Background="Transparent">
+                    <TextBlock Classes="cell" Text="{Binding Month}" />
+                    <TextBlock Classes="cell strong" Text="{Binding Product}" />
+                    <TextBlock Classes="cell" Text="{Binding Code}" />
+                    <TextBlock Classes="cell" Text="{Binding State}" />
+                    <TextBlock Classes="cell" Text="{Binding Country}" />
+                    <TextBlock Classes="cell" Text="{Binding Place}" />
+                    <TextBlock Classes="cell number" Text="{Binding Fob}" />
+                    <TextBlock Classes="cell number" Text="{Binding Freight}" IsVisible="{Binding HasCosts}" />
+                    <TextBlock Classes="cell number" Text="{Binding Insurance}" IsVisible="{Binding HasCosts}" />
+                    <TextBlock Classes="cell number strong" Text="{Binding Cif}" IsVisible="{Binding HasCosts}" />
+                    <TextBlock Classes="cell number" Text="{Binding Weight}" />
+                    <TextBlock Classes="cell number" Text="{Binding Price}" />
+                  </c:ColumnsPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </ScrollViewer>
+        <TextBlock Classes="muted" HorizontalAlignment="Center" Text="Nenhum registro corresponde à busca." IsVisible="{Binding View.HasNoRecords, FallbackValue=False}" />
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

@@ -1,0 +1,43 @@
+# Decisões de arquitetura
+
+Cada decisão traz o motivo e o que faria reconsiderá-la.
+
+## 1. Solução isolada em `vnext/`
+
+O aplicativo em Python segue em uso e não pode ser afetado. A solução nova tem documentação, dependências e CI próprios. Reconsiderar quando o VNext substituir o Python.
+
+## 2. Avalonia 12 com MVVM e bindings compilados
+
+Avalonia permite reproduzir o desenho aprovado no Figma, tem suporte a Windows, macOS e Linux e testes sem monitor. Bindings compilados transformam erros de tela em erros de compilação. CommunityToolkit.Mvvm evita código repetitivo.
+
+## 3. SQLite sem ORM
+
+As consultas são poucas, conhecidas e sensíveis a desempenho. SQL explícito com parâmetros permite controlar transações, interrupção e plano de execução. Um ORM acrescentaria uma camada sem benefício aqui.
+
+## 4. Revisão integral com ativação atômica
+
+O Comex Stat corrige meses antigos e pode excluir registros. Acrescentar linhas à base existente deixaria restos. Cada atualização monta uma revisão completa e a ativa de uma vez. O custo é espaço para duas revisões: cerca de 36 MB por milhão de registros em cada uma.
+
+## 5. Inteiros exatos e 64 bits por registro
+
+Ponto flutuante produziria totais diferentes conforme a ordem da soma. O Python aceita métricas de até 256 dígitos por linha; o VNext recusa um registro acima de 9,2 quintilhões de centavos. Nenhum registro de comércio exterior chega perto disso, e a recusa é explícita.
+
+## 6. Soma no C#, não no `GROUP BY`
+
+A primeira versão agrupava por mês, país e produto no SQLite. O plano mostrava uma árvore temporária ordenando todas as linhas para gerar quase tantos grupos quanto linhas. Ler em sequência e somar em 128 bits reduziu a consulta de 90 mil registros de 304 ms para 65 ms. Reconsiderar se surgirem agregações que caibam em um índice.
+
+## 7. Fonte real desligada
+
+O adaptador HTTP do Comex Stat existe e está coberto por respostas simuladas, mas o aplicativo não o utiliza. Ligá-lo sem homologação seria tratar um contrato presumido como comprovado. Um teste de arquitetura impede o registro acidental.
+
+## 8. Conferência na publicação, não em cada consulta
+
+O Python revalida as linhas ao carregar o período. O VNext confere todas as linhas ao publicar, ao auditar e ao copiar ou restaurar. Uma alteração manual do arquivo entre esses momentos não é percebida pela consulta. Reconsiderar se o arquivo puder ser alterado por outros programas.
+
+## 9. Fonte Inter no lugar de Manrope
+
+O Figma usa Manrope. O pacote oficial do Avalonia já traz Inter, com licença OFL e algarismos alinhados. Incluir Manrope exige baixar e versionar o arquivo da fonte, o que aguarda aprovação.
+
+## 10. Assistente de IA transversal e somente leitura
+
+Proposta para uma fase posterior, sem código nesta etapa. O modelo interpreta e explica; os serviços em C# consultam e calculam. Veja [o documento completo](0010-assistente-ia.md).

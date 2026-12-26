@@ -1,0 +1,59 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="CanvasBrush" Color="#F0F3F5" />
+      <SolidColorBrush x:Key="PaperBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SubtleBrush" Color="#E9EEF3" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#DDE5EC" />
+      <SolidColorBrush x:Key="StrokeBrush" Color="#DAE3E8" />
+      <SolidColorBrush x:Key="FieldStrokeBrush" Color="#7F93A5" />
+      <SolidColorBrush x:Key="InkBrush" Color="#152B3F" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#536B80" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#007C88" />
+      <SolidColorBrush x:Key="PrimaryBrush" Color="#1655A6" />
+      <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#114686" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#8A5300" />
+      <SolidColorBrush x:Key="WarningPaperBrush" Color="#FFF6E5" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#B3261E" />
+      <SolidColorBrush x:Key="DangerPaperBrush" Color="#FDECEA" />
+      <SolidColorBrush x:Key="HeroBrush" Color="#10243C" />
+      <SolidColorBrush x:Key="NavBrush" Color="#10243C" />
+      <SolidColorBrush x:Key="NavActiveBrush" Color="#173653" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="CanvasBrush" Color="#101923" />
+      <SolidColorBrush x:Key="PaperBrush" Color="#182430" />
+      <SolidColorBrush x:Key="TextControlBackground" Color="#182430" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#182430" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#182430" />
+      <SolidColorBrush x:Key="SubtleBrush" Color="#223140" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#2C3E50" />
+      <SolidColorBrush x:Key="StrokeBrush" Color="#2B3B4B" />
+      <SolidColorBrush x:Key="FieldStrokeBrush" Color="#7489A0" />
+      <SolidColorBrush x:Key="InkBrush" Color="#F1F5F9" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#B9C6D3" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#5BC8DB" />
+      <SolidColorBrush x:Key="PrimaryBrush" Color="#3D7BE0" />
+      <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#2B6BD7" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#FFC670" />
+      <SolidColorBrush x:Key="WarningPaperBrush" Color="#33291A" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#FFB4AB" />
+      <SolidColorBrush x:Key="DangerPaperBrush" Color="#3B2022" />
+      <SolidColorBrush x:Key="HeroBrush" Color="#173653" />
+      <SolidColorBrush x:Key="NavBrush" Color="#0C1622" />
+      <SolidColorBrush x:Key="NavActiveBrush" Color="#173653" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Sobre as superfícies navy, iguais nos dois temas. -->
+  <SolidColorBrush x:Key="OnNavyBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="OnNavyMutedBrush" Color="#B8C9D9" />
+  <SolidColorBrush x:Key="IrisBrush" Color="#9FD9D7" />
+
+  <StreamGeometry x:Key="HomeIcon">M12 3 L2.5 11 H5 V20.5 H10 V14.5 H14 V20.5 H19 V11 H21.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="ImportsIcon">M3 20.5 H21 V18.5 H3 Z M4 16.5 H7.5 V10 H4 Z M10.2 16.5 H13.8 V4 H10.2 Z M16.5 16.5 H20 V7.5 H16.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="SettingsIcon">M3 6 H13 V4 H15 V10 H13 V8 H3 Z M17 6 H21 V8 H17 Z M3 16 H7 V14 H9 V20 H7 V18 H3 Z M11 16 H21 V18 H11 Z</StreamGeometry>
+</ResourceDictionary>

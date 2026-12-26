@@ -1,0 +1,73 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
+
+namespace LIARTE.Architecture.Tests;
+
+public sealed partial class BoundaryTests
+{
+    private static readonly string Source = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ThisFile())!, "..", "..", "src"));
+
+    [Fact]
+    public void Nucleo_e_modulo_nao_conhecem_a_interface()
+    {
+        Assert.DoesNotContain(References(typeof(Core.AppProfile).Assembly), IsUiOrStorage);
+        Assert.DoesNotContain(References(typeof(Modules.Imports.Domain.Month).Assembly), name => name.StartsWith("Avalonia", StringComparison.Ordinal));
+        Assert.DoesNotContain(References(typeof(Design.Controls.ColumnChart).Assembly), name => name.StartsWith("LIARTE", StringComparison.Ordinal) || name.StartsWith("Microsoft.Data", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("LIARTE.Modules.Imports/Domain", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Application", "Imports.Infrastructure", "Avalonia")]
+    [InlineData("LIARTE.Modules.Imports/Application", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Avalonia")]
+    [InlineData("LIARTE.Modules.Imports.UI", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "SELECT ")]
+    [InlineData("LIARTE.Desktop/Views", "Microsoft.Data.Sqlite", "HttpClient", "Imports.Infrastructure")]
+    public void Camada_nao_usa_o_que_pertence_a_outra(string folder, params string[] forbidden)
+    {
+        var files = Files(folder);
+        Assert.NotEmpty(files);
+        Assert.All(files, file =>
+        {
+            var text = File.ReadAllText(file);
+            Assert.All(forbidden, term => Assert.False(text.Contains(term, StringComparison.Ordinal), $"{Path.GetFileName(file)} usa {term}"));
+        });
+    }
+
+    /// <summary>Ponto flutuante só existe para desenhar gráficos.</summary>
+    [Fact]
+    public void Valores_nunca_passam_por_ponto_flutuante()
+    {
+        var uses = Files("LIARTE.Modules.Imports").SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line)))
+            .Where(item => FloatingPoint().IsMatch(CommentsAndStrings().Replace(item.Line, "")))
+            .Select(item => $"{item.File}: {item.Line.Trim()}").ToArray();
+        Assert.All(uses, use => Assert.Matches("ToPlotValue|Fraction|jitter|Aproxima", use));
+        Assert.DoesNotContain(" REAL", File.ReadAllText(Path.Combine(Source, "LIARTE.Modules.Imports", "Infrastructure", "Schema.cs")));
+    }
+
+    /// <summary>A API real só pode ser ligada ao aplicativo depois da homologação da Fase 02.</summary>
+    [Fact]
+    public void Aplicativo_ainda_nao_registra_a_fonte_real() =>
+        Assert.All(Files("LIARTE.Desktop"), file => Assert.DoesNotContain("ComexApiSource", File.ReadAllText(file)));
+
+    [Fact]
+    public void Pacotes_usam_versao_central_e_arquivo_de_bloqueio() =>
+        Assert.All(Directory.GetFiles(Source, "*.csproj", SearchOption.AllDirectories), project =>
+        {
+            Assert.DoesNotMatch("PackageReference[^>]+Version=", File.ReadAllText(project));
+            Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(project)!, "packages.lock.json")), project);
+        });
+
+    private static bool IsUiOrStorage(string name) => name.StartsWith("Avalonia", StringComparison.Ordinal) || name.StartsWith("Microsoft.Data", StringComparison.Ordinal);
+
+    private static IEnumerable<string> References(Assembly assembly) => assembly.GetReferencedAssemblies().Select(reference => reference.Name!);
+
+    private static string[] Files(string folder) =>
+        [.. Directory.GetFiles(Path.Combine(Source, folder), "*.*", SearchOption.AllDirectories).Where(file => file.EndsWith(".cs", StringComparison.Ordinal) || file.EndsWith(".axaml", StringComparison.Ordinal))];
+
+    private static string ThisFile([CallerFilePath] string path = "") => path;
+
+    [GeneratedRegex(@"\b(double|float|decimal)\b")]
+    private static partial Regex FloatingPoint();
+
+    [GeneratedRegex("//.*$|\"[^\"]*\"")]
+    private static partial Regex CommentsAndStrings();
+}

@@ -1,0 +1,44 @@
+name: LIARTE VNext
+on:
+  push:
+    branches: [main]
+    paths: ['vnext/**', '.github/workflows/vnext.yml', 'tests/fixtures/comex_2026-09.json']
+  pull_request:
+    paths: ['vnext/**', '.github/workflows/vnext.yml', 'tests/fixtures/comex_2026-09.json']
+permissions:
+  contents: read
+concurrency:
+  group: vnext-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: vnext
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, Node 24
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: vnext/global.json
+      - name: Restaurar exatamente as versões registradas
+        run: dotnet restore LIARTE.VNext.slnx --locked-mode
+      - name: Recusar dependências vulneráveis
+        shell: pwsh
+        run: |
+          $report = dotnet list LIARTE.VNext.slnx package --vulnerable --include-transitive --format json | Out-String
+          if ($LASTEXITCODE -ne 0) { throw 'A verificação de dependências não foi concluída.' }
+          $vulnerable = ($report | ConvertFrom-Json).projects | Where-Object { $_.frameworks }
+          if ($vulnerable) { $report; throw 'Há dependências com vulnerabilidade conhecida.' }
+      - name: Compilar sem avisos
+        run: dotnet build LIARTE.VNext.slnx --configuration Release --no-restore
+      - name: Testar limites de arquitetura
+        run: dotnet test tests/LIARTE.Architecture.Tests --configuration Release --no-build
+      - name: Testar dados, sincronização e paridade
+        run: dotnet test tests/LIARTE.Modules.Imports.Tests --configuration Release --no-build
+      - name: Testar interface sem monitor
+        run: dotnet test tests/LIARTE.Desktop.Tests --configuration Release --no-build
