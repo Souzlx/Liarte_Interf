@@ -12,7 +12,7 @@ namespace LIARTE.Modules.Imports.Infrastructure;
 /// Consultas à revisão aceita. Cada chamada fixa uma revisão e um instante do SQLite, portanto
 /// indicadores, gráficos e registros nunca misturam versões, mesmo durante uma publicação.
 /// </summary>
-public sealed class SqliteImportReader(string databasePath, ImportCatalog catalog) : IImportReader
+public sealed class SqliteImportReader(string databasePath, ImportCatalog catalog) : IImportReader, IImportSnapshotReader
 {
     private const int CachedAnalyses = 8;
 
@@ -29,10 +29,36 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
         {
             var revision = RequireCoverage(connection, revisionId, valid.Period);
             var scope = new FactFilter(revision.Id, valid);
-            var analysis = Analyze(connection, scope, valid, cancellationToken);
+            var analysis = Analyze(connection, revision, scope, valid, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             return new ImportQueryResult(valid, revision, analysis, ReadPage(connection, scope, valid, analysis.Total.Records, cancellationToken));
         }, cancellationToken);
+    }
+
+    public Task<T> ReadSnapshotAsync<T>(MonthRange period, long revisionId, Func<IImportSnapshot, T> read, CancellationToken cancellationToken) =>
+        RunAsync(connection => read(new Snapshot(this, connection, RequireCoverage(connection, revisionId, period), cancellationToken)), cancellationToken);
+
+    private sealed class Snapshot(SqliteImportReader owner, SqliteConnection connection, RevisionInfo revision, CancellationToken cancellationToken) : IImportSnapshot
+    {
+        public RevisionInfo Revision => revision;
+
+        public MarketAnalysis Analyze(Selection selection)
+        {
+            var valid = selection.Validated();
+            return owner.Analyze(connection, revision, new FactFilter(revision.Id, valid), valid, cancellationToken);
+        }
+
+        public IReadOnlyList<ImportRecord> Read(Selection selection, Month month)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var valid = (selection with { Period = new MonthRange(month, month) }).Validated();
+            var scope = new FactFilter(revision.Id, valid).WithSearch(valid.Search, valid.Period);
+            using var command = scope.Command(connection,
+                $"""
+                {RecordColumns} FROM {FactFilter.Source} {RecordJoins} WHERE {scope.Where} ORDER BY f.position
+                """);
+            return ReadRecords(command, valid.Base, 0);
+        }
     }
 
     public Task<FilterOptions> GetOptionsAsync(MonthRange period, ImportBase importBase, CancellationToken cancellationToken) => RunAsync(connection =>
@@ -86,13 +112,15 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
             : throw new CoverageUnavailableException($"O período não possui cobertura local completa. A base aceita cobre {revision.Coverage.Label.ToLowerInvariant()}.");
     }
 
-    private MarketAnalysis Analyze(SqliteConnection connection, FactFilter scope, Selection selection, CancellationToken cancellationToken)
+    private MarketAnalysis Analyze(SqliteConnection connection, RevisionInfo revision, FactFilter scope, Selection selection, CancellationToken cancellationToken)
     {
+        // Restaurar uma cópia pode reutilizar o número de uma revisão; o conteúdo é identificado pelo resumo.
+        var key = revision.Digest + "\n" + scope.CacheKey;
         lock (_cacheLock)
         {
             for (var node = _cache.First; node is not null; node = node.Next)
             {
-                if (node.Value.Key == scope.CacheKey)
+                if (node.Value.Key == key)
                 {
                     _cache.Remove(node);
                     _cache.AddFirst(node);
@@ -106,7 +134,7 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
         var analysis = MarketAnalysis.Build(selection.Period, selection.Base, cells, products);
         lock (_cacheLock)
         {
-            _cache.AddFirst((scope.CacheKey, analysis));
+            _cache.AddFirst((key, analysis));
             if (_cache.Count > CachedAnalyses)
             {
                 _cache.RemoveLast();
@@ -225,14 +253,26 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
                 SELECT f.partition_id AS partition_id, f.position AS position, m.month AS month
                 FROM {FactFilter.Source} {join} WHERE {search.Where} ORDER BY {order} LIMIT {selection.PageSize} OFFSET {(long)(page - 1) * selection.PageSize}
             )
-            SELECT page.month, page.position, p.code, p.source, p.display, s.source, s.display, c.source, c.display, l.source,
-                f.fob, f.freight, f.insurance, f.kg
-            FROM page JOIN facts f ON f.partition_id = page.partition_id AND f.position = page.position
-            JOIN dimensions p ON p.id = f.product_id JOIN dimensions s ON s.id = f.state_id
-            JOIN dimensions c ON c.id = f.country_id JOIN dimensions l ON l.id = f.place_id
+            {RecordColumns}
+            FROM page m JOIN facts f ON f.partition_id = m.partition_id AND f.position = m.position
+            {RecordJoins}
             """);
+        var rows = ReadRecords(command, selection.Base, selection.PageSize);
+
+        // A junção não garante a ordem da subconsulta; reordenar uma página é imediato e exato.
+        return new RecordPage(Sorted(rows, selection), total, page, pages);
+    }
+
+    private const string RecordColumns =
+        "SELECT m.month, f.position, p.code, p.source, p.display, s.source, s.display, c.source, c.display, l.source, f.fob, f.freight, f.insurance, f.kg";
+
+    private const string RecordJoins =
+        "JOIN dimensions p ON p.id = f.product_id JOIN dimensions s ON s.id = f.state_id JOIN dimensions c ON c.id = f.country_id JOIN dimensions l ON l.id = f.place_id";
+
+    private static List<ImportRecord> ReadRecords(SqliteCommand command, ImportBase importBase, int capacity)
+    {
         using var reader = command.ExecuteReader();
-        var rows = new List<ImportRecord>(selection.PageSize);
+        var rows = new List<ImportRecord>(capacity);
         while (reader.Read())
         {
             var month = Month.FromIndex(reader.GetInt32(0));
@@ -240,7 +280,7 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
                 ((long)month.Index << 32) | reader.GetInt64(1),
                 new TradeFact
                 {
-                    Base = selection.Base,
+                    Base = importBase,
                     Month = month,
                     Code = reader.GetString(2),
                     Description = reader.GetString(3),
@@ -255,8 +295,7 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
                 reader.GetString(4), reader.GetString(6), reader.GetString(8)));
         }
 
-        // A junção não garante a ordem da subconsulta; reordenar uma página é imediato e exato.
-        return new RecordPage(Sorted(rows, selection), total, page, pages);
+        return rows;
     }
 
     private static (string Join, string Order) Order(Selection selection)
@@ -377,7 +416,7 @@ internal sealed class FactFilter
 
     public string Where { get; }
 
-    /// <summary>Identifica revisão e recorte. Identificadores de revisão nunca são reutilizados.</summary>
+    /// <summary>Identifica o recorte dentro de uma revisão.</summary>
     public string CacheKey { get; }
 
     public SqliteCommand Command(SqliteConnection connection, string sql) => connection.Command(sql, [.. _parameters]);

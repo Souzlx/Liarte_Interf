@@ -4,5 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />
+    <ProjectReference Include="../../src/LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />
   </ItemGroup>
 </Project>

@@ -28,7 +28,8 @@ public readonly record struct Month : IComparable<Month>
     public int Index { get; }
     public int Year => Index / 12;
     public int Number => (Index % 12) + 1;
-    public string Label => $"{Names[Number - 1]} de {Year:0000}";
+    public string Name => Names[Number - 1];
+    public string Label => $"{Name} de {Year:0000}";
     /// <summary>Para o meio de uma frase: em português, o nome do mês fica em minúscula.</summary>
     public string InlineLabel => Label.ToLowerInvariant();
     public string ShortLabel => $"{Names[Number - 1][..3].ToLowerInvariant()}/{Year % 100:00}";

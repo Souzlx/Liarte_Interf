@@ -10,6 +10,7 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets/**" />
     <ProjectReference Include="../LIARTE.Modules.Imports.UI/LIARTE.Modules.Imports.UI.csproj" />
+    <ProjectReference Include="../LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
