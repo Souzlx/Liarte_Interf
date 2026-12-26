@@ -4,7 +4,7 @@ Escrito para quem vai revisar sem ter acompanhado o trabalho. Data: 26/12/2026.
 
 ## O que revisar
 
-- Branch local: `feat/vnext-foundation`
+- Branch: `feat/vnext-foundation`
 - Base: `2aa6ba9a2092f9e2e0491803a58e8720d7682b23`, ponta da `main`
 - Referência das regras: `29f9e036f8451b44ef57a05337922d2f82871de7`
 - Fora de `vnext/`, a única mudança é o arquivo novo `.github/workflows/vnext.yml`
@@ -13,7 +13,7 @@ Escrito para quem vai revisar sem ter acompanhado o trabalho. Data: 26/12/2026.
 git diff --stat 2aa6ba9 feat/vnext-foundation
 ```
 
-Não houve push, merge, tag, release nem alteração da `main` ou do código Python. O endereço de push do clone foi desativado.
+Não houve merge, tag, release nem alteração da `main` ou do código Python. A branch foi enviada ao GitHub somente após autorização do responsável.
 
 ## O que foi entregue
 

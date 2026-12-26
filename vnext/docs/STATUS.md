@@ -1,6 +1,6 @@
 # Estado atual
 
-Fase 01, em 26/12/2026. Trabalho local na branch `feat/vnext-foundation`, sem push.
+Fase 01, em 26/12/2026. Em revisão na branch `feat/vnext-foundation`, sem merge na `main`.
 
 ## Pronto e verificado
 
