@@ -25,7 +25,7 @@ public enum SyntheticFault
 /// </summary>
 public sealed class SyntheticComexSource : IComexSource
 {
-    public const string SourceName = "sintetica-demonstracao";
+    public const string SourceName = RevisionInfo.SimulatedPrefix + "demonstracao";
     private static readonly Month BaseMonth = new(2026, 9);
 
     private static readonly string[] Countries =
@@ -64,6 +64,9 @@ public sealed class SyntheticComexSource : IComexSource
     /// <summary>Falha aplicada à próxima atualização; é consumida quando ocorre.</summary>
     public SyntheticFault Fault { get; set; }
 
+    /// <summary>Demora artificial por etapa, para observar andamento e cancelamento.</summary>
+    public TimeSpan Latency { get; init; }
+
     public void PublishNext()
     {
         Release = Math.Min(Release + 1, 3);
@@ -95,9 +98,11 @@ public sealed class SyntheticComexSource : IComexSource
         return Task.FromResult(current);
     }
 
-    public Task<IReadOnlyList<TradeFact>> FetchAsync(
+    public async Task<IReadOnlyList<TradeFact>> FetchAsync(
         ImportBase importBase, IReadOnlyList<string> codes, MonthRange period, CancellationToken cancellationToken)
     {
+        await Task.Delay(Latency, cancellationToken).ConfigureAwait(false);
+
         // O ano mais recente é o último do plano: as etapas anteriores já terão sido aceitas.
         if (Fault == SyntheticFault.ConnectionLost && period.End == BaseMonth.Add(Release))
         {
@@ -115,7 +120,7 @@ public sealed class SyntheticComexSource : IComexSource
             }
         }
 
-        return Task.FromResult<IReadOnlyList<TradeFact>>(facts);
+        return facts;
     }
 
     private void Generate(List<TradeFact> facts, ImportBase importBase, string code, Month month)

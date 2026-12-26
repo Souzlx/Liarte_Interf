@@ -47,7 +47,13 @@ public interface IComexSource
 
 /// <summary>Identidade e proveniência da revisão que produziu um resultado.</summary>
 public sealed record RevisionInfo(
-    long Id, string Digest, MonthRange Coverage, Publication Publication, DateTimeOffset AcceptedAt, DateTimeOffset CheckedAt, string Source);
+    long Id, string Digest, MonthRange Coverage, Publication Publication, DateTimeOffset AcceptedAt, DateTimeOffset CheckedAt, string Source)
+{
+    /// <summary>Prefixo reservado às fontes simuladas; identifica dados sintéticos em qualquer tela ou exportação.</summary>
+    public const string SimulatedPrefix = "sintetica-";
+
+    public bool IsSimulated => Source.StartsWith(SimulatedPrefix, StringComparison.Ordinal);
+}
 
 public sealed record ImportRecord(long Ordinal, TradeFact Fact, string Product, string StateCode, string Country)
 {
