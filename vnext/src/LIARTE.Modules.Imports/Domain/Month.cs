@@ -29,6 +29,8 @@ public readonly record struct Month : IComparable<Month>
     public int Year => Index / 12;
     public int Number => (Index % 12) + 1;
     public string Label => $"{Names[Number - 1]} de {Year:0000}";
+    /// <summary>Para o meio de uma frase: em português, o nome do mês fica em minúscula.</summary>
+    public string InlineLabel => Label.ToLowerInvariant();
     public string ShortLabel => $"{Names[Number - 1][..3].ToLowerInvariant()}/{Year % 100:00}";
 
     public static Month FromIndex(int index) => new(index / 12, (index % 12) + 1);
@@ -83,7 +85,9 @@ public sealed record MonthRange
     public Month End { get; }
     public int Count => End.Index - Start.Index + 1;
     public IEnumerable<Month> Months => Enumerable.Range(Start.Index, Count).Select(Month.FromIndex);
-    public string Label => Start == End ? Start.Label : $"{Start.Label} a {End.Label}";
+    public string Label => Start == End ? Start.Label : $"{Start.Label} a {End.InlineLabel}";
+    /// <summary>Para o meio de uma frase: em português, o nome do mês fica em minúscula.</summary>
+    public string InlineLabel => Label.ToLowerInvariant();
     public string ShortLabel => Start == End ? Start.ShortLabel : $"{Start.ShortLabel} – {End.ShortLabel}";
 
     public bool Contains(Month month) => month >= Start && month <= End;

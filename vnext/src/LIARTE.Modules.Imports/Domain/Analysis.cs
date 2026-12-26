@@ -28,8 +28,11 @@ public sealed record MonthAnalysis(Month Month, Aggregate Total, Aggregate? Roll
 /// <param name="PricedMonths">Meses do período com peso positivo para a origem.</param>
 public sealed record OriginAnalysis(string Country, Aggregate Total, Aggregate Latest, Aggregate? Previous, int PricedMonths);
 
-/// <summary>Uma parcela agregada pelo armazenamento: mês × país × classificação.</summary>
-public sealed record AnalysisCell(Month Month, string Country, string Code, string Product, Aggregate Total);
+/// <summary>Uma parcela agregada pelo armazenamento. O mesmo mês e país podem aparecer em mais de uma parcela.</summary>
+public sealed record AnalysisCell(Month Month, string Country, Aggregate Total);
+
+/// <summary>Classificação presente no recorte e seu nome comercial.</summary>
+public sealed record CodeLabel(string Code, string Product);
 
 /// <summary>Indicadores calculados uma única vez para o recorte; não dependem de busca, ordem ou página.</summary>
 public sealed record MarketAnalysis(
@@ -41,7 +44,7 @@ public sealed record MarketAnalysis(
     ExactRatio? TopThreeShare,
     string ProductLabel)
 {
-    public static MarketAnalysis Build(MonthRange period, ImportBase importBase, IEnumerable<AnalysisCell> cells)
+    public static MarketAnalysis Build(MonthRange period, ImportBase importBase, IEnumerable<AnalysisCell> cells, IEnumerable<CodeLabel> labels)
     {
         var empty = Aggregate.Empty(importBase);
         var months = period.Months.ToArray();
@@ -49,6 +52,11 @@ public sealed record MarketAnalysis(
         Array.Fill(monthly, empty);
         var origins = new Dictionary<string, Aggregate[]>(StringComparer.Ordinal);
         var products = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var label in labels)
+        {
+            products.TryAdd(label.Code, label.Product);
+        }
+
         foreach (var cell in cells)
         {
             var index = cell.Month.Index - period.Start.Index;
@@ -60,7 +68,6 @@ public sealed record MarketAnalysis(
             }
 
             series[index] += cell.Total;
-            products.TryAdd(cell.Code, cell.Product);
         }
 
         var total = monthly.Aggregate(empty, (sum, item) => sum + item);

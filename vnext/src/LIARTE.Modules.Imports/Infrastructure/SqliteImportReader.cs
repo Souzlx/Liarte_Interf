@@ -16,12 +16,6 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
 {
     private const int CachedAnalyses = 8;
 
-    /// <summary>
-    /// SUM do SQLite falha acima de 64 bits. Cada parcela é dividida em metades de 32 bits, somadas
-    /// separadamente e recompostas em inteiro sem limite; exato até 2^31 linhas por grupo.
-    /// </summary>
-    private static string SplitSum(string expression) => $"sum(({expression}) >> 32), sum(({expression}) & 4294967295)";
-
     private readonly Lock _cacheLock = new();
     private readonly LinkedList<(string Key, MarketAnalysis Value)> _cache = new();
 
@@ -89,7 +83,7 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
             "SELECT count(*) FROM manifest WHERE revision_id=$1 AND month BETWEEN $2 AND $3", revision.Id, period.Start.Index, period.End.Index) == period.Count * 2L;
         return covered
             ? revision
-            : throw new CoverageUnavailableException($"O período não possui cobertura local completa. A base aceita cobre {revision.Coverage.Label}.");
+            : throw new CoverageUnavailableException($"O período não possui cobertura local completa. A base aceita cobre {revision.Coverage.Label.ToLowerInvariant()}.");
     }
 
     private MarketAnalysis Analyze(SqliteConnection connection, FactFilter scope, Selection selection, CancellationToken cancellationToken)
@@ -107,8 +101,9 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
             }
         }
 
-        var analysis = MarketAnalysis.Build(selection.Period, selection.Base, ReadCells(connection, scope, selection.Base));
+        var (cells, products) = ReadCells(connection, scope, selection.Base);
         cancellationToken.ThrowIfCancellationRequested();
+        var analysis = MarketAnalysis.Build(selection.Period, selection.Base, cells, products);
         lock (_cacheLock)
         {
             _cache.AddFirst((scope.CacheKey, analysis));
@@ -121,33 +116,90 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
         return analysis;
     }
 
-    private static List<AnalysisCell> ReadCells(SqliteConnection connection, FactFilter scope, ImportBase importBase)
+    /// <summary>
+    /// Soma por mês e país em uma única leitura sequencial. SUM do SQLite falha acima de 64 bits, e agrupar
+    /// no banco ordenaria todas as linhas em uma árvore temporária, o que custou o dobro nas medições.
+    /// </summary>
+    private static (List<AnalysisCell> Cells, List<CodeLabel> Products) ReadCells(SqliteConnection connection, FactFilter scope, ImportBase importBase)
     {
-        const string Value = "f.fob + coalesce(f.freight, 0) + coalesce(f.insurance, 0)";
-        using var command = scope.Command(connection,
-            $"""
-            WITH cells AS (
-                SELECT m.month AS month, f.country_id AS country_id, f.product_id AS product_id, count(*) AS records,
-                    {SplitSum("f.fob")}, {SplitSum("f.freight")}, {SplitSum("f.insurance")}, {SplitSum("f.kg")},
-                    {SplitSum($"CASE WHEN f.kg = 0 THEN {Value} ELSE 0 END")}
-                FROM {FactFilter.Source} WHERE {scope.Where}
-                GROUP BY f.partition_id, f.country_id, f.product_id
-            )
-            SELECT cells.*, c.display, p.code, p.display FROM cells
-            JOIN dimensions c ON c.id = cells.country_id JOIN dimensions p ON p.id = cells.product_id
-            """);
-        using var reader = command.ExecuteReader();
-        var cells = new List<AnalysisCell>();
-        BigInteger Sum(int column) => ((BigInteger)reader.GetInt64(column) << 32) + reader.GetInt64(column + 1);
-        while (reader.Read())
+        var totals = new List<(int Month, Dictionary<long, Accumulator> Countries)>();
+        var products = new HashSet<long>();
+        using (var command = scope.Command(connection,
+            $"SELECT m.month, f.country_id, f.product_id, f.fob, f.freight, f.insurance, f.kg FROM {FactFilter.Source} WHERE {scope.Where}"))
+        using (var reader = command.ExecuteReader())
         {
             var general = importBase == ImportBase.General;
-            cells.Add(new AnalysisCell(
-                Month.FromIndex(reader.GetInt32(0)), reader.GetString(14), reader.GetString(15), reader.GetString(16),
-                new Aggregate(Sum(4), general ? Sum(6) : null, general ? Sum(8) : null, Sum(10), reader.GetInt64(3), Sum(12))));
+            Accumulator? current = null;
+            long country = 0;
+            while (reader.Read())
+            {
+                var month = reader.GetInt32(0);
+                if (totals.Count == 0 || totals[^1].Month != month)
+                {
+                    totals.Add((month, []));
+                    current = null;
+                }
+
+                if (reader.GetInt64(1) is var id && (current is null || id != country))
+                {
+                    country = id;
+                    current = totals[^1].Countries.TryGetValue(id, out var existing) ? existing : totals[^1].Countries[id] = new Accumulator();
+                }
+
+                products.Add(reader.GetInt64(2));
+                current.Add(reader.GetInt64(3), general ? reader.GetInt64(4) : 0, general ? reader.GetInt64(5) : 0, reader.GetInt64(6));
+            }
         }
 
-        return cells;
+        var names = ReadNames(connection, totals.SelectMany(item => item.Countries.Keys).Concat(products).Distinct());
+        return (
+            [.. totals.SelectMany(item => item.Countries.Select(pair =>
+                new AnalysisCell(Month.FromIndex(item.Month), names[pair.Key].Display, pair.Value.ToAggregate(importBase))))],
+            [.. products.Order().Select(id => new CodeLabel(names[id].Code, names[id].Display))]);
+    }
+
+    private static Dictionary<long, (string Code, string Display)> ReadNames(SqliteConnection connection, IEnumerable<long> ids)
+    {
+        var names = new Dictionary<long, (string, string)>();
+        using var command = connection.Command("SELECT code, display FROM dimensions WHERE id=$1", 0L);
+        foreach (var id in ids)
+        {
+            command.Parameters[0].Value = id;
+            using var reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                names[id] = (reader.GetString(0), reader.GetString(1));
+            }
+        }
+
+        return names;
+    }
+
+    /// <summary>128 bits comportam 2^64 registros do maior valor armazenável.</summary>
+    private sealed class Accumulator
+    {
+        private Int128 _fob;
+        private Int128 _freight;
+        private Int128 _insurance;
+        private Int128 _kg;
+        private Int128 _unweighed;
+        private long _records;
+
+        public void Add(long fob, long freight, long insurance, long kg)
+        {
+            _fob += fob;
+            _freight += freight;
+            _insurance += insurance;
+            _kg += kg;
+            _unweighed += kg == 0 ? (Int128)fob + freight + insurance : 0;
+            _records++;
+        }
+
+        public Aggregate ToAggregate(ImportBase importBase)
+        {
+            var general = importBase == ImportBase.General;
+            return new Aggregate((BigInteger)_fob, general ? (BigInteger)_freight : null, general ? (BigInteger)_insurance : null, (BigInteger)_kg, _records, (BigInteger)_unweighed);
+        }
     }
 
     private static RecordPage ReadPage(

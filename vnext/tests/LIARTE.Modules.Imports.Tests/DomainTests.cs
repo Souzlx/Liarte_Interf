@@ -116,10 +116,10 @@ public sealed class DomainTests
         var month = new Month(2026, 1);
         var analysis = MarketAnalysis.Build(new MonthRange(month, month), ImportBase.General,
         [
-            new AnalysisCell(month, "A", "1", "P", new Aggregate(100_00, 0, 0, 1, 1, 0)),
-            new AnalysisCell(month, "B", "1", "P", new Aggregate(100_00, 0, 0, 99, 1, 0)),
-            new AnalysisCell(month, "C", "1", "P", new Aggregate(50_00, 0, 0, 0, 1, 50_00)),
-        ]);
+            new AnalysisCell(month, "A", new Aggregate(100_00, 0, 0, 1, 1, 0)),
+            new AnalysisCell(month, "B", new Aggregate(100_00, 0, 0, 99, 1, 0)),
+            new AnalysisCell(month, "C", new Aggregate(50_00, 0, 0, 0, 1, 50_00)),
+        ], [new CodeLabel("1", "P")]);
         Assert.Equal(ExactRatio.Create(250, 100), analysis.Total.UnitPrice);
         Assert.Null(analysis.Origins.Single(origin => origin.Country == "C").Total.UnitPrice);
         Assert.Equal(50_00, analysis.Total.UnweighedCents);

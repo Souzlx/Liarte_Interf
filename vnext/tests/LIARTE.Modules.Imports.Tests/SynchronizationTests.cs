@@ -37,7 +37,7 @@ public sealed class SynchronizationTests : StoreTest
         await SyncAsync();
         var wider = new Selection { Period = new MonthRange(Period.Start, Period.End.Add(1)) };
         var error = await Assert.ThrowsAsync<CoverageUnavailableException>(() => QueryAsync(wider));
-        Assert.Contains("Março de 2026", error.Message);
+        Assert.Contains("março de 2026", error.Message);
     }
 
     [Fact]
