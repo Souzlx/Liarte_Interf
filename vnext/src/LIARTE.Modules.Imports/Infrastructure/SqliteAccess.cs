@@ -32,6 +32,20 @@ internal static class SqliteAccess
         }
     }
 
+    /// <summary>Reserva de gravação entre processos, usada pela sincronização e pela restauração.</summary>
+    public static IDisposable AcquireWriter(string databasePath)
+    {
+        try
+        {
+            // O compartilhamento exclusivo é liberado pelo sistema mesmo após uma queda do processo.
+            return new FileStream(databasePath + ".sync.lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw new StoreBusyException("Outra atualização desta base já está em andamento.", exception);
+        }
+    }
+
     /// <summary>
     /// O provedor ADO.NET executa de forma síncrona e ignora Cancel; a interrupção nativa do SQLite
     /// encerra a consulta em andamento sem afetar outras conexões.

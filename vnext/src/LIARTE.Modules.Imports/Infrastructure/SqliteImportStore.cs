@@ -16,7 +16,8 @@ public sealed class SqliteImportStore : IImportStore
     private const int RetainedRevisions = 2;
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
-    private readonly long _catalogId;
+    private volatile bool _ready;
+    private long _catalogId;
 
     public SqliteImportStore(string path, ImportCatalog catalog, TimeProvider? time = null, ILogger<SqliteImportStore>? logger = null)
     {
@@ -30,35 +31,54 @@ public sealed class SqliteImportStore : IImportStore
         _time = time ?? TimeProvider.System;
         _logger = logger ?? NullLogger<SqliteImportStore>.Instance;
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(DatabasePath)!);
-        _catalogId = Guarded(() =>
+        try
         {
-            using var connection = SqliteAccess.Open(DatabasePath, SqliteOpenMode.ReadWriteCreate);
-            Schema.Ensure(connection);
-            if (connection.Scalar<object>("SELECT id FROM catalogs WHERE key=$1", catalog.Key) is long existing)
-            {
-                return existing;
-            }
+            Prepare();
+        }
+        catch (ImportStoreException exception)
+        {
+            // O aplicativo precisa abrir para oferecer a restauração; a operação seguinte informa o problema.
+            _logger.LogError(exception, "A base local não pôde ser aberta.");
+        }
+    }
 
-            connection.Execute("INSERT INTO catalogs(key, contract) VALUES($1, $2) ON CONFLICT(key) DO NOTHING", catalog.Key, catalog.Contract);
-            return connection.Scalar<long>("SELECT id FROM catalogs WHERE key=$1", catalog.Key);
-        });
+    private void Prepare() => Guarded(() =>
+    {
+        using var connection = SqliteAccess.Open(DatabasePath, SqliteOpenMode.ReadWriteCreate);
+        Schema.Ensure(connection);
+        if (connection.Scalar<object>("SELECT id FROM catalogs WHERE key=$1", Catalog.Key) is null)
+        {
+            connection.Execute("INSERT INTO catalogs(key, contract) VALUES($1, $2) ON CONFLICT(key) DO NOTHING", Catalog.Key, Catalog.Contract);
+        }
+
+        return _ready = true;
+    });
+
+    /// <summary>Uma cópia restaurada pode numerar o catálogo de outra forma, por isso o número é relido a cada conexão.</summary>
+    private SqliteConnection Connect()
+    {
+        if (!_ready)
+        {
+            Prepare();
+        }
+
+        var connection = SqliteAccess.Open(DatabasePath, SqliteOpenMode.ReadWrite);
+        try
+        {
+            _catalogId = connection.Scalar<long>("SELECT id FROM catalogs WHERE key=$1", Catalog.Key);
+            return connection;
+        }
+        catch
+        {
+            connection.Dispose();
+            throw;
+        }
     }
 
     public string DatabasePath { get; }
     public ImportCatalog Catalog { get; }
 
-    public IDisposable AcquireWriter()
-    {
-        try
-        {
-            // O compartilhamento exclusivo é liberado pelo sistema mesmo após uma queda do processo.
-            return new FileStream(DatabasePath + ".sync.lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            throw new StoreBusyException("Outra atualização desta base já está em andamento.", exception);
-        }
-    }
+    public IDisposable AcquireWriter() => SqliteAccess.AcquireWriter(DatabasePath);
 
     public SyncStatus GetStatus() => Read(connection =>
     {
@@ -475,7 +495,7 @@ public sealed class SqliteImportStore : IImportStore
 
     private T Read<T>(Func<SqliteConnection, T> action, CancellationToken cancellationToken = default) => Guarded(() =>
     {
-        using var connection = SqliteAccess.Open(DatabasePath, SqliteOpenMode.ReadWrite);
+        using var connection = Connect();
         using var interrupt = connection.InterruptOn(cancellationToken);
         connection.Execute("PRAGMA query_only=ON");
         return action(connection);
@@ -484,7 +504,7 @@ public sealed class SqliteImportStore : IImportStore
     private T Write<T>(Func<SqliteConnection, T> action, CancellationToken cancellationToken = default) => Guarded(() =>
     {
         cancellationToken.ThrowIfCancellationRequested();
-        using var connection = SqliteAccess.Open(DatabasePath, SqliteOpenMode.ReadWrite);
+        using var connection = Connect();
         using var interrupt = connection.InterruptOn(cancellationToken);
         using var transaction = connection.BeginTransaction(deferred: false);
         var result = action(connection);

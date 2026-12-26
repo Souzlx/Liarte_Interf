@@ -7,18 +7,11 @@ using LIARTE.Modules.Imports.Domain;
 namespace LIARTE.Modules.Imports.Reports;
 
 /// <summary>Textos e nomes dos relatórios, com as regras de apresentação do LIARTE Python.</summary>
-public static partial class ReportText
+internal static partial class ReportText
 {
     private static readonly string[] AirportMarks = ["AEROPORTO", "AEROPORTUARIA", "AEROPORTUARIO", "AIRPORT", "AEROP."];
 
-    /// <summary>Nome sugerido. Um arquivo de demonstração nunca se confunde com um relatório real.</summary>
-    public static string FileName(ExportFormat format, ExportScope scope, MonthRange period, bool simulated)
-    {
-        var name = format == ExportFormat.Pdf ? "IMPORTACOES_FILTRADAS" : scope == ExportScope.FullPeriod ? "IMPORTACAO" : "IMPORTACAO_RECORTE";
-        return $"{(simulated ? "DEMONSTRACAO_" : "")}{name}_{period.Start}_{period.End}.{(format == ExportFormat.Pdf ? "pdf" : "xlsx")}";
-    }
-
-    public static string Provenance(RevisionInfo revision) =>
+    internal static string Provenance(RevisionInfo revision) =>
         $"{(revision.IsSimulated ? "Dados sintéticos de demonstração" : "Fonte: Comex Stat")} · publicação de {revision.Publication.CommonLatest.InlineLabel} · revisão {revision.Id} ({revision.Digest[..12]})";
 
     internal static IEnumerable<(string Name, string Value)> Criteria(RevisionInfo revision, ExportRequest request)

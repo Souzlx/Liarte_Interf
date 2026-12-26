@@ -307,8 +307,8 @@ public sealed class ExportTests : StoreTest
     [Fact]
     public void Arquivo_de_demonstracao_e_identificado_no_nome()
     {
-        Assert.Equal("DEMONSTRACAO_IMPORTACAO_2025-11_2026-03.xlsx", ReportText.FileName(ExportFormat.Excel, ExportScope.FullPeriod, Period, simulated: true));
-        Assert.Equal("IMPORTACOES_FILTRADAS_2025-11_2026-03.pdf", ReportText.FileName(ExportFormat.Pdf, ExportScope.Selection, Period, simulated: false));
+        Assert.Equal("DEMONSTRACAO_IMPORTACAO_2025-11_2026-03.xlsx", ExportRequest.FileName(ExportFormat.Excel, ExportScope.FullPeriod, Period, simulated: true));
+        Assert.Equal("IMPORTACOES_FILTRADAS_2025-11_2026-03.pdf", ExportRequest.FileName(ExportFormat.Pdf, ExportScope.Selection, Period, simulated: false));
     }
 
     private sealed class Inline(Action<ExportProgress> report) : IProgress<ExportProgress>

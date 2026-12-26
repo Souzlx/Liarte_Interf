@@ -40,6 +40,96 @@ public sealed class RecoveryTests : StoreTest
     }
 
     [Fact]
+    public async Task Restaurar_troca_a_base_e_guarda_a_anterior()
+    {
+        var store = Store();
+        await SyncAsync();
+        var service = new SqliteBackupService(Database, Catalog, Backups);
+        service.EnsureBackup(Token);
+        var first = await QueryAsync();
+        Source.Facts[0] = Source.Facts[0] with { FobCents = 999_00 };
+        await SyncAsync(audit: true);
+        var second = await QueryAsync();
+        Assert.NotEqual(first.Revision.Digest, second.Revision.Digest);
+        service.EnsureBackup(Token);
+        Assert.Equal([second.Revision.Id, first.Revision.Id], service.List().OrderByDescending(copy => copy.Revision).Select(copy => copy.Revision));
+
+        var chosen = service.List().Single(copy => copy.Revision == first.Revision.Id);
+        Assert.Equal(first.Revision.Coverage, chosen.Coverage);
+        var previous = service.Restore(chosen.Name, Token)!;
+
+        var restored = await QueryAsync();
+        Assert.Equal(first.Revision, restored.Revision);
+        Assert.Equal(first.Analysis.Total, restored.Analysis.Total);
+        var kept = await new SqliteImportReader(Path.Combine(previous, "importacoes.sqlite3"), Catalog).QueryAsync(new Selection { Period = Period }, null, Token);
+        Assert.Equal(second.Analysis.Total, kept.Analysis.Total);
+        Assert.Empty(Directory.GetFiles(Folder, "*.restaurando-*"));
+
+        // Quem já estava com a base aberta continua dela, e a atualização seguinte avança normalmente.
+        Assert.Equal(first.Revision.Id, store.GetStatus().Active!.Id);
+        await Synchronizer(store).SynchronizeAsync(true, true, null, Token);
+        Assert.Equal(second.Analysis.Total, (await QueryAsync()).Analysis.Total);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Base_ilegivel_e_recuperada_por_uma_copia(bool journal)
+    {
+        await SyncAsync();
+        var service = new SqliteBackupService(Database, Catalog, Backups);
+        service.EnsureBackup(Token);
+        var expected = await QueryAsync();
+        var garbage = new byte[8192];
+        new Random(7).NextBytes(garbage);
+        await File.WriteAllBytesAsync(Database, garbage, Token);
+        if (journal)
+        {
+            await File.WriteAllBytesAsync(Database + "-wal", garbage, Token);
+        }
+
+        var store = Store();
+        Assert.Throws<ImportStoreException>(() => store.GetStatus());
+        var previous = service.Restore(Assert.Single(service.List()).Name, Token)!;
+        Assert.Equal(expected.Revision.Id, store.GetStatus().Active!.Id);
+        Assert.Equal(expected.Analysis.Total, (await QueryAsync()).Analysis.Total);
+        Assert.Equal(garbage, await File.ReadAllBytesAsync(Path.Combine(previous, "importacoes.sqlite3"), Token));
+    }
+
+    [Fact]
+    public async Task Restaurar_recusa_base_em_uso_copia_ruim_e_nome_estranho()
+    {
+        await SyncAsync();
+        var service = new SqliteBackupService(Database, Catalog, Backups);
+        var copy = service.EnsureBackup(Token)!;
+        var name = Path.GetFileName(copy);
+        var expected = await QueryAsync();
+        using (Store().AcquireWriter())
+        {
+            Assert.Throws<StoreBusyException>(() => service.Restore(name, Token));
+        }
+
+        await Reader().ReadSnapshotAsync(Period, expected.Revision.Id, snapshot =>
+        {
+            snapshot.Read(new Selection { Period = Period }, Period.Start);
+            Assert.ThrowsAny<ImportStoreException>(() => service.Restore(name, Token));
+            return 0;
+        }, Token);
+        Assert.Throws<ImportStoreException>(() => service.Restore("..", Token));
+        Assert.Throws<ImportStoreException>(() => service.Restore(Path.Combine("..", name), Token));
+
+        var file = Path.Combine(copy, "importacoes.sqlite3");
+        var bytes = await File.ReadAllBytesAsync(file, Token);
+        bytes[^10] ^= 1;
+        await File.WriteAllBytesAsync(file, bytes, Token);
+        Assert.Throws<ImportStoreException>(() => service.Check(name, Token));
+        Assert.Throws<ImportStoreException>(() => service.Restore(name, Token));
+        Assert.Equal(expected.Revision, (await QueryAsync()).Revision);
+        Assert.False(Directory.Exists(Path.Combine(Backups, "substituidas")));
+        await SyncAsync(audit: true);
+    }
+
+    [Fact]
     public async Task Base_danificada_nao_gera_copia_aceita()
     {
         await SyncAsync();

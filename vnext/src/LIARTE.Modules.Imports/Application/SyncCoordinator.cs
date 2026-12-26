@@ -1,10 +1,29 @@
+using LIARTE.Modules.Imports.Domain;
 using Microsoft.Extensions.Logging;
 
 namespace LIARTE.Modules.Imports.Application;
 
+/// <param name="Name">Identifica a cópia dentro da pasta de cópias.</param>
+/// <param name="Coverage">Período coberto pela revisão copiada.</param>
+/// <param name="Bytes">Tamanho em disco.</param>
+public sealed record BackupInfo(string Name, long Revision, MonthRange Coverage, DateTimeOffset CreatedAt, long Bytes);
+
 /// <summary>Cópia de recuperação da revisão aceita.</summary>
 public interface IBackupService
 {
+    /// <summary>Cópias legíveis desta base, da mais recente para a mais antiga. Não confere o conteúdo.</summary>
+    IReadOnlyList<BackupInfo> List();
+
+    /// <summary>Confere a cópia por inteiro; falha com <see cref="ImportStoreException"/> quando ela não serve.</summary>
+    void Check(string name, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Confere a cópia por inteiro e a coloca no lugar da base local. O arquivo substituído é guardado
+    /// e nunca excluído. Recusa enquanto houver atualização ou consulta em andamento.
+    /// </summary>
+    /// <returns>Pasta com a base substituída; nulo quando não havia base.</returns>
+    string? Restore(string name, CancellationToken cancellationToken);
+
     /// <summary>Cria a cópia verificada da revisão ativa, se ainda não existir. Nulo quando não há revisão.</summary>
     string? EnsureBackup(CancellationToken cancellationToken);
 }

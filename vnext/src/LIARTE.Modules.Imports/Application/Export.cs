@@ -22,7 +22,15 @@ public enum ExportScope
 /// <param name="Selection">Consulta que originou o pedido.</param>
 /// <param name="RevisionId">Revisão que estava na tela; uma atualização posterior não muda o arquivo.</param>
 /// <param name="Destination">Arquivo final. Só é substituído depois de o novo ser conferido.</param>
-public sealed record ExportRequest(ExportFormat Format, ExportScope Scope, Selection Selection, long RevisionId, string Destination);
+public sealed record ExportRequest(ExportFormat Format, ExportScope Scope, Selection Selection, long RevisionId, string Destination)
+{
+    /// <summary>Nome sugerido. Um arquivo de demonstração nunca se confunde com um relatório real.</summary>
+    public static string FileName(ExportFormat format, ExportScope scope, MonthRange period, bool simulated)
+    {
+        var name = format == ExportFormat.Pdf ? "IMPORTACOES_FILTRADAS" : scope == ExportScope.FullPeriod ? "IMPORTACAO" : "IMPORTACAO_RECORTE";
+        return $"{(simulated ? "DEMONSTRACAO_" : "")}{name}_{period.Start}_{period.End}.{(format == ExportFormat.Pdf ? "pdf" : "xlsx")}";
+    }
+}
 
 public sealed record ExportProgress(double Fraction, string Message);
 
