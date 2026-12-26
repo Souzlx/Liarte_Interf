@@ -29,6 +29,11 @@ public sealed partial class ShellViewModel : ObservableObject
         _page = home;
         Home.OpenRequested += () => Open("imports");
         Home.PreferencesRequested += OpenPreferences;
+        preferences.Backups.Restored += () =>
+        {
+            Preferences!.Refresh();
+            _ = Imports!.OnDatabaseReplacedAsync();
+        };
         coordinator.Changed += () => Dispatcher.UIThread.Post(OnSynchronizationChanged);
     }
 

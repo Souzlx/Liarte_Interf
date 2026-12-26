@@ -26,7 +26,17 @@ public enum ChartMetric
     Value,
     Weight,
     Price,
+    FobPrice,
+    FreightPrice,
+    Change,
 }
+
+public sealed record MetricOption(ChartMetric Metric, string Label);
+
+/// <param name="Latest">Valor do último mês e sua variação.</param>
+/// <param name="Context">Cobertura da série e o que o número representa.</param>
+/// <param name="Reference">Nome da linha de três meses; vazio quando não há linha.</param>
+public sealed record ChartSummary(string Latest, string Context, string Reference);
 
 public enum OriginOrder
 {
@@ -83,19 +93,91 @@ public sealed partial class ResultPresentation
         $"Publicação de {Result.Revision.Publication.CommonLatest.InlineLabel} · revisão {Result.Revision.Id} · conferida em {Result.Revision.CheckedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
     public string Description => _analysis.ProductLabel.Length > 0 ? _analysis.ProductLabel : $"{_analysis.Codes.Count} classificações";
 
+    private static readonly IReadOnlyList<MetricOption> GeneralMetrics =
+    [
+        new(ChartMetric.Value, "Valor CIF"), new(ChartMetric.Price, "CIF/kg"), new(ChartMetric.FobPrice, "FOB/kg"), new(ChartMetric.FreightPrice, "Frete/kg"),
+        new(ChartMetric.Weight, "Peso"), new(ChartMetric.Change, "Variação mensal (%)"),
+    ];
+
+    private static readonly IReadOnlyList<MetricOption> MunicipalMetrics =
+        [new(ChartMetric.Value, "Valor FOB"), new(ChartMetric.Price, "FOB/kg"), new(ChartMetric.Weight, "Peso"), new(ChartMetric.Change, "Variação mensal (%)")];
+
+    public IReadOnlyList<MetricOption> Metrics => HasCosts ? GeneralMetrics : MunicipalMetrics;
+
     public IReadOnlyList<ChartPoint> Series(ChartMetric metric)
     {
-        var last = _analysis.Months.Count - 1;
-        return [.. _analysis.Months.Select((month, index) =>
+        var values = Values(metric);
+        return [.. values.Select((item, index) => new ChartPoint(
+            item.Month.ShortLabel, item.Value?.ToPlotValue(), Text(metric, item.Value), index == values.Count - 1,
+            item.Reference?.ToPlotValue(), item.Reference is null ? "" : Text(metric, item.Reference)))];
+    }
+
+    public ChartSummary Summary(ChartMetric metric)
+    {
+        var values = Values(metric);
+        var last = values[^1];
+        var latest = $"{last.Month.Label}: {Text(metric, last.Value)}";
+        if (metric != ChartMetric.Change)
         {
-            var (value, text) = metric switch
-            {
-                ChartMetric.Weight => ((double?)month.Total.Kg, ExactNumbers.Format(month.Total.Kg) + " kg"),
-                ChartMetric.Price => (month.Total.UnitPrice?.ToPlotValue(), Price(month.Total.UnitPrice)),
-                _ => (ExactRatio.Create(month.Total.ValueCents, 100)!.Value.ToPlotValue(), ExactNumbers.Money(month.Total.ValueCents)),
-            };
-            return new ChartPoint(month.Month.ShortLabel, value, text, index == last);
-        })];
+            var change = ExactRatio.Change(last.Value, values.Count > 1 ? values[^2].Value : null);
+            latest += change is null ? " · sem mês anterior comparável" : $" · {Percent(change)} em relação ao mês anterior";
+        }
+
+        var context = metric switch
+        {
+            ChartMetric.Weight => "Peso líquido publicado, sem conversão entre produtos.",
+            ChartMetric.Value => $"Valores nominais em US$, {(HasCosts ? "CIF com frete e seguro" : "FOB")}.",
+            ChartMetric.Change => $"Variação do valor {ValueName} nominal sobre o mês imediatamente anterior.",
+            _ when _analysis.Codes.Count > 1 => "Média do conjunto: mudanças na composição também movem o preço. Escolha um produto para comparar origens.",
+            _ => "Referência histórica, não é cotação de fornecedor.",
+        };
+        var available = values.Count(item => item.Value is not null);
+        return new ChartSummary(
+            latest, $"{available} de {values.Count} meses {(metric == ChartMetric.Change ? "comparáveis" : "com valor")}. {context}",
+            values.All(item => item.Reference is null) ? "" : ReferenceName(metric));
+    }
+
+    /// <summary>Mês e valores em colunas separadas por tabulação, para colar em uma planilha.</summary>
+    public string Table(ChartMetric metric)
+    {
+        var (unit, decimals) = metric switch { ChartMetric.Value => ("US$", 2), ChartMetric.Weight => ("kg", 0), ChartMetric.Change => ("%", 1), _ => ("US$/kg", 3) };
+        var name = Metrics.First(option => option.Metric == metric).Label.Replace(" (%)", "", StringComparison.Ordinal);
+        var withReference = metric != ChartMetric.Change;
+        var lines = Values(metric).Select(item =>
+            $"{item.Month}\t{Number(item.Value, decimals)}{(withReference ? "\t" + Number(item.Reference, Math.Max(2, decimals)) : "")}");
+        return string.Join('\n', lines.Prepend($"Mês\t{name} ({unit}){(withReference ? $"\t{ReferenceName(metric)} ({unit})" : "")}"));
+    }
+
+    private static string ReferenceName(ChartMetric metric) =>
+        metric is ChartMetric.Value or ChartMetric.Weight ? "Média mensal de 3 meses" : "Média ponderada de 3 meses";
+
+    private static string Text(ChartMetric metric, ExactRatio? value) => metric switch
+    {
+        ChartMetric.Value => value is null ? "—" : "US$ " + ExactNumbers.Format(value, 2),
+        ChartMetric.Weight => Number(value, value is { Denominator.IsOne: true } ? 0 : 2, " kg"),
+        ChartMetric.Change => value is null ? "sem base comparável" : Percent(value),
+        _ => Price(value),
+    };
+
+    /// <summary>
+    /// Valor e referência de três meses de cada mês. Preços usam a soma dos valores sobre a soma dos pesos e
+    /// só existem com três meses de peso positivo; valor e peso usam a média simples dos três meses.
+    /// </summary>
+    private IReadOnlyList<(Month Month, ExactRatio? Value, ExactRatio? Reference)> Values(ChartMetric metric)
+    {
+        ExactRatio? Select(Aggregate total, int months) => metric switch
+        {
+            ChartMetric.Value => ExactRatio.Create(total.ValueCents, 100 * months),
+            ChartMetric.Weight => ExactRatio.Create(total.Kg, months),
+            ChartMetric.Price => total.UnitPrice,
+            ChartMetric.FobPrice => total.FobPerKg,
+            _ => total.FreightPerKg,
+        };
+        var months = _analysis.Months;
+        return [.. months.Select((month, index) => metric == ChartMetric.Change
+            ? (month.Month, index == 0 ? null : ExactRatio.Change((ExactRatio)month.Total.ValueCents, (ExactRatio)months[index - 1].Total.ValueCents), (ExactRatio?)null)
+            : (month.Month, Select(month.Total, 1),
+                month.Rolling is { } rolling && (month.RollingPriceValid || metric is ChartMetric.Value or ChartMetric.Weight) ? Select(rolling, 3) : null))];
     }
 
     public IReadOnlyList<OriginRow> Origins(OriginOrder order, bool relevantOnly)

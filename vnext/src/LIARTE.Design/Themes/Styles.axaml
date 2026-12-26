@@ -90,6 +90,11 @@
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="16,12" />
   </Style>
+  <Style Selector="Border.notice.progress">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
   <Style Selector="Border.notice.error">
     <Setter Property="Background" Value="{DynamicResource DangerPaperBrush}" />
   </Style>

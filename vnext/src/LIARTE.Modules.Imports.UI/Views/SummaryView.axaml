@@ -35,16 +35,27 @@
       <c:AdaptiveRow Breakpoint="860">
         <Border Classes="card" c:AdaptiveRow.Weight="1.9">
           <DockPanel>
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,10">
-              <TextBlock Classes="title" Text="Evolução mensal" AutomationProperties.HeadingLevel="2" />
-              <ComboBox Grid.Column="1" ItemsSource="{Binding Metrics}" SelectedIndex="{Binding Metric, Converter={x:Static vm:EnumIndex.Metric}}"
-                        IsVisible="{Binding ShowsChart}" AutomationProperties.Name="Métrica do gráfico" />
-              <Button Grid.Column="2" Classes="link" Content="{Binding ValuesToggleLabel}" Command="{Binding ToggleValuesCommand}" />
-            </Grid>
-            <Panel Height="268">
+            <WrapPanel DockPanel.Dock="Top" ItemSpacing="8" LineSpacing="6" Margin="0,0,0,8">
+              <TextBlock Classes="title" Text="Evolução mensal" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.HeadingLevel="2" />
+              <ComboBox ItemsSource="{Binding Metrics}" SelectedItem="{Binding SelectedMetric}" MinWidth="170"
+                        IsVisible="{Binding ShowsChart}" AutomationProperties.Name="Métrica do gráfico">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MetricOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <Button Classes="link" Content="{Binding ValuesToggleLabel}" Command="{Binding ToggleValuesCommand}" />
+              <Button Classes="link" Content="{Binding ExpandLabel}" Command="{Binding ToggleChartSizeCommand}" AutomationProperties.HelpText="Muda a altura do gráfico" />
+              <Button Classes="link" Content="{Binding CopyLabel}" Command="{Binding CopyChartCommand}" ToolTip.Tip="Copia os meses e valores desta métrica para colar em uma planilha" />
+            </WrapPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="3" Margin="0,0,0,8" IsVisible="{Binding ShowsChart}">
+              <TextBlock Classes="strong" TextWrapping="Wrap" Text="{Binding ChartSummary.Latest, FallbackValue=''}" />
+              <TextBlock Classes="small muted" TextWrapping="Wrap" Text="{Binding ChartSummary.Context, FallbackValue=''}" />
+              <TextBlock Classes="small muted" IsVisible="{Binding HasChartReference}" Text="{Binding ChartSummary.Reference, StringFormat='Linha tracejada: {0}', FallbackValue=''}" />
+            </StackPanel>
+            <Panel Height="{Binding ChartHeight}">
               <c:ColumnChart IsVisible="{Binding ShowsChart}" Points="{Binding ChartPoints}" Title="{Binding ChartTitle}"
                              BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource AccentBrush}" TextBrush="{DynamicResource InkBrush}"
-                             MutedBrush="{DynamicResource MutedBrush}" GridBrush="{DynamicResource StrokeBrush}" />
+                             MutedBrush="{DynamicResource MutedBrush}" ReferenceBrush="{DynamicResource InkBrush}" GridBrush="{DynamicResource StrokeBrush}" />
               <DockPanel IsVisible="{Binding ShowsValues}">
                 <c:ColumnsPanel DockPanel.Dock="Top" Widths="1.4*,1.4*,1*,1*,.7*" Height="30">
                   <TextBlock Classes="cell small muted strong" Text="Mês" />

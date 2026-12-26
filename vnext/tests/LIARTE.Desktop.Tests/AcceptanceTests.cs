@@ -151,6 +151,122 @@ public sealed class AcceptanceTests
         Assert.All(host.Shell.Imports.View.Result.Records.Rows, row => Assert.Equal("29051220", row.Fact.Code));
     }
 
+    /// <summary>Regressão: fechar o menu no próprio clique impedia o comando do botão.</summary>
+    [AvaloniaFact]
+    public async Task Botoes_dos_menus_executam_com_o_mouse()
+    {
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync();
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        var imports = host.Shell.Imports;
+        Section(host, 0);
+        window.UpdateLayout();
+        void Choose(string pill, Func<Button, bool> choice)
+        {
+            Click(window, pill);
+            var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == pill).Flyout!;
+            var content = (Control)flyout.Content!;
+            Press(TopLevel.GetTopLevel(content)!, content.GetVisualDescendants().OfType<Button>().Single(choice));
+            Assert.False(flyout.IsOpen);
+        }
+
+        Choose("Base de dados", button => button.CommandParameter is Modules.Imports.Domain.ImportBase.Municipal);
+        await TestApp.WaitUntilAsync(() => !imports.IsLoading && !imports.View!.HasCosts, "base municipal");
+        var end = imports.View!.Result.Selection.Period.End;
+        Choose("Período", button =>
+        {
+            imports.Period.Start = imports.Period.Months.Single(option => option.Month == end);
+            return button.Content as string == "Aplicar";
+        });
+        await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Selection.Period.Start == end, "período aplicado");
+        Choose("Origens", button =>
+        {
+            imports.Countries.Visible.Single(option => option.Value == "China").IsSelected = true;
+            return button.Content as string == "Aplicar";
+        });
+        await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Selection.Countries.Count == 1, "origem aplicada");
+    }
+
+    /// <summary>Exportação, gráfico e restauração pela interface, com arquivos verdadeiros.</summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Exportar_trocar_a_metrica_e_restaurar_uma_copia(bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        var theme = dark ? "escuro" : "claro";
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync();
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        var imports = host.Shell.Imports;
+        Section(host, 0);
+
+        // Cada escolha do menu gera o arquivo correspondente e informa onde ele está.
+        imports.Export.AskDestination = (_, name) => Task.FromResult<string?>(Path.Combine(profile.Folder, name));
+        foreach (var (choice, extension) in new[] { ("Excel do período completo", ".xlsx"), ("Excel do recorte atual", ".xlsx"), ("PDF comercial", ".pdf") })
+        {
+            Click(window, "Exportar");
+            var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == "Exportar").Flyout!;
+            var content = (Control)flyout.Content!;
+            var popup = TopLevel.GetTopLevel(content)!;
+            Capture(popup, "exportar-" + theme);
+            Press(popup, content.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == choice));
+            await TestApp.WaitUntilAsync(() => !imports.Export.IsExporting && (imports.Export.HasFile || imports.Export.HasError), choice);
+            Assert.Equal("", imports.Export.Error);
+            Assert.False(flyout.IsOpen);
+            Assert.True(new FileInfo(imports.Export.File!.Path).Length > 1000);
+            Assert.EndsWith(extension, imports.Export.File.Path);
+            Assert.StartsWith("DEMONSTRACAO_", Path.GetFileName(imports.Export.File.Path));
+        }
+
+        Capture(window, "exportado-" + theme);
+        Click(window, "Fechar aviso");
+        Assert.False(imports.Export.HasFile);
+
+        // Todas as métricas desenham, e a cópia leva os mesmos meses da tela.
+        var chart = window.GetVisualDescendants().OfType<ColumnChart>().Single();
+        foreach (var option in imports.Metrics)
+        {
+            imports.SelectedMetric = option;
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Assert.Equal(imports.View!.Result.Analysis.Months.Count, chart.Points!.Count);
+            Capture(window, $"grafico-{option.Metric}-{theme}");
+        }
+
+        string? copied = null;
+        imports.CopyText = text =>
+        {
+            copied = text;
+            return Task.CompletedTask;
+        };
+        Click(window, "Copiar");
+        Assert.Equal(imports.ChartPoints.Count + 1, copied!.Split('\n').Length);
+        Click(window, "Ampliar");
+        Assert.True(chart.Bounds.Height > 400);
+
+        // Avança uma revisão e volta para a cópia da anterior.
+        var before = imports.View!.Result;
+        var preferences = host.Shell.Preferences;
+        Click(window, "Preferências");
+        preferences.PublishSimulatedCommand.Execute(null);
+        Click(window, "Verificar atualizações");
+        await TestApp.WaitUntilAsync(() => !preferences.IsUpdating && preferences.Backups.Copies.Count == 2, "segunda cópia");
+        var backups = preferences.Backups;
+        var original = backups.Copies.Single(copy => copy.Info.Revision == before.Revision.Id);
+        await backups.CheckCommand.ExecuteAsync(original);
+        Assert.Contains("íntegra", backups.Message);
+        backups.AskRestoreCommand.Execute(original);
+        window.UpdateLayout();
+        Capture(window, "restaurar-" + theme);
+        await backups.ConfirmRestoreCommand.ExecuteAsync(null);
+        Assert.False(backups.HasFailure, backups.Message);
+        await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Revision == before.Revision, "base restaurada");
+        Assert.Equal(before.Analysis.Total, imports.View!.Result.Analysis.Total);
+        Assert.StartsWith(before.Revision.Id + ",", preferences.Revision);
+        Assert.Single(Directory.GetDirectories(Path.Combine(profile.Folder, "dados", "copias", "substituidas")));
+    }
+
     /// <summary>Todo controle acionável precisa de nome para o leitor de tela, e nenhum texto pode sair da janela.</summary>
     [AvaloniaTheory]
     [InlineData(1440, 900, false)]
@@ -211,6 +327,13 @@ public sealed class AcceptanceTests
         window.UpdateLayout();
         var button = window.GetVisualDescendants().OfType<Button>().First(item =>
             item.IsEffectivelyVisible && (AutomationProperties.GetName(item) == name || item.Content as string == name));
+        Press(window, button);
+    }
+
+    private static void Press(TopLevel window, Button button)
+    {
+        button.BringIntoView();
+        window.UpdateLayout();
         var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
         window.MouseDown(center, MouseButton.Left);
         window.MouseUp(center, MouseButton.Left);

@@ -1,7 +1,10 @@
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
+using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.UI.ViewModels;
 
 namespace LIARTE.Modules.Imports.UI.Views;
@@ -35,7 +38,43 @@ public sealed partial class ImportsView : UserControl
         }
     }
 
-    private void OnPeriodApplied(object? sender, RoutedEventArgs e) => PeriodPill.Flyout?.Hide();
+    private void OnPeriodApplied(object? sender, RoutedEventArgs e) => PeriodPill.CloseAfterClick();
 
-    private void OnBaseSelected(object? sender, RoutedEventArgs e) => BasePill.Flyout?.Hide();
+    private void OnExportSelected(object? sender, RoutedEventArgs e) => ExportButton.CloseAfterClick();
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (DataContext is ImportsViewModel view)
+        {
+            view.Export.AskDestination = AskDestinationAsync;
+            view.Export.OpenPath = OpenPathAsync;
+            view.CopyText = async text => await (TopLevel.GetTopLevel(this)?.Clipboard?.SetTextAsync(text) ?? Task.CompletedTask);
+        }
+    }
+
+    private async Task<string?> AskDestinationAsync(ExportFormat format, string name)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+        {
+            return null;
+        }
+
+        var (title, extension) = format == ExportFormat.Pdf ? ("PDF", "pdf") : ("Excel", "xlsx");
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = $"Salvar {title}",
+            SuggestedFileName = name,
+            DefaultExtension = extension,
+            FileTypeChoices = [new FilePickerFileType(title) { Patterns = ["*." + extension] }],
+            ShowOverwritePrompt = true,
+            SuggestedStartLocation = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents),
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    private Task<bool> OpenPathAsync(string path) => TopLevel.GetTopLevel(this)?.Launcher is not { } launcher ? Task.FromResult(false)
+        : Directory.Exists(path) ? launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path)) : launcher.LaunchFileInfoAsync(new FileInfo(path));
+
+    private void OnBaseSelected(object? sender, RoutedEventArgs e) => BasePill.CloseAfterClick();
 }

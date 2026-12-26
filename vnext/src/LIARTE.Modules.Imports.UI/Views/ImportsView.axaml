@@ -17,8 +17,8 @@
 
       <Border Classes="notice" IsVisible="{Binding IsOutdated}">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="Consultar a nova revisão" Command="{Binding ReloadCommand}" />
-          <TextBlock Classes="warning" TextWrapping="Wrap" Text="A base local recebeu uma revisão mais recente que a deste resultado." />
+          <Button DockPanel.Dock="Right" Content="Consultar a revisão em uso" Command="{Binding ReloadCommand}" />
+          <TextBlock Classes="warning" TextWrapping="Wrap" Text="A base local passou a usar outra revisão. Este resultado continua sendo o da revisão anterior." />
         </DockPanel>
       </Border>
       <Border Classes="notice error" IsVisible="{Binding HasError}">
@@ -87,11 +87,65 @@
         </WrapPanel>
       </Border>
 
-      <TabStrip Classes="sections" SelectedIndex="{Binding Section}" IsVisible="{Binding HasResult}" AutomationProperties.Name="Visões de Importações">
-        <TabStripItem Content="Resumo" />
-        <TabStripItem Content="Compras" />
-        <TabStripItem Content="Registros" />
-      </TabStrip>
+      <Border Classes="notice progress" IsVisible="{Binding Export.IsExporting}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Cancelar exportação" Command="{Binding Export.CancelCommand}" />
+          <StackPanel Spacing="6" Margin="0,0,16,0" VerticalAlignment="Center">
+            <TextBlock TextWrapping="Wrap" Text="{Binding Export.Message}" />
+            <ProgressBar Classes="share" Maximum="100" Value="{Binding Export.Progress}" AutomationProperties.Name="Andamento da exportação" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Border Classes="notice progress" IsVisible="{Binding Export.HasFile}">
+        <WrapPanel ItemSpacing="8" LineSpacing="8" AutomationProperties.LiveSetting="Polite">
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Export.FileSummary, StringFormat='Arquivo salvo: {0}'}" />
+          <Button Content="Abrir arquivo" Command="{Binding Export.OpenFileCommand}" />
+          <Button Content="Abrir pasta" Command="{Binding Export.OpenFolderCommand}" />
+          <Button Classes="link" Content="Fechar aviso" Command="{Binding Export.DismissCommand}" />
+        </WrapPanel>
+      </Border>
+      <Border Classes="notice error" IsVisible="{Binding Export.HasError}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Fechar aviso" Command="{Binding Export.DismissCommand}" />
+          <TextBlock Classes="danger" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Export.Error}" AutomationProperties.LiveSetting="Assertive" />
+        </DockPanel>
+      </Border>
+
+      <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasResult}">
+        <TabStrip Classes="sections" SelectedIndex="{Binding Section}" AutomationProperties.Name="Visões de Importações">
+          <TabStripItem Content="Resumo" />
+          <TabStripItem Content="Compras" />
+          <TabStripItem Content="Registros" />
+        </TabStrip>
+        <Button x:Name="ExportButton" Grid.Column="1" Content="Exportar" IsEnabled="{Binding Export.CanExport}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Width="340" Spacing="8">
+                <TextBlock Classes="title" Text="Exportar" />
+                <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding View.Result.Revision.Id, StringFormat='O arquivo usa a revisão {0}, a mesma dos números na tela.', FallbackValue=''}" />
+                <Button HorizontalAlignment="Stretch" Click="OnExportSelected" Command="{Binding Export.ExportFullCommand}" AutomationProperties.Name="Excel do período completo">
+                  <StackPanel>
+                    <TextBlock Classes="strong" Text="Excel do período completo" />
+                    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="As duas bases, resumos, abas mensais e produtos, sem os demais filtros" />
+                  </StackPanel>
+                </Button>
+                <Button HorizontalAlignment="Stretch" Click="OnExportSelected" Command="{Binding Export.ExportSelectionCommand}" AutomationProperties.Name="Excel do recorte atual">
+                  <StackPanel>
+                    <TextBlock Classes="strong" Text="Excel do recorte atual" />
+                    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="A base, os filtros e a busca em uso, com uma aba que descreve os critérios" />
+                  </StackPanel>
+                </Button>
+                <Button HorizontalAlignment="Stretch" Click="OnExportSelected" Command="{Binding Export.ExportPdfCommand}" AutomationProperties.Name="PDF comercial">
+                  <StackPanel>
+                    <TextBlock Classes="strong" Text="PDF comercial" />
+                    <TextBlock Classes="muted small" TextWrapping="Wrap" Text="{Binding Export.PdfHint}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
     </StackPanel>
 
     <Border DockPanel.Dock="Bottom" Padding="28,10" IsVisible="{Binding HasResult}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1,0,0">

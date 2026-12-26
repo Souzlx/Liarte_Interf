@@ -31,7 +31,7 @@
             <Button Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding IsUpdating}" />
           </WrapPanel>
           <Border Classes="rule" />
-          <Grid Classes="facts" ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+          <Grid Classes="facts" ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
             <TextBlock Classes="term" Text="Período coberto" />
             <SelectableTextBlock Grid.Column="1" Text="{Binding Coverage}" />
             <TextBlock Grid.Row="1" Classes="term" Text="Publicação" />
@@ -40,11 +40,46 @@
             <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Revision}" />
             <TextBlock Grid.Row="3" Classes="term" Text="Última verificação" />
             <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LastCheck}" />
-            <TextBlock Grid.Row="4" Classes="term" Text="Cópia de recuperação" />
-            <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Backup}" />
-            <TextBlock Grid.Row="5" Classes="term" Text="Pasta do perfil" />
-            <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Profile.Root}" />
+            <TextBlock Grid.Row="4" Classes="term" Text="Pasta do perfil" />
+            <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Profile.Root}" />
           </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" DataContext="{Binding Backups}">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="title" Text="Cópias de recuperação" AutomationProperties.HeadingLevel="2" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Cada revisão aceita ganha uma cópia conferida; as cinco mais recentes são mantidas. Restaure uma delas se a base local apresentar problemas." />
+          <TextBlock IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" Text="Nenhuma cópia ainda. A primeira é criada quando a base local recebe dados." />
+          <ItemsControl ItemsSource="{Binding Copies}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:BackupRow">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,4">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted small" Text="{Binding Detail}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="Conferir" CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Title}"
+                          Command="{Binding $parent[ItemsControl].((vm:BackupsViewModel)DataContext).CheckCommand}" />
+                  <Button Grid.Column="2" Content="Restaurar" CommandParameter="{Binding}" AutomationProperties.HelpText="{Binding Title}"
+                          Command="{Binding $parent[ItemsControl].((vm:BackupsViewModel)DataContext).AskRestoreCommand}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border Classes="notice" IsVisible="{Binding IsConfirming}">
+            <StackPanel Spacing="10">
+              <TextBlock TextWrapping="Wrap" Text="{Binding Question}" AutomationProperties.LiveSetting="Assertive" />
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Classes="primary" Content="Restaurar esta cópia" Command="{Binding ConfirmRestoreCommand}" />
+                <Button Content="Manter a base atual" Command="{Binding DismissRestoreCommand}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+          <SelectableTextBlock Classes.danger="{Binding HasFailure}" TextWrapping="Wrap" Text="{Binding Message}"
+                               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
+          <Button Content="Criar cópia agora" Command="{Binding CreateCommand}" />
         </StackPanel>
       </Border>
 

@@ -49,11 +49,18 @@ public sealed partial class ImportsViewModel : ObservableObject
     private string _baseSummary = "Base geral · CIF";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ChartPoints), nameof(ChartTitle))]
+    [NotifyPropertyChangedFor(nameof(ChartPoints), nameof(ChartTitle), nameof(ChartSummary), nameof(HasChartReference), nameof(SelectedMetric))]
     private ChartMetric _metric;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsChart), nameof(ValuesToggleLabel))]
+    [NotifyPropertyChangedFor(nameof(ChartHeight), nameof(ExpandLabel))]
+    private bool _isChartExpanded;
+
+    [ObservableProperty]
+    private string _copyLabel = "Copiar";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsChart), nameof(ValuesToggleLabel), nameof(HasChartReference))]
     private bool _showsValues;
 
     [ObservableProperty]
@@ -73,8 +80,9 @@ public sealed partial class ImportsViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasFilters;
 
-    public ImportsViewModel(IImportReader reader, IQuerySessionStore session, ILogger<ImportsViewModel> logger)
+    public ImportsViewModel(IImportReader reader, IQuerySessionStore session, ExportViewModel export, ILogger<ImportsViewModel> logger)
     {
+        Export = export;
         _reader = reader;
         _session = session;
         _logger = logger;
@@ -85,13 +93,26 @@ public sealed partial class ImportsViewModel : ObservableObject
         Places = new MultiSelectFilter("URF", "Todas as URFs", ApplyFiltersAsync);
     }
 
+    public ExportViewModel Export { get; }
+
+    /// <summary>Coloca um texto na área de transferência. Fornecido pela janela.</summary>
+    public Func<string, Task>? CopyText { get; set; }
+
     public PeriodFilter Period { get; }
     public MultiSelectFilter Products { get; }
     public MultiSelectFilter Countries { get; }
     public MultiSelectFilter States { get; }
     public MultiSelectFilter Places { get; }
     public IReadOnlyList<int> PageSizes => Selection.PageSizes;
-    public IReadOnlyList<string> Metrics { get; } = ["Valor", "Peso", "Preço por kg"];
+    public IReadOnlyList<MetricOption> Metrics => View?.Metrics ?? [];
+
+    /// <summary>A lista troca com a base e a seleção vazia que ela emite nesse momento não é uma escolha.</summary>
+    public MetricOption? SelectedMetric
+    {
+        get => Metrics.FirstOrDefault(option => option.Metric == Metric);
+        set => Metric = value?.Metric ?? Metric;
+    }
+
     public IReadOnlyList<string> OriginOrders { get; } = ["Maior peso", "Menor preço por kg", "Maior valor"];
 
     /// <summary>A origem dos números vem da revisão consultada; dados simulados nunca são atribuídos ao Comex Stat.</summary>
@@ -112,7 +133,11 @@ public sealed partial class ImportsViewModel : ObservableObject
     public bool ShowsChart => !ShowsValues;
     public string ValuesToggleLabel => ShowsValues ? "Ver gráfico" : "Ver valores";
     public IReadOnlyList<ChartPoint> ChartPoints => View?.Series(Metric) ?? [];
-    public string ChartTitle => $"Evolução mensal, {Metrics[(int)Metric].ToLowerInvariant()}";
+    public string ChartTitle => $"Evolução mensal, {SelectedMetric?.Label}";
+    public ChartSummary? ChartSummary => View?.Summary(Metric);
+    public bool HasChartReference => ShowsChart && ChartSummary?.Reference.Length > 0;
+    public double ChartHeight => IsChartExpanded ? 520 : 268;
+    public string ExpandLabel => IsChartExpanded ? "Reduzir" : "Ampliar";
     public IReadOnlyList<OriginRow> OriginRows => View?.Origins(OriginOrder, RelevantOriginsOnly) ?? [];
     public string RecordWidths => View?.HasCosts != false ? "68,1.6*,82,44,1.1*,1.4*,122,98,88,122,98,74" : "72,2*,64,44,1.1*,1.8*,140,120,96";
     public IReadOnlyList<SortHeader> Headers { get; private set; } = [];
@@ -146,13 +171,25 @@ public sealed partial class ImportsViewModel : ObservableObject
             }
             else
             {
-                IsOutdated = active.Id != View.Result.Revision.Id;
+                IsOutdated = active.Digest != View.Result.Revision.Digest;
             }
         }
         catch (ImportStoreException exception)
         {
             _logger.LogWarning(exception, "Não foi possível verificar a revisão ativa.");
         }
+    }
+
+    /// <summary>Chamado depois de restaurar uma cópia: a revisão da tela pode não existir mais, então a troca é imediata.</summary>
+    public async Task OnDatabaseReplacedAsync()
+    {
+        var selection = View?.Result.Selection;
+        if (selection is not null && await ActiveCoverageAsync() is { } coverage && !coverage.Contains(selection.Period))
+        {
+            selection = selection with { Period = PeriodFilter.Default(coverage), Page = 1 };
+        }
+
+        await RunAsync(selection);
     }
 
     [RelayCommand]
@@ -233,6 +270,23 @@ public sealed partial class ImportsViewModel : ObservableObject
     [RelayCommand]
     private void ToggleValues() => ShowsValues = !ShowsValues;
 
+    [RelayCommand]
+    private void ToggleChartSize() => IsChartExpanded = !IsChartExpanded;
+
+    [RelayCommand]
+    private async Task CopyChartAsync()
+    {
+        if (View is not { } view || CopyText is not { } copy)
+        {
+            return;
+        }
+
+        await copy(view.Table(Metric));
+        CopyLabel = "Copiado";
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        CopyLabel = "Copiar";
+    }
+
     partial void OnPageSizeChanged(int value)
     {
         if (View is { } view && view.Result.Selection.PageSize != value)
@@ -249,8 +303,14 @@ public sealed partial class ImportsViewModel : ObservableObject
         }
 
         var selection = value.Result.Selection;
+        Export.Use(value.Result);
+        if (value.Metrics.All(option => option.Metric != Metric))
+        {
+            Metric = ChartMetric.Value;
+        }
+
         Headers = BuildHeaders(selection, value.HasCosts);
-        foreach (var name in new[] { nameof(ChartPoints), nameof(ChartTitle), nameof(OriginRows), nameof(RecordWidths), nameof(Headers), nameof(PageLabel), nameof(Subtitle) })
+        foreach (var name in new[] { nameof(Metrics), nameof(SelectedMetric), nameof(ChartPoints), nameof(ChartTitle), nameof(ChartSummary), nameof(HasChartReference), nameof(OriginRows), nameof(RecordWidths), nameof(Headers), nameof(PageLabel), nameof(Subtitle) })
         {
             OnPropertyChanged(new PropertyChangedEventArgs(name));
         }

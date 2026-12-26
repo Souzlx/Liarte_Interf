@@ -19,7 +19,8 @@ public sealed partial class BoundaryTests
     [Theory]
     [InlineData("LIARTE.Modules.Imports/Domain", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Application", "Imports.Infrastructure", "Avalonia")]
     [InlineData("LIARTE.Modules.Imports/Application", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Avalonia")]
-    [InlineData("LIARTE.Modules.Imports.UI", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "SELECT ")]
+    [InlineData("LIARTE.Modules.Imports.UI", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Imports.Reports", "SELECT ")]
+    [InlineData("LIARTE.Modules.Imports.Reports", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Avalonia", "SELECT ")]
     [InlineData("LIARTE.Desktop/Views", "Microsoft.Data.Sqlite", "HttpClient", "Imports.Infrastructure")]
     public void Camada_nao_usa_o_que_pertence_a_outra(string folder, params string[] forbidden)
     {
@@ -32,11 +33,11 @@ public sealed partial class BoundaryTests
         });
     }
 
-    /// <summary>Ponto flutuante só existe para desenhar gráficos.</summary>
+    /// <summary>Ponto flutuante só existe para desenhar gráficos e páginas.</summary>
     [Fact]
     public void Valores_nunca_passam_por_ponto_flutuante()
     {
-        var uses = Files("LIARTE.Modules.Imports").SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line)))
+        var uses = Files("LIARTE.Modules.Imports").Concat(Files("LIARTE.Modules.Imports.Reports").Where(file => Path.GetFileName(file) != "PdfReport.cs")).SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line)))
             .Where(item => FloatingPoint().IsMatch(CommentsAndStrings().Replace(item.Line, "")))
             .Select(item => $"{item.File}: {item.Line.Trim()}").ToArray();
         Assert.All(uses, use => Assert.Matches("ToPlotValue|Fraction|jitter|Aproxima", use));

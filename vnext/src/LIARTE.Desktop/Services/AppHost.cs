@@ -3,6 +3,7 @@ using LIARTE.Desktop.ViewModels;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
 using LIARTE.Modules.Imports.Infrastructure;
+using LIARTE.Modules.Imports.Reports;
 using LIARTE.Modules.Imports.UI.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -64,6 +65,11 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton<IImportReader>(provider => new SqliteImportReader(database, provider.GetRequiredService<ImportCatalog>()));
         services.AddSingleton<IBackupService>(provider => new SqliteBackupService(
             database, provider.GetRequiredService<ImportCatalog>(), Path.Combine(profile.DataDirectory, "copias")));
+        services.AddSingleton<IImportSnapshotReader>(provider => (SqliteImportReader)provider.GetRequiredService<IImportReader>());
+        services.AddSingleton<IImportExporter>(provider => new ImportExporter(
+            provider.GetRequiredService<IImportSnapshotReader>(), provider.GetRequiredService<ImportCatalog>(), ReportResources.Load,
+            Path.Combine(profile.DataDirectory, "exportacoes")));
+        services.AddSingleton<ExportViewModel>();
         services.AddSingleton<IQuerySessionStore>(provider => new JsonQuerySessionStore(
             Path.Combine(profile.DataDirectory, "ultima-consulta.json"), provider.GetRequiredService<ImportCatalog>()));
         services.AddSingleton(provider => new ImportSynchronizer(
@@ -73,11 +79,13 @@ public sealed class AppHost : IAsyncDisposable
             provider.GetRequiredService<SyncOptions>(), provider.GetRequiredService<ILogger<SyncCoordinator>>()));
         services.AddSingleton(provider => profile.IsDemo
             ? ActivatorUtilities.CreateInstance<ImportsViewModel>(provider)
-            : new ImportsViewModel(provider.GetRequiredService<IImportReader>(), provider.GetRequiredService<IQuerySessionStore>(), provider.GetRequiredService<ILogger<ImportsViewModel>>())
+            : new ImportsViewModel(provider.GetRequiredService<IImportReader>(), provider.GetRequiredService<IQuerySessionStore>(),
+                provider.GetRequiredService<ExportViewModel>(), provider.GetRequiredService<ILogger<ImportsViewModel>>())
             {
                 EmptyMessage = "A aquisição do Comex Stat ainda não está habilitada nesta versão. Para conhecer o módulo, abra o aplicativo com o perfil de demonstração.",
             });
         services.AddSingleton<HomeViewModel>();
+        services.AddSingleton<BackupsViewModel>();
         services.AddSingleton<PreferencesViewModel>();
         services.AddSingleton<ShellViewModel>();
         return new AppHost(profile, services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true }));

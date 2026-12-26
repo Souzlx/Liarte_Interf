@@ -53,16 +53,14 @@ public sealed partial class PreferencesViewModel : ObservableObject
     private string _lastCheck = "—";
 
     [ObservableProperty]
-    private string _backup = "—";
-
-    [ObservableProperty]
     private int _scenario;
 
     [ObservableProperty]
     private string _simulatedRelease = "";
 
     public PreferencesViewModel(
-        AppProfile profile, SyncCoordinator coordinator, UserSettingsStore settings, ILogger<PreferencesViewModel> logger, IServiceProvider services)
+        AppProfile profile, SyncCoordinator coordinator, UserSettingsStore settings, BackupsViewModel backups, ILogger<PreferencesViewModel> logger,
+        IServiceProvider services)
     {
         Profile = profile;
         _coordinator = coordinator;
@@ -70,9 +68,11 @@ public sealed partial class PreferencesViewModel : ObservableObject
         _logger = logger;
         _simulated = services.GetService(typeof(SyntheticComexSource)) as SyntheticComexSource;
         _theme = (int)settings.Load().Theme;
+        Backups = backups;
     }
 
     public AppProfile Profile { get; }
+    public BackupsViewModel Backups { get; }
     public bool IsDemo => _simulated is not null;
 
     /// <summary>Sem fonte habilitada não há comando de atualização para oferecer.</summary>
@@ -91,6 +91,7 @@ public sealed partial class PreferencesViewModel : ObservableObject
 
     public void Refresh()
     {
+        Backups.Refresh();
         SyncStatus status;
         try
         {
@@ -128,7 +129,6 @@ public sealed partial class PreferencesViewModel : ObservableObject
         }
 
         LastCheck = status.LastCheck is { } check ? $"{check.ToLocalTime():dd/MM/yyyy HH:mm}" : "—";
-        Backup = _coordinator.LastBackup is { } path ? Path.GetFileName(path) : "—";
         if (_simulated is not null)
         {
             Scenario = (int)_simulated.Fault;
