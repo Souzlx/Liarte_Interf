@@ -3,13 +3,18 @@ using LIARTE.Core;
 
 namespace LIARTE.Desktop.Services;
 
-internal static class LaunchOptions
+/// <param name="Updates">Pasta com pacotes para ensaiar a atualização; nulo usa as versões publicadas.</param>
+internal sealed record LaunchOptions(AppProfile Profile, string? Updates)
 {
-    /// <summary>--profile NOME seleciona o perfil ("demo" usa a fonte simulada); --data-dir PASTA define onde ele fica.</summary>
-    public static AppProfile Parse(IReadOnlyList<string> arguments)
+    /// <summary>
+    /// --profile NOME seleciona o perfil ("demo" usa a fonte simulada); --data-dir PASTA define onde ele fica;
+    /// --updates PASTA troca a origem das atualizações.
+    /// </summary>
+    public static LaunchOptions Parse(IReadOnlyList<string> arguments)
     {
         var name = "padrao";
         string? directory = null;
+        string? updates = null;
         for (var index = 0; index < arguments.Count; index += 2)
         {
             if (index + 1 >= arguments.Count)
@@ -25,12 +30,15 @@ internal static class LaunchOptions
                 case "--data-dir":
                     directory = arguments[index + 1];
                     break;
+                case "--updates":
+                    updates = Path.GetFullPath(arguments[index + 1]);
+                    break;
                 default:
-                    throw new ArgumentException($"Opção desconhecida: {arguments[index]}. Use --profile NOME ou --data-dir PASTA.");
+                    throw new ArgumentException($"Opção desconhecida: {arguments[index]}. Use --profile NOME, --data-dir PASTA ou --updates PASTA.");
             }
         }
 
-        return AppProfile.Resolve(name, directory);
+        return new LaunchOptions(AppProfile.Resolve(name, directory), updates);
     }
 }
 

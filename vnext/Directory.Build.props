@@ -9,13 +9,16 @@
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Plataforma do instalador. Em todos os projetos, para que o empacotamento use os mesmos arquivos de bloqueio. -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>low</NuGetAuditLevel>
     <SatelliteResourceLanguages>pt-BR;en</SatelliteResourceLanguages>
     <VersionPrefix>6.0.0</VersionPrefix>
-    <VersionSuffix>vnext.1</VersionSuffix>
+    <VersionSuffix>beta.1</VersionSuffix>
     <Product>LIARTE</Product>
+    <Company>LIARTE</Company>
     <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 </Project>

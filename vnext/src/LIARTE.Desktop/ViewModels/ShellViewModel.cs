@@ -2,24 +2,35 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LIARTE.Core;
+using LIARTE.Desktop.Services;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.UI.ViewModels;
 
 namespace LIARTE.Desktop.ViewModels;
 
-public sealed partial class ShellViewModel : ObservableObject
+public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     private readonly ModuleRegistry _modules;
     private readonly SyncCoordinator _coordinator;
     private readonly AppProfile _profile;
+
+    private readonly IAppUpdates _updates;
+    private readonly CancellationTokenSource _closing = new();
+
+    /// <summary>Versão pronta para instalar; nula quando não há.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUpdate))]
+    private string? _readyVersion;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsImports), nameof(IsPreferences))]
     private ObservableObject _page;
 
     public ShellViewModel(
-        AppProfile profile, ModuleRegistry modules, SyncCoordinator coordinator, HomeViewModel home, ImportsViewModel imports, PreferencesViewModel preferences)
+        AppProfile profile, ModuleRegistry modules, SyncCoordinator coordinator, HomeViewModel home, ImportsViewModel imports, PreferencesViewModel preferences,
+        IAppUpdates updates)
     {
+        _updates = updates;
         _profile = profile;
         _modules = modules;
         _coordinator = coordinator;
@@ -37,10 +48,14 @@ public sealed partial class ShellViewModel : ObservableObject
         coordinator.Changed += () => Dispatcher.UIThread.Post(OnSynchronizationChanged);
     }
 
+    /// <summary>A janela deve fechar para que a nova versão seja instalada.</summary>
+    public event Action? RestartRequested;
+
     public HomeViewModel Home { get; }
     public ImportsViewModel Imports { get; }
     public PreferencesViewModel Preferences { get; }
     public bool IsDemo => _profile.IsDemo;
+    public bool HasUpdate => ReadyVersion is not null;
     public bool IsHome => Page == Home;
     public bool IsImports => Page == Imports;
     public bool IsPreferences => Page == Preferences;
@@ -51,6 +66,39 @@ public sealed partial class ShellViewModel : ObservableObject
         Preferences.Refresh();
         await Imports.InitializeAsync();
         _coordinator.Start();
+        _ = WatchUpdatesAsync();
+    }
+
+    /// <summary>Uma consulta ao abrir e outra por dia, para quem deixa a janela aberta.</summary>
+    private async Task WatchUpdatesAsync()
+    {
+        var closing = _closing.Token;
+        using var timer = new PeriodicTimer(TimeSpan.FromDays(1));
+        try
+        {
+            do
+            {
+                await Task.Run(() => _updates.CheckAsync(closing), closing);
+                ReadyVersion = _updates.Ready;
+            }
+            while (ReadyVersion is null && await timer.WaitForNextTickAsync(closing));
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    public void Dispose()
+    {
+        _closing.Cancel();
+        _closing.Dispose();
+    }
+
+    [RelayCommand]
+    private void InstallUpdate()
+    {
+        _updates.ApplyAndRestart();
+        RestartRequested?.Invoke();
     }
 
     [RelayCommand]

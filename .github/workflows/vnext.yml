@@ -42,3 +42,35 @@ jobs:
         run: dotnet test tests/LIARTE.Modules.Imports.Tests --configuration Release --no-build
       - name: Testar interface sem monitor
         run: dotnet test tests/LIARTE.Desktop.Tests --configuration Release --no-build
+  instalador:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: vnext
+        shell: pwsh
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, Node 24
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: vnext/global.json
+      - name: Gerar o instalador
+        run: ./tools/empacotar.ps1 -Output artifacts/instalador
+      - name: Gerar uma versão seguinte, só para o ensaio
+        run: |
+          Copy-Item artifacts/instalador artifacts/seguinte -Recurse
+          ./tools/empacotar.ps1 -Version 6.0.999-ensaio.1 -Output artifacts/seguinte
+      - name: Instalar, atualizar e remover em máquina descartável
+        run: ./tools/ensaiar_instalador.ps1 -First artifacts/instalador -Next artifacts/seguinte -NextVersion 6.0.999-ensaio.1
+      - name: Guardar o instalador
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, Node 24
+        with:
+          name: LIARTE_6_Setup_sem_assinatura
+          path: |
+            vnext/artifacts/instalador/*Setup.exe
+            vnext/artifacts/instalador/SHA256.txt
+          if-no-files-found: error
+          retention-days: 14

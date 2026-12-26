@@ -85,6 +85,7 @@
           <Button Content="Publicar novo mês" Command="{Binding PublishSimulatedCommand}" />
         </StackPanel>
       </Border>
+      <SelectableTextBlock Classes="muted small" Text="{Binding Version, StringFormat='LIARTE {0}'}" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

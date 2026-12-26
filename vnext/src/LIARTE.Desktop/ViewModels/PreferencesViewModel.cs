@@ -72,6 +72,7 @@ public sealed partial class PreferencesViewModel : ObservableObject
     }
 
     public AppProfile Profile { get; }
+    public string Version => AppVersion.Current;
     public BackupsViewModel Backups { get; }
     public bool IsDemo => _simulated is not null;
 
