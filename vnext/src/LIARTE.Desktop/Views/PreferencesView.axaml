@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Desktop.ViewModels"
+             x:Class="LIARTE.Desktop.Views.PreferencesView" x:DataType="vm:PreferencesViewModel">
+  <UserControl.Styles>
+    <Style Selector="Grid.facts > TextBlock.term"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}" /></Style>
+    <Style Selector="Grid.facts > SelectableTextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+  </UserControl.Styles>
+  <ScrollViewer>
+    <StackPanel Margin="28,28,28,28" Spacing="16" MaxWidth="860" HorizontalAlignment="Stretch">
+      <TextBlock Classes="display" Text="Preferências" AutomationProperties.HeadingLevel="1" />
+
+      <Border Classes="card">
+        <DockPanel>
+          <ComboBox DockPanel.Dock="Right" MinWidth="190" ItemsSource="{Binding Themes}" SelectedIndex="{Binding Theme}" AutomationProperties.Name="Tema" />
+          <TextBlock Classes="title" Text="Tema" AutomationProperties.HeadingLevel="2" />
+        </DockPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <StackPanel Spacing="4" AutomationProperties.LiveSetting="Polite">
+            <TextBlock Classes="title" Classes.danger="{Binding HasFailure}" Text="{Binding StateTitle}" AutomationProperties.HeadingLevel="2" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding StateDetail}" />
+          </StackPanel>
+          <ProgressBar Classes="share" IsVisible="{Binding IsUpdating}" Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}" AutomationProperties.Name="Andamento da atualização" />
+          <TextBlock TextWrapping="Wrap" IsVisible="{Binding CannotUpdate}"
+                     Text="A aquisição do Comex Stat ainda não está habilitada nesta versão. Para conhecer o módulo, abra o aplicativo com o perfil de demonstração." />
+          <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding CanUpdate}">
+            <Button Classes="primary" Content="Verificar atualizações" Command="{Binding UpdateCommand}" />
+            <Button Content="Conferir tudo novamente" Command="{Binding AuditCommand}" ToolTip.Tip="Baixa todo o período de novo e compara com a base local" />
+            <Button Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding IsUpdating}" />
+          </WrapPanel>
+          <Border Classes="rule" />
+          <Grid Classes="facts" ColumnDefinitions="170,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
+            <TextBlock Classes="term" Text="Período coberto" />
+            <SelectableTextBlock Grid.Column="1" Text="{Binding Coverage}" />
+            <TextBlock Grid.Row="1" Classes="term" Text="Publicação" />
+            <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Publication}" />
+            <TextBlock Grid.Row="2" Classes="term" Text="Revisão em uso" />
+            <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Revision}" />
+            <TextBlock Grid.Row="3" Classes="term" Text="Última verificação" />
+            <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LastCheck}" />
+            <TextBlock Grid.Row="4" Classes="term" Text="Cópia de recuperação" />
+            <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Backup}" />
+            <TextBlock Grid.Row="5" Classes="term" Text="Pasta do perfil" />
+            <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Profile.Root}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding IsDemo}">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="title" Text="Fonte simulada" AutomationProperties.HeadingLevel="2" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Este perfil não acessa o Comex Stat. Escolha o que acontece na próxima atualização e confira que a revisão em uso é preservada em caso de falha." />
+          <ComboBox Width="420" HorizontalAlignment="Left" ItemsSource="{Binding Scenarios}" SelectedIndex="{Binding Scenario}" AutomationProperties.Name="Resultado da próxima atualização" />
+          <TextBlock Text="{Binding SimulatedRelease}" TextWrapping="Wrap" />
+          <Button Content="Publicar um novo mês na fonte simulada" Command="{Binding PublishSimulatedCommand}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

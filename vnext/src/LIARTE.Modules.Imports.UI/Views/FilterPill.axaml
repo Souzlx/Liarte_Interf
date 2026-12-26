@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels"
+             x:Class="LIARTE.Modules.Imports.UI.Views.FilterPill" x:DataType="vm:MultiSelectFilter">
+  <Button x:Name="Pill" MaxWidth="260" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Summary}">
+    <Button.Flyout>
+      <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnOpened">
+        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Width="340" Height="400" RowSpacing="8">
+          <TextBlock Classes="title" Text="{Binding Title}" />
+          <TextBox x:Name="SearchBox" Grid.Row="1" Text="{Binding Search}" PlaceholderText="Buscar na lista" AutomationProperties.Name="Buscar na lista" />
+          <TextBlock Grid.Row="2" Classes="muted small" Text="{Binding Hint}" TextWrapping="Wrap"
+                     IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <ScrollViewer Grid.Row="3">
+            <ItemsControl ItemsSource="{Binding Visible}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FilterOption">
+                  <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Stretch">
+                    <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                  </CheckBox>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto">
+            <Button Classes="link" Content="Desmarcar tudo" Command="{Binding ClearCommand}" />
+            <Button Grid.Column="2" Classes="primary" Content="Aplicar" Command="{Binding ApplyCommand}" Click="OnApplied" IsDefault="True" />
+          </Grid>
+        </Grid>
+      </Flyout>
+    </Button.Flyout>
+    <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+  </Button>
+</UserControl>

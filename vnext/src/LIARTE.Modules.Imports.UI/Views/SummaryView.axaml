@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Imports.UI.Views.SummaryView" x:DataType="vm:ImportsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="16" Margin="0,0,16,0">
+      <c:AdaptiveRow Breakpoint="860">
+        <Border Classes="hero" c:AdaptiveRow.Weight="1.15" MinHeight="124">
+          <StackPanel VerticalAlignment="Center" Spacing="6">
+            <TextBlock Classes="small strong iris" Text="{Binding View.Hero.Title, FallbackValue=''}" />
+            <TextBlock Classes="figure onNavy" FontSize="34" Text="{Binding View.Hero.Value, FallbackValue=''}" ToolTip.Tip="{Binding View.Hero.Exact, FallbackValue=''}" />
+            <TextBlock Classes="small onNavyMuted number" TextAlignment="Left" Text="{Binding View.Hero.Exact, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="small onNavyMuted" Text="{Binding View.Hero.Detail, FallbackValue=''}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" c:AdaptiveRow.Weight="2.45" Padding="8,16">
+          <ItemsControl ItemsSource="{Binding View.Indicators, FallbackValue={x:Null}}" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <c:AdaptiveRow Breakpoint="560" Spacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:Indicator">
+                <StackPanel Spacing="6" Margin="12,4">
+                  <TextBlock Classes="small muted" Text="{Binding Title}" />
+                  <TextBlock Classes="figure" FontSize="22" Text="{Binding Value}" ToolTip.Tip="{Binding Value}" />
+                  <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </c:AdaptiveRow>
+
+      <c:AdaptiveRow Breakpoint="860">
+        <Border Classes="card" c:AdaptiveRow.Weight="1.9">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,0,0,10">
+              <TextBlock Classes="title" Text="Evolução mensal" AutomationProperties.HeadingLevel="2" />
+              <ComboBox Grid.Column="1" ItemsSource="{Binding Metrics}" SelectedIndex="{Binding Metric, Converter={x:Static vm:EnumIndex.Metric}}"
+                        IsVisible="{Binding ShowsChart}" AutomationProperties.Name="Métrica do gráfico" />
+              <Button Grid.Column="2" Classes="link" Content="{Binding ValuesToggleLabel}" Command="{Binding ToggleValuesCommand}" />
+            </Grid>
+            <Panel Height="268">
+              <c:ColumnChart IsVisible="{Binding ShowsChart}" Points="{Binding ChartPoints}" Title="{Binding ChartTitle}"
+                             BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource AccentBrush}" TextBrush="{DynamicResource InkBrush}"
+                             MutedBrush="{DynamicResource MutedBrush}" GridBrush="{DynamicResource StrokeBrush}" />
+              <DockPanel IsVisible="{Binding ShowsValues}">
+                <c:ColumnsPanel DockPanel.Dock="Top" Widths="1.4*,1.4*,1*,1*,.7*" Height="30">
+                  <TextBlock Classes="cell small muted strong" Text="Mês" />
+                  <TextBlock Classes="cell number small muted strong" Text="{Binding View.ValueName, StringFormat='Valor {0}', FallbackValue=''}" />
+                  <TextBlock Classes="cell number small muted strong" Text="Peso (kg)" />
+                  <TextBlock Classes="cell number small muted strong" Text="{Binding View.PricePerKg, FallbackValue=''}" />
+                  <TextBlock Classes="cell number small muted strong" Text="Registros" />
+                </c:ColumnsPanel>
+                <ListBox Classes="rows" ItemsSource="{Binding View.Months, FallbackValue={x:Null}}" AutomationProperties.Name="Valores mensais">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MonthRow">
+                      <c:ColumnsPanel Widths="1.4*,1.4*,1*,1*,.7*">
+                        <TextBlock Classes="cell" Text="{Binding Month}" />
+                        <TextBlock Classes="cell number" Text="{Binding Value}" />
+                        <TextBlock Classes="cell number" Text="{Binding Weight}" />
+                        <TextBlock Classes="cell number" Text="{Binding Price}" />
+                        <TextBlock Classes="cell number" Text="{Binding Records}" />
+                      </c:ColumnsPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </Panel>
+          </DockPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="16">
+            <TextBlock Classes="title" Text="Países de origem" AutomationProperties.HeadingLevel="2" />
+            <ItemsControl ItemsSource="{Binding View.Shares, FallbackValue={x:Null}}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:OriginShare">
+                  <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,62" RowSpacing="6" Margin="0,0,0,14">
+                    <TextBlock Classes="strong" Text="{Binding Country}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="small muted number" Text="{Binding Value}" />
+                    <TextBlock Grid.Column="2" Classes="number strong" Text="{Binding Share}" />
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Classes="share" Value="{Binding Fraction}" AutomationProperties.Name="{Binding Country}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </c:AdaptiveRow>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
