@@ -72,4 +72,4 @@ A base de Estoque é uma fotografia: cabe na memória, é trocada inteira e não
 
 ## 17. PBIX fora desta entrega
 
-O modelo do Power BI usa um formato fechado, e não há leitor em .NET mantido e com licença adequada. O Python lê com uma biblioteca própria e gera a base `.liarte`, que o VNext abre. A forma definitiva de obter os dados depende da fonte que o responsável confirmar.
+O modelo do Power BI usa um formato próprio, que o VNext ainda não lê. O Python lê com a biblioteca `pbixray` e gera a base `.liarte`, que o VNext abre. A forma definitiva de obter os dados depende da fonte que o responsável confirmar.
