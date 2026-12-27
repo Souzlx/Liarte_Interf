@@ -333,6 +333,7 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
     private static string Notices(ImportQuestion question) => Join(
         question.Selection is { Base: ImportBase.Municipal, Codes.Count: > 0 } ? "Por município, a fonte publica só o grupo SH4, que reúne outros produtos." : "",
         question.AsksAboutCompany ? "São as importações do Brasil, não só as da empresa." : "",
+        question.Kind == QuestionKind.Records || question.Measure == Measure.Records ? "A fonte soma cada mês por produto, país, UF e local; não separa embarques." : "",
         question.AsksAboutSellers ? "O Comex Stat mostra o país, não a empresa que vendeu." : "");
 
     private static string Join(params string[] notices) => string.Join(" ", notices.Where(notice => notice.Length > 0));

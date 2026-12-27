@@ -89,6 +89,8 @@ internal static class Words
         ["ncms"] = Dimension.Product,
         ["item"] = Dimension.Product,
         ["itens"] = Dimension.Product,
+        ["codigo"] = Dimension.Product,
+        ["codigos"] = Dimension.Product,
         ["mercadoria"] = Dimension.Product,
         ["mercadorias"] = Dimension.Product,
         ["insumo"] = Dimension.Product,
@@ -158,6 +160,15 @@ internal static class Words
     /// <summary>Continuam a conversa; sozinhas, não pedem nada.</summary>
     public static readonly HashSet<string> Continuations = ["e", "mas", "agora", "so", "somente", "apenas", "tambem", "entao"];
 
+    /// <summary>Abrem uma frase sem dizer nada: "tá, e da China?", "ok, e em março?".</summary>
+    public static readonly HashSet<string> Openers = ["ok", "okay", "certo", "beleza", "blz", "legal", "otimo", "perfeito", "entendi", "ah", "hum", "opa", "sim", "joia", "bacana", "ta"];
+
+    /// <summary>"Quero só da China", "me mostra só acetona": o "só" continua a conversa mesmo sem abrir a frase.</summary>
+    public static readonly HashSet<string> Requests = ["quero", "queria", "gostaria", "preciso", "me", "mostra", "mostre", "mostrar", "ver", "saber", "traga", "agora", "deixa", "deixe"];
+
+    /// <summary>"Troca para estireno", "filtra por China": mudam uma parte da pergunta anterior.</summary>
+    public static readonly HashSet<string> Switches = ["troca", "troque", "trocar", "muda", "mude", "filtra", "filtre", "filtrar", "considere", "considera", "considerando"];
+
     public static readonly HashSet<string> Municipal = ["municipio", "municipios", "cidade", "cidades", "municipal"];
     public static readonly HashSet<string> Links = ["d", "de", "do", "da", "dos", "das", "em", "e", "n", "nao"];
     public static readonly HashSet<string> Articles = ["o", "a", "os", "as", "ao", "aos", "do", "da", "dos", "das", "no", "na", "nos", "nas", "de", "em"];
@@ -179,7 +190,7 @@ internal static class Words
         ["variacao", "variacoes", "variou", "variaram", "cresceu", "cresceram", "crescimento", "aumentou", "aumentaram", "aumento", "subiu", "subiram", "alta", "mudou", "mudaram", "ganhou", "ganharam", "subindo", "aumentando", "crescendo", "variando", "mudando", "crescer", "aumentar", "subir", "encareceu", "encareceram"];
 
     public static readonly HashSet<string> Decline =
-        ["caiu", "cairam", "queda", "quedas", "reduziu", "reduziram", "reducao", "diminuiu", "diminuiram", "diminuicao", "perdeu", "perderam", "recuou", "recuaram", "caindo", "diminuindo", "reduzindo", "recuando", "cair", "diminuir", "barateou", "baratearam"];
+        ["caiu", "cairam", "baixou", "baixaram", "baixar", "baixando", "queda", "quedas", "reduziu", "reduziram", "reducao", "diminuiu", "diminuiram", "diminuicao", "perdeu", "perderam", "recuou", "recuaram", "caindo", "diminuindo", "reduzindo", "recuando", "cair", "diminuir", "barateou", "baratearam"];
 
     public static readonly HashSet<string> Evolution =
         ["evolucao", "evoluiu", "evoluiram", "evoluindo", "historico", "historicos", "historica", "historicas", "serie", "tendencia", "mensal", "mensais", "mensalmente", "grafico", "comportamento"];
@@ -250,12 +261,23 @@ internal static class Words
         "favor", "obrigado", "obrigada", "oi", "ola", "bom", "boa", "dia", "tarde", "noite", "liarte", "assistente", "tudo", "total", "totais", "totalizou", "soma", "geral", "ali", "la", "aqui", "ja", "ainda", "so", "somente", "apenas", "tambem", "entao", "mas", "agora", "hoje", "atual", "atualmente", "atuais", "recente", "recentes",
         "importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compras", "comprou", "compraram", "comprar", "comprado", "comprados", "entrou", "entraram", "entra", "entram", "entrada", "entradas", "chegou", "chegaram", "chegada", "trouxe", "trouxeram",
         "exportou", "exporta", "exportam", "exportaram", "vendeu", "vende", "vendem", "venderam", "fornece", "fornecem", "forneceu", "forneceram", "enviou", "enviaram", "origina",
-        "brasil", "brasileiro", "brasileira", "brasileiros", "brasileiras", "mercado", "comex", "stat", "dados", "informacao", "informacoes", "numero", "numeros", "resultado", "resultados", "resumo", "analise", "relatorio", "situacao",
+        "brasil", "brasileiro", "brasileira", "brasileiros", "brasileiras", "mercado", "comex", "stat", "dados", "informacao", "informacoes", "numeros", "resultado", "resultados", "resumo", "analise", "relatorio", "situacao",
         "produto", "produtos", "ncm", "ncms", "codigo", "sh4", "posicao", "pais", "paises", "origem", "origens", "estado", "estados", "uf", "porto", "aeroporto", "urf", "mes", "meses", "ano", "anos", "periodo", "vez", "vezes", "data",
         "medio", "media", "medios", "medias", "unitario", "unitarios", "pago", "paga", "pagos", "pagou", "pagaram", "cobrado", "nivel", "longo", "tempo", "passar", "lista", "listar", "liste", "ranking", "top", "cento", "us", "r", "materia", "materias", "prima", "primas", "quimico", "quimicos", "tipo", "tipos", "todo", "toda", "todos", "todas", "inteiro", "inteira", "base", "mundo", "exterior", "minha", "meu", "ta", "to", "movimentou", "movimentaram", "recebeu", "receberam", "recebe", "recebem", "gente", "bem", "sabe", "fazer", "faz", "consegue", "ajuda", "ajudar",
         "chega", "chegam", "chegar", "chegando", "entrando", "importando", "comprando", "vindos", "vai", "vao", "traz", "trazem", "trazer", "mandou", "mandaram", "manda", "mandam", "passou", "passaram", "passa", "passam",
-        "desembarca", "desembarcam", "desembarcou", "desembarcaram", "esteve", "estiveram", "sai", "saem", "saiu", "saindo", "ficaram", "ficam", "continua", "continuam", "existe", "existem", "existiu", "venda", "vendas", "somos",
+        "desembarca", "desembarcam", "desembarcou", "desembarcaram", "esteve", "estiveram", "sai", "saem", "saiu", "saindo", "ficaram", "ficam", "continua", "continuam", "existe", "existem", "existiu", "venda", "vendas", "somos", "tivemos", "tinha", "tinham", "havia", "diferente", "diferentes", "seria", "seriam", "estamos", "pfv", "pf", "dolares", "ai", "fala", "responde", "responda", "responder", "estou", "estava", "querendo", "tenho", "duvida", "duvidas", "pergunta", "gentileza", "gentilmente", "valeu", "caso", "passe", "deixa", "deixe", "ne", "hein",
+        "distinto", "distintos", "distinta", "distintas",
         "faca", "exclusivamente", "unicamente", "temos", "disso", "nisso", "ele", "ela", "eles", "elas", "dele", "dela", "deles", "delas", "perguntar", "posso", "market", "acumulado", "acumulados", "acumulada", "acumuladas", "muito", "muita", "muitos", "muitas", "bastante", "parte",
+    ];
+
+    /// <summary>
+    /// Palavras certas que ficam a uma letra de outra do vocabulário: "preto" não é "preço" e "tanto" não é "Santos".
+    /// Não são corrigidas; se não disserem nada, a pergunta é recusada.
+    /// </summary>
+    public static readonly HashSet<string> Common =
+    [
+        "abaixo", "alvos", "caibam", "clara", "claras", "claros", "conexoes", "curta", "curtas", "curto", "curtos", "estudo", "estudos", "faixa", "faixas", "faria", "force", "guia", "guias", "idade", "indica", "libera", "medida", "medidas", "medido", "melhora", "menus", "refina", "secoes", "serve", "suave", "testado", "testados", "anual", "anuais", "aquilo", "caixa", "caixas", "comigo", "contar", "contas", "costa", "costas", "lento", "ligar", "mesas", "ponto", "pontos", "portas", "portao", "posto", "postos", "produtor", "produtores", "traco", "tracos", "corte", "cortes", "frente", "frentes", "junto", "juntos", "justo", "justos", "segura", "variado", "variados", "fonte", "fontes", "feira", "prego", "pregos", "preso", "presos", "preto", "pretos",
+        "tanto", "tantos", "tanta", "tantas", "varios", "varias",
     ];
 
     public static readonly HashSet<string> Known =
@@ -263,6 +285,6 @@ internal static class Words
         .. Months.Keys, .. Numbers.Keys, .. Ordinals.Keys, .. Units.Keys, .. Dimensions.Keys, .. Products.Keys, .. Countries.SelectMany(item => item.Said),
         .. Municipal, .. Links, .. Articles, .. Compare, .. Growth, .. Decline, .. Evolution, .. Share, .. Least, .. Most, .. Best, .. Listing, .. Price, .. Weight, .. Value, .. Records,
         .. Company, .. OtherSubjects, .. Exclusions, .. Causes, .. Average, .. Show, .. Firms, .. Exports, .. Writes, .. Neutral,
-        .. Cost, .. Sellers, .. Sales, .. Sells, .. Frequent, .. Standing, .. Commands, .. ListedDimensions, .. Abbreviations.Keys, "retrasado", "proximo", "proxima", "proximos", "cambio", "significa", "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
+        .. Cost, .. Sellers, .. Sales, .. Sells, .. Frequent, .. Standing, .. Commands, .. Openers, .. Switches, .. ListedDimensions, .. Abbreviations.Keys, "numero", "retrasado", "proximo", "proxima", "proximos", "cambio", "significa", "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
     ];
 }

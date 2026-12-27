@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using LIARTE.Desktop.Services;
 using LIARTE.Desktop.Views;
 using LIARTE.Modules.Assistant.UI.ViewModels;
 using LIARTE.Modules.Assistant.UI.Views;
@@ -114,6 +115,52 @@ public sealed class AssistantTests
         }
     }
 
+    /// <summary>Um comando muda a janela de verdade, e o tema escolhido continua valendo depois de reabrir.</summary>
+    [AvaloniaFact]
+    public async Task Comandos_abrem_telas_mudam_o_tema_e_limpam_a_conversa()
+    {
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Light;
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync();
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        host.Shell.OpenCommand.Execute("assistant");
+        var assistant = host.Shell.Assistant;
+
+        await assistant.AskExampleCommand.ExecuteAsync("mude para o modo escuro");
+        Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
+        Assert.Equal(2, host.Shell.Preferences.Theme);
+        Assert.Equal(ThemePreference.Dark, host.Settings.Load().Theme);
+        Assert.True(host.Shell.IsAssistant);
+        Assert.Equal("Modo escuro.", assistant.Exchanges[^1].Message);
+        window.UpdateLayout();
+        Capture(window, "comando-escuro");
+
+        await assistant.AskExampleCommand.ExecuteAsync("abra o estoque");
+        Assert.True(host.Shell.IsInventory);
+        await assistant.AskExampleCommand.ExecuteAsync("abrir preferências");
+        Assert.True(host.Shell.IsPreferences);
+        await assistant.AskExampleCommand.ExecuteAsync("voltar ao início");
+        Assert.True(host.Shell.IsHome);
+        await assistant.AskExampleCommand.ExecuteAsync("voltar para o assistente");
+        Assert.True(host.Shell.IsAssistant);
+
+        await assistant.AskExampleCommand.ExecuteAsync("abra as importações da China em 2025");
+        await TestApp.WaitUntilAsync(() => !host.Shell.Imports.IsLoading, "recorte aberto");
+        Assert.True(host.Shell.IsImports);
+        Assert.Equal(["China"], host.Shell.Imports.View!.Result.Selection.Countries);
+        Assert.Equal(assistant.Exchanges[^1].Answer!.Headline.Exact, host.Shell.Imports.View.Hero.Exact);
+
+        // Um comando no meio não apaga o contexto da pergunta anterior.
+        host.Shell.OpenCommand.Execute("assistant");
+        await assistant.AskExampleCommand.ExecuteAsync("modo claro");
+        await assistant.AskExampleCommand.ExecuteAsync("e da Índia?");
+        Assert.Equal(["Índia"], assistant.Exchanges[^1].Answer!.Question.Selection.Countries);
+
+        await assistant.AskExampleCommand.ExecuteAsync("limpar conversa");
+        Assert.True(assistant.IsEmpty);
+        Assert.False(assistant.IsBusy);
+    }
+
     [AvaloniaFact]
     public async Task Sem_base_explica_e_cancelar_devolve_o_campo()
     {
@@ -122,6 +169,8 @@ public sealed class AssistantTests
         var assistant = host.Shell.Assistant;
         await assistant.AskExampleCommand.ExecuteAsync("De onde vem a acetona?");
         Assert.Contains("ainda não foi baixada", assistant.Exchanges[^1].Message);
+        await assistant.AskExampleCommand.ExecuteAsync("abrir preferências");
+        Assert.True(host.Shell.IsPreferences);
 
         var slow = new AssistantViewModel(new NeverAnswers(), Microsoft.Extensions.Logging.Abstractions.NullLogger<AssistantViewModel>.Instance) { Text = "importações de 2025" };
         var asking = slow.AskCommand.ExecuteAsync(null);
