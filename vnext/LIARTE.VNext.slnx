@@ -9,11 +9,14 @@
     <Project Path="src/LIARTE.Modules.Imports/LIARTE.Modules.Imports.csproj" />
     <Project Path="src/LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />
     <Project Path="src/LIARTE.Modules.Imports.UI/LIARTE.Modules.Imports.UI.csproj" />
+    <Project Path="src/LIARTE.Modules.Assistant/LIARTE.Modules.Assistant.csproj" />
+    <Project Path="src/LIARTE.Modules.Assistant.UI/LIARTE.Modules.Assistant.UI.csproj" />
     <Project Path="src/LIARTE.Desktop/LIARTE.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/LIARTE.Architecture.Tests/LIARTE.Architecture.Tests.csproj" />
     <Project Path="tests/LIARTE.Desktop.Tests/LIARTE.Desktop.Tests.csproj" />
+    <Project Path="tests/LIARTE.Modules.Assistant.Tests/LIARTE.Modules.Assistant.Tests.csproj" />
     <Project Path="tests/LIARTE.Modules.Imports.Tests/LIARTE.Modules.Imports.Tests.csproj" />
     <Project Path="tests/LIARTE.Modules.Inventory.Tests/LIARTE.Modules.Inventory.Tests.csproj" />
   </Folder>

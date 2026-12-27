@@ -188,6 +188,8 @@ public sealed class AcceptanceTests
         window.KeyPressQwerty(PhysicalKey.Digit3, RawInputModifiers.Control);
         Assert.True(host.Shell.IsInventory);
         window.KeyPressQwerty(PhysicalKey.Digit4, RawInputModifiers.Control);
+        Assert.True(host.Shell.IsAssistant);
+        window.KeyPressQwerty(PhysicalKey.Digit5, RawInputModifiers.Control);
         Assert.True(host.Shell.IsPreferences);
         window.KeyPressQwerty(PhysicalKey.Digit1, RawInputModifiers.Control);
         Assert.True(host.Shell.IsHome);
@@ -367,6 +369,7 @@ public sealed class AcceptanceTests
             }),
             ("comparar", () => Inventory(host, 3)),
             ("alertas", () => Inventory(host, 4)),
+            ("assistente", () => host.Shell.OpenCommand.Execute("assistant")),
             ("preferencias", () => host.Shell.OpenPreferencesCommand.Execute(null)),
         ];
         foreach (var (name, open) in screens)

@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets/**" />
+    <ProjectReference Include="../LIARTE.Modules.Assistant.UI/LIARTE.Modules.Assistant.UI.csproj" />
     <ProjectReference Include="../LIARTE.Modules.Imports.UI/LIARTE.Modules.Imports.UI.csproj" />
     <ProjectReference Include="../LIARTE.Modules.Inventory.UI/LIARTE.Modules.Inventory.UI.csproj" />
     <ProjectReference Include="../LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />

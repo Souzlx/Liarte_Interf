@@ -1,0 +1,211 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using LIARTE.Modules.Assistant.Application;
+using LIARTE.Modules.Assistant.Domain;
+using LIARTE.Modules.Imports.Application;
+using LIARTE.Modules.Imports.Domain;
+using Microsoft.Extensions.Logging;
+
+namespace LIARTE.Modules.Assistant.UI.ViewModels;
+
+/// <summary>Conversa da sessão. Só vai para o disco o que o usuário marcar como certo ou corrigir; nada vai para os registros técnicos.</summary>
+public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<AssistantViewModel> logger) : ObservableObject
+{
+    private const int MaximumExchanges = 50;
+    private CancellationTokenSource? _asking;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AskCommand))]
+    private string _text = "";
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AskCommand), nameof(CancelCommand))]
+    private bool _isBusy;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    private bool _hasExchanges;
+
+    /// <summary>Leva o recorte da resposta para a tela de Importações.</summary>
+    public event Action<ImportQuestion>? OpenRequested;
+
+    /// <summary>A última pergunta ou a sua resposta acabou de aparecer.</summary>
+    public event Action? Advanced;
+
+    public ObservableCollection<ExchangeViewModel> Exchanges { get; } = [];
+    public bool IsEmpty => !HasExchanges;
+    public int MaximumLength => QuestionReader.MaximumLength;
+
+    /// <summary>O que o usuário marcou como certo vem antes dos exemplos prontos.</summary>
+    public IReadOnlyList<string> Examples => [.. assistant.Learned.Liked.Concat(Defaults).Distinct(StringComparer.OrdinalIgnoreCase).Take(Defaults.Length)];
+    public IReadOnlyList<Lesson> Lessons => [.. assistant.Learned.Corrections.Reverse()];
+    public bool HasLessons => assistant.Learned.Corrections.Count > 0;
+
+    private static readonly string[] Defaults =
+    [
+        "De onde vem a acetona?",
+        "Preço do estireno mês a mês",
+        "Quais produtos mais cresceram?",
+        "Qual a participação da China nos acetatos?",
+        "Quais estados mais importam MEK?",
+        "Maiores importações do último mês",
+    ];
+
+    private bool CanAsk => !IsBusy && !string.IsNullOrWhiteSpace(Text);
+
+    [RelayCommand(CanExecute = nameof(CanAsk))]
+    private Task AskAsync()
+    {
+        var question = Text.Trim();
+        Text = "";
+        return AnswerAsync(question);
+    }
+
+    [RelayCommand]
+    private Task AskExampleAsync(string example) => IsBusy ? Task.CompletedTask : AnswerAsync(example);
+
+    [RelayCommand(CanExecute = nameof(IsBusy))]
+    private void Cancel() => _asking?.Cancel();
+
+    [RelayCommand]
+    private void Clear()
+    {
+        _asking?.Cancel();
+        Exchanges.Clear();
+        HasExchanges = false;
+    }
+
+    [RelayCommand]
+    private void Open(ExchangeViewModel exchange)
+    {
+        if (exchange.Answer is { } answer)
+        {
+            OpenRequested?.Invoke(answer.Question);
+        }
+    }
+
+    [RelayCommand]
+    private void Like(ExchangeViewModel exchange) => Keep(() =>
+    {
+        assistant.Like(exchange.Question, !exchange.IsLiked);
+        exchange.IsLiked = !exchange.IsLiked;
+    }, exchange);
+
+    /// <summary>Abre a correção: o significado de uma palavra ou a pergunta dita de outro jeito.</summary>
+    [RelayCommand]
+    private void Correct(ExchangeViewModel exchange)
+    {
+        exchange.LessonError = "";
+        exchange.Meaning = exchange.Unknown.Length > 0 ? "" : exchange.Question;
+        exchange.IsTeaching = !exchange.IsTeaching;
+    }
+
+    [RelayCommand]
+    private async Task TeachAsync(ExchangeViewModel exchange)
+    {
+        if (IsBusy)
+        {
+            return;
+        }
+
+        var lesson = exchange.Unknown.Length > 0 ? new Lesson(exchange.Unknown, exchange.Meaning) : new Lesson(exchange.Question, exchange.Meaning, IsWholeQuestion: true);
+        try
+        {
+            exchange.LessonError = await assistant.TeachAsync(lesson, exchange.Previous, CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ImportStoreException)
+        {
+            exchange.LessonError = "Não foi possível guardar.";
+            logger.LogWarning("Lição não guardada: {Message}", exception.Message);
+        }
+
+        if (exchange.HasLessonError)
+        {
+            return;
+        }
+
+        ShowLearned();
+        exchange.IsTeaching = false;
+        await AnswerAsync(exchange);
+    }
+
+    [RelayCommand]
+    private void Forget(Lesson lesson) => Keep(() => assistant.Forget(lesson), null);
+
+    private void Keep(Action change, ExchangeViewModel? exchange)
+    {
+        try
+        {
+            change();
+            ShowLearned();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            exchange?.LessonError = "Não foi possível guardar.";
+            logger.LogWarning("Aprendizado não guardado: {Message}", exception.Message);
+        }
+    }
+
+    private void ShowLearned()
+    {
+        OnPropertyChanged(nameof(Examples));
+        OnPropertyChanged(nameof(Lessons));
+        OnPropertyChanged(nameof(HasLessons));
+    }
+
+    private static string Describe(Lesson lesson) => lesson.IsWholeQuestion ? $"Lido como “{lesson.Meaning}”" : $"“{lesson.Said}”: {lesson.Meaning}";
+
+    private Task AnswerAsync(string question)
+    {
+        var previous = Exchanges.LastOrDefault(item => item.Answer is not null)?.Answer?.Question;
+        var exchange = new ExchangeViewModel(question, previous) { IsLiked = assistant.Learned.Likes(question) };
+        Exchanges.Add(exchange);
+        if (Exchanges.Count > MaximumExchanges)
+        {
+            Exchanges.RemoveAt(0);
+        }
+
+        HasExchanges = true;
+        return AnswerAsync(exchange);
+    }
+
+    private async Task AnswerAsync(ExchangeViewModel exchange)
+    {
+        IsBusy = true;
+        exchange.IsWaiting = true;
+        exchange.Message = exchange.Unknown = exchange.Learned = "";
+        Advanced?.Invoke();
+        using var asking = _asking = new CancellationTokenSource();
+        try
+        {
+            var reply = await Task.Run(() => assistant.AskAsync(exchange.Question, exchange.Previous, asking.Token), asking.Token);
+            exchange.Answer = reply.Answer;
+            exchange.Message = reply.Message;
+            exchange.Unknown = reply.Unknown;
+            exchange.CanKeep = !reply.Follows;
+            exchange.Learned = string.Join(" · ", reply.Used.Select(Describe));
+        }
+        catch (OperationCanceledException)
+        {
+            exchange.Message = "Cancelado.";
+        }
+        catch (Exception exception) when (exception is CoverageUnavailableException or ImportStoreException or ImportContractException or ArgumentException)
+        {
+            exchange.Message = exception.Message;
+
+            // A pergunta não entra no registro.
+            logger.LogWarning("Resposta não concluída: {Message}", exception.Message);
+        }
+        finally
+        {
+            exchange.IsWaiting = false;
+            if (_asking == asking)
+            {
+                _asking = null;
+                IsBusy = false;
+                Advanced?.Invoke();
+            }
+        }
+    }
+}

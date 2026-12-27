@@ -358,6 +358,7 @@
           "Avalonia.Fonts.Inter": "[12.2.2, )",
           "Avalonia.Themes.Fluent": "[12.2.2, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "LIARTE.Modules.Assistant.UI": "[6.0.0-beta.1, )",
           "LIARTE.Modules.Imports.Reports": "[6.0.0-beta.1, )",
           "LIARTE.Modules.Imports.UI": "[6.0.0-beta.1, )",
           "LIARTE.Modules.Inventory.UI": "[6.0.0-beta.1, )",
@@ -370,6 +371,24 @@
         "type": "Project",
         "dependencies": {
           "LIARTE.Core": "[6.0.0-beta.1, )"
+        }
+      },
+      "liarte.modules.assistant": {
+        "type": "Project",
+        "dependencies": {
+          "LIARTE.Core": "[6.0.0-beta.1, )",
+          "LIARTE.Modules.Imports": "[6.0.0-beta.1, )"
+        }
+      },
+      "liarte.modules.assistant.ui": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.2.2, )",
+          "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "LIARTE.Design": "[6.0.0-beta.1, )",
+          "LIARTE.Modules.Assistant": "[6.0.0-beta.1, )",
+          "LIARTE.Modules.UI": "[6.0.0-beta.1, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )"
         }
       },
       "liarte.modules.imports": {

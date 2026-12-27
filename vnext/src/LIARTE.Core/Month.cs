@@ -91,6 +91,8 @@ public sealed record MonthRange
     public string InlineLabel => Label.ToLowerInvariant();
     public string ShortLabel => Start == End ? Start.ShortLabel : $"{Start.ShortLabel} – {End.ShortLabel}";
 
+    public MonthRange Shifted(int months) => new(Start.Add(months), End.Add(months));
+
     public bool Contains(Month month) => month >= Start && month <= End;
 
     public bool Contains(MonthRange other) => other.Start >= Start && other.End <= End;

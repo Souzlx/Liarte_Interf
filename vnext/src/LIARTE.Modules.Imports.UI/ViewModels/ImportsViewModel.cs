@@ -213,6 +213,13 @@ public sealed partial class ImportsViewModel : ObservableObject
         await RunAsync(selection);
     }
 
+    /// <summary>Abre um recorte pedido por outra tela.</summary>
+    public Task OpenAsync(Selection selection, bool showsRecords)
+    {
+        Section = showsRecords ? 2 : 0;
+        return RunAsync(selection with { PageSize = PageSize, Page = 1 });
+    }
+
     [RelayCommand]
     private Task RetryAsync() => RunAsync(_requested ?? View?.Result.Selection);
 

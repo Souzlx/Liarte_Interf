@@ -40,7 +40,7 @@ O Figma usa Manrope. O pacote oficial do Avalonia já traz Inter, com licença O
 
 ## 10. Assistente de IA transversal e somente leitura
 
-Proposta para uma fase posterior, sem código nesta etapa. O modelo interpreta e explica; os serviços em C# consultam e calculam. Veja [o documento completo](0010-assistente-ia.md).
+A pergunta vira um pedido fechado, e os serviços em C# consultam e calculam. Hoje quem interpreta são regras locais; um modelo pode ocupar esse lugar depois. Veja [o documento completo](0010-assistente-ia.md).
 
 ## 11. Gravador próprio de Excel
 
@@ -60,7 +60,7 @@ O Inno Setup, usado na versão em Python, instala mas não atualiza. O Velopack 
 
 O aplicativo consulta as dez publicações mais recentes do repositório e ignora as da versão em Python. Se dez publicações do Python saírem depois da última do LIARTE 6, a atualização deixa de ser encontrada até a próxima. Reconsiderar se a empresa exigir instalação para todos os usuários ou distribuição por servidor interno.
 
-Com o repositório privado, as publicações exigem uma credencial, que não pode ir dentro do aplicativo. O Velopack aceita outras origens, como uma pasta de rede ou um repositório só de instaladores. A escolha é do responsável e troca uma linha em `AppUpdates.cs`.
+A leitura das publicações só funciona com o repositório público: um privado exigiria credencial, que não pode ir dentro do aplicativo. Nesse caso, o Velopack aceita outras origens, como uma pasta de rede.
 
 ## 15. Média do gráfico como parte das colunas
 

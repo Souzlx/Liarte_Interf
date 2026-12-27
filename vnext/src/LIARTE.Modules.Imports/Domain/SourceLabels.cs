@@ -42,6 +42,9 @@ public static partial class SourceLabels
     private static readonly HashSet<string> StateCodes = [.. States.Values, "ND", "EX"];
     private static readonly HashSet<string> NotDeclared = ["NAO DECLARADA", "NAO DECLARADO", "NAO IDENTIFICADA", "NAO IDENTIFICADO", "ND", "99"];
 
+    /// <summary>Nome da UF, sem acentos e em maiúsculas, e sua sigla.</summary>
+    public static IReadOnlyDictionary<string, string> StateNames => States;
+
     public static bool IsStateCode(string value) => StateCodes.Contains(value);
 
     public static string Clean(string? value)
