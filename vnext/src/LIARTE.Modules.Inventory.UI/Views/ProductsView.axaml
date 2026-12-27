@@ -75,7 +75,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <c:ColumnChart Grid.Row="2" MinHeight="300" Points="{Binding ChartPoints}" Title="{Binding Series.Value.Label, FallbackValue=''}"
-                         BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource AccentBrush}" TextBrush="{DynamicResource InkBrush}"
+                         BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource HighlightBrush}" TextBrush="{DynamicResource InkBrush}"
                          MutedBrush="{DynamicResource MutedBrush}" ReferenceBrush="{DynamicResource PrimaryBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
         </Grid>
       </Border>

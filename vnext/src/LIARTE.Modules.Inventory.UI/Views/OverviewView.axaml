@@ -49,7 +49,7 @@
               <TextBlock Classes="small warning" VerticalAlignment="Center" Text="{Binding HistoryWarning}" ToolTip.Tip="{Binding View.HistoryPlaces, FallbackValue={x:Null}}" IsVisible="{Binding HistoryWarning.Length}" />
             </WrapPanel>
             <c:ColumnChart MinHeight="300" Points="{Binding ChartPoints}" Title="{Binding Series.Label, FallbackValue=''}"
-                           BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource AccentBrush}" TextBrush="{DynamicResource InkBrush}"
+                           BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource HighlightBrush}" TextBrush="{DynamicResource InkBrush}"
                            MutedBrush="{DynamicResource MutedBrush}" ReferenceBrush="{DynamicResource PrimaryBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
           </DockPanel>
         </Border>

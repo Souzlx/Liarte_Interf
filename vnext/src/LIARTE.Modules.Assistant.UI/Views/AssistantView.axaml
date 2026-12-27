@@ -94,7 +94,7 @@
                   </ItemsControl>
 
                   <c:ColumnChart Height="230" Points="{Binding Points}" Title="{Binding Headline.Title, FallbackValue=''}" IsVisible="{Binding HasChart}"
-                                 BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource AccentBrush}" TextBrush="{DynamicResource InkBrush}"
+                                 BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource HighlightBrush}" TextBrush="{DynamicResource InkBrush}"
                                  MutedBrush="{DynamicResource MutedBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
 
                   <ItemsControl ItemsSource="{Binding Figures}" IsVisible="{Binding HasFigures}">
