@@ -24,7 +24,7 @@ public static class Shortcuts
     [
         new("Telas",
         [
-            new("Início", "Ctrl+1"), new("Importações", "Ctrl+2"), new("Estoque", "Ctrl+3"), new("Assistente", "Ctrl+4"), new("Preferências", "Ctrl+5"),
+            new("Início", "Ctrl+1"), new("Importações", "Ctrl+2"), new("Estoque", "Ctrl+3"), new("Lia", "Ctrl+4"), new("Preferências", "Ctrl+5"),
             new("Tela cheia", "F11"), new("Sair ou cancelar", "Esc"), new("Atalhos", "F1"),
         ]),
     ];

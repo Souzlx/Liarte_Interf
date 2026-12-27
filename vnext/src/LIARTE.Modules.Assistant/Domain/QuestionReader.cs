@@ -168,6 +168,7 @@ public sealed partial class QuestionReader
                 end = match.Index + match.Length;
             }
 
+            DropName();
             JoinSplitNames();
             FixTypos();
             JoinHolland();
@@ -2284,6 +2285,23 @@ public sealed partial class QuestionReader
                     Tokens.InsertRange(index, unit.Key == "ano" ? [unit, recent with { Key = "atual" }] : [recent with { Key = "ultimos" }, unit]);
                 }
             }
+        }
+
+        private void DropName()
+        {
+            var name = Tokens.FindIndex(token => SpokenName.Is(token.Key));
+            if (name < 0 || Tokens.TrueForAll(token => SpokenName.Is(token.Key) || SpokenName.IsGreeting(token.Key)))
+            {
+                return;
+            }
+
+            if (Tokens.Take(name).All(token => SpokenName.IsGreeting(token.Key)))
+            {
+                Tokens.RemoveRange(0, name);
+            }
+
+            Tokens.RemoveAll(token => SpokenName.Is(token.Key));
+            Tokens[0] = Tokens[0] with { Before = "" };
         }
 
         private void DropOpeners()

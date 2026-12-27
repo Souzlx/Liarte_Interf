@@ -50,11 +50,11 @@ A fonte soma cada mês por produto, país, UF e local. Um registro não é um em
 
 As dez bases anteriores ficam guardadas e podem voltar.
 
-## Assistente
+## Lia, a assistente
 
-![Conversa com o Assistente, com dados de demonstração](evidencias/assistente.png)
+![Conversa com a Lia, com dados de demonstração](evidencias/assistente.png)
 
-Responde perguntas sobre Importações com os dados que já estão no computador. Nada é enviado para fora.
+Responde perguntas sobre Importações com os dados que já estão no computador. Nada é enviado para fora. Pode chamá-la pelo nome: "Lia, quanto importamos de acetona em 2025?"
 
 | Para saber | Pergunte |
 | --- | --- |
@@ -67,13 +67,13 @@ Responde perguntas sobre Importações com os dados que já estão no computador
 | Uma região | "Quanto veio da Europa para o Nordeste?" |
 | A continuação da conversa | "E da Índia?" |
 
-Ele também obedece a "abra o estoque", "mude para o modo escuro" e "limpe a conversa".
+Ela também obedece a "abra o estoque", "mude para o modo escuro" e "limpe a conversa".
 
 **Confira o recorte.** Abaixo de cada resposta aparecem produto, origem e período considerados. O botão com o gráfico abre o mesmo recorte em Importações.
 
-**Quando ele não entende,** diz qual palavra não reconheceu e não arrisca um número. **Ensinar** guarda o significado: "solventes" pode querer dizer "acetona e MEK". O polegar para baixo corrige uma leitura errada; **Aprendido** lista e apaga o que foi ensinado.
+**Quando ela não entende,** diz qual palavra não reconheceu e não arrisca um número. **Ensinar** guarda o significado: "solventes" pode querer dizer "acetona e MEK". O polegar para baixo corrige uma leitura errada; **Aprendido** lista e apaga o que foi ensinado.
 
-Ele não explica causas, não faz previsões e ainda não responde sobre Estoque. Veja os [limites conhecidos](adr/0010-assistente-ia.md#limites-conhecidos).
+Ela não explica causas, não faz previsões e ainda não responde sobre Estoque. Veja os [limites conhecidos](adr/0010-assistente-ia.md#limites-conhecidos).
 
 ## Atualizações e cópias
 
@@ -86,7 +86,7 @@ Ele não explica causas, não faz previsões e ainda não responde sobre Estoque
 | Pasta em `%LOCALAPPDATA%` | Conteúdo | Ao desinstalar |
 | --- | --- | --- |
 | `LiarteApp` | Aplicativo | É removida |
-| `LIARTE-VNext\padrao\dados` | Bases, cópias, consultas salvas, alertas e aprendizado do Assistente | Permanece |
+| `LIARTE-VNext\padrao\dados` | Bases, cópias, consultas salvas, alertas e aprendizado da Lia | Permanece |
 | `LIARTE-VNext\padrao\logs` | Registros técnicos de sete dias, sem valores nem filtros | Permanece |
 
 ## Atalhos
@@ -99,7 +99,7 @@ Ele não explica causas, não faz previsões e ainda não responde sobre Estoque
 | `Ctrl+S` | Salva a consulta |
 | `Ctrl+E` | Exporta o que está na tela |
 | `F5` | Refaz a consulta de Importações na base local |
-| `Ctrl+1` a `Ctrl+5` | Início, Importações, Estoque, Assistente e Preferências |
+| `Ctrl+1` a `Ctrl+5` | Início, Importações, Estoque, Lia e Preferências |
 | `Ctrl` com `+`, `-` ou `0` | Aumenta, diminui ou volta a 100 % o tamanho da interface |
 | `F11` | Tela cheia |
 | `Esc` | Fecha o que está aberto por cima ou sai da tela cheia |
@@ -115,5 +115,5 @@ O tamanho da interface também fica em **Preferências**: 100, 110, 125 ou 150 %
 | --- | --- |
 | "A fonte pediu uma pausa" | Aguarde o prazo mostrado. A base atual continua funcionando |
 | A base não abre | Em **Preferências**, restaure uma cópia ou use **Baixar tudo de novo** |
-| O Assistente respondeu outra coisa | Use o polegar para baixo. Se persistir, [relate](../../SUPPORT.md) a pergunta e o que esperava |
+| A Lia respondeu outra coisa | Use o polegar para baixo. Se persistir, [relate](../../SUPPORT.md) a pergunta e o que esperava |
 | Outro problema | [Suporte](../../SUPPORT.md). Nunca anexe bases ou dados da empresa |

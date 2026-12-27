@@ -15,7 +15,7 @@ Aplicativo para Windows que analisa as importações brasileiras, com os dados p
 | | Versão | Para quem | Download |
 | --- | --- | --- | --- |
 | **LIARTE 5** | [5.3.1](https://github.com/Souzlx/Liarte_Interf/releases/tag/v5.3.1), estável | Uso diário | [Instalador](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1/LIARTE_Desktop_5.3.1_Setup.exe) · [Portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1/LIARTE_Desktop_5.3.1_Windows_x64.zip) |
-| **LIARTE 6** | [6.0.0-beta.7](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.7), prévia | Quem quer testar a nova geração | [Instalador](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.7/LiarteApp-win-Setup.exe) · [Portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.7/LiarteApp-win-Portable.zip) |
+| **LIARTE 6** | [6.0.0-beta.8](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.8), prévia | Quem quer testar a nova geração | [Instalador](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.8/LiarteApp-win-Setup.exe) · [Portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.8/LiarteApp-win-Portable.zip) |
 
 As duas podem ficar instaladas no mesmo computador, com dados separados. Não é preciso instalar Python nem .NET. O instalador do LIARTE 6 ainda não tem assinatura digital, então o Windows mostra um aviso ao abri-lo.
 
@@ -27,7 +27,7 @@ Versões anteriores, notas e checksums estão em [Releases](https://github.com/S
 | --- | --- | --- |
 | Importações do Comex Stat | Consulta à API a cada pedido | Base local desde 1997, atualizada pelo aplicativo |
 | Estoque | Panorama, análise mensal, produtos e alertas | Resumo, posições, produtos, comparação e alertas, com a base `.liarte` do LIARTE 5 |
-| Assistente | Não tem | Responde perguntas em português sobre Importações, sem enviar nada para fora |
+| Lia, a assistente | Não tem | Responde perguntas em português sobre Importações, sem enviar nada para fora |
 | Exportação | Excel, PDF e projeto Power BI | Excel e PDF |
 | Atualização | Instalador novo a cada versão | Automática |
 

@@ -248,3 +248,5 @@ Conferido em 27/12/2026, com dados de demonstração.
 - **Cor.** `ComfortTests` mede a diferença entre o destaque e as outras barras na visão comum e em simulações de protanopia, deuteranopia e tritanopia, nos dois temas.
 
 Não conferido: leitor de tela, mais de um monitor com escalas diferentes e o teclado físico na janela real.
+
+**O nome Lia (27/12/2026).** Nenhum dos 1.950 nomes da base pública contém "Lia". Cada pergunta de `perguntas-simuladas.txt` é relida com "Lia," no começo, no fim e depois de "oi", e a leitura precisa ser idêntica à da pergunta sem o nome.

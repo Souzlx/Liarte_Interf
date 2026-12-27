@@ -63,6 +63,8 @@ A análise é uma função pura: mesma base e mesmo recorte, mesmo resultado. A 
 
 ## Assistente
 
+Na interface ela se chama **Lia**; no código e nos documentos técnicos, o módulo é o Assistente. O nome fica em `SpokenName`, que o retira da frase antes da leitura.
+
 `QuestionReader` transforma a frase em um `ImportQuestion`; `ImportOperations` o executa em uma única revisão e devolve um `Answer` com os números já formatados. Os nomes de países, UFs, portos e municípios vêm da própria base.
 
 A leitura marca cada palavra que usou. Se sobrar uma que não seja neutra, a resposta é "Não reconheci". Uma continuação, como "e da Índia?", herda da pergunta anterior só o que não foi dito.
