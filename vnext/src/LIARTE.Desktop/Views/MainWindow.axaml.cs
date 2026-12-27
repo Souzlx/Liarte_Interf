@@ -1,6 +1,9 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using LIARTE.Desktop.ViewModels;
 
 namespace LIARTE.Desktop.Views;
@@ -22,6 +25,9 @@ public static class Brand
 public sealed partial class MainWindow : Window
 {
     private const double CompactWidth = 1080;
+    private WindowState _beforeFullScreen = WindowState.Normal;
+
+    static MainWindow() => WindowButtons.Translate();
 
     public MainWindow()
     {
@@ -34,5 +40,36 @@ public sealed partial class MainWindow : Window
                 await shell.StartAsync();
             }
         };
+    }
+
+    /// <summary>F11 entra e sai da tela cheia; Esc sai, se nenhum menu aberto usou a tecla antes.</summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && (e.Key == Key.F11 || (e.Key == Key.Escape && WindowState == WindowState.FullScreen)))
+        {
+            WindowState = WindowState == WindowState.FullScreen ? _beforeFullScreen : WindowState.FullScreen;
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != WindowStateProperty)
+        {
+            return;
+        }
+
+        if (change.GetNewValue<WindowState>() == WindowState.FullScreen)
+        {
+            _beforeFullScreen = change.GetOldValue<WindowState>() == WindowState.Maximized ? WindowState.Maximized : WindowState.Normal;
+        }
+        else if (change.GetOldValue<WindowState>() == WindowState.FullScreen && change.GetNewValue<WindowState>() == WindowState.Normal
+            && _beforeFullScreen == WindowState.Maximized)
+        {
+            // O botão de sair da biblioteca sempre volta para o tamanho normal.
+            Dispatcher.UIThread.Post(() => WindowState = WindowState.Maximized);
+        }
     }
 }

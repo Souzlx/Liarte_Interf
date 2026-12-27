@@ -1,8 +1,9 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:v="using:LIARTE.Desktop.Views" xmlns:c="using:LIARTE.Design.Controls"
         x:Class="LIARTE.Desktop.Views.MainWindow" x:DataType="vm:ShellViewModel"
-        Title="LIARTE" Icon="avares://LIARTE.Desktop/Assets/liarte.ico" Width="1440" Height="900" MinWidth="760" MinHeight="560"
-        WindowStartupLocation="CenterScreen">
+        Title="LIARTE" Icon="avares://LIARTE.Desktop/Assets/liarte.ico" Width="1440" Height="930" MinWidth="760" MinHeight="590"
+        WindowStartupLocation="CenterScreen" ExtendClientAreaToDecorationsHint="True"
+        WindowDrawnDecorations.TitleBarDecorations="FullScreenButton,MinimizeButton,MaximizeButton,CloseButton">
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+D1" Command="{Binding OpenHomeCommand}" />
     <KeyBinding Gesture="Ctrl+D2" Command="{Binding OpenCommand}" CommandParameter="imports" />
@@ -25,8 +26,13 @@
     <Border x:Name="Sidebar" DockPanel.Dock="Left" Background="{DynamicResource NavBrush}">
       <DockPanel Margin="10,24,10,20">
         <StackPanel DockPanel.Dock="Top">
-          <c:BrandLogo Source="{x:Static v:Brand.Logo}" Height="44" HorizontalAlignment="Left" Margin="8,0,0,24" />
-          <Image x:Name="Symbol" Source="{x:Static v:Brand.Symbol}" Width="36" Height="36" Margin="0,0,0,16" />
+          <!-- A área da marca também arrasta a janela. -->
+          <Border Background="Transparent" Margin="-10,-24,-10,0" Padding="10,24,10,0" WindowDecorationProperties.ElementRole="TitleBar">
+            <Panel>
+              <c:BrandLogo Source="{x:Static v:Brand.Logo}" Height="44" HorizontalAlignment="Left" Margin="8,0,0,24" />
+              <Image x:Name="Symbol" Source="{x:Static v:Brand.Symbol}" Width="36" Height="36" Margin="0,0,0,16" />
+            </Panel>
+          </Border>
           <Button Classes="nav" Classes.selected="{Binding IsHome}" Command="{Binding OpenHomeCommand}" AutomationProperties.Name="Início" ToolTip.Tip="Início (Ctrl+1)">
             <StackPanel Orientation="Horizontal" Spacing="12">
               <PathIcon Data="{StaticResource HomeIcon}" />
@@ -77,6 +83,7 @@
         <Panel />
       </DockPanel>
     </Border>
-    <ContentControl Content="{Binding Page}" />
+    <!-- O aplicativo ocupa a janela até o topo; a margem deixa livres os botões da janela. -->
+    <ContentControl Content="{Binding Page}" Margin="{Binding $parent[Window].WindowDecorationMargin}" />
   </DockPanel>
 </Window>

@@ -296,6 +296,33 @@ public sealed class AcceptanceTests
         Capture(window, $"origens-curta-{width}x{height}");
     }
 
+    /// <summary>F11 e Esc voltam ao tamanho de antes; o botão de sair, que pede o tamanho normal, também.</summary>
+    [AvaloniaTheory]
+    [InlineData(WindowState.Normal)]
+    [InlineData(WindowState.Maximized)]
+    public async Task Tela_cheia_volta_ao_tamanho_de_antes(WindowState before)
+    {
+        await using var profile = new TestProfile();
+        var (_, window) = await profile.OpenAsync();
+        window.WindowState = before;
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Assert.Equal(before, window.WindowState);
+
+        foreach (var leave in new Action[]
+        {
+            () => window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None),
+            () => window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None),
+            () => window.WindowState = WindowState.Normal,
+        })
+        {
+            window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
+            Assert.Equal(WindowState.FullScreen, window.WindowState);
+            leave();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.Equal(before, window.WindowState);
+        }
+    }
+
     /// <summary>Blocos do ano anterior: nada cortado, lista completa de preços e leitura pelo teclado.</summary>
     [AvaloniaTheory]
     [InlineData(1440, 900, false)]
