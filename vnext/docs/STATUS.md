@@ -4,7 +4,7 @@ As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos
 
 ## Pronto e verificado
 
-- Aplicativo Avalonia para Windows x64 com Início, Importações, Estoque, Assistente e Preferências, em tema claro e escuro.
+- Aplicativo Avalonia para Windows x64 com Início, Importações, Estoque, Lia (a assistente) e Preferências, em tema claro e escuro.
 - Importações com Resumo, Compras e Registros; filtros, busca, ordenação e paginação.
 - Comparação com o mesmo período do ano anterior, concentração das origens e preço por origem, no Resumo.
 - Seis métricas no gráfico mensal, com referência de três meses e cópia dos valores.
@@ -16,7 +16,7 @@ As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos
 
 - Estoque com Resumo, Posições, Produtos, Comparar e Alertas, a partir de uma base `.liarte` aberta pelo usuário; filtros, busca, limites de alerta ajustáveis e Excel. A data da posição fica sempre visível e vira aviso depois de 31 dias.
 - As dez bases de Estoque anteriores ficam guardadas e voltam com um clique.
-- Assistente que responde perguntas em português sobre Importações, com a base local. Aceita exclusões ("sem a China"), continentes, blocos e regiões do Brasil, trimestres e semestres. Entende por regras, sem modelo de linguagem; o que não reconhece, ele diz e pode ser ensinado. Também abre telas, muda o tema e limpa a conversa. O aprendizado fica no computador.
+- Lia, a assistente, que responde perguntas em português sobre Importações, com a base local. Aceita exclusões ("sem a China"), continentes, blocos e regiões do Brasil, trimestres e semestres. Entende por regras, sem modelo de linguagem; o que não reconhece, ele diz e pode ser ensinado. Também abre telas, muda o tema e limpa a conversa. O aprendizado fica no computador.
 
 Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 

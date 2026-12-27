@@ -22,11 +22,13 @@ Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm
 
 **Para retomar:** a conferência com o PBIX, do PR 11, quando a fonte de Estoque for definida.
 
+## Branch em aberto do LIARTE 6
+
+`feat/vnext-lia` dá o nome Lia à assistente. Não tem pull request e aguarda aprovação do responsável.
+
 ## Branches já integrados
 
-Os branches dos PRs 17 a 27 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
-
-`feat/vnext-tela-cheia` e `feat/vnext-conforto` foram integrados juntos na versão 6.0.0-beta.7 e podem ser removidos, com aprovação do responsável.
+Os branches dos PRs 17 a 28 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
 
 ## LIARTE 6
 

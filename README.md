@@ -27,7 +27,7 @@ Versões anteriores, notas e checksums estão em [Releases](https://github.com/S
 | --- | --- | --- |
 | Importações do Comex Stat | Consulta à API a cada pedido | Base local desde 1997, atualizada pelo aplicativo |
 | Estoque | Panorama, análise mensal, produtos e alertas | Resumo, posições, produtos, comparação e alertas, com a base `.liarte` do LIARTE 5 |
-| Assistente | Não tem | Responde perguntas em português sobre Importações, sem enviar nada para fora |
+| Lia, a assistente | Não tem | Responde perguntas em português sobre Importações, sem enviar nada para fora |
 | Exportação | Excel, PDF e projeto Power BI | Excel e PDF |
 | Atualização | Instalador novo a cada versão | Automática |
 
