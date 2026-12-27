@@ -74,6 +74,6 @@ O repositório é público e o histórico não se apaga. Por isso:
 | Tag `referencia-regras-python` e branch `feat/imports-clean-dashboard` | Contêm o commit `29f9e036`, a referência das regras do LIARTE 6. Ele não está na `main` |
 | Tags e arquivos de [Releases](https://github.com/Souzlx/Liarte_Interf/releases) | A atualização automática e quem precisa voltar de versão dependem deles |
 | `tests/fixtures/` | Resultados do código em Python usados para conferir o C# |
-| Pull requests 10 a 16 e seus branches | Trabalho do LIARTE 5 ainda não integrado. Veja [Trabalho em aberto](../../docs/TRABALHO_EM_ABERTO.md) |
+| Branches dos pull requests 10 a 16 | Trabalho do LIARTE 5 encerrado sem integrar. Veja [Trabalho em aberto](../../docs/TRABALHO_EM_ABERTO.md) |
 
 Um branch já integrado na `main` pode ser removido sem perda, com aprovação do responsável.
