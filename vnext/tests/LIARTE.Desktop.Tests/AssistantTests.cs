@@ -24,7 +24,7 @@ public sealed class AssistantTests
         var (host, window) = await profile.OpenAsync();
         await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
         var assistant = host.Shell.Assistant;
-        Click(window, "Assistente");
+        Click(window, "Lia");
         var input = window.GetVisualDescendants().OfType<AssistantView>().Single().GetVisualDescendants().OfType<TextBox>().Single();
         await TestApp.WaitUntilAsync(() => input.IsFocused, "campo pronto para digitar");
         Assert.False(assistant.AskCommand.CanExecute(null));
@@ -49,7 +49,7 @@ public sealed class AssistantTests
         Assert.Equal(answered.Answer!.Headline.Exact, host.Shell.Imports.View.Hero.Exact);
 
         // A conversa continua lá ao voltar, e só some quando pedido.
-        Click(window, "Assistente");
+        Click(window, "Lia");
         Assert.Equal(3, assistant.Exchanges.Count);
         Click(window, "Limpar conversa");
         Assert.True(assistant.IsEmpty);
@@ -141,7 +141,7 @@ public sealed class AssistantTests
         Assert.True(host.Shell.IsPreferences);
         await assistant.AskExampleCommand.ExecuteAsync("voltar ao início");
         Assert.True(host.Shell.IsHome);
-        await assistant.AskExampleCommand.ExecuteAsync("voltar para o assistente");
+        await assistant.AskExampleCommand.ExecuteAsync("voltar para a Lia");
         Assert.True(host.Shell.IsAssistant);
 
         await assistant.AskExampleCommand.ExecuteAsync("abra as importações da China em 2025");
@@ -241,8 +241,8 @@ public sealed class AssistantTests
         Assert.Equal(["como foi a acetona?", "solventes"], assistant.Lessons.Select(lesson => lesson.Said));
         await AskAsync("importações de solventes em 2024");
         Assert.True(assistant.Exchanges[^1].HasAnswer);
-        Click(window, "O que o Assistente aprendeu");
-        var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == "O que o Assistente aprendeu").Flyout!;
+        Click(window, "O que a Lia aprendeu");
+        var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == "O que a Lia aprendeu").Flyout!;
         var content = (Control)flyout.Content!;
         var popup = TopLevel.GetTopLevel(content)!;
         popup.UpdateLayout();

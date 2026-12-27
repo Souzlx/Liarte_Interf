@@ -68,10 +68,10 @@
                 </StackPanel>
               </Button>
               <Button Classes="nav" Classes.selected="{Binding IsAssistant}" Command="{Binding OpenCommand}" CommandParameter="assistant" Margin="0,4,0,0"
-                      AutomationProperties.Name="Assistente" ToolTip.Tip="Assistente (Ctrl+4)">
+                      AutomationProperties.Name="Lia" ToolTip.Tip="Lia, assistente (Ctrl+4)">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                   <PathIcon Data="{StaticResource AssistantIcon}" />
-                  <TextBlock Text="Assistente" />
+                  <TextBlock Text="Lia" />
                 </StackPanel>
               </Button>
             </StackPanel>

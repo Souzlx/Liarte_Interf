@@ -219,7 +219,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new("Telas", "Início", "HomeIcon", "Ctrl+1", OpenHome),
             new("Telas", "Importações", "ImportsIcon", "Ctrl+2", () => Open("imports")),
             new("Telas", "Estoque", "InventoryIcon", "Ctrl+3", () => Open("inventory")),
-            new("Telas", "Assistente", "AssistantIcon", "Ctrl+4", () => Open("assistant")),
+            new("Telas", "Lia", "AssistantIcon", "Ctrl+4", () => Open("assistant"), "Assistente"),
             new("Telas", "Preferências", "SettingsIcon", "Ctrl+5", OpenPreferences),
         ];
     }

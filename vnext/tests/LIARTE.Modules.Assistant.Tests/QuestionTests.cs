@@ -135,6 +135,42 @@ public sealed class QuestionTests(ImportBaseFixture data)
         Assert.True(wrong.Count == 0, string.Join('\n', wrong));
     }
 
+    /// <summary>Com o nome no começo, no fim ou depois de um cumprimento, toda pergunta simulada é lida como sem ele.</summary>
+    [Fact]
+    public void Chamar_a_Lia_nao_muda_a_leitura()
+    {
+        using var stream = typeof(QuestionTests).Assembly.GetManifestResourceStream("perguntas-simuladas.txt")!;
+        using var file = new StreamReader(stream);
+        List<string> wrong = [];
+        ImportQuestion? previous = null;
+        while (file.ReadLine() is { } line)
+        {
+            if (line.StartsWith('#') || line.Split(" => ") is not [var said, _])
+            {
+                continue;
+            }
+
+            var before = said.StartsWith("> ", StringComparison.Ordinal) ? previous : null;
+            var question = said.TrimStart('>', ' ');
+            var plain = data.Questions.Read(question, before, ImportBaseFixture.Today);
+            foreach (var called in new[] { $"Lia, {question}", $"{question.TrimEnd('?', '.', ' ')}, Lia?", $"oi lia {question}" })
+            {
+                var read = data.Questions.Read(called, before, ImportBaseFixture.Today);
+                if (Read(read) != Read(plain))
+                {
+                    wrong.Add($"{called}\n  sem o nome: {Read(plain)}\n  com o nome: {Read(read)}");
+                }
+            }
+
+            previous = plain.Question ?? previous;
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count}\n{string.Join('\n', wrong.Take(20))}");
+
+        static string Read(Interpretation interpretation) =>
+            (interpretation.Question is { } question ? Describe(question) : "!! " + interpretation.Message) + $" | {interpretation.Follows} {interpretation.Unknown}";
+    }
+
     /// <summary>Uma linha do Comex Stat junta as cargas do mês; contar linhas sem dizer isso enganaria.</summary>
     [Theory]
     [InlineData("qual foi o país de onde veio o maior número de importações?", true)]

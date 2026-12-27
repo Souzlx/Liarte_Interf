@@ -196,7 +196,7 @@ public sealed class ComfortTests
             ["Início"] = () => { Press(PhysicalKey.Digit1); Assert.True(shell.IsHome); return Task.CompletedTask; },
             ["Importações"] = () => { Press(PhysicalKey.Digit2); Assert.True(shell.IsImports); return Task.CompletedTask; },
             ["Estoque"] = () => { Press(PhysicalKey.Digit3); Assert.True(shell.IsInventory); return Task.CompletedTask; },
-            ["Assistente"] = () => { Press(PhysicalKey.Digit4); Assert.True(shell.IsAssistant); return Task.CompletedTask; },
+            ["Lia"] = () => { Press(PhysicalKey.Digit4); Assert.True(shell.IsAssistant); return Task.CompletedTask; },
             ["Preferências"] = () => { Press(PhysicalKey.Digit5); Assert.True(shell.IsPreferences); return Task.CompletedTask; },
             ["Tela cheia"] = () => { Press(PhysicalKey.F11, control: false); Assert.Equal(WindowState.FullScreen, window.WindowState); return Task.CompletedTask; },
             ["Sair ou cancelar"] = () =>
@@ -270,6 +270,12 @@ public sealed class ComfortTests
         // Sem acento, sem maiúsculas e em qualquer ordem.
         Key(PhysicalKey.K, RawInputModifiers.Control);
         Type("assist");
+        Assert.Equal("Lia", shell.Palette.Selected?.Title);
+        Key(PhysicalKey.Enter);
+        Assert.True(shell.IsAssistant);
+        shell.OpenHomeCommand.Execute(null);
+        Key(PhysicalKey.K, RawInputModifiers.Control);
+        Type("lia");
         Key(PhysicalKey.Enter);
         Assert.True(shell.IsAssistant);
         Key(PhysicalKey.K, RawInputModifiers.Control);

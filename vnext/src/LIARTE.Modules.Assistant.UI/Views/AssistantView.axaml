@@ -10,8 +10,8 @@
   </UserControl.Styles>
   <Grid RowDefinitions="Auto,*,Auto" Margin="28,28,28,24" RowSpacing="20">
     <Grid ColumnDefinitions="*,Auto,Auto" MaxWidth="880">
-      <TextBlock Classes="display" Text="Assistente" AutomationProperties.HeadingLevel="1" />
-      <Button Grid.Column="1" Classes="link" Content="Aprendido" IsVisible="{Binding HasLessons}" AutomationProperties.Name="O que o Assistente aprendeu">
+      <TextBlock Classes="display" Text="Lia" AutomationProperties.HeadingLevel="1" />
+      <Button Grid.Column="1" Classes="link" Content="Aprendido" IsVisible="{Binding HasLessons}" AutomationProperties.Name="O que a Lia aprendeu">
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedRight">
             <ScrollViewer MaxHeight="360" Width="380">

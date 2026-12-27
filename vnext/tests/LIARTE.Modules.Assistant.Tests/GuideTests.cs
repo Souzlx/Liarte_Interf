@@ -4,7 +4,7 @@ using LIARTE.Modules.Assistant.Domain;
 
 namespace LIARTE.Modules.Assistant.Tests;
 
-/// <summary>O guia de uso promete exemplos que funcionam: cada um é perguntado ao Assistente.</summary>
+/// <summary>O guia de uso promete exemplos que funcionam: cada um é perguntado à Lia.</summary>
 public sealed partial class GuideTests(ImportBaseFixture data)
 {
     [Fact]
@@ -12,8 +12,8 @@ public sealed partial class GuideTests(ImportBaseFixture data)
     {
         var token = TestContext.Current.CancellationToken;
         var section = File.ReadAllText(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(ThisFile())!, "..", "..", "docs", "GUIA_DE_USO.md")))
-            .Split("## Assistente")[1].Split("**Confira o recorte.**")[0];
-        var (table, commands) = (section.Split("Ele também obedece a")[0], section.Split("Ele também obedece a")[1]);
+            .Split("## Lia, a assistente")[1].Split("**Confira o recorte.**")[0];
+        var (table, commands) = (section.Split("Ela também obedece a")[0], section.Split("Ela também obedece a")[1]);
 
         List<string> wrong = [];
         ImportQuestion? previous = null;

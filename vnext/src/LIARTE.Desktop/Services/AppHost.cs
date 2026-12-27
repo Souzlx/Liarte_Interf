@@ -52,7 +52,7 @@ public sealed class AppHost : IAsyncDisposable
         [
             new ModuleDescriptor("imports", "Importações", "Preços, volumes e origens das importações brasileiras, consultados na base local.", IsAvailable: true),
             new ModuleDescriptor("inventory", "Estoque", "Posição, giro, cobertura e alertas da última base aberta.", IsAvailable: true),
-            new ModuleDescriptor("assistant", "Assistente", "Perguntas sobre Importações, respondidas pela base local.", IsAvailable: true),
+            new ModuleDescriptor("assistant", "Lia", "Perguntas sobre Importações, respondidas pela base local.", IsAvailable: true),
         ]));
         if (profile.IsDemo)
         {

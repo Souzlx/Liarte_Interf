@@ -57,13 +57,15 @@ public static partial class CommandReader
     private static readonly HashSet<string> Files = Set("excel pdf planilha arquivo relatorio");
     private static readonly HashSet<string> Updating = Set("atualizar atualize sincronizar sincronize");
     private static readonly HashSet<string> Data = Set("base dados comex");
-    private static readonly HashSet<string> Greetings = Set("oi ola ei bom boa dia tarde noite liarte assistente");
+
+    /// <summary>"Abra a Lia" fala da tela; "abra o estoque, Lia" só chama por ela.</summary>
+    private static readonly HashSet<string> Pointers = Set("a o ao da do na no para pra pro com");
 
     private static readonly Dictionary<string, AssistantCommand> Pages = Map(
         (AssistantCommand.OpenHome, "inicio inicial home"),
         (AssistantCommand.OpenImports, "importacoes importacao"),
         (AssistantCommand.OpenInventory, "estoque estoques inventario"),
-        (AssistantCommand.OpenAssistant, "assistente"),
+        (AssistantCommand.OpenAssistant, "lia assistente"),
         (AssistantCommand.OpenPreferences, "preferencias preferencia configuracoes configuracao ajustes opcoes"));
 
     private static readonly Dictionary<string, AssistantCommand> Themes = Map(
@@ -78,9 +80,9 @@ public static partial class CommandReader
         var matches = Word().Matches(text).ToArray();
         var all = matches.Select(match => SearchText.Key(match.Value)).ToArray();
 
-        // "Bom dia, assistente, abra o estoque": só o que vem depois do cumprimento interessa.
+        // "Bom dia, Lia, abra o estoque": só o que vem depois do cumprimento interessa.
         var start = 0;
-        while (start < all.Length - 1 && Greetings.Contains(all[start]))
+        while (start < all.Length - 1 && (all[start] == "liarte" || SpokenName.Is(all[start]) || SpokenName.IsGreeting(all[start])))
         {
             start++;
         }
@@ -90,7 +92,14 @@ public static partial class CommandReader
             return null;
         }
 
-        return ReadWords(all[start..]) ?? ReadOpening(text, matches, all, start);
+        return ReadWords(WithoutCalls(all[start..])) ?? ReadOpening(text, matches, all, start);
+    }
+
+    /// <summary>Tira o nome de quem é chamada. Quando não sobra outro assunto, como em "abrir Lia", o nome é o destino.</summary>
+    private static string[] WithoutCalls(string[] words)
+    {
+        string[] rest = [.. words.Where((word, index) => !SpokenName.Is(word) || (index > 0 && Pointers.Contains(words[index - 1])))];
+        return rest.All(word => Glue.Contains(word) || Opening.Contains(word) || Seeing.Contains(word) || Changing.Contains(word) || Screens.Contains(word)) ? words : rest;
     }
 
     private static CommandReading? ReadWords(string[] words)
@@ -165,7 +174,13 @@ public static partial class CommandReader
         if (pages.Count > 0)
         {
             // "Importações" e "ver importações" são perguntas; "abrir importações" e "tela de importações", não.
-            var opens = !Any(Leaving) && !Any(Looks) && (acts || Any(Screens) || pages[0] != AssistantCommand.OpenImports);
+            // "Lia" e "obrigado, Lia" também não pedem para abrir nada.
+            var opens = !Any(Leaving) && !Any(Looks) && (acts || Any(Screens) || pages[0] switch
+            {
+                AssistantCommand.OpenImports => false,
+                AssistantCommand.OpenAssistant => Any(Seeing),
+                _ => true,
+            });
             return opens ? new CommandReading(pages[0], Describe(pages[0])) : null;
         }
 
@@ -204,7 +219,7 @@ public static partial class CommandReader
     private static CommandReading? ReadOpening(string text, Match[] matches, string[] words, int start)
     {
         var verb = start;
-        while (verb < words.Length && Glue.Contains(words[verb]))
+        while (verb < words.Length && (Glue.Contains(words[verb]) || SpokenName.Is(words[verb])))
         {
             verb++;
         }
@@ -257,7 +272,7 @@ public static partial class CommandReader
         AssistantCommand.OpenHome => "Início aberto.",
         AssistantCommand.OpenImports => "Importações abertas.",
         AssistantCommand.OpenInventory => "Estoque aberto.",
-        AssistantCommand.OpenAssistant => "Assistente aberto.",
+        AssistantCommand.OpenAssistant => $"{SpokenName.Name} aberta.",
         AssistantCommand.OpenPreferences => "Preferências abertas.",
         AssistantCommand.UseLightTheme => "Modo claro.",
         AssistantCommand.UseDarkTheme => "Modo escuro.",

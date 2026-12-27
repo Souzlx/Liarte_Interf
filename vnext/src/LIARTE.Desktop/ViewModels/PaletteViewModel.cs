@@ -9,7 +9,8 @@ namespace LIARTE.Desktop.ViewModels;
 /// <param name="Icon">Chave do ícone nos recursos do tema.</param>
 /// <param name="Keys">Atalho equivalente; vazio quando não há.</param>
 /// <param name="Run">O que acontece ao escolher.</param>
-public sealed partial class PaletteEntry(string Group, string Title, string Icon, string Keys, Action Run) : ObservableObject
+/// <param name="Alias">Outro nome que também a encontra, sem aparecer.</param>
+public sealed partial class PaletteEntry(string Group, string Title, string Icon, string Keys, Action Run, string Alias = "") : ObservableObject
 {
     [ObservableProperty]
     private bool _isSelected;
@@ -19,6 +20,7 @@ public sealed partial class PaletteEntry(string Group, string Title, string Icon
     public string Icon { get; } = Icon;
     public IReadOnlyList<string> Keys { get; } = Shortcut.Split(Keys);
     public Action Run { get; } = Run;
+    public string Key { get; } = SearchText.Key($"{Group} {Title} {Alias}");
 }
 
 /// <summary>Entradas de um mesmo título.</summary>
@@ -94,7 +96,7 @@ public sealed partial class PaletteViewModel(Func<IReadOnlyList<PaletteEntry>> e
     private void Filter()
     {
         var terms = SearchText.Terms(Search);
-        _found = [.. _all.Where(entry => terms.All(term => SearchText.Key($"{entry.Group} {entry.Title}").Contains(term, StringComparison.Ordinal)))];
+        _found = [.. _all.Where(entry => terms.All(term => entry.Key.Contains(term, StringComparison.Ordinal)))];
         Groups = [.. _found.GroupBy(entry => entry.Group).Select(group => new PaletteGroup(group.Key, [.. group]))];
         Selected = _found.FirstOrDefault();
     }
