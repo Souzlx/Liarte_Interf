@@ -1,0 +1,215 @@
+namespace LIARTE.Modules.Assistant.Domain;
+
+/// <summary>Palavras que o assistente conhece, sem acentos e em minúsculas.</summary>
+internal static class Words
+{
+    public static readonly Dictionary<string, int> Months = new(StringComparer.Ordinal)
+    {
+        ["janeiro"] = 1,
+        ["fevereiro"] = 2,
+        ["marco"] = 3,
+        ["abril"] = 4,
+        ["maio"] = 5,
+        ["junho"] = 6,
+        ["julho"] = 7,
+        ["agosto"] = 8,
+        ["setembro"] = 9,
+        ["outubro"] = 10,
+        ["novembro"] = 11,
+        ["dezembro"] = 12,
+        ["jan"] = 1,
+        ["fev"] = 2,
+        ["mar"] = 3,
+        ["abr"] = 4,
+        ["mai"] = 5,
+        ["jun"] = 6,
+        ["jul"] = 7,
+        ["ago"] = 8,
+        ["set"] = 9,
+        ["out"] = 10,
+        ["nov"] = 11,
+        ["dez"] = 12,
+    };
+
+    public static readonly Dictionary<string, int> Numbers = new(StringComparer.Ordinal)
+    {
+        ["um"] = 1,
+        ["uma"] = 1,
+        ["dois"] = 2,
+        ["duas"] = 2,
+        ["tres"] = 3,
+        ["quatro"] = 4,
+        ["cinco"] = 5,
+        ["seis"] = 6,
+        ["sete"] = 7,
+        ["oito"] = 8,
+        ["nove"] = 9,
+        ["dez"] = 10,
+        ["doze"] = 12,
+        ["quinze"] = 15,
+        ["dezoito"] = 18,
+        ["vinte"] = 20,
+    };
+
+    public static readonly Dictionary<string, int> Ordinals = new(StringComparer.Ordinal)
+    {
+        ["primeiro"] = 1,
+        ["1o"] = 1,
+        ["segundo"] = 2,
+        ["2o"] = 2,
+        ["terceiro"] = 3,
+        ["3o"] = 3,
+        ["quarto"] = 4,
+        ["4o"] = 4,
+    };
+
+    public static readonly Dictionary<string, int> Units = new(StringComparer.Ordinal)
+    {
+        ["mes"] = 1,
+        ["meses"] = 1,
+        ["trimestre"] = 3,
+        ["trimestres"] = 3,
+        ["semestre"] = 6,
+        ["semestres"] = 6,
+        ["ano"] = 12,
+        ["anos"] = 12,
+    };
+
+    public static readonly Dictionary<string, Dimension> Dimensions = new(StringComparer.Ordinal)
+    {
+        ["pais"] = Dimension.Country,
+        ["paises"] = Dimension.Country,
+        ["origem"] = Dimension.Country,
+        ["origens"] = Dimension.Country,
+        ["procedencia"] = Dimension.Country,
+        ["procedencias"] = Dimension.Country,
+        ["produto"] = Dimension.Product,
+        ["produtos"] = Dimension.Product,
+        ["ncm"] = Dimension.Product,
+        ["ncms"] = Dimension.Product,
+        ["item"] = Dimension.Product,
+        ["itens"] = Dimension.Product,
+        ["insumo"] = Dimension.Product,
+        ["insumos"] = Dimension.Product,
+        ["estado"] = Dimension.State,
+        ["estados"] = Dimension.State,
+        ["uf"] = Dimension.State,
+        ["ufs"] = Dimension.State,
+        ["porto"] = Dimension.Place,
+        ["portos"] = Dimension.Place,
+        ["aeroporto"] = Dimension.Place,
+        ["aeroportos"] = Dimension.Place,
+        ["urf"] = Dimension.Place,
+        ["urfs"] = Dimension.Place,
+        ["alfandega"] = Dimension.Place,
+        ["alfandegas"] = Dimension.Place,
+        ["municipio"] = Dimension.Place,
+        ["municipios"] = Dimension.Place,
+        ["cidade"] = Dimension.Place,
+        ["cidades"] = Dimension.Place,
+        ["mes"] = Dimension.Month,
+        ["meses"] = Dimension.Month,
+        ["ano"] = Dimension.Year,
+        ["anos"] = Dimension.Year,
+    };
+
+    /// <summary>Abreviações correntes de produtos acompanhados.</summary>
+    public static readonly Dictionary<string, string> Products = new(StringComparer.Ordinal)
+    {
+        ["mek"] = "29141200",
+        ["mibk"] = "29141300",
+        ["ipa"] = "29051220",
+        ["isopropanol"] = "29051220",
+        ["propanol"] = "29051210",
+        ["meg"] = "29053100",
+        ["mma"] = "29161410",
+        ["mea"] = "29221100",
+        ["tio2"] = "32061110",
+    };
+
+    public static readonly (string[] Said, string Name)[] Countries =
+    [
+        (["estados", "unidos", "da", "america"], "Estados Unidos"), (["eua"], "Estados Unidos"), (["usa"], "Estados Unidos"),
+        (["paises", "baixos"], "Holanda"), (["formosa"], "Taiwan"), (["inglaterra"], "Reino Unido"),
+    ];
+
+    public static readonly HashSet<string> Municipal = ["municipio", "municipios", "cidade", "cidades", "municipal"];
+    public static readonly HashSet<string> Links = ["d", "de", "do", "da", "dos", "das", "em", "e", "n", "nao"];
+    public static readonly HashSet<string> Articles = ["o", "a", "os", "as", "ao", "aos", "do", "da", "dos", "das", "no", "na", "nos", "nas", "de", "em"];
+
+    /// <summary>Não identificam um produto sozinhas.</summary>
+    public static readonly HashSet<string> VagueProduct = ["outro", "forma", "primaria"];
+
+    /// <summary>Começam o nome de muitos países; só valem com o nome completo.</summary>
+    public static readonly HashSet<string> VagueCountry = ["estado", "republica", "ilha", "pais", "nova", "novo", "sao", "santa", "territorio", "porto", "serra", "costa", "cabo", "reino", "provisao", "zona"];
+
+    /// <summary>Aparecem no nome de muitos locais e não identificam nenhum.</summary>
+    public static readonly HashSet<string> VaguePlace =
+        ["porto", "rio", "aeroporto", "internacional", "terminal", "aduana", "alf", "irf", "grande", "norte", "sul", "leste", "oeste", "santa", "sao", "nova", "receita", "federal", "fronteira", "posto"];
+
+    public static readonly HashSet<string> Compare =
+        ["compare", "comparar", "comparacao", "comparado", "comparada", "comparando", "comparativo", "versus", "vs", "contra", "diferenca", "diferencas", "relacao"];
+
+    public static readonly HashSet<string> Growth =
+        ["variacao", "variacoes", "variou", "variaram", "cresceu", "cresceram", "crescimento", "aumentou", "aumentaram", "aumento", "subiu", "subiram", "alta", "mudou", "mudaram", "ganhou", "ganharam"];
+
+    public static readonly HashSet<string> Decline =
+        ["caiu", "cairam", "queda", "quedas", "reduziu", "reduziram", "reducao", "diminuiu", "diminuiram", "diminuicao", "perdeu", "perderam", "recuou", "recuaram"];
+
+    public static readonly HashSet<string> Evolution =
+        ["evolucao", "evoluiu", "evoluiram", "historico", "serie", "tendencia", "mensal", "mensais", "mensalmente", "grafico", "comportamento"];
+
+    public static readonly HashSet<string> Share = ["participacao", "participacoes", "percentual", "porcentagem", "fatia", "share", "representa", "representam", "representou", "%", "cento"];
+
+    public static readonly HashSet<string> Least = ["menor", "menores", "menos", "minimo", "minima", "barato", "barata", "baratos", "baratas", "baixo", "baixa", "baixos"];
+    public static readonly HashSet<string> Most = ["maior", "maiores", "mais", "maximo", "maxima", "caro", "cara", "caros", "caras", "alto", "altos", "principal", "principais", "top", "ranking", "pior", "piores"];
+    public static readonly HashSet<string> Best = ["melhor", "melhores"];
+    public static readonly HashSet<string> Listing = ["qual", "quais", "que", "por", "cada", "quem", "liste", "listar", "lista", "quantos", "quantas", "onde"];
+
+    public static readonly HashSet<string> Price = ["preco", "precos", "cotacao", "cotacoes", "caro", "cara", "caros", "caras", "barato", "barata", "baratos", "baratas"];
+    public static readonly HashSet<string> Weight = ["peso", "pesos", "quilo", "quilos", "kg", "quilograma", "quilogramas", "tonelada", "toneladas", "volume", "volumes", "quantidade", "quantidades"];
+    public static readonly HashSet<string> Value = ["valor", "valores", "cif", "dolar", "dolares", "usd", "gasto", "gastos", "gastou", "gastaram", "custo", "custos", "custou", "custaram"];
+    public static readonly HashSet<string> Records = ["importacao", "importacoes", "compra", "compras", "registro", "registros", "operacao", "operacoes", "carga", "cargas", "lote", "lotes"];
+
+    /// <summary>O usuário fala da própria empresa; a fonte é nacional.</summary>
+    public static readonly HashSet<string> Company = ["importamos", "compramos", "gastamos", "pagamos", "trouxemos", "recebemos", "gente", "nosso", "nossa", "nossos", "nossas"];
+
+    public static readonly HashSet<string> OtherSubjects = ["estoque", "estoques", "saldo", "saldos", "giro", "armazem", "armazens", "credito", "creditos", "cliente", "clientes", "inadimplencia", "titulo", "titulos"];
+    public static readonly HashSet<string> Firms = ["empresa", "empresas", "importador", "importadores", "importadora", "importadoras", "exportador", "exportadores", "fornecedor", "fornecedores", "fabricante", "fabricantes", "marca", "marcas", "concorrente", "concorrentes"];
+    /// <summary>Retirar uma parte do total ainda não é possível; ignorar a palavra inverteria a resposta.</summary>
+    public static readonly HashSet<string> Exclusions = ["sem", "exceto", "excluindo", "tirando", "descontando", "salvo", "nao", "outros", "outras", "demais", "alem"];
+
+    public static readonly HashSet<string> Causes = ["porque", "motivo", "motivos", "causa", "causas", "razao", "razoes"];
+
+    /// <summary>Mostram que a frase é uma pergunta sobre a base, mesmo sem filtro nem medida.</summary>
+    public static readonly HashSet<string> Subject =
+        ["importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compras", "comprou", "compraram", "entrou", "entraram", "chegou", "chegaram"];
+
+    public static readonly HashSet<string> Average = ["medio", "media", "medios", "medias"];
+    public static readonly HashSet<string> Show = ["liste", "listar", "lista", "mostre", "mostra", "mostrar", "veja", "ver", "traga", "quais"];
+    public static readonly HashSet<string> Exports = ["exportacao", "exportacoes", "exportamos", "vendemos"];
+    public static readonly HashSet<string> Writes = ["apague", "apagar", "exclua", "excluir", "altere", "alterar", "atualize", "atualizar", "delete", "remova", "remover", "envie", "enviar", "grave", "gravar", "cadastre", "cadastrar"];
+
+    /// <summary>Não mudam o que está sendo pedido.</summary>
+    public static readonly HashSet<string> Neutral =
+    [
+        "a", "o", "as", "os", "um", "uma", "e", "ou", "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", "ao", "aos", "para", "pra", "pro", "pelo", "pela", "pelos", "pelas",
+        "com", "entre", "ate", "desde", "partir", "durante", "dentro", "sobre", "x", "que", "se", "como", "quando", "qual", "quais", "quanto", "quanta", "quantos", "quantas",
+        "quem", "onde", "por", "cada", "foi", "foram", "e", "eh", "sao", "era", "eram", "esta", "estao", "estava", "ser", "tem", "teve", "tiveram", "ter", "houve", "ha", "fica", "ficou", "veio", "vieram", "vem", "vinda", "vindas", "vindo",
+        "este", "esta", "esse", "essa", "neste", "nesta", "nesse", "nessa", "deste", "desta", "desse", "dessa", "isso", "isto", "aquele", "aquela", "ultimo", "ultima", "ultimos", "ultimas",
+        "me", "eu", "voce", "te", "mim", "diga", "diz", "dizer", "mostre", "mostra", "mostrar", "informe", "informar", "fale", "falar", "conte", "veja", "ver", "traga", "quero", "queria", "gostaria", "preciso", "pode", "poderia", "saber", "consulte", "consultar", "consulta", "busque", "calcule",
+        "favor", "obrigado", "obrigada", "oi", "ola", "bom", "boa", "dia", "tarde", "noite", "liarte", "assistente", "tudo", "total", "totais", "totalizou", "soma", "geral", "ali", "la", "aqui", "ja", "ainda", "so", "somente", "apenas", "tambem", "entao", "mas", "agora", "hoje", "atual", "atualmente", "atuais", "recente", "recentes",
+        "importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compras", "comprou", "compraram", "comprar", "comprado", "comprados", "entrou", "entraram", "entra", "entram", "entrada", "entradas", "chegou", "chegaram", "chegada", "trouxe", "trouxeram",
+        "exportou", "exporta", "exportam", "exportaram", "vendeu", "vende", "vendem", "venderam", "fornece", "fornecem", "forneceu", "forneceram", "enviou", "enviaram", "origina",
+        "brasil", "brasileiro", "brasileira", "brasileiros", "brasileiras", "mercado", "comex", "stat", "dados", "informacao", "informacoes", "numero", "numeros", "resultado", "resultados", "resumo", "analise", "relatorio", "situacao",
+        "produto", "produtos", "ncm", "ncms", "codigo", "sh4", "posicao", "pais", "paises", "origem", "origens", "estado", "estados", "uf", "porto", "aeroporto", "urf", "mes", "meses", "ano", "anos", "periodo", "vez", "vezes", "data",
+        "medio", "media", "medios", "medias", "unitario", "unitarios", "pago", "paga", "pagos", "pagou", "pagaram", "cobrado", "nivel", "longo", "tempo", "passar", "lista", "listar", "liste", "ranking", "top", "cento", "us", "r", "materia", "materias", "prima", "primas", "quimico", "quimicos", "tipo", "tipos", "todo", "toda", "todos", "todas", "inteiro", "inteira", "base", "mundo", "exterior", "minha", "meu", "ta", "to", "movimentou", "movimentaram", "recebeu", "receberam", "recebe", "recebem", "gente", "bem", "sabe", "fazer", "faz", "consegue", "ajuda", "ajudar",
+    ];
+
+    public static readonly HashSet<string> Known =
+    [
+        .. Months.Keys, .. Numbers.Keys, .. Ordinals.Keys, .. Units.Keys, .. Dimensions.Keys, .. Products.Keys, .. Countries.SelectMany(item => item.Said),
+        .. Municipal, .. Links, .. Articles, .. Compare, .. Growth, .. Decline, .. Evolution, .. Share, .. Least, .. Most, .. Best, .. Listing, .. Price, .. Weight, .. Value, .. Records,
+        .. Company, .. OtherSubjects, .. Exclusions, .. Causes, .. Average, .. Show, .. Firms, .. Exports, .. Writes, .. Neutral, "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
+    ];
+}
