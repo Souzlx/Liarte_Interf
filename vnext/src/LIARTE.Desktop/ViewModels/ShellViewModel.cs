@@ -18,6 +18,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly AppProfile _profile;
 
     private readonly IAppUpdates _updates;
+    private readonly UpdateWatch _watch;
     private readonly CancellationTokenSource _closing = new();
 
     /// <summary>Versão pronta para instalar; nula quando não há.</summary>
@@ -34,9 +35,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public ShellViewModel(
         AppProfile profile, ModuleRegistry modules, SyncCoordinator coordinator, HomeViewModel home, ImportsViewModel imports, InventoryViewModel inventory, AssistantViewModel assistant,
-        PreferencesViewModel preferences, IAppUpdates updates)
+        PreferencesViewModel preferences, IAppUpdates updates, TimeProvider time)
     {
         _updates = updates;
+        _watch = new UpdateWatch(updates, time);
         _profile = profile;
         _modules = modules;
         _coordinator = coordinator;
@@ -94,19 +96,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _ = WatchUpdatesAsync();
     }
 
-    /// <summary>Uma consulta ao abrir e outra por dia, para quem deixa a janela aberta.</summary>
     private async Task WatchUpdatesAsync()
     {
-        var closing = _closing.Token;
-        using var timer = new PeriodicTimer(TimeSpan.FromDays(1));
         try
         {
-            do
-            {
-                await Task.Run(() => _updates.CheckAsync(closing), closing);
-                ReadyVersion = _updates.Ready;
-            }
-            while (ReadyVersion is null && await timer.WaitForNextTickAsync(closing));
+            ReadyVersion = await _watch.WaitAsync(_closing.Token);
         }
         catch (OperationCanceledException)
         {

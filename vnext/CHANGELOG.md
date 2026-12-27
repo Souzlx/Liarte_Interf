@@ -2,6 +2,10 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## Próxima versão
+
+- O aplicativo procura uma versão nova a cada duas horas, e não mais uma vez por dia. Uma tentativa que falha se repete no mesmo prazo.
+
 ## 6.0.0-beta.9, 27/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.9)
