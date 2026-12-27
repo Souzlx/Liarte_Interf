@@ -11,6 +11,7 @@ public sealed record SyncOptions(Month FirstMonth, TimeSpan AuditInterval, TimeS
     public static readonly SyncOptions Default = new(Month.First, TimeSpan.FromSeconds(86_400), TimeSpan.FromSeconds(300), TimeSpan.FromSeconds(86_400));
 }
 
+/// <summary>Como terminou uma tentativa de atualizar a base.</summary>
 public enum SyncOutcome
 {
     /// <summary>Uma verificação recente ainda é válida; a fonte não foi consultada.</summary>

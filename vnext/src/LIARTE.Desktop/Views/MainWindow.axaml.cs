@@ -5,6 +5,7 @@ using LIARTE.Desktop.ViewModels;
 
 namespace LIARTE.Desktop.Views;
 
+/// <summary>Imagens da marca, carregadas uma vez.</summary>
 public static class Brand
 {
     public static readonly Bitmap Logo = Load("liarte-logo-transparente.png");
@@ -17,6 +18,7 @@ public static class Brand
     }
 }
 
+/// <summary>Janela principal, com o menu e a tela do módulo aberto.</summary>
 public sealed partial class MainWindow : Window
 {
     private const double CompactWidth = 1080;

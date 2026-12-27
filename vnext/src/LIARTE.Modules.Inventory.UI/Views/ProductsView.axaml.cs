@@ -6,6 +6,7 @@ using LIARTE.Modules.Inventory.UI.ViewModels;
 
 namespace LIARTE.Modules.Inventory.UI.Views;
 
+/// <summary>Aba Produtos. Um clique ou Enter abre o histórico do produto.</summary>
 public sealed partial class ProductsView : UserControl
 {
     public ProductsView() => InitializeComponent();

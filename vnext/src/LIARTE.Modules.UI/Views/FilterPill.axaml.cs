@@ -5,6 +5,7 @@ using LIARTE.Modules.UI.ViewModels;
 
 namespace LIARTE.Modules.UI.Views;
 
+/// <summary>Botão de filtro com busca e lista de opções.</summary>
 public sealed partial class FilterPill : UserControl
 {
     public FilterPill() => InitializeComponent();

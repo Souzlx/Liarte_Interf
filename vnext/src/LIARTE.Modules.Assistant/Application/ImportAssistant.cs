@@ -4,6 +4,7 @@ using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Assistant.Application;
 
+/// <summary>Contrato entre a conversa e as respostas. Recebe texto e devolve uma resposta com números prontos ou o motivo da recusa.</summary>
 public interface IAssistant
 {
     Lessons Learned { get; }

@@ -40,6 +40,7 @@ public sealed record InventoryCopy(string Id, DateOnly AsOf, DateTimeOffset Repl
 /// <summary>Tudo que está na tela, calculado da mesma base e do mesmo recorte.</summary>
 public sealed record StockReport(InventoryData Data, StockAnalysis Analysis, StockAlerts Alerts, PerformanceReport Performance, IReadOnlyList<Comparison> Comparisons);
 
+/// <summary>Gera o Excel de Estoque a partir do mesmo relatório que está na tela.</summary>
 public interface IInventoryExporter
 {
     Task<ExportResult> ExportAsync(StockReport report, string destination, IProgress<ExportProgress>? progress, CancellationToken cancellationToken);

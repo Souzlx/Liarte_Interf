@@ -1,3 +1,5 @@
+"""Regras de domínio: períodos, catálogo, valores exatos e validação de registros."""
+
 from __future__ import annotations
 
 import ast

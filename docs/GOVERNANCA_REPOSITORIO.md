@@ -7,11 +7,11 @@ Este guia descreve o fluxo do repositório e a configuração administrativa pro
 - `main` reúne alterações concluídas. Desenvolvimento ocorre em branches curtas, como `feat/`, `fix/`, `docs/` e `chore/`, com pull request explicando o resultado e a validação.
 - O check **tests** executa a suíte da aplicação em todos os PRs e pushes da `main`. O check **repository** confere a estrutura e os links locais da documentação, além de padrões conhecidos de arquivos que não devem ser versionados.
 - Os fluxos usam actions fixadas por commit e permissões limitadas. Builds Windows e instaladores são iniciados manualmente; execuções da mesma branch são serializadas sem cancelar uma publicação em andamento.
-- Uma branch só pode ser removida quando não tem commits exclusivos em relação à `main` e não sustenta um PR aberto. Releases, tags, evidências e bases canônicas não são arquivos temporários.
+- Uma branch só pode ser removida quando não tem commits exclusivos em relação à `main` e não sustenta um PR aberto. Releases, tags, evidências e bases canônicas não são arquivos temporários. [Trabalho em aberto](TRABALHO_EM_ABERTO.md) lista cada branch e PR e o que não pode ser apagado.
 
 A proteção desejada para `main` exige PR, os checks **tests** e **repository** aprovados e atualizados, e conversas resolvidas. Não exige uma segunda pessoa para aprovar o próprio trabalho: o projeto permite manutenção por um único responsável. Force push, exclusão da `main` e bypass administrativo ficam bloqueados nessa política.
 
-Em **29/10/2026**, o proprietário criou a regra pela interface do GitHub. A API confirmou `main` protegida e os checks `tests` e `repository` exigidos para todos, inclusive administradores. As demais opções administrativas ainda precisam de conferência separada.
+Em **29/10/2026**, o proprietário criou a regra pela interface do GitHub. A API confirmou `main` protegida e os checks `tests` e `repository` exigidos para todos, inclusive administradores. Em **27/12/2026**, foram aplicados descrição, link, tópicos e rótulos, e o wiki vazio foi desligado. Continuam diferentes do arquivo: Projects, exclusão automática de branches, sugestão de atualização de PRs, rebase e relato privado de vulnerabilidades.
 
 ## Documentação e arquivos
 
@@ -23,7 +23,7 @@ O [README](../README.md) apresenta o produto e os downloads. O [portal](README.m
 
 Os formulários distinguem problemas e propostas de melhoria; detalhes técnicos são opcionais quando o usuário não os conhece. [SUPPORT.md](../SUPPORT.md) explica como obter ajuda e compartilhar exemplos sem expor dados empresariais.
 
-Use um rótulo de natureza, como `bug`, `enhancement`, `documentation` ou `question`, e uma área quando ajudar: `area: estoque`, `area: importacoes`, `area: interface`, `area: distribuicao` ou `area: ci`. `maintenance` identifica manutenção do repositório. Os nomes convencionais existentes foram preservados; descrições em português explicam seu uso.
+Use um rótulo de natureza, como `bug`, `enhancement`, `documentation` ou `question`, e uma área quando ajudar: `area: estoque`, `area: importacoes`, `area: interface`, `area: distribuicao`, `area: assistente` ou `area: ci`. `liarte 6` separa o que é da nova geração, em `vnext/`. `maintenance` identifica manutenção do repositório. Os nomes convencionais existentes foram preservados; descrições em português explicam seu uso.
 
 ## Releases
 

@@ -9,6 +9,7 @@ using LIARTE.Desktop.Views;
 
 namespace LIARTE.Desktop;
 
+/// <summary>Aplicação Avalonia: carrega os estilos e abre a janela principal com o que o <see cref="Services.AppHost"/> montou.</summary>
 public sealed partial class App : Application
 {
     private readonly AppHost? _host;

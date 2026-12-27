@@ -16,7 +16,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: vnext-${{ github.workflow }}-${{ github.ref }}
+  # O disparo manual tem fila própria, para não cancelar o CI da main.
+  group: vnext-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 jobs:
   windows:

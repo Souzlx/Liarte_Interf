@@ -1,3 +1,5 @@
+"""Conteúdo do pacote distribuído: QML, recursos, ícone e dependências nativas."""
+
 from __future__ import annotations
 
 import json

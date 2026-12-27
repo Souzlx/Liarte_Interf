@@ -5,6 +5,7 @@ using Velopack;
 
 namespace LIARTE.Desktop;
 
+/// <summary>Entrada do executável: trata a instalação e as atualizações, garante uma janela por perfil e inicia a interface.</summary>
 internal static class Program
 {
     [STAThread]

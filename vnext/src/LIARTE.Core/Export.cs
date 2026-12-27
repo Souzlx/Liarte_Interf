@@ -1,11 +1,13 @@
 namespace LIARTE.Core;
 
+/// <summary>Formatos de arquivo que um módulo pode oferecer.</summary>
 public enum ExportFormat
 {
     Excel,
     Pdf,
 }
 
+/// <summary>Andamento de uma exportação: fração de 0 a 1 e a etapa em curso.</summary>
 public sealed record ExportProgress(double Fraction, string Message);
 
 /// <param name="Path">Arquivo gravado.</param>

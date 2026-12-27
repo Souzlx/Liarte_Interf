@@ -8,6 +8,7 @@ using System.Xml;
 
 namespace LIARTE.Documents;
 
+/// <summary>O que uma célula guarda. Vazio é diferente de zero: representa um dado que a fonte não tem.</summary>
 internal enum CellKind
 {
     Empty,
@@ -73,6 +74,7 @@ internal readonly record struct Cell(CellKind Kind, string Value, bool HasCents 
     }
 }
 
+/// <summary>Formato numérico da coluna no Excel. O valor gravado é exato; o formato só muda a exibição.</summary>
 internal enum ColumnFormat
 {
     Text,
@@ -93,6 +95,7 @@ internal enum ColumnFormat
 /// <param name="Wraps">Quebra o texto e aumenta a altura da linha.</param>
 internal sealed record Column(string Title, ColumnFormat Format, int Width, bool Wraps = false);
 
+/// <summary>Aparência de uma aba: nome, cor, colunas e orientação de impressão.</summary>
 internal sealed record SheetLayout(string Name, string TabColor, IReadOnlyList<Column> Columns, bool Landscape = true, int MaximumHeight = 60, int LineHeightTenths = 150);
 
 /// <param name="Rows">Linhas de dados, sem o cabeçalho.</param>

@@ -24,6 +24,7 @@ public sealed class SourceRateLimitException(TimeSpan retryAfter)
     public TimeSpan RetryAfter { get; } = retryAfter;
 }
 
+/// <summary>Publicação de uma das bases: último mês disponível e data em que a fonte a atualizou.</summary>
 public sealed record BasePublication(Month Latest, DateOnly Updated);
 
 /// <summary>Publicação observada nas duas bases. Metadados iguais não provam que as linhas são iguais.</summary>
@@ -55,19 +56,23 @@ public sealed record RevisionInfo(
     public bool IsSimulated => Source.StartsWith(SimulatedPrefix, StringComparison.Ordinal);
 }
 
+/// <summary>Registro como a fonte publica: um mês, produto, país, UF e local. Não corresponde a um embarque.</summary>
 public sealed record ImportRecord(long Ordinal, TradeFact Fact, string Product, string StateCode, string Country)
 {
     public long ValueCents => Fact.FobCents + (Fact.FreightCents ?? 0) + (Fact.InsuranceCents ?? 0);
     public ExactRatio? UnitPrice => ExactRatio.Create(ValueCents, 100 * (System.Numerics.BigInteger)Fact.Kg);
 }
 
+/// <summary>Página de registros e o total do recorte inteiro.</summary>
 public sealed record RecordPage(IReadOnlyList<ImportRecord> Rows, long Total, int Page, int Pages);
 
 /// <summary>Indicadores, séries, origens e página lidos da mesma revisão, na mesma transação.</summary>
 public sealed record ImportQueryResult(Selection Selection, RevisionInfo Revision, MarketAnalysis Analysis, RecordPage Records);
 
+/// <summary>Produto disponível no filtro: código, nome curto e descrição oficial.</summary>
 public sealed record CodeOption(string Code, string Name, string Description);
 
+/// <summary>Valores que existem na base e podem ser filtrados. É também a lista de nomes que o Assistente reconhece.</summary>
 public sealed record FilterOptions(
     IReadOnlyList<CodeOption> Codes, IReadOnlyList<string> Countries, IReadOnlyList<string> States, IReadOnlyList<string> Places);
 
@@ -84,6 +89,7 @@ public interface IImportReader
     Task<FilterOptions> GetOptionsAsync(MonthRange period, ImportBase importBase, CancellationToken cancellationToken);
 }
 
+/// <summary>Situação da atualização da base. "Paused" significa que a fonte pediu para esperar.</summary>
 public enum SyncState
 {
     Idle,
@@ -95,8 +101,10 @@ public enum SyncState
     Cancelled,
 }
 
+/// <summary>Atualização começada e ainda não publicada, que continua da última etapa aceita.</summary>
 public sealed record PendingRun(long Id, Publication Publication, MonthRange Period, int CompletedStages, int PlannedStages);
 
+/// <summary>Retrato da atualização da base: situação, última conferência, revisão em uso e execução pendente.</summary>
 public sealed record SyncStatus(
     SyncState State, string Error, DateTimeOffset? LastCheck, DateTimeOffset? LastFullSync, Publication? CheckedPublication,
     bool ReextractRequired, RevisionInfo? Active, PendingRun? Pending);

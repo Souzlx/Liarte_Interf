@@ -1,3 +1,5 @@
+"""Preparação do Qt no Windows: pastas de DLL, plugins e reparo de dependências."""
+
 from __future__ import annotations
 
 from contextlib import ExitStack

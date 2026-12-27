@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LIARTE.Desktop.ViewModels;
 
+/// <summary>Linha da lista de cópias de segurança: data local e período coberto.</summary>
 public sealed record BackupRow(BackupInfo Info)
 {
     public string Title => $"{Info.CreatedAt.ToLocalTime():dd/MM/yyyy HH:mm}";

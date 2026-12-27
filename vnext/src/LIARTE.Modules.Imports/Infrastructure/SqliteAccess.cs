@@ -5,6 +5,7 @@ using SQLitePCL;
 
 namespace LIARTE.Modules.Imports.Infrastructure;
 
+/// <summary>Abertura e configuração das conexões SQLite, iguais para leitura, gravação e cópia.</summary>
 internal static class SqliteAccess
 {
     public static SqliteConnection Open(string path, SqliteOpenMode mode)

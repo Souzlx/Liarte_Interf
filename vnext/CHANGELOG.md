@@ -1,0 +1,41 @@
+# Histórico de versões do LIARTE 6
+
+A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
+
+## 6.0.0-beta.5, 27/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.5) · [PR 24](https://github.com/Souzlx/Liarte_Interf/pull/24)
+
+- O Assistente aceita exclusões, continentes, blocos, regiões do Brasil, trimestres e semestres.
+- Reconhece todos os países, UFs, portos e municípios da base, inclusive por outros nomes.
+- A última consulta não se perde mais ao fechar o aplicativo.
+- O instalador é ensaiado em duas gerações do Windows, com e sem administrador.
+
+## 6.0.0-beta.4, 27/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.4) · [PR 23](https://github.com/Souzlx/Liarte_Interf/pull/23)
+
+Primeira versão publicada no GitHub.
+
+- Correções do Assistente encontradas em mais de 350 mil perguntas sorteadas.
+
+## 6.0.0-beta.3, 27/12/2026
+
+Entregue só ao responsável, para teste.
+
+- O Assistente conta importações quando a pergunta pede um número e acha a maior compra de um ano. São correções do primeiro uso real.
+
+## 6.0.0-beta.2, 26/12/2026
+
+Entregue só ao responsável, para teste.
+
+- Estoque: Resumo, Posições, Produtos, Comparar, Alertas e Excel ([PR 21](https://github.com/Souzlx/Liarte_Interf/pull/21)).
+- Assistente: perguntas sobre Importações, aprendizado e comandos ([PR 22](https://github.com/Souzlx/Liarte_Interf/pull/22)).
+- Linha de média integrada ao gráfico.
+
+## 6.0.0-beta.1, 26/12/2026
+
+Usada nos ensaios do instalador.
+
+- Importações completa, com dados reais do Comex Stat, Excel, PDF e cópias de segurança ([PR 17](https://github.com/Souzlx/Liarte_Interf/pull/17) e [PR 18](https://github.com/Souzlx/Liarte_Interf/pull/18)).
+- Instalador e atualização automática ([PR 20](https://github.com/Souzlx/Liarte_Interf/pull/20)).

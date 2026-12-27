@@ -2,6 +2,7 @@ using System.Numerics;
 
 namespace LIARTE.Modules.Inventory.Domain;
 
+/// <summary>O que pode ser comparado entre dois meses.</summary>
 public enum MeasureKind
 {
     Cost,
@@ -12,6 +13,7 @@ public enum MeasureKind
 /// <summary>O que comparar. Quantidade e vendas são sempre de uma única unidade.</summary>
 public sealed record Measure(MeasureKind Kind, string Unit = "");
 
+/// <summary>O que falta para dois períodos serem comparáveis.</summary>
 public enum HistoryGap
 {
     /// <summary>Sem fechamento ou sem vendas observadas.</summary>
@@ -56,6 +58,7 @@ public sealed record Comparison(
     public ExactRatio? Percentage => Change is { } change && Before is { Sign: > 0 } before ? ExactRatio.Create(change * 100, before) : null;
 }
 
+/// <summary>Direção das vendas entre a janela atual e a anterior.</summary>
 public enum SalesTrend
 {
     Unknown,
@@ -97,6 +100,7 @@ public sealed record ProductPerformance(
     public bool IsIdle => Previous is null or { IsZero: true } && Sold is null or { IsZero: true } && Stock is null or { IsZero: true };
 }
 
+/// <summary>Desempenho de vendas dos produtos em uma janela, comparada à imediatamente anterior.</summary>
 public sealed record PerformanceReport(int Window, MonthRange Previous, MonthRange Target, HistoryIssue? Issue, IReadOnlyList<ProductPerformance> Rows)
 {
     public static readonly IReadOnlyList<int> Windows = [1, 3, 6];

@@ -42,6 +42,35 @@ public sealed partial class BoundaryTests
         });
     }
 
+    /// <summary>Quem abre um arquivo precisa saber para que serve cada tipo sem procurar em outro lugar.</summary>
+    [Fact]
+    public void Todo_tipo_explica_para_que_serve()
+    {
+        List<string> missing = [];
+        foreach (var file in Directory.EnumerateDirectories(Source).SelectMany(folder => Files(Path.GetFileName(folder))))
+        {
+            var lines = File.ReadAllLines(file);
+            for (var index = 0; index < lines.Length; index++)
+            {
+                if (TypeDeclaration().Match(lines[index]) is { Success: true } type)
+                {
+                    var above = index - 1;
+                    while (above >= 0 && lines[above].TrimStart().StartsWith('['))
+                    {
+                        above--;
+                    }
+
+                    if (above < 0 || !lines[above].TrimStart().StartsWith("///", StringComparison.Ordinal))
+                    {
+                        missing.Add($"{Path.GetFileName(file)}: {type.Groups["nome"].Value}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(missing.Count == 0, "Sem <summary>:\n" + string.Join('\n', missing));
+    }
+
     /// <summary>Ponto flutuante só existe para desenhar gráficos e páginas.</summary>
     [Fact]
     public void Valores_nunca_passam_por_ponto_flutuante()
@@ -85,4 +114,7 @@ public sealed partial class BoundaryTests
 
     [GeneratedRegex("//.*$|\"[^\"]*\"")]
     private static partial Regex CommentsAndStrings();
+
+    [GeneratedRegex(@"^\s*(?:public|internal)\s+(?:(?:static|sealed|abstract|partial|readonly)\s+)*(?:class|record struct|record|struct|interface|enum)\s+(?<nome>\w+)")]
+    private static partial Regex TypeDeclaration();
 }

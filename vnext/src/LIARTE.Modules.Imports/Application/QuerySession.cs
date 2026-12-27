@@ -4,6 +4,7 @@ using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Imports.Application;
 
+/// <summary>Guarda a última consulta aceita, para o aplicativo reabrir onde parou.</summary>
 public interface IQuerySessionStore
 {
     /// <summary>Última consulta aceita desta base; nulo quando ausente, inválida ou de outro catálogo.</summary>

@@ -3,6 +3,7 @@ using Avalonia.Threading;
 
 namespace LIARTE.Modules.UI.Views;
 
+/// <summary>Ajuste do comportamento dos menus suspensos.</summary>
 public static class FlyoutExtensions
 {
     /// <summary>

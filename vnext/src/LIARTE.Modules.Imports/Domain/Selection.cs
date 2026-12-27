@@ -1,5 +1,6 @@
 namespace LIARTE.Modules.Imports.Domain;
 
+/// <summary>Coluna que ordena os registros.</summary>
 public enum SortColumn
 {
     Period,

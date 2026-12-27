@@ -1,5 +1,7 @@
 # Estado do projeto
 
+Esta página trata do LIARTE 5, em Python. O LIARTE 6, publicado como prévia, tem o seu próprio [estado atual](../vnext/docs/STATUS.md).
+
 O LIARTE é um aplicativo desktop em Python e Qt Quick para analisar importações pelo Comex Stat e Estoque a partir de uma base local. Os módulos disponíveis são **Importações** e **Estoque**. Crédito permanece cadastrado como planejado, sem funcionalidade publicada.
 
 ## Versões disponíveis

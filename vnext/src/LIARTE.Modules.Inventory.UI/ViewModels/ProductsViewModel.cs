@@ -6,6 +6,7 @@ using LIARTE.Modules.Inventory.Domain;
 
 namespace LIARTE.Modules.Inventory.UI.ViewModels;
 
+/// <summary>Coluna que ordena os produtos.</summary>
 public enum ProductColumn
 {
     Product,
@@ -18,11 +19,13 @@ public enum ProductColumn
     Turnover,
 }
 
+/// <summary>Janela de meses usada para medir as vendas.</summary>
 public sealed record WindowOption(int Months)
 {
     public string Label => Months == 1 ? "1 mês" : $"{Months} meses";
 }
 
+/// <summary>Unidade de medida. Unidades diferentes nunca aparecem somadas.</summary>
 public sealed record UnitOption(string Unit)
 {
     public string Label => StockText.Unit(Unit);
@@ -32,6 +35,7 @@ public sealed record UnitOption(string Unit)
 /// <param name="Kind">O que o gráfico do produto mostra.</param>
 public sealed record ProductSeries(string Label, MeasureKind Kind);
 
+/// <summary>Linha de Produtos: vendas na janela e na anterior, saldo, cobertura e giro.</summary>
 public sealed record ProductRow(ProductPerformance Source, string Name, string Code, string Sold, string Previous, string Change, string Stock, string Coverage, string Turnover, bool IsDecrease);
 
 /// <summary>Ritmo de venda de cada produto em duas janelas seguidas, e a história do produto escolhido.</summary>

@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace LIARTE.Modules.UI.ViewModels;
 
+/// <summary>Item marcável de um filtro.</summary>
 public sealed partial class FilterOption(string value, string label) : ObservableObject
 {
     [ObservableProperty]
@@ -117,11 +118,13 @@ public sealed partial class MultiSelectFilter(string title, Func<Task> apply) : 
     }
 }
 
+/// <summary>Mês nas listas de início e fim do período.</summary>
 public sealed record MonthOption(Month Month)
 {
     public override string ToString() => Month.Label;
 }
 
+/// <summary>Filtro de período. A escolha só vale depois de aplicada.</summary>
 public sealed partial class PeriodFilter(Func<Task> apply) : ObservableObject
 {
     private MonthRange? _coverage;

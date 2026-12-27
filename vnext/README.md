@@ -21,9 +21,10 @@ O perfil `demo` cria uma base com dados sintéticos em `%LOCALAPPDATA%\LIARTE-VN
 
 ## Documentos
 
-- [Arquitetura](docs/ARCHITECTURE.md) e [decisões](docs/adr/README.md)
-- [Paridade com o Python](docs/PARIDADE.md)
+Comece pelo [índice da documentação](docs/README.md). Os mais procurados:
+
+- [Guia de uso](docs/GUIA_DE_USO.md)
+- [Histórico de versões](CHANGELOG.md)
 - [Estado atual](docs/STATUS.md) e [próximas fases](docs/ROADMAP.md)
-- [Auditoria inicial](docs/AUDITORIA.md) e [evidências](docs/EVIDENCIAS.md)
-- [Relatório da Fase 01 para revisão](docs/RELATORIO_FASE_01.md)
-- [Como contribuir](docs/CONTRIBUTING.md)
+- [Processos](docs/PROCESSOS.md) e [como contribuir](docs/CONTRIBUTING.md)
+- [Arquitetura](docs/ARCHITECTURE.md) e [decisões](docs/adr/README.md)

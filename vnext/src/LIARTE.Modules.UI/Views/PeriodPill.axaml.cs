@@ -5,6 +5,7 @@ using LIARTE.Modules.UI.ViewModels;
 
 namespace LIARTE.Modules.UI.Views;
 
+/// <summary>Botão do filtro de período.</summary>
 public sealed partial class PeriodPill : UserControl
 {
     public PeriodPill() => InitializeComponent();

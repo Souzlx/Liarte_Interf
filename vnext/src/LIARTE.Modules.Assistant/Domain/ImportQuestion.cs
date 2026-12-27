@@ -2,6 +2,7 @@ using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Assistant.Domain;
 
+/// <summary>O que medir. Cada medida corresponde a um campo publicado ou a uma conta exata sobre ele.</summary>
 public enum Measure
 {
     /// <summary>CIF na base geral; FOB na municipal.</summary>
@@ -16,6 +17,7 @@ public enum Measure
     Records,
 }
 
+/// <summary>Por que campo separar ou filtrar os registros.</summary>
 public enum Dimension
 {
     Country,
@@ -41,6 +43,7 @@ public enum Dimension
 /// <param name="Without">O que sai.</param>
 public sealed record Cut(IReadOnlyList<string> Of, IReadOnlyList<string> Without);
 
+/// <summary>Tipo de conta pedida. Lista fechada: uma pergunta fora dela é recusada.</summary>
 public enum QuestionKind
 {
     Total,

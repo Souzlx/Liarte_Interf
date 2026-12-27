@@ -90,6 +90,7 @@ public sealed class VelopackAppUpdates : IAppUpdates
     }
 }
 
+/// <summary>Versão deste executável, como aparece em Preferências. Um sufixo, como "-beta.5", indica prévia.</summary>
 public static class AppVersion
 {
     public static string Current { get; } =

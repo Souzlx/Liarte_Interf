@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LIARTE.Desktop.ViewModels;
 
+/// <summary>Tela Preferências: tema, atualização da base, cópias de segurança e, no perfil de demonstração, a fonte simulada.</summary>
 public sealed partial class PreferencesViewModel : ObservableObject
 {
     private readonly SyncCoordinator _coordinator;

@@ -7,6 +7,7 @@ using Microsoft.Data.Sqlite;
 
 namespace LIARTE.Modules.Imports.Infrastructure;
 
+/// <summary>Tipo de nome guardado na tabela de dimensões. Os números são gravados no arquivo e não podem mudar.</summary>
 internal enum DimensionKind
 {
     Ncm = 0,
@@ -17,6 +18,7 @@ internal enum DimensionKind
     City = 5,
 }
 
+/// <summary>Nome publicado pela fonte, guardado uma vez e citado pelos registros.</summary>
 internal sealed record Dimension(DimensionKind Kind, string Code, string Source)
 {
     public static DimensionKind Product(ImportBase importBase) => importBase == ImportBase.General ? DimensionKind.Ncm : DimensionKind.Heading;
@@ -36,6 +38,7 @@ internal sealed record Dimension(DimensionKind Kind, string Code, string Source)
         SearchText.Key(Kind is DimensionKind.Ncm or DimensionKind.Heading ? $"{Code} {display} {Source}" : display);
 }
 
+/// <summary>Conversão entre o domínio e o que o SQLite guarda.</summary>
 internal static class StoreMapping
 {
     private sealed record PublicationDocument(string General, string GeneralUpdated, string Municipal, string MunicipalUpdated);
