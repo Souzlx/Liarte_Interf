@@ -8,7 +8,7 @@ Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windo
 | --- | --- | --- |
 | `LIARTE.Modules.Imports.Tests` | 260 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
 | `LIARTE.Modules.Inventory.Tests` | 74 aprovados | Regras, arquivos e paridade do Estoque |
-| `LIARTE.Modules.Assistant.Tests` | 156 aprovados | Leitura de mais de 700 perguntas e 179 comandos, recusas, continuações e respostas conferidas por soma independente |
+| `LIARTE.Modules.Assistant.Tests` | 159 aprovados | Leitura de 697 perguntas escritas, 2.000 sorteadas e 179 comandos, recusas, continuações e respostas conferidas por soma independente |
 | `LIARTE.Desktop.Tests` | 48 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
 | `LIARTE.Architecture.Tests` | 17 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, ponto único de acesso à rede |
 
@@ -187,7 +187,18 @@ A base local foi usada só no computador de desenvolvimento. Nenhum dado dela es
 
 **Simulação.** Foram escritas 583 perguntas do dia a dia, em quatro levas, cada uma feita depois de corrigir a anterior. As leituras foram revistas uma a uma. Entre os erros corrigidos: "quanto custa uma tonelada" devolvia peso, "até junho" pegava 2023, "setembro com setembro do ano passado" comparava um mês com um ano e "por dia" devolvia o total. Hoje, 513 são respondidas e 70 são recusadas com o motivo. Todas estão em `perguntas-simuladas.txt` e rodam a cada teste, com a conta. As perguntas foram escritas por quem fez as regras, então não substituem o uso real.
 
-**Primeiro uso real (27/12/2026).** O responsável instalou a `6.0.0-beta.2`, a primeira carga terminou e ele fez perguntas próprias. Duas saíram erradas: "maior número de importações" foi respondida pelo valor, e "a maior compra de acetona no ano de 2025" virou uma lista de anos. A causa da primeira era "número" ser tratado como palavra sem significado. A revisão dessa lista achou outros casos, como "quantas vezes importamos" e "qual código foi mais importado". Entraram 84 perguntas no teste, que agora tem 667.
+**Primeiro uso real (27/12/2026).** O responsável instalou a `6.0.0-beta.2`, a primeira carga terminou e ele fez perguntas próprias. Duas saíram erradas: "maior número de importações" foi respondida pelo valor, e "a maior compra de acetona no ano de 2025" virou uma lista de anos. A causa da primeira era "número" ser tratado como palavra sem significado. A revisão dessa lista achou outros casos, como "quantas vezes importamos" e "qual código foi mais importado". Entraram 84 perguntas no teste, que passou a ter 667.
+
+**Perguntas sorteadas (27/12/2026).** Um gerador (`RandomQuestions.cs`) sorteia primeiro o pedido (produto, origem, porto, UF, período, medida) e depois um jeito de dizê-lo, a partir das perguntas do responsável. Assim a resposta certa é conhecida sem passar pela leitura testada. Foram mais de 350 mil perguntas, em rodadas com sorteios novos e frases cada vez mais variadas, e em cerca de 40 mil o número mostrado foi recalculado direto dos registros simulados. Nenhuma conta saiu errada: todos os erros eram de leitura. Os principais:
+
+- "Países Baixos" pedia o menor valor, por causa de "baixos".
+- "No mês mais recente" respondia com os últimos 12 meses.
+- "Tá, e dos últimos 4 meses?" esquecia o produto e a origem da conversa.
+- A correção de digitação trocava palavras certas: "preto" por "preço", "tanto" por "Santos", "certo" por "cento".
+- "Em que mês foi a última importação" virava uma lista de meses, e "por NCM de 2023" perdia a lista.
+- "E a maior?", depois da menor compra, virava uma lista de países.
+
+A última rodada, de 60 mil perguntas inéditas, não teve leitura errada; 98 com erro de digitação foram recusadas. O teste do dia a dia usa 2.000 perguntas fixas; `LIARTE_SEMENTES` e `LIARTE_PERGUNTAS` rodam outros sorteios. O gerador só conhece os jeitos de falar escritos nele, então uma frase realmente nova ainda pode falhar.
 
 **Comandos.** 179 pedidos foram escritos com o resultado esperado antes de rodar, inclusive frases parecidas que não podem acionar nada. Três foram lidos errado e corrigidos. Todos estão em `comandos-simulados.txt`. Um teste pela janela confere que o tema muda e continua valendo, que cada tela abre e que "abra as importações da China em 2025" mostra o mesmo número da resposta.
 

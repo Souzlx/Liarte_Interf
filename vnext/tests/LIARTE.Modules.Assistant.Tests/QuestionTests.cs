@@ -185,7 +185,7 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("acetona que não veio da China", "Ainda não sei excluir uma parte. Diga só o que deve entrar.")]
     [InlineData("por que o preço da acetona subiu?", "A base mostra os números, não os motivos.")]
     [InlineData("qual a previsão de preço da acetona", "Não reconheci “previsão”.")]
-    [InlineData("valor da acetona em reais", "Não reconheci “reais”.")]
+    [InlineData("valor da acetona em reais", "A base está em dólares e não tem câmbio.")]
     [InlineData("quanto importamos da Coreia do Norte?", "Não reconheci “Norte”.")]
     [InlineData("importações de 15/03/2025", "Não reconheci “15”.")]
     [InlineData("obrigado", "Pergunte sobre preço, valor, peso, origem ou destino das importações. Também abro telas e mudo o tema.")]
@@ -255,7 +255,18 @@ public sealed class QuestionTests(ImportBaseFixture data)
         }
     }
 
-    private static string Describe(ImportQuestion question)
+    /// <summary>Palavras certas não são "corrigidas" para outra do vocabulário: "preto" virava "preço" e "tanto", "Santos".</summary>
+    [Fact]
+    public void Palavra_certa_nao_e_corrigida_para_outra()
+    {
+        foreach (var word in Words.Common)
+        {
+            var read = data.Questions.Read($"quanto importamos de acetona em 2025 {word}", null, ImportBaseFixture.Today);
+            Assert.True(read.Question is null || Describe(read.Question) == "Total Value | 29141100 | 2025-01..2025-12", word);
+        }
+    }
+
+    internal static string Describe(ImportQuestion question)
     {
         static string Period(MonthRange period) => period.Count == 1 ? period.Start.ToString() : $"{period.Start}..{period.End}";
         var selection = question.Selection;
