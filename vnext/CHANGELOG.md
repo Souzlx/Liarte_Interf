@@ -2,6 +2,14 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## Próxima versão
+
+- A Lia cruza duas listas em uma tabela: "importações por país e por porto", "preço da acetona por país mês a mês".
+- Diz o primeiro de cada item: "qual o principal país de cada porto?".
+- Mostra a variação de cada mês, trimestre, semestre ou ano, e responde "em quais meses o preço caiu?" e "qual mês mais cresceu?".
+- Exclui uma combinação: "importações sem a acetona da China".
+- Perguntas com duas listas ou dois números, como "valor e peso por país", não são mais respondidas pela metade.
+
 ## 6.0.0-beta.8, 27/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.8)

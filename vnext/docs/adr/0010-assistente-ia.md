@@ -39,8 +39,11 @@ O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader`
 
 - As regras cobrem as formas comuns de perguntar. Frases fora delas recebem "Não reconheci".
 - Não explicam causas e não fazem previsões.
-- Não excluem uma combinação ("sem a acetona da China") nem comparam um país com um continente.
-- Não cruzam duas listas ("por porto e por país"), não listam variações mês a mês e não comparam participações entre períodos. Nesses casos, dizem isso.
+- Não comparam um país com um continente nem participações entre períodos. Nesses casos, dizem isso.
+- Cruzam duas listas, não três, e só com valores de um período: não há variação, contagem, média ou participação cruzada. A tabela tem até dez linhas e cinco colunas; o restante soma em "Outros". Com meses, são até vinte linhas, e as anteriores somam em "Anteriores".
+- Variações por mês, trimestre, semestre ou ano comparam sempre com o período logo antes.
+- Uma combinação ("sem a acetona da China") sai de todas as contas, menos da participação e da lista de registros. A tela de Importações não tem esse filtro. Na base municipal ela é recusada, porque tiraria o grupo SH4 inteiro.
+- "Sem a acetona para São Paulo" é o que foi para São Paulo, sem a acetona. "Sem a acetona de São Paulo" tira só a acetona de lá. O recorte mostra qual das duas foi entendida.
 - "Fornecedor" é respondido por país, com aviso, porque a fonte não identifica empresas. Perguntas sobre vendas são recusadas.
 - Cidades com o mesmo nome em estados diferentes entram juntas, e o recorte mostra as duas. Dizer a UF separa.
 

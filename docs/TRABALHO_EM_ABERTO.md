@@ -24,10 +24,10 @@ Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm
 
 ## Branches já integrados
 
-Os branches dos PRs 17 a 28 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
-
-`feat/vnext-lia` foi integrado na versão 6.0.0-beta.8 e pode ser removido, com aprovação do responsável.
+Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
 
 ## LIARTE 6
+
+`feat/vnext-lia-cruzamentos`: a Lia cruza duas listas, mostra a variação de cada período e exclui combinações. Está só no computador de desenvolvimento, sem pull request, à espera de aprovação.
 
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).

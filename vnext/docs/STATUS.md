@@ -16,7 +16,7 @@ As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos
 
 - Estoque com Resumo, Posições, Produtos, Comparar e Alertas, a partir de uma base `.liarte` aberta pelo usuário; filtros, busca, limites de alerta ajustáveis e Excel. A data da posição fica sempre visível e vira aviso depois de 31 dias.
 - As dez bases de Estoque anteriores ficam guardadas e voltam com um clique.
-- Lia, a assistente, que responde perguntas em português sobre Importações, com a base local. Aceita exclusões ("sem a China"), continentes, blocos e regiões do Brasil, trimestres e semestres. Entende por regras, sem modelo de linguagem; o que não reconhece, ele diz e pode ser ensinado. Também abre telas, muda o tema e limpa a conversa. O aprendizado fica no computador.
+- Lia, a assistente, que responde perguntas em português sobre Importações, com a base local. Aceita exclusões ("sem a China", "sem a acetona da China"), duas listas cruzadas, variações por período, continentes, blocos e regiões do Brasil, trimestres e semestres. Entende por regras, sem modelo de linguagem; o que não reconhece, ele diz e pode ser ensinado. Também abre telas, muda o tema e limpa a conversa. O aprendizado fica no computador.
 
 Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
@@ -48,6 +48,7 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 | Regras do Estoque | Aprovar as [diferenças 16 a 25](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Comparação no Resumo | Aprovar a [diferença 27](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Regiões do Assistente | Aprovar a [diferença 26](PARIDADE.md#diferenças-que-aguardam-validação) |
+| Variações e tabelas da Lia | Aprovar a [diferença 28](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Assistente | Usar com perguntas do dia a dia, ensinar as palavras que ele não reconhece e anotar o que não der para ensinar |
 | Pausa da fonte (HTTP 429) | Só testada com respostas simuladas; nos 72 pedidos reais, a fonte não pediu pausa |
 | Excel | O arquivo passou no esquema oficial Open XML; falta abri-lo no Microsoft Excel, que não há nesta máquina |

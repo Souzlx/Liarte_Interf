@@ -63,13 +63,18 @@ Responde perguntas sobre Importações com os dados que já estão no computador
 | Um preço | "Preço do estireno mês a mês" |
 | Uma participação | "Qual a participação da China nos acetatos?" |
 | Uma comparação | "Importações do 3º trimestre contra o 2º" |
+| Duas listas cruzadas | "Importações por país e por porto" |
+| O primeiro de cada | "Qual o principal país de cada porto?" |
+| A variação de cada período | "Variação mensal da acetona em 2025" |
+| Quando mudou | "Em quais meses o preço do estireno caiu?" |
 | Tudo menos uma parte | "Importações em 2025 sem a China" |
+| Tudo menos uma combinação | "Importações em 2025 sem a acetona da China" |
 | Uma região | "Quanto veio da Europa para o Nordeste?" |
 | A continuação da conversa | "E da Índia?" |
 
 Ela também obedece a "abra o estoque", "mude para o modo escuro" e "limpe a conversa".
 
-**Confira o recorte.** Abaixo de cada resposta aparecem produto, origem e período considerados. O botão com o gráfico abre o mesmo recorte em Importações.
+**Confira o recorte.** Abaixo de cada resposta aparecem produto, origem e período considerados. O botão com o gráfico abre o mesmo recorte em Importações. Ele não aparece quando uma combinação foi excluída, porque aquela tela não tem esse filtro.
 
 **Quando ela não entende,** diz qual palavra não reconheceu e não arrisca um número. **Ensinar** guarda o significado: "solventes" pode querer dizer "acetona e MEK". O polegar para baixo corrige uma leitura errada; **Aprendido** lista e apaga o que foi ensinado.
 
