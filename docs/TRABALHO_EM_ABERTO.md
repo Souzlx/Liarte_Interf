@@ -30,4 +30,6 @@ Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprova�
 
 ## LIARTE 6
 
+`feat/vnext-lia-modelo`: a Lia sugere outro jeito de dizer a pergunta que não entendeu, com um modelo de linguagem local. O código e os testes com modelo simulado estão prontos. Faltam escolher o arquivo do modelo, medir o acerto e o tempo com ele e incluí-lo no instalador. Detalhes na [decisão 10](../vnext/docs/adr/0010-assistente-ia.md).
+
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).
