@@ -25,10 +25,14 @@ public sealed class LocalIntentModel(string file, string folder, ILogger<LocalIn
     private const int BatchTokens = 128;
     private const int MaximumFailures = 3;
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
-    private static readonly TimeSpan Idle = TimeSpan.FromMinutes(10);
 
     /// <summary>Uma versão nova do LIARTE tenta de novo.</summary>
-    private static readonly string Version = typeof(LocalIntentModel).Assembly.ManifestModule.ModuleVersionId.ToString("N");
+    internal static readonly string Version = typeof(LocalIntentModel).Assembly.ManifestModule.ModuleVersionId.ToString("N");
+
+    /// <summary>Tempo parado até devolver a memória.</summary>
+    internal TimeSpan Idle { get; init; } = TimeSpan.FromMinutes(10);
+
+    internal bool IsOpen => _session is not null;
 
     private readonly SemaphoreSlim _turn = new(1, 1);
     private readonly CancellationTokenSource _closing = new();

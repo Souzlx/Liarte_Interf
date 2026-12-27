@@ -125,6 +125,55 @@ public sealed class SuggestionTests(ImportBaseFixture fixture)
         }
     }
 
+    /// <summary>A marca fica no lugar: o arquivo nem chega a ser aberto. Com menos quedas, ou em outra versão, ele é tentado.</summary>
+    [Theory]
+    [InlineData(3, true, true)]
+    [InlineData(2, true, false)]
+    [InlineData(3, false, false)]
+    public async Task Quedas_repetidas_desligam_o_modelo_ate_a_proxima_versao(int failures, bool sameVersion, bool isOff)
+    {
+        var folder = Directory.CreateTempSubdirectory("liarte-modelo-").FullName;
+        try
+        {
+            var file = Path.Combine(folder, "lia.gguf");
+            var mark = Path.Combine(folder, "em-uso.txt");
+            await File.WriteAllTextAsync(file, "não é um modelo", Token);
+            await File.WriteAllTextAsync(mark, $"{(sameVersion ? LocalIntentModel.Version : "outra")} {failures}", Token);
+            using var model = new LocalIntentModel(file, folder, NullLogger<LocalIntentModel>.Instance);
+            Assert.Null(await model.GuessAsync("teste", Token));
+            Assert.Equal(isOff, File.Exists(mark));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Modelo_de_verdade_devolve_a_memoria_e_volta()
+    {
+        var file = Environment.GetEnvironmentVariable("LIARTE_MODELO");
+        Assert.SkipWhen(string.IsNullOrEmpty(file), "Informe LIARTE_MODELO para testar com o modelo.");
+        var folder = Directory.CreateTempSubdirectory("liarte-modelo-").FullName;
+        try
+        {
+            using var model = new LocalIntentModel(file!, folder, NullLogger<LocalIntentModel>.Instance) { Idle = TimeSpan.FromSeconds(1) };
+            foreach (var round in new[] { 1, 2 })
+            {
+                var guess = await model.GuessAsync("qual estado mais devora resina", Token);
+                Assert.Equal(Intent.States, guess ?? await model.GuessAsync("qual estado mais devora resina", Token));
+                var open = Environment.WorkingSet;
+                await Task.Delay(TimeSpan.FromSeconds(3), Token);
+                Assert.False(model.IsOpen);
+                TestContext.Current.TestOutputHelper!.WriteLine($"rodada {round}: {open >> 20} MB aberto, {Environment.WorkingSet >> 20} MB depois");
+            }
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     [Fact]
     public void Instrucoes_tem_um_rotulo_por_tipo_e_nao_se_misturam_com_a_pergunta()
     {
