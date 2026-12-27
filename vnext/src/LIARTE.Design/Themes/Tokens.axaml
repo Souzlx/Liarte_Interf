@@ -56,6 +56,8 @@
   <StreamGeometry x:Key="HomeIcon">M12 3 L2.5 11 H5 V20.5 H10 V14.5 H14 V20.5 H19 V11 H21.5 Z</StreamGeometry>
   <StreamGeometry x:Key="ImportsIcon">M3 20.5 H21 V18.5 H3 Z M4 16.5 H7.5 V10 H4 Z M10.2 16.5 H13.8 V4 H10.2 Z M16.5 16.5 H20 V7.5 H16.5 Z</StreamGeometry>
   <StreamGeometry x:Key="InventoryIcon">M3 3.5 H21 V8.5 H3 Z M4.5 10 H19.5 V20.5 H4.5 Z M9 12 V14 H15 V12 Z</StreamGeometry>
+  <StreamGeometry x:Key="AssistantIcon">M3 3.5 H21 V16.5 H12.5 L7.5 21 V16.5 H3 Z M7 7.2 V9 H17 V7.2 Z M7 11 V12.8 H13.5 V11 Z</StreamGeometry>
+  <StreamGeometry x:Key="SendIcon">M12 3.5 L19 10.5 L17.6 11.9 L13 7.3 V20.5 H11 V7.3 L6.4 11.9 L5 10.5 Z</StreamGeometry>
   <StreamGeometry x:Key="SettingsIcon">M3 6 H13 V4 H15 V10 H13 V8 H3 Z M17 6 H21 V8 H17 Z M3 16 H7 V14 H9 V20 H7 V18 H3 Z M11 16 H21 V18 H11 Z</StreamGeometry>
   <StreamGeometry x:Key="TableIcon">M3 4 H21 V20 H3 Z M5 9 V12 H11 V9 Z M13 9 V12 H19 V9 Z M5 14 V18 H11 V14 Z M13 14 V18 H19 V14 Z</StreamGeometry>
   <StreamGeometry x:Key="ExpandIcon">M4 4 H10.5 V6 H6 V10.5 H4 Z M13.5 18 H18 V13.5 H20 V20 H13.5 Z</StreamGeometry>

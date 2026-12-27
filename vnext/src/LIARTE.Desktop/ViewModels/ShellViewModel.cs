@@ -2,6 +2,8 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LIARTE.Desktop.Services;
+using LIARTE.Modules.Assistant.Domain;
+using LIARTE.Modules.Assistant.UI.ViewModels;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.UI.ViewModels;
 using LIARTE.Modules.Inventory.UI.ViewModels;
@@ -23,12 +25,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private string? _readyVersion;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsImports), nameof(IsInventory), nameof(IsPreferences))]
+    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsImports), nameof(IsInventory), nameof(IsAssistant), nameof(IsPreferences))]
     private ObservableObject _page;
 
     public ShellViewModel(
-        AppProfile profile, ModuleRegistry modules, SyncCoordinator coordinator, HomeViewModel home, ImportsViewModel imports, InventoryViewModel inventory, PreferencesViewModel preferences,
-        IAppUpdates updates)
+        AppProfile profile, ModuleRegistry modules, SyncCoordinator coordinator, HomeViewModel home, ImportsViewModel imports, InventoryViewModel inventory, AssistantViewModel assistant,
+        PreferencesViewModel preferences, IAppUpdates updates)
     {
         _updates = updates;
         _profile = profile;
@@ -37,9 +39,15 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Home = home;
         Imports = imports;
         Inventory = inventory;
+        Assistant = assistant;
         Preferences = preferences;
         _page = home;
         Home.OpenRequested += Open;
+        Assistant.OpenRequested += question =>
+        {
+            Page = Imports;
+            _ = Imports!.OpenAsync(question.Selection, showsRecords: question.Kind == QuestionKind.Records);
+        };
         Imports.UpdateRequested += () => _ = _coordinator.RequestAsync(force: true);
         preferences.Backups.Restored += () =>
         {
@@ -55,12 +63,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public HomeViewModel Home { get; }
     public ImportsViewModel Imports { get; }
     public InventoryViewModel Inventory { get; }
+    public AssistantViewModel Assistant { get; }
     public PreferencesViewModel Preferences { get; }
     public bool IsDemo => _profile.IsDemo;
     public bool HasUpdate => ReadyVersion is not null;
     public bool IsHome => Page == Home;
     public bool IsImports => Page == Imports;
     public bool IsInventory => Page == Inventory;
+    public bool IsAssistant => Page == Assistant;
     public bool IsPreferences => Page == Preferences;
 
     /// <summary>A tela lê a base local primeiro; a atualização começa depois e corre em segundo plano.</summary>
@@ -112,7 +122,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         if (_modules.CanOpen(module))
         {
-            Page = module == "inventory" ? Inventory : Imports;
+            Page = module switch
+            {
+                "inventory" => Inventory,
+                "assistant" => Assistant,
+                _ => Imports,
+            };
         }
     }
 

@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Assistant.UI.ViewModels" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Assistant.UI.Views.AssistantView" x:DataType="vm:AssistantViewModel">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
+  </UserControl.KeyBindings>
+  <Grid RowDefinitions="Auto,*,Auto" Margin="28,28,28,24" RowSpacing="20">
+    <Grid ColumnDefinitions="*,Auto" MaxWidth="880">
+      <TextBlock Classes="display" Text="Assistente" AutomationProperties.HeadingLevel="1" />
+      <Button Grid.Column="1" Classes="link" Content="Limpar" Command="{Binding ClearCommand}" IsVisible="{Binding HasExchanges}" AutomationProperties.Name="Limpar conversa" />
+    </Grid>
+
+    <ItemsControl Grid.Row="1" ItemsSource="{Binding Examples}" IsVisible="{Binding IsEmpty}" MaxWidth="880" VerticalAlignment="Center">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <Button Classes="pill" Padding="16,10" CornerRadius="18" Content="{Binding}" CommandParameter="{Binding}"
+                  Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).AskExampleCommand}" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <ScrollViewer x:Name="Scroller" Grid.Row="1" IsVisible="{Binding HasExchanges}">
+      <ItemsControl x:Name="Conversation" ItemsSource="{Binding Exchanges}" MaxWidth="880" AutomationProperties.LiveSetting="Polite">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="28" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ExchangeViewModel">
+            <StackPanel Spacing="12">
+              <Border Background="{DynamicResource SubtleBrush}" CornerRadius="14,14,4,14" Padding="16,10" HorizontalAlignment="Right" MaxWidth="560">
+                <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
+              </Border>
+              <ProgressBar Classes="thin" IsIndeterminate="True" Width="80" HorizontalAlignment="Left" IsVisible="{Binding IsWaiting}" AutomationProperties.Name="Consultando" />
+              <TextBlock Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
+              <Border Classes="card" Padding="24,22" IsVisible="{Binding HasAnswer}">
+                <StackPanel Spacing="18">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <StackPanel Spacing="5" Background="Transparent" ToolTip.Tip="{Binding Headline.Exact, FallbackValue={x:Null}}">
+                      <TextBlock Classes="small muted" Text="{Binding Headline.Title, FallbackValue=''}" />
+                      <TextBlock Classes="strong" FontSize="27" LetterSpacing="-0.5" FontFeatures="+tnum" TextWrapping="Wrap" Text="{Binding Headline.Value, FallbackValue=''}" />
+                      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Headline.Detail, FallbackValue=''}" IsVisible="{Binding Headline.Detail.Length, FallbackValue=False}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).OpenCommand}"
+                            ToolTip.Tip="Abrir em Importações" AutomationProperties.Name="Abrir em Importações">
+                      <PathIcon Data="{StaticResource ImportsIcon}" />
+                    </Button>
+                  </Grid>
+
+                  <ItemsControl ItemsSource="{Binding Lines}" IsVisible="{Binding HasLines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:AnswerLine">
+                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="14" MinHeight="34">
+                          <TextBlock Text="{Binding Label}" TextWrapping="Wrap" Margin="0,5" />
+                          <ProgressBar Grid.Column="1" Classes="share" Width="96" Value="{Binding Share, Mode=OneWay}" IsVisible="{Binding HasShare}" AutomationProperties.AccessibilityView="Raw" />
+                          <TextBlock Grid.Column="2" Classes="number strong" MinWidth="104" Text="{Binding Value}" />
+                          <TextBlock Grid.Column="3" Classes="number muted" MinWidth="72" Text="{Binding Detail}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <c:ColumnChart Height="230" Points="{Binding Points}" Title="{Binding Headline.Title, FallbackValue=''}" IsVisible="{Binding HasChart}"
+                                 BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource AccentBrush}" TextBrush="{DynamicResource InkBrush}"
+                                 MutedBrush="{DynamicResource MutedBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
+
+                  <ItemsControl ItemsSource="{Binding Figures}" IsVisible="{Binding HasFigures}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="36" LineSpacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="uivm:Indicator">
+                        <StackPanel Spacing="3" MinWidth="88" Background="Transparent" ToolTip.Tip="{Binding Exact}">
+                          <TextBlock Classes="small muted" Text="{Binding Title}" />
+                          <TextBlock Classes="figure" FontSize="17" Text="{Binding Value}" />
+                          <TextBlock Classes="small muted" Text="{Binding Detail}" IsVisible="{Binding Detail.Length}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="small muted" Text="{Binding Answer.Scope, FallbackValue=''}" TextWrapping="Wrap" Background="Transparent" ToolTip.Tip="{Binding Source}" />
+                    <TextBlock Classes="small warning" Text="{Binding Notice}" TextWrapping="Wrap" IsVisible="{Binding Notice.Length}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="10" MaxWidth="880">
+      <TextBox x:Name="Input" Text="{Binding Text}" MaxLength="{Binding MaximumLength}" PlaceholderText="Pergunte sobre Importações" MinHeight="46" Padding="16,10" CornerRadius="10"
+               AutomationProperties.Name="Pergunta">
+        <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AskCommand}" /></TextBox.KeyBindings>
+      </TextBox>
+      <Button Grid.Column="1" Classes="primary" Width="46" Height="46" CornerRadius="10" Padding="0" HorizontalContentAlignment="Center" Command="{Binding AskCommand}"
+              AutomationProperties.Name="Perguntar" ToolTip.Tip="Perguntar (Enter)">
+        <PathIcon Data="{StaticResource SendIcon}" Width="17" Height="17" />
+      </Button>
+    </Grid>
+  </Grid>
+</UserControl>

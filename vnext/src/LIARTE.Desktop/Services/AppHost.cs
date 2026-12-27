@@ -1,4 +1,6 @@
 using LIARTE.Desktop.ViewModels;
+using LIARTE.Modules.Assistant.Application;
+using LIARTE.Modules.Assistant.UI.ViewModels;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
 using LIARTE.Modules.Imports.Infrastructure;
@@ -50,6 +52,7 @@ public sealed class AppHost : IAsyncDisposable
         [
             new ModuleDescriptor("imports", "Importações", "Preços, volumes e origens das importações brasileiras, consultados na base local.", IsAvailable: true),
             new ModuleDescriptor("inventory", "Estoque", "Posição, giro, cobertura e alertas da última base aberta.", IsAvailable: true),
+            new ModuleDescriptor("assistant", "Assistente", "Perguntas sobre Importações, respondidas pela base local.", IsAvailable: true),
         ]));
         if (profile.IsDemo)
         {
@@ -96,6 +99,8 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton<IInventoryExporter>(_ => new InventoryExporter());
         services.AddSingleton<InventoryExportViewModel>();
         services.AddSingleton<InventoryViewModel>();
+        services.AddSingleton<IAssistant, ImportAssistant>();
+        services.AddSingleton<AssistantViewModel>();
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<BackupsViewModel>();
         services.AddSingleton<PreferencesViewModel>();
