@@ -12,6 +12,8 @@ public sealed class ColumnsPanel : Panel
 {
     public static readonly StyledProperty<string> WidthsProperty = AvaloniaProperty.Register<ColumnsPanel, string>(nameof(Widths), "");
 
+    private double _arrangedWidth;
+
     static ColumnsPanel()
     {
         AffectsMeasure<ColumnsPanel>(WidthsProperty);
@@ -25,7 +27,10 @@ public sealed class ColumnsPanel : Panel
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        var columns = Resolve(double.IsFinite(availableSize.Width) ? availableSize.Width : 0);
+        // Sem limite de largura (rolagem horizontal), os textos usam a última largura real: medidos com zero, eles
+        // sumiriam se a posição não mudasse. A largura pedida continua mínima, para a tabela poder encolher.
+        var unlimited = !double.IsFinite(availableSize.Width);
+        var columns = Resolve(unlimited ? _arrangedWidth : availableSize.Width);
         double height = 0;
         foreach (var (child, width) in Children.Where(child => child.IsVisible).Zip(columns))
         {
@@ -33,11 +38,12 @@ public sealed class ColumnsPanel : Panel
             height = Math.Max(height, child.DesiredSize.Height);
         }
 
-        return new Size(columns.Sum(), height);
+        return new Size((unlimited ? Resolve(0) : columns).Sum(), height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        _arrangedWidth = finalSize.Width;
         double left = 0;
         foreach (var (child, width) in Children.Where(child => child.IsVisible).Zip(Resolve(finalSize.Width)))
         {

@@ -10,7 +10,7 @@ public static class StockText
         SaleRecency.Within30Days => "Até 30 dias",
         SaleRecency.Within90Days => "31 a 90 dias",
         SaleRecency.Over90Days => "Mais de 90 dias",
-        _ => "Sem venda registrada",
+        _ => "Sem venda",
     };
 
     public static string Of(HistoryIssue issue) => issue.Gap switch

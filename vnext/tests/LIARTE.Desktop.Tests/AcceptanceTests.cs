@@ -387,6 +387,10 @@ public sealed class AcceptanceTests
             });
             Assert.All(window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Classes.Contains("figure")), figure =>
                 Assert.False(figure.TextLayout.TextLines.Any(line => line.HasCollapsed || line.HasOverflowed), $"{name}: número cortado '{figure.Text}'"));
+
+            // Regressão: medida sem limite de largura, a primeira linha de uma tabela perdia o texto da coluna proporcional.
+            Assert.All(window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Classes.Contains("cell") && !string.IsNullOrEmpty(text.Text)), cell =>
+                Assert.True(cell.TextLayout.Width > 0 && cell.TextLayout.MaxWidth > 0, $"{name}: célula '{cell.Text}' sem espaço"));
             if (name is "registros" or "posicoes" or "produtos")
             {
                 // Regressão: colunas proporcionais já foram medidas com largura zero no cabeçalho.

@@ -42,7 +42,7 @@ As quatro suítes são independentes e podem rodar ao mesmo tempo depois de um �
 - Não acessar o Comex Stat real em testes ou no desenvolvimento: use o perfil `demo`, pois o perfil de trabalho faz uma carga de 64 pedidos. Testes sempre informam um transporte simulado ao `AppHost`. `homologar --comex-real` exige autorização explícita do responsável.
 - Não executar `Setup.exe` nem `ensaiar_instalador.ps1` no computador do usuário: eles alteram atalhos e registro. O CI faz esse ensaio.
 - Não copiar para `vnext/` nada de `src/liarte_core/data`; `estoque_python.py --base` recusa gravar no repositório.
-- Não usar dados da empresa, credenciais ou bases reais em código, fixtures, logs ou documentos. O repositório é público.
+- Não usar dados da empresa, credenciais ou bases reais em código, fixtures, logs ou documentos. O repositório ficou privado em 26/12/2026, mas a regra continua: ele pode voltar a ser público e o histórico não se apaga.
 - Não apontar perfis para a instalação ou os dados do LIARTE Python.
 - Não apresentar dados sintéticos como reais; fontes simuladas usam o prefixo `sintetica-`.
 - Não fazer push, merge, release, exclusão de branch ou alteração da `main` sem autorização explícita.

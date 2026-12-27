@@ -34,7 +34,7 @@ public sealed record SeriesOption(string Label, string? Unit);
 public sealed class InventoryPresentation
 {
     private const int LargestProducts = 6;
-    private const int LongestCoverage = 999;
+    private const int LargestReadable = 999;
     private static readonly CultureInfo Brazil = CultureInfo.GetCultureInfo("pt-BR");
     private readonly Dictionary<string, string> _branches;
     private readonly Dictionary<string, string> _warehouses;
@@ -186,9 +186,13 @@ public sealed class InventoryPresentation
 
     private static string Percent(ExactRatio? value) => ExactNumbers.Format(value, 1) + "%";
 
+    /// <summary>Uma variação sobre quase nada vira um número enorme que não informa; a diferença ao lado informa.</summary>
+    internal static string Change(ExactRatio percentage) =>
+        percentage.RoundScaled(0) > LargestReadable ? $"> {LargestReadable}%" : ExactNumbers.Signed(percentage, 1) + "%";
+
     /// <summary>Acima de alguns anos o número exato não ajuda a decidir; ele continua no Excel.</summary>
     internal static string Days(ExactRatio? value) => value is not { } days ? "—"
-        : days.RoundScaled(0) > LongestCoverage ? $"> {LongestCoverage} dias" : ExactNumbers.Format(value, 0) + " dias";
+        : days.RoundScaled(0) > LargestReadable ? $"> {LargestReadable} dias" : ExactNumbers.Format(value, 0) + " dias";
 
     private static string Day(DateOnly? value) => value?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "—";
 }

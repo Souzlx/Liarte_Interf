@@ -14,7 +14,7 @@
         <Button Grid.Column="2" VerticalAlignment="Center" x:Name="Bases" Content="Trocar base" IsVisible="{Binding HasCopies}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedRight">
-              <StackPanel Width="250" Spacing="4">
+              <StackPanel Width="290" Spacing="4">
                 <Button Classes="option" Content="Abrir arquivo" Command="{Binding OpenBaseCommand}" Click="OnBaseChosen" />
                 <Border Classes="rule" Margin="0,4" />
                 <ScrollViewer MaxHeight="300">

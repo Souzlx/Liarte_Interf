@@ -60,6 +60,8 @@ O Inno Setup, usado na versão em Python, instala mas não atualiza. O Velopack 
 
 O aplicativo consulta as dez publicações mais recentes do repositório e ignora as da versão em Python. Se dez publicações do Python saírem depois da última do LIARTE 6, a atualização deixa de ser encontrada até a próxima. Reconsiderar se a empresa exigir instalação para todos os usuários ou distribuição por servidor interno.
 
+Com o repositório privado, as publicações exigem uma credencial, que não pode ir dentro do aplicativo. O Velopack aceita outras origens, como uma pasta de rede ou um repositório só de instaladores. A escolha é do responsável e troca uma linha em `AppUpdates.cs`.
+
 ## 15. Média do gráfico como parte das colunas
 
 A linha tracejada em segmentos parecia quebrada e sobreposta. Agora é uma curva tracejada, fina e translúcida, na cor das colunas e atrás delas, porque as colunas são a informação principal. A área entre a curva e o zero recebe uma sombra suave. Com colunas muito finas, elas clareiam e a linha transparece.

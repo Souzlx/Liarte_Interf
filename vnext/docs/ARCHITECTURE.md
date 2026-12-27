@@ -55,6 +55,8 @@ O módulo trabalha sobre uma base completa em memória, recebida por `IInventory
 
 Um arquivo aberto é lido uma vez, validado por inteiro e só então copiado para o perfil. Qualquer registro inválido recusa a base e mantém a anterior. O original nunca é alterado. O perfil de trabalho recusa bases sintéticas, e o de demonstração, as reais.
 
+Antes de trocar a base, a atual vai para `estoque-anteriores`; se isso falhar, a troca não acontece. São mantidas dez, conferidas por SHA-256 ao voltar.
+
 A análise é uma função pura: mesma base e mesmo recorte, mesmo resultado. A tela, os alertas e o Excel usam o mesmo objeto. A busca da tabela só esconde linhas; não muda totais nem classes.
 
 ## Exatidão

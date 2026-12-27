@@ -165,11 +165,11 @@ No ensaio, a versão em Python é representada por arquivos de teste nas pastas 
 
 | Verificação | Resultado |
 | --- | --- |
-| Testes automatizados | 367 aprovados, nenhuma falha |
-| Paridade com o Python, massa sintética | 29.132 valores, nenhuma diferença |
-| Paridade com o Python, base local existente | 330.570 valores, nenhuma diferença |
-| Base local: ler e validar, analisar 12 meses, gravar e conferir o Excel | 0,8 s, 0,1 s e 0,2 s |
-| Bases inválidas | 30 casos recusados, com a base anterior preservada |
+| Testes automatizados | 387 aprovados, nenhuma falha |
+| Paridade com o Python, massa sintética | 86.462 valores, nenhuma diferença |
+| Paridade com o Python, base local existente | 1.315.069 valores, nenhuma diferença |
+| Base local: ler e validar, analisar 12 meses, histórico de 94 meses, gravar e conferir o Excel | 0,8 s, 0,1 s, 0,1 s e 0,3 s |
+| Bases inválidas | 31 casos recusados, com a base anterior preservada |
 
 A base local foi usada só no computador de desenvolvimento. Nenhum dado dela está nesta pasta, nos testes ou nas imagens.
 

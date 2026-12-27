@@ -1,6 +1,13 @@
 using System.IO.Compression;
 using System.Text;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Media.Imaging;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using LIARTE.Modules.Inventory.Application;
 using LIARTE.Modules.Inventory.Domain;
 using LIARTE.Modules.Inventory.Infrastructure;
@@ -51,6 +58,41 @@ public sealed class InventoryTests : IDisposable
         File.Delete(path);
         (host, _) = await profile.OpenAsync();
         Assert.Equal("R$ 12,34", host.Shell.Inventory.View!.Hero.Exact);
+    }
+
+    [AvaloniaFact]
+    public async Task Menu_de_bases_anteriores_responde_ao_clique()
+    {
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync();
+        var inventory = host.Shell.Inventory;
+        host.Shell.OpenCommand.Execute("inventory");
+        foreach (var cost in new[] { 100, 200, 300 })
+        {
+            var path = Path.Combine(_folder, cost + ".liarte");
+            Write(path, "sintetica-teste", cost);
+            await Open(inventory, path);
+        }
+
+        window.UpdateLayout();
+        var menu = window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "Bases");
+        menu.Flyout!.ShowAt(menu);
+        Dispatcher.UIThread.RunJobs();
+        var options = ((Control)((Flyout)menu.Flyout).Content!).GetVisualDescendants().OfType<Button>().ToArray();
+        Assert.Equal(3, options.Length);
+        var root = TopLevel.GetTopLevel(options[1])!;
+        root.UpdateLayout();
+        if (Environment.GetEnvironmentVariable("LIARTE_CAPTURAS") is { Length: > 0 } folder)
+        {
+            window.CaptureRenderedFrame()!.Save(Path.Combine(folder, "bases-anteriores.png"), PngBitmapEncoderOptions.Default);
+        }
+
+        var center = options[1].TranslatePoint(new Point(20, 12), root)!.Value;
+        root.MouseDown(center, MouseButton.Left);
+        root.MouseUp(center, MouseButton.Left);
+        await TestApp.WaitUntilAsync(() => !inventory.IsLoading && inventory.View!.Hero.Exact == "R$ 2,00", "base anterior");
+        Assert.Equal(2, inventory.Copies.Count);
+        Assert.False(menu.Flyout.IsOpen);
     }
 
     [AvaloniaFact]
@@ -139,6 +181,7 @@ public sealed class InventoryTests : IDisposable
         comparison.Measures.Selected = comparison.Measures.Options.Single(option => option.Label == "Vendas (kg)");
         Assert.Equal("jan/26", comparison.BeforeTitle);
         Assert.Equal(comparison.Result!.Change, comparison.Result.Products.Aggregate(System.Numerics.BigInteger.Zero, (sum, row) => sum + row.Change));
+        Assert.All(comparison.Rows, row => Assert.DoesNotContain(" -", row.Change, StringComparison.Ordinal));
         comparison.Grouping = 1;
         Assert.Contains(comparison.Rows, row => row.Name == "Filial A");
 

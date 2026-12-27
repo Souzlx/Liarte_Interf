@@ -13,7 +13,8 @@ As Fases 01 a 03 estão na `main` desde 26/12/2026. A Fase 04, Estoque, está em
 - Regras, gráfico e arquivos conferidos contra o Python. Veja [PARIDADE.md](PARIDADE.md).
 - Dados reais do Comex Stat, homologados com os 35 NCMs desde 1997. O perfil de trabalho faz a primeira carga sozinho, em cerca de 4 minutos.
 
-- Estoque com Resumo, Posições e Alertas, a partir de uma base `.liarte` aberta pelo usuário; filtros, busca, limites de alerta ajustáveis e Excel. A data da posição fica sempre visível e vira aviso depois de 31 dias.
+- Estoque com Resumo, Posições, Produtos, Comparar e Alertas, a partir de uma base `.liarte` aberta pelo usuário; filtros, busca, limites de alerta ajustáveis e Excel. A data da posição fica sempre visível e vira aviso depois de 31 dias.
+- As dez bases de Estoque anteriores ficam guardadas e voltam com um clique.
 
 Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
@@ -22,13 +23,13 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 ## O que falta para distribuir
 
 - **Certificado de assinatura.** Sem ele, o Windows mostra um aviso ao abrir o instalador.
-- **Autorização para publicar.** O aplicativo procura versões novas nas publicações do GitHub, e ainda não há nenhuma do LIARTE 6.
+- **Local das atualizações.** O repositório é privado desde 26/12/2026, e o aplicativo instalado não consegue ler as publicações dele. Falta escolher outro local, sem colocar credencial no aplicativo. Até lá, a busca falha em silêncio e nada mais é afetado.
+- **Autorização para publicar.** Ainda não há nenhuma versão do LIARTE 6.
 - **Teste em outro computador**, de preferência com Windows 10 e com o antivírus da empresa.
 
 ## O que falta no Estoque
 
 - **Fonte definitiva.** O ponto de partida é o BI da empresa, a confirmar pelo responsável; ERP ou SQL são alternativas. Hoje o módulo abre a base `.liarte` que o LIARTE Python gera e não lê `.pbix`.
-- Comparador mensal, desempenho por produto e cópias anteriores da base, que existem no Python.
 
 ## O que não existe ainda
 
@@ -41,7 +42,7 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 | Item | O que falta |
 | --- | --- |
 | Carga integral semanal | Aprovar a [diferença 15](PARIDADE.md#diferenças-que-aguardam-validação) |
-| Regras do Estoque | Aprovar as [diferenças 16 a 22](PARIDADE.md#diferenças-que-aguardam-validação) |
+| Regras do Estoque | Aprovar as [diferenças 16 a 25](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Pausa da fonte (HTTP 429) | Só testada com respostas simuladas; nos 72 pedidos reais, a fonte não pediu pausa |
 | Excel | O arquivo passou no esquema oficial Open XML; falta abri-lo no Microsoft Excel, que não há nesta máquina |
 | Janela de salvar e abrir arquivo | Usam os diálogos do sistema; falta repetir com uso real |

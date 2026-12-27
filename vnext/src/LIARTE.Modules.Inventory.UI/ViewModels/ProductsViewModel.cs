@@ -202,7 +202,7 @@ public sealed partial class ProductsViewModel : ObservableObject
 
     private static string Quantity(System.Numerics.BigInteger? value, string unit) => value is { } amount ? InventoryPresentation.Quantity(amount, unit, 0) : "—";
 
-    private static string Change(ProductPerformance row) => row.Percentage is not null ? ExactNumbers.Signed(row.Percentage, 1) + "%" : row.Trend switch
+    private static string Change(ProductPerformance row) => row.Percentage is { } percentage ? InventoryPresentation.Change(percentage) : row.Trend switch
     {
         SalesTrend.Resumed => "Voltou",
         SalesTrend.Negative => "Devolução",

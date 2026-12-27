@@ -9,9 +9,12 @@ using Microsoft.Extensions.Logging;
 namespace LIARTE.Modules.Inventory.UI.ViewModels;
 
 /// <summary>Uma base anterior na lista.</summary>
-public sealed record CopyRow(InventoryCopy Copy, TimeZoneInfo Zone)
+/// <param name="Copy">Cópia.</param>
+/// <param name="Zone">Fuso da tela.</param>
+/// <param name="IsRepeated">Há outra base com a mesma data; só a hora da troca as distingue.</param>
+public sealed record CopyRow(InventoryCopy Copy, TimeZoneInfo Zone, bool IsRepeated = false)
 {
-    public string Label => Copy.AsOf.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+    public string Label => Copy.AsOf.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) + (IsRepeated ? " · t" + Replaced[1..] : "");
     public string Replaced => "Trocada em " + TimeZoneInfo.ConvertTime(Copy.ReplacedAt, Zone).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 }
 
@@ -204,7 +207,8 @@ public sealed partial class InventoryViewModel : ObservableObject
     {
         try
         {
-            Copies = [.. (await _store.CopiesAsync(CancellationToken.None)).Select(copy => new CopyRow(copy, _time.LocalTimeZone))];
+            var copies = await _store.CopiesAsync(CancellationToken.None);
+            Copies = [.. copies.Select(copy => new CopyRow(copy, _time.LocalTimeZone, copies.Count(other => other.AsOf == copy.AsOf) > 1))];
         }
         catch (Exception exception) when (exception is InventoryException or IOException or UnauthorizedAccessException)
         {
