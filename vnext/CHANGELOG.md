@@ -2,7 +2,9 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
-## Próxima versão
+## 6.0.0-beta.12, 27/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.12)
 
 - A Lia conversa: responde a "bom dia", "tudo bem?", "obrigado" e outras frases simples, sem repetir sempre a mesma frase. Um cumprimento antes da pergunta é retribuído acima da resposta.
 - Ela acompanha o jeito de quem fala, mais informal ou mais formal, e lembra o nome de quem se apresenta. Essas lembranças ficam só no computador e podem ser apagadas em **Aprendido**.
