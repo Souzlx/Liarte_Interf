@@ -15,7 +15,7 @@ Aplicativo para Windows que analisa as importações brasileiras, com os dados p
 | | Versão | Para quem | Download |
 | --- | --- | --- | --- |
 | **LIARTE 5** | [5.3.1](https://github.com/Souzlx/Liarte_Interf/releases/tag/v5.3.1), estável | Uso diário | [Instalador](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1/LIARTE_Desktop_5.3.1_Setup.exe) · [Portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1/LIARTE_Desktop_5.3.1_Windows_x64.zip) |
-| **LIARTE 6** | [6.0.0-beta.10](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.10), prévia | Quem quer testar a nova geração | [Instalador](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.10/LiarteApp-win-Setup.exe) · [Portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.10/LiarteApp-win-Portable.zip) |
+| **LIARTE 6** | [6.0.0-beta.11](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.11), prévia | Quem quer testar a nova geração | [Instalador](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.11/LiarteApp-win-Setup.exe) · [Portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.11/LiarteApp-win-Portable.zip) |
 
 As duas podem ficar instaladas no mesmo computador, com dados separados. Não é preciso instalar Python nem .NET. O instalador do LIARTE 6 ainda não tem assinatura digital, então o Windows mostra um aviso ao abri-lo.
 
