@@ -12,7 +12,7 @@ namespace LIARTE.Modules.Imports.UI.ViewModels;
 /// Consulta de Importações. Cada pedido novo cancela o anterior, e um resultado só é exibido se ainda
 /// for o último pedido. Em falha ou cancelamento, o último resultado aceito permanece na tela.
 /// </summary>
-public sealed partial class ImportsViewModel : ObservableObject
+public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposable
 {
     private readonly IImportReader _reader;
     private readonly IQuerySessionStore _session;
@@ -415,7 +415,8 @@ public sealed partial class ImportsViewModel : ObservableObject
             IsOutdated = false;
             ShowFilters(result.Selection, options);
             View = view;
-            _ = Task.Run(() => SaveSession(result.Selection with { Page = result.Records.Page }), CancellationToken.None);
+            // Uma de cada vez: a gravação de uma consulta antiga não pode terminar depois da mais nova.
+            _saving = _saving.ContinueWith(_ => SaveSession(result.Selection with { Page = result.Records.Page }), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
         }
         catch (OperationCanceledException)
         {
@@ -439,6 +440,11 @@ public sealed partial class ImportsViewModel : ObservableObject
             }
         }
     }
+
+    private Task _saving = Task.CompletedTask;
+
+    /// <summary>Fechar espera a última consulta ser guardada.</summary>
+    public ValueTask DisposeAsync() => new(_saving);
 
     private void SaveSession(Selection selection)
     {

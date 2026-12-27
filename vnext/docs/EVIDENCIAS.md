@@ -163,6 +163,18 @@ No ensaio, a versão em Python é representada por arquivos de teste nas pastas 
 
 **Não verificado:** instalação por um usuário sem administrador (a máquina do CI é administradora), Windows 10, antivírus corporativo, atualização vinda do GitHub e convivência com uma instalação real em Python.
 
+### Mais cenários (27/12/2026)
+
+O ensaio completo (instalar, abrir, atualizar, preservar os dados e remover) passou nas quatro combinações: Windows Server 2022, da geração do Windows 10, e Windows Server 2025, da geração do Windows 11, cada um com administrador e com um usuário comum recém-criado.
+
+| Verificação | Resultado |
+| --- | --- |
+| Microsoft Defender, com definições do dia | Nenhuma ameaça no instalador e nos pacotes |
+| Assinatura, com certificado de teste | 14 arquivos com assinatura válida, inclusive os executáveis dentro do pacote |
+| Atualização de uma versão sem assinatura para uma assinada | Concluída |
+
+**Não verificado:** Windows 10 de verdade, antivírus corporativo e um certificado reconhecido pelo Windows.
+
 ## Fase 04: Estoque (26/12/2026)
 
 | Verificação | Resultado |
@@ -201,6 +213,12 @@ A base local foi usada só no computador de desenvolvimento. Nenhum dado dela es
 A última rodada, de 60 mil perguntas inéditas, não teve leitura errada; 98 com erro de digitação foram recusadas. O teste do dia a dia usa 2.000 perguntas fixas; `LIARTE_SEMENTES` e `LIARTE_PERGUNTAS` rodam outros sorteios. O gerador só conhece os jeitos de falar escritos nele, então uma frase realmente nova ainda pode falhar.
 
 O responsável instalou a `6.0.0-beta.4` no próprio computador, testou e aprovou em 27/12/2026.
+
+**Exclusões, regiões e trimestres (27/12/2026).** O gerador passou a sortear também esses pedidos, com a conta refeita direto dos registros. Os sorteios acharam leituras erradas, todas corrigidas: "menos Taiwan" pedia o menor valor, "sul do Brasil da China" era recusado e "e com a China?", depois de "sem a China", mostrava só a China. Depois das correções, mais de 60 mil perguntas inéditas passaram sem erro. Outras 102 frases livres foram revistas uma a uma e entraram em `perguntas-simuladas.txt`.
+
+**Todos os nomes, de novo.** Com uma cópia da base pública do computador do responsável, cada um dos 196 países, 27 UFs, 109 unidades da Receita e 1.562 municípios foi perguntado pelo nome, e todos foram reconhecidos. Antes disso, "Abreu e Lima" trazia também Nova Lima, "Alto Araguaia" virava o maior registro e "República Centro-Africana" virava a África. `KnownNamesTests` repete a conferência com a lista pública de países e, com `LIARTE_BASE`, com qualquer base.
+
+**Números na base real.** Em 2.100 perguntas sorteadas sobre a mesma cópia, a resposta foi comparada com a soma feita à parte, em Python, direto das linhas do SQLite. Todas coincidiram. A cópia foi apagada, e nada dela está no repositório.
 
 **Comandos.** 179 pedidos foram escritos com o resultado esperado antes de rodar, inclusive frases parecidas que não podem acionar nada. Três foram lidos errado e corrigidos. Todos estão em `comandos-simulados.txt`. Um teste pela janela confere que o tema muda e continua valendo, que cada tela abre e que "abra as importações da China em 2025" mostra o mesmo número da resposta.
 

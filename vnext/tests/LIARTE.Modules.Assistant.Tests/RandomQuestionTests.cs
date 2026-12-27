@@ -124,7 +124,7 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
         }
 
         var items = periods.Select(pair => (Label: pair.Key, Facts: pair.Value, Value: Value(question.Measure, pair.Value))).Where(item => item.Value is not null).ToArray();
-        if (priced && by is not (Dimension.Month or Dimension.Year) && items.Any(item => item.Facts.Sum(fact => fact.Kg) >= 1000))
+        if (priced && by is not (Dimension.Month or Dimension.Year or Dimension.Quarter or Dimension.Semester) && items.Any(item => item.Facts.Sum(fact => fact.Kg) >= 1000))
         {
             items = [.. items.Where(item => item.Facts.Sum(fact => fact.Kg) >= 1000)];
         }
@@ -139,7 +139,7 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
             return [items.Length.ToString(CultureInfo.InvariantCulture)];
         }
 
-        var ordered = question.Chronological ? items.OrderByDescending(item => item.Facts[0].Month.Year)
+        var ordered = question.Chronological ? items.OrderByDescending(item => item.Facts.Max(fact => fact.Month.Index))
             : question.Ascending ? items.OrderBy(item => item.Value!.Value).ThenBy(item => item.Label, StringComparer.Ordinal)
             : items.OrderByDescending(item => item.Value!.Value).ThenBy(item => item.Label, StringComparer.Ordinal);
         return ordered.Take(question.Rows).Select(item => $"{item.Label}: {Text(question.Measure, item.Value)}");
@@ -176,8 +176,26 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
         Dimension.State => SourceLabels.State(fact.State),
         Dimension.Place => fact.Base == ImportBase.Municipal ? fact.Place : fact.Place[(fact.Place.IndexOf('-', StringComparison.Ordinal) + 2)..],
         Dimension.Month => fact.Month.Label,
+        Dimension.Quarter => PartLabel(question, fact, 3, "trimestre"),
+        Dimension.Semester => PartLabel(question, fact, 6, "semestre"),
+        Dimension.Continent => SourceLabels.Country(fact.Country) switch
+        {
+            "Alemanha" or "Bélgica" or "Holanda" => "Europa",
+            "Arábia Saudita" => "Oriente Médio",
+            "África do Sul" => "África",
+            "Estados Unidos" => "América do Norte",
+            _ => "Ásia sem Oriente Médio",
+        },
+        Dimension.Region => SourceLabels.State(fact.State) switch { "SP" or "RJ" => "Sudeste", "BA" or "PE" => "Nordeste", _ => "Sul" },
         _ => YearLabel([.. question.Selection.Period.Months.Where(month => month.Year == fact.Month.Year)]),
     };
+
+    private static string PartLabel(ImportQuestion question, TradeFact fact, int size, string name)
+    {
+        var part = (fact.Month.Number - 1) / size;
+        Month[] months = [.. question.Selection.Period.Months.Where(month => month.Year == fact.Month.Year && (month.Number - 1) / size == part)];
+        return months.Length == size ? $"{part + 1}º {name} de {fact.Month.Year}" : YearLabel(months);
+    }
 
     private static string YearLabel(Month[] months) => months.Length == 12 ? $"{months[0].Year}" : months.Length == 1 ? months[0].ShortLabel : $"{months[0].ShortLabel} – {months[^1].ShortLabel}";
 

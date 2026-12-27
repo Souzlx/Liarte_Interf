@@ -49,6 +49,20 @@ public sealed class RandomQuestions(int seed)
         ("RS", ["para o Rio Grande do Sul", "para o RS"]), ("BA", ["para a Bahia", "na Bahia"]), ("PE", ["para Pernambuco", "em Pernambuco"]),
     ];
 
+    /// <summary>Regiões ditas de um jeito e os países da base simulada que ficam em cada uma, escritos à mão.</summary>
+    private static readonly (string Name, string[] Of, string[] Members)[] World =
+    [
+        ("Europa", ["da Europa"], ["Alemanha", "Bélgica", "Holanda"]), ("União Europeia", ["da União Europeia"], ["Alemanha", "Bélgica", "Holanda"]), ("Ásia sem Oriente Médio", ["da Ásia"], ["China", "Coreia do Sul", "Taiwan", "Índia"]),
+        ("Oriente Médio", ["do Oriente Médio"], ["Arábia Saudita"]), ("África", ["da África"], ["África do Sul"]), ("América do Norte", ["da América do Norte"], ["Estados Unidos"]),
+    ];
+
+    private static readonly (string Name, string[] To, string[] Members)[] Nation =
+    [
+        ("Sudeste", ["para o Sudeste", "no Sudeste do Brasil", "para a região Sudeste"], ["RJ", "SP"]), ("Sul", ["para o Sul", "no Sul do Brasil", "para a região Sul"], ["PR", "RS", "SC"]), ("Nordeste", ["para o Nordeste", "no Nordeste do Brasil", "para a região Nordeste"], ["BA", "PE"]),
+    ];
+
+    private static readonly string[] Excepts = ["sem {0}", "exceto {0}", "tirando {0}", "sem contar {0}", "fora {0}", "excluindo {0}", "menos {0}", "desconsiderando {0}"];
+
     private static readonly string[] Months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
     private static readonly string[] Ordinals = ["primeiro", "segundo", "terceiro", "quarto"];
     private static readonly string[] Openings =
@@ -56,7 +70,7 @@ public sealed class RandomQuestions(int seed)
         "preciso saber ", "boa tarde, ", "queria saber ", "consegue me dizer ", "me fala ", "LIARTE, ", "então, ", "uma pergunta: ", "tudo bem? ", "olá, tudo bem? ", "me responde ", "dá pra me dizer ", "estou querendo saber ", "tenho uma dúvida, ", "e aí, ", "me passa ", "sabe "];
 
     private static readonly string[] Endings = [" obrigado", " por favor", " pfv", " em dólares", " para o Brasil", " no Brasil", ", você sabe?", " valeu", ", por gentileza"];
-    private static readonly string[] Strange = ["azul", "talvez", "bicicleta", "urgente", "contrabando", "trimestralmente", "aproximadamente", "xyz"];
+    private static readonly string[] Strange = ["azul", "talvez", "bicicleta", "urgente", "contrabando", "paulatinamente", "aproximadamente", "xyz"];
 
     private static readonly (Measure Measure, string[] Nouns)[] Additive =
     [
@@ -89,7 +103,7 @@ public sealed class RandomQuestions(int seed)
 
     private RandomQuestion Create()
     {
-        var (form, text, question) = _random.Next(22) switch
+        var (form, text, question) = _random.Next(25) switch
         {
             0 or 1 or 2 => Total(),
             3 => Price(),
@@ -107,6 +121,7 @@ public sealed class RandomQuestions(int seed)
             16 => Several(),
             17 => Cheapest(),
             18 or 19 or 20 => Talk(),
+            21 or 22 or 23 => Parts(),
             _ => Against(),
         };
         text = Pick(Openings) + text + (Chance(70) ? "?" : "") + (Chance(8) ? Pick(Endings) : "");
@@ -187,7 +202,7 @@ public sealed class RandomQuestions(int seed)
         var other = Pick(Countries.Where(country => country.Name != one.Name).ToArray());
         var (first, second) = (Pick(one.Of), Pick(other.Of));
         static string Bare(string of) => of[(of.IndexOf(' ', StringComparison.Ordinal) + 1)..];
-        var filters = Filter(Dimension.Country, product: 100);
+        var filters = Filter(Dimension.Country, product: 100, cuts: false);
         var (measure, form) = Pick<(Measure, string)>(
             (Measure.Value, $"compare as importações {first} e {second} {{W}}"), (Measure.Value, $"compare as importações {first} com as {second} {{W}}"), (Measure.Value, $"{Bare(first)} x {Bare(second)} {{W}}"),
             (Measure.Value, $"{Bare(first)} ou {Bare(second)}, quem vendeu mais {{W}}"), (Measure.Price, $"compare o preço {{F}} {first} com o {second} {{T}}"), (Measure.Price, $"qual o preço {{F}} {first} e {second} {{T}}"),
@@ -211,6 +226,36 @@ public sealed class RandomQuestions(int seed)
         var (measure, form) = Pick<(Measure, string)>(
             (Measure.Value, "qual cidade mais importou {W}"), (Measure.Value, "quais cidades mais importaram {W}"), (Measure.Value, "quais os principais municípios {W}"), (Measure.Weight, "volume importado por cidade {W}"), (Measure.Records, "qual cidade teve o maior número de importações {W}"));
         return Fill(form, filters, Period(), new ImportQuestion { Kind = QuestionKind.Ranking, By = Dimension.Place, Measure = measure, Selection = selection });
+    }
+
+    /// <summary>Por trimestre, semestre, continente ou região do Brasil.</summary>
+    private (string Form, string Text, ImportQuestion Question) Parts()
+    {
+        var (by, one, many) = Pick((Dimension.Quarter, "trimestre", "trimestres"), (Dimension.Semester, "semestre", "semestres"), (Dimension.Continent, "continente", "continentes"), (Dimension.Region, "região", "regiões"));
+        var timed = by is Dimension.Quarter or Dimension.Semester;
+        var filters = Filter(by == Dimension.Continent ? Dimension.Country : by == Dimension.Region ? Dimension.State : null, product: 80, cuts: timed);
+        var (range, said) = Period(by == Dimension.Quarter ? 3 : by == Dimension.Semester ? 6 : 1);
+        if (timed && said.Length == 0)
+        {
+            range = new MonthRange(by == Dimension.Quarter ? new Month(2025, 10) : new Month(2024, 7), Coverage.End);
+        }
+
+        if (Chance(50))
+        {
+            var (measure, form) = Pick<(Measure, string)>(
+                (Measure.Value, $"importações por {one} {{W}}"), (Measure.Value, $"quanto importamos por {one} {{W}}"), (Measure.Weight, $"volume importado por {one} {{W}}"), (Measure.Price, $"preço por {one} {{W}}"),
+                (Measure.Records, $"número de importações por {one} {{W}}"), (Measure.Value, $"valor importado a cada {one} {{W}}".Replace("a cada", "por", StringComparison.Ordinal)));
+            return Fill(form, filters, (range, said), new ImportQuestion { Kind = QuestionKind.Ranking, By = by, Measure = measure, Rows = timed ? 20 : 5, Chronological = timed, Selection = filters.Selection });
+        }
+
+        var least = Chance(30);
+        var size = least ? "menor" : "maior";
+        var (amount, names) = Pick(Additive);
+        var name = Pick(names);
+        var (what, text) = Pick<(Measure, string)>(
+            (amount, $"qual {one} teve o {size} {name} {{W}}"), (Measure.Price, $"qual {one} teve o {size} preço {{W}}"),
+            (Measure.Value, least ? $"qual {one} teve menos importações {{W}}" : $"qual {one} teve mais importações {{W}}"));
+        return Fill(text, filters, (range, said), new ImportQuestion { Kind = QuestionKind.Ranking, By = by, Measure = what, Ascending = least, Selection = filters.Selection });
     }
 
     private (string Form, string Text, ImportQuestion Question) Yearly()
@@ -443,7 +488,7 @@ public sealed class RandomQuestions(int seed)
     private (string Form, string Text, ImportQuestion Question) Share()
     {
         var country = Pick(Countries);
-        var filters = Filter(Dimension.Country);
+        var filters = Filter(Dimension.Country, cuts: false);
         var of = Pick(country.Of);
         var the = (of[..2] == "de" ? "" : of[1..of.IndexOf(' ', StringComparison.Ordinal)] + " ") + of[(of.IndexOf(' ', StringComparison.Ordinal) + 1)..];
         var form = Pick($"qual a participação {of} {{W}}", $"quanto {the} representa nas importações {{W}}", $"qual o percentual {of} nas importações {{W}}", $"que porcentagem das importações vem {of} {{W}}", $"qual a fatia {of} {{W}}");
@@ -522,9 +567,14 @@ public sealed class RandomQuestions(int seed)
                     var product = Pick(Products);
                     var name = Pick(product.Names)[2..];
                     return Next(Pick("agora só de {0}", "e de {0}?", "só {0}", "e {0}?", "ok, e de {0}?", "e quanto a {0}?", "agora com {0}", "agora me mostra só de {0}", "quero só de {0}", "troca para {0}", "e no caso de {0}?"), name, previous with { Selection = selection with { Codes = [selection.Base == ImportBase.Municipal ? product.Code[..4] : product.Code] } }, "produto");
-                case 3 when previous.By != Dimension.Country:
+                case 3 when previous.By is not (Dimension.Country or Dimension.Continent):
                     var country = Pick(Countries);
-                    return Next(Pick("e {0}?", "só {0}", "agora só {0}", "tá, e {0}?", "e só {0}?", "quero só {0}", "mas e {0}?", "agora me mostra só {0}", "e no caso {0}?"), Pick(country.Of), previous with { Selection = selection with { Countries = [country.Name] } }, "origem");
+                    return Next(Pick("e {0}?", "só {0}", "agora só {0}", "tá, e {0}?", "e só {0}?", "quero só {0}", "mas e {0}?", "agora me mostra só {0}", "e no caso {0}?"), Pick(country.Of), previous with { Cuts = Uncut(previous, Dimension.Country), Selection = selection with { Countries = [country.Name] } }, "origem");
+                case 5 when selection.Countries.Count == 0 && previous.Kind != QuestionKind.Share && Chance(50):
+                    var gone = Pick(Countries);
+                    var of_ = Pick(gone.Of);
+                    return Next(Pick("e sem {0}?", "sem {0}", "e tirando {0}?", "agora sem {0}", "e fora {0}?", "exceto {0}", "tira {0}", "ok, e sem {0}?"), of_.StartsWith("de ", StringComparison.Ordinal) ? of_[3..] : of_[1..],
+                        previous with { Cuts = new Dictionary<Dimension, Cut>(previous.Cuts) { [Dimension.Country] = new Cut([], [gone.Name]) }, Selection = selection with { Countries = [.. Countries.Select(item => item.Name).Where(item => item != gone.Name)] } }, "exclusão");
                 case 4 when previous.Kind == QuestionKind.Total || (previous.Kind == QuestionKind.Ranking && previous.Rows == 5):
                     var list = Pick(Lists);
                     if (list.Dimension != previous.By && Cleared(selection, list.Dimension).HasFilters == selection.HasFilters && Same(Cleared(selection, list.Dimension), selection))
@@ -545,6 +595,8 @@ public sealed class RandomQuestions(int seed)
     private static RandomQuestion Next(string form, string said, ImportQuestion question, string kind) =>
         new(string.Format(System.Globalization.CultureInfo.InvariantCulture, form, said), question, $"continuação ({kind}): {form}", Follows: true);
 
+    private static Dictionary<Dimension, Cut> Uncut(ImportQuestion question, Dimension dimension) => question.Cuts.Where(pair => pair.Key != dimension).ToDictionary();
+
     private static bool Same(Selection left, Selection right) =>
         left.Codes.Count == right.Codes.Count && left.Countries.Count == right.Countries.Count && left.States.Count == right.States.Count && left.Places.Count == right.Places.Count;
 
@@ -557,9 +609,64 @@ public sealed class RandomQuestions(int seed)
         _ => selection,
     };
 
-    private sealed record Filters(Selection Selection, string Product, IReadOnlyList<string> Others);
+    private sealed record Filters(Selection Selection, string Product, IReadOnlyList<string> Others)
+    {
+        public Dictionary<Dimension, Cut> Cuts { get; init; } = [];
+    }
 
-    private Filters Filter(Dimension? without = null, int product = 65)
+    /// <summary>Um filtro de região ou uma exclusão, que também cabem em uma lista por país: "qual o maior país sem a China".</summary>
+    private Filters Cutting(Filters filters, bool country, bool state)
+    {
+        var selection = filters.Selection;
+        var others = filters.Others.ToList();
+        var cuts = new Dictionary<Dimension, Cut>();
+        static string The(string of) => of.Split(' ', 2) is ["de", var bare] ? bare : of[1..];
+        if (country && Chance(55))
+        {
+            var area = Pick(World);
+            var chosen = Pick(Countries);
+            var second = Pick(Countries.Where(item => item.Name != chosen.Name).ToArray());
+            var except = Pick(Excepts);
+            var all = Countries.Select(item => item.Name).ToArray();
+            switch (_random.Next(5))
+            {
+                case 0:
+                case 1:
+                    others.Add(Pick(area.Of));
+                    (selection, cuts[Dimension.Country]) = (selection with { Countries = area.Members }, new Cut([area.Name], []));
+                    break;
+                case 2:
+                    others.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, except, The(Pick(chosen.Of))));
+                    (selection, cuts[Dimension.Country]) = (selection with { Countries = [.. all.Where(name => name != chosen.Name)] }, new Cut([], [chosen.Name]));
+                    break;
+                case 3:
+                    others.Add(Pick("sem {0} e {1}", "tirando {0} e {1}", "exceto {0} e {1}", "sem {0} nem {1}").Replace("{0}", The(Pick(chosen.Of)), StringComparison.Ordinal).Replace("{1}", The(Pick(second.Of)), StringComparison.Ordinal));
+                    (selection, cuts[Dimension.Country]) = (selection with { Countries = [.. all.Where(name => name != chosen.Name && name != second.Name)] }, new Cut([], [chosen.Name, second.Name]));
+                    break;
+                default:
+                    others.Add(Pick("que não veio ", "que não vieram ", "fora ", "sem as ") + Pick(area.Of));
+                    (selection, cuts[Dimension.Country]) = (selection with { Countries = [.. all.Except(area.Members)] }, new Cut([], [area.Name]));
+                    break;
+            }
+        }
+
+        if (state && selection.Places.Count == 0 && Chance(cuts.Count == 0 ? 60 : 15))
+        {
+            var area = Pick(Nation);
+            others.Add(Pick(area.To));
+            (selection, cuts[Dimension.State]) = (selection with { States = area.Members }, new Cut([area.Name], []));
+        }
+
+        return filters with { Selection = selection, Others = others, Cuts = cuts };
+    }
+
+    private Filters Filter(Dimension? without = null, int product = 65, bool cuts = true)
+    {
+        var plain = Plain(without, product);
+        return cuts && Chance(18) ? Cutting(plain, plain.Selection.Countries.Count == 0, plain.Selection.States.Count == 0) : plain;
+    }
+
+    private Filters Plain(Dimension? without, int product)
     {
         var selection = new Selection { Period = Coverage };
         var name = "";
@@ -613,7 +720,7 @@ public sealed class RandomQuestions(int seed)
         }
 
         text = text.Replace("{W}", string.Join(' ', all), StringComparison.Ordinal).Replace("{P}", filters.Product, StringComparison.Ordinal).Replace("{R}", string.Join(' ', others), StringComparison.Ordinal);
-        return (form, text, (question with { Selection = question.Selection with { Period = period.Range } }).Validated());
+        return (form, text, (question with { Cuts = filters.Cuts, Selection = question.Selection with { Period = period.Range } }).Validated());
     }
 
     private (MonthRange Range, string Said) Period(int minimum = 1)
@@ -678,8 +785,14 @@ public sealed class RandomQuestions(int seed)
     {
         var month = _random.Next(1, 13);
         var year = _random.Next(2023, 2025);
-        switch (_random.Next(4))
+        switch (_random.Next(6))
         {
+            case 4:
+                var part = _random.Next(3);
+                return (Quarter(year, part), Quarter(year, part + 1), $"o {Ordinals[part]} trimestre de {year}", $"o {Ordinals[part + 1]} trimestre de {year}");
+            case 5:
+                var same = _random.Next(4);
+                return (Quarter(year, same), Quarter(year + 1, same), $"o {same + 1}º trimestre de {year}", $"o {same + 1}º trimestre de {year + 1}");
             case 0:
                 return (Year(year), Year(year + 1), $"{year}", $"{year + 1}");
             case 1:
@@ -692,6 +805,8 @@ public sealed class RandomQuestions(int seed)
                 return (new MonthRange(new Month(year, month), new Month(year, month)), new MonthRange(next, next), $"{Months[month - 1]} de {year}", $"{Months[next.Number - 1]} de {next.Year}");
         }
     }
+
+    private static MonthRange Quarter(int year, int part) => new(new Month(year, (part * 3) + 1), new Month(year, (part * 3) + 3));
 
     private static MonthRange Year(int year) => new(new Month(year, 1), new Month(year, 12));
 

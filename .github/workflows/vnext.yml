@@ -5,6 +5,14 @@ on:
     paths: ['vnext/**', '.github/workflows/vnext.yml', 'tests/fixtures/comex_2026-09.json']
   pull_request:
     paths: ['vnext/**', '.github/workflows/vnext.yml', 'tests/fixtures/comex_2026-09.json']
+  workflow_dispatch:
+    inputs:
+      anterior:
+        description: Versão publicada a instalar, como 6.0.0-beta.4
+        required: true
+      nova:
+        description: Versão publicada que deve chegar pela atualização
+        required: true
 permissions:
   contents: read
 concurrency:
@@ -12,6 +20,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   windows:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: windows-2025
     timeout-minutes: 15
     defaults:
@@ -47,6 +56,7 @@ jobs:
       - name: Testar interface sem monitor
         run: dotnet test tests/LIARTE.Desktop.Tests --configuration Release --no-build
   instalador:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: windows-2025
     timeout-minutes: 20
     defaults:
@@ -63,12 +73,16 @@ jobs:
           global-json-file: vnext/global.json
       - name: Gerar o instalador
         run: ./tools/empacotar.ps1 -Output artifacts/instalador
-      - name: Gerar uma versão seguinte, só para o ensaio
+      - name: Gerar uma versão seguinte, assinada com um certificado de teste
         run: |
+          # Vale só nesta máquina e só para o ensaio; o certificado de verdade nunca passa por aqui.
+          $certificate = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=LIARTE ensaio' -CertStoreLocation Cert:/CurrentUser/My
+          Export-Certificate -Cert $certificate -FilePath "$env:RUNNER_TEMP/ensaio.cer" | Out-Null
+          Import-Certificate "$env:RUNNER_TEMP/ensaio.cer" -CertStoreLocation Cert:/LocalMachine/Root | Out-Null
           Copy-Item artifacts/instalador artifacts/seguinte -Recurse
-          ./tools/empacotar.ps1 -Version 6.0.999-ensaio.1 -Output artifacts/seguinte
-      - name: Instalar, atualizar e remover em máquina descartável
-        run: ./tools/ensaiar_instalador.ps1 -First artifacts/instalador -Next artifacts/seguinte -NextVersion 6.0.999-ensaio.1
+          ./tools/empacotar.ps1 -Version 6.0.999-ensaio.1 -Output artifacts/seguinte -SignParams "/fd sha256 /sha1 $($certificate.Thumbprint)"
+      - name: Examinar com o Microsoft Defender
+        run: ./tools/examinar_pacotes.ps1 -Folder artifacts/instalador
       - name: Guardar o instalador
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, Node 24
         with:
@@ -78,3 +92,61 @@ jobs:
             vnext/artifacts/instalador/SHA256.txt
           if-no-files-found: error
           retention-days: 14
+      - name: Guardar os pacotes do ensaio
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, Node 24
+        with:
+          name: ensaio
+          path: |
+            vnext/artifacts/instalador
+            vnext/artifacts/seguinte
+          if-no-files-found: error
+          retention-days: 1
+  ensaio:
+    needs: instalador
+    strategy:
+      fail-fast: false
+      matrix:
+        # O Windows Server 2022 é da geração do Windows 10; o 2025, da do Windows 11.
+        sistema: [windows-2022, windows-2025]
+        usuario: [administrador, comum]
+    name: ensaio (${{ matrix.sistema }}, ${{ matrix.usuario }})
+    runs-on: ${{ matrix.sistema }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: vnext
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, Node 24
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7, Node 24
+        with:
+          name: ensaio
+          path: vnext/artifacts
+      - name: Instalar, atualizar e remover em máquina descartável
+        run: |
+          $script = if ('${{ matrix.usuario }}' -eq 'comum') { './tools/ensaiar_sem_administrador.ps1' } else { './tools/ensaiar_instalador.ps1' }
+          & $script -First artifacts/instalador -Next artifacts/seguinte -NextVersion 6.0.999-ensaio.1
+  publicada:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: vnext
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5, Node 24
+      - name: Instalar a versão anterior publicada e atualizar pelo GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANTERIOR: ${{ inputs.anterior }}
+          NOVA: ${{ inputs.nova }}
+        run: |
+          if ("$env:ANTERIOR $env:NOVA" -notmatch '^[0-9A-Za-z.-]+ [0-9A-Za-z.-]+$') { throw 'Informe as versões como 6.0.0-beta.4.' }
+          gh release download "v$env:ANTERIOR" --pattern '*Setup.exe' --pattern SHA256.txt --dir artifacts/anterior
+          if ($LASTEXITCODE -ne 0) { throw 'A versão anterior não foi baixada.' }
+          $setup = Get-ChildItem artifacts/anterior -Filter *Setup.exe
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          if (-not (Select-String -Path artifacts/anterior/SHA256.txt -Pattern $hash -SimpleMatch -Quiet)) { throw 'O instalador baixado não confere com o SHA256 publicado.' }
+          ./tools/examinar_pacotes.ps1 -Folder artifacts/anterior
+          ./tools/ensaiar_instalador.ps1 -First artifacts/anterior -NextVersion $env:NOVA

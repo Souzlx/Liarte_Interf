@@ -5,9 +5,11 @@
 .PARAMETER First
   Pasta com o instalador da versão inicial.
 .PARAMETER Next
-  Pasta com os pacotes da versão seguinte.
+  Pasta com os pacotes da versão seguinte. Omitida, a versão seguinte vem do GitHub, como para qualquer usuário.
+.PARAMETER UsuarioComum
+  Exige que o ensaio esteja rodando sem direitos de administrador.
 #>
-param([Parameter(Mandatory)][string]$First, [Parameter(Mandatory)][string]$Next, [Parameter(Mandatory)][string]$NextVersion, [switch]$MaquinaDescartavel)
+param([Parameter(Mandatory)][string]$First, [string]$Next, [Parameter(Mandatory)][string]$NextVersion, [switch]$UsuarioComum, [switch]$MaquinaDescartavel)
 $ErrorActionPreference = 'Stop'
 if (-not ($env:CI -or $MaquinaDescartavel)) { throw 'Este ensaio altera o Windows. Rode no CI ou confirme com -MaquinaDescartavel.' }
 $local = $env:LOCALAPPDATA
@@ -16,8 +18,8 @@ $data = Join-Path $local 'LIARTE-VNext'
 if ((Test-Path $app) -or (Test-Path $data)) { throw 'Já existe uma instalação ou dados do LIARTE 6 nesta máquina.' }
 $exe = Join-Path $app 'current/LIARTE.Desktop.exe'
 $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\LiarteApp'
-$Next = (Resolve-Path $Next).Path
-$options = @('--profile', 'demo', '--updates', $Next)
+$options = @('--profile', 'demo')
+if ($Next) { $options += @('--updates', (Resolve-Path $Next).Path) }
 
 function Assert-That([bool]$condition, [string]$check) {
     if (-not $condition) { throw "FALHOU: $check" }
@@ -44,6 +46,11 @@ function Close-App {
     Wait-Until { (Get-App).Count -eq 0 } 'a janela fecha normalmente'
 }
 
+if ($UsuarioComum) {
+    $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+    Assert-That (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) "o usuário $env:USERPROFILE não é administrador"
+}
+
 # Representa a versão em Python, que precisa ficar intacta.
 $legacy = @("$local/Programs/LIARTE Desktop/LIARTE_Desktop.exe", "$local/LIARTE Desktop/dados/historico_comex.sqlite3")
 $legacy | ForEach-Object { New-Item -ItemType File -Force $_ -Value 'sentinela' | Out-Null }
@@ -63,7 +70,7 @@ $database = Join-Path $data 'demo/dados/importacoes.sqlite3'
 Wait-Until { (Test-Path $database) -and (Get-ChildItem "$data/demo/dados/copias" -Recurse -Filter manifesto.json -ErrorAction SilentlyContinue) } 'carrega a base e cria a cópia de segurança'
 $second = Start-Process $exe -ArgumentList $options -PassThru
 Assert-That ($second.WaitForExit(20000) -and (Get-App).Count -eq 1) 'abrir de novo não cria outra janela'
-Wait-Until { Test-Path (Join-Path $app "packages/LiarteApp-$NextVersion-full.nupkg") } 'baixa a versão nova em segundo plano' 120
+Wait-Until { Test-Path (Join-Path $app "packages/LiarteApp-$NextVersion-full.nupkg") } 'baixa a versão nova em segundo plano' 240
 Assert-That ((Get-Version) -eq $initial) 'não troca a versão com a janela aberta'
 Close-App
 $copies = @(Get-ChildItem "$data/demo/dados/copias" -Recurse -Filter manifesto.json).Count
@@ -83,4 +90,4 @@ Assert-That (-not (Test-Path $entry)) 'saiu de Aplicativos instalados'
 Assert-That (@(Get-Shortcut).Count -eq 0) 'os atalhos saíram'
 Assert-That (Test-Path $database) 'os dados do usuário continuam no computador'
 Assert-That (-not ($legacy | Where-Object { (Get-Content $_ -Raw) -ne 'sentinela' })) 'a versão em Python não foi tocada'
-Write-Host 'Instalação, atualização e remoção conferidas.'
+Write-Host "Instalação, atualização e remoção conferidas em $([Environment]::OSVersion.VersionString)."

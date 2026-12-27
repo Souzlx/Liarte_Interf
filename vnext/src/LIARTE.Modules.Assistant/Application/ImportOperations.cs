@@ -71,7 +71,7 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         var additive = IsAdditive(question.Measure);
         var items = groups.Where(item => (item.Total.Records > 0 || by is Dimension.Month) && Of(question.Measure, item.Total) is not null).ToList();
         var notice = "";
-        if (!additive && by is not (Dimension.Month or Dimension.Year))
+        if (!additive && by is not (Dimension.Month or Dimension.Year or Dimension.Quarter or Dimension.Semester))
         {
             var relevant = items.Where(item => item.Total.Kg >= RelevantKg).ToList();
             if (relevant.Count > 0 && relevant.Count < items.Count)
@@ -278,6 +278,14 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
                 return ([.. analysis.Months.GroupBy(month => month.Month.Year).Select(year => (
                     year.Count() == 12 ? $"{year.Key}" : new MonthRange(year.First().Month, year.Last().Month).ShortLabel,
                     year.Aggregate(empty, (sum, month) => sum + month.Total)))], analysis.Total, analysis.Codes);
+            case Dimension.Quarter or Dimension.Semester:
+                var size = by == Dimension.Quarter ? 3 : 6;
+                return ([.. analysis.Months.GroupBy(month => (month.Month.Year, Part: (month.Month.Number - 1) / size)).Select(part => (
+                    part.Count() == size ? $"{part.Key.Part + 1}º {(size == 3 ? "trimestre" : "semestre")} de {part.Key.Year}" : new MonthRange(part.First().Month, part.Last().Month).ShortLabel,
+                    part.Aggregate(empty, (sum, month) => sum + month.Total)))], analysis.Total, analysis.Codes);
+            case Dimension.Continent:
+                return ([.. analysis.Origins.GroupBy(origin => Regions.ContinentOf(origin.Country), StringComparer.Ordinal).Select(continent => (
+                    continent.Key, continent.Aggregate(empty, (sum, origin) => sum + origin.Total)))], analysis.Total, analysis.Codes);
         }
 
         var groups = new Dictionary<string, Aggregate>(StringComparer.Ordinal);
@@ -288,6 +296,7 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
                 Dimension.Product when selection.Base == ImportBase.Municipal => $"SH4 {record.Fact.Code}",
                 Dimension.Product => $"{record.Product} · {record.Fact.Code}",
                 Dimension.State => record.StateCode,
+                Dimension.Region => Regions.RegionOf(record.StateCode),
                 _ => PlaceName(record.Fact.Place),
             };
             groups[label] = groups.GetValueOrDefault(label, empty) + Single(record);
@@ -314,14 +323,18 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         var municipal = selection.Base == ImportBase.Municipal;
         var names = municipal ? [.. selection.Codes.Select(code => "SH4 " + code)]
             : selection.Codes.Select(code => ImportCatalog.ProductName(code, code)).Distinct(StringComparer.Ordinal).ToArray();
-        List<string> parts = [names.Length == 0 ? codes.Count > 1 ? "Produtos acompanhados" : "" : List(names, "produtos")];
-        parts.Add(List(selection.Countries, "origens"));
-        parts.Add(List(selection.States, "UFs"));
-        parts.Add(List([.. selection.Places.Select(PlaceName)], municipal ? "municípios" : "URFs"));
+        List<string> parts = [names.Length == 0 ? codes.Count > 1 ? "Produtos acompanhados" : "" : Part(question, Dimension.Product, names, "produtos")];
+        parts.Add(Part(question, Dimension.Country, selection.Countries, "origens"));
+        parts.Add(Part(question, Dimension.State, selection.States, "UFs"));
+        parts.Add(Part(question, Dimension.Place, [.. selection.Places.Select(PlaceName)], municipal ? "municípios" : "URFs"));
         parts.Add(question.Baseline is null ? selection.Period.ShortLabel : $"{selection.Period.ShortLabel} e {question.Baseline.ShortLabel}");
         parts.Add(municipal ? "base municipal" : "");
         return string.Join(" · ", parts.Where(part => part.Length > 0));
     }
+
+    private static string Part(ImportQuestion question, Dimension dimension, IReadOnlyList<string> values, string noun) =>
+        !question.Cuts.TryGetValue(dimension, out var cut) ? List(values, noun)
+        : string.Join(' ', new[] { List(cut.Of, noun), cut.Without.Count == 0 ? "" : $"sem {List(cut.Without, noun)}" }.Where(part => part.Length > 0));
 
     private static string List(IReadOnlyList<string> values, string noun) => values.Count switch
     {
@@ -334,6 +347,7 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         question.Selection is { Base: ImportBase.Municipal, Codes.Count: > 0 } ? "Por município, a fonte publica só o grupo SH4, que reúne outros produtos." : "",
         question.AsksAboutCompany ? "São as importações do Brasil, não só as da empresa." : "",
         question.Kind == QuestionKind.Records || question.Measure == Measure.Records ? "A fonte soma cada mês por produto, país, UF e local; não separa embarques." : "",
+        question.RegionNotice,
         question.AsksAboutSellers ? "O Comex Stat mostra o país, não a empresa que vendeu." : "");
 
     private static string Join(params string[] notices) => string.Join(" ", notices.Where(notice => notice.Length > 0));
@@ -430,6 +444,10 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         Dimension.State => "UFs",
         Dimension.Place => importBase == ImportBase.Municipal ? "Municípios" : "URFs",
         Dimension.Month => "Meses",
+        Dimension.Quarter => "Trimestres",
+        Dimension.Semester => "Semestres",
+        Dimension.Continent => "Continentes",
+        Dimension.Region => "Regiões",
         _ => "Anos",
     };
 

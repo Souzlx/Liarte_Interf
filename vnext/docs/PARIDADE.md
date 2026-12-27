@@ -116,3 +116,4 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026.
 23. **Meses das janelas e da comparação.** Podem ser anteriores ao período do filtro. No Python, ficam limitados a ele, e a janela de seis meses não cabe em doze.
 24. **Análise mensal.** Os rankings de um mês do Python estão em Produtos (janela de um mês), Comparar, Posições e Alertas, sem tela própria.
 25. **Bases anteriores.** São dez, como no Python, em formato próprio. Uma base atual ilegível é guardada antes da troca; o Python a descarta.
+26. **Regiões do Assistente.** Não existem no Python. Os continentes seguem a divisão das tabelas oficiais, em que o Oriente Médio fica fora da Ásia; a resposta escreve "Ásia sem Oriente Médio". A Turquia conta como Europa, com aviso. Rússia e Chipre contam como Europa, México como América do Norte, e o Mercosul reúne Argentina, Bolívia, Paraguai e Uruguai. Um país que a tabela não conheça aparece em um aviso, não é encaixado por aproximação.

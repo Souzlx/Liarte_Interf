@@ -25,6 +25,16 @@ dotnet test LIARTE.VNext.slnx --no-build
 
 Os testes não usam a rede. Para gravar imagens das telas, defina `LIARTE_CAPTURAS` com uma pasta antes de rodar `LIARTE.Desktop.Tests`.
 
+### Nomes da base
+
+Depois de uma atualização que traga países, portos ou municípios novos, confira se o Assistente reconhece todos. Aponte `LIARTE_BASE` para uma **cópia** de `importacoes.sqlite3` e rode:
+
+```powershell
+dotnet test tests/LIARTE.Modules.Assistant.Tests --no-build --filter "FullyQualifiedName~KnownNamesTests"
+```
+
+Complete `Regions.cs` se faltar o continente e `CountryNames.cs` se faltar outro jeito de dizer o país.
+
 ## Perfil de desenvolvimento
 
 ```powershell
@@ -105,6 +115,27 @@ Requer PowerShell 7. O resultado fica em `artifacts/instalador`. Para testar sem
 
 `tools/ensaiar_instalador.ps1` instala, atualiza e remove de verdade. Ele cria atalhos e altera o registro, então roda no CI, em máquina descartável. O instalador de cada execução fica nos artefatos do job `instalador`.
 
+O job `ensaio` repete isso no Windows Server 2022, da geração do Windows 10, e no 2025, com administrador e com um usuário comum. `tools/examinar_pacotes.ps1` examina uma pasta com o Microsoft Defender e pode rodar em qualquer computador.
+
+### Assinar
+
+`-SignParams` recebe os argumentos do `signtool` e a geração para se algum arquivo do LIARTE sair sem assinatura válida. O CI ensaia esse caminho com um certificado de teste. Com o certificado de verdade no repositório do Windows ou no aplicativo do fornecedor:
+
+```powershell
+./tools/empacotar.ps1 -SignParams "/fd sha256 /td sha256 /tr http://timestamp.digicert.com /sha1 IMPRESSAO_DIGITAL"
+```
+
+O certificado depende de escolha e compra pelo responsável, em nome da empresa ou de uma pessoa:
+
+| Opção | Observação |
+| --- | --- |
+| Certificado OV de uma autoridade certificadora | Caminho comum. A [Microsoft estima](https://learn.microsoft.com/windows/msix/package/signing-package-overview) de US$ 300 a 500 por ano. O aviso some aos poucos, conforme o arquivo ganha reputação |
+| [Certum Open Source](https://shop.certum.eu/open-source-code-signing-on-simplysign.html) | A partir de € 69 por ano, para projetos de código aberto. Este repositório não tem licença de código aberto |
+| [SignPath Foundation](https://signpath.org/terms) | Gratuita, também só para código aberto |
+| [Microsoft Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart) | O Brasil não está na lista de países atendidos |
+
+Nunca coloque o certificado, a senha ou a chave no repositório nem no CI.
+
 ## Publicar uma versão
 
 **Só com autorização do responsável.**
@@ -113,6 +144,7 @@ Requer PowerShell 7. O resultado fica em `artifacts/instalador`. Para testar sem
 2. Gere o pacote na mesma pasta que contém a versão anterior, com `-SignParams` e o certificado.
 3. Anexe à publicação do GitHub o `Setup.exe`, os arquivos `.nupkg` e `releases.win.json`. Sem este último, a atualização não encontra a versão.
 4. Marque como prévia toda versão com sufixo, como `-beta.1`.
+5. Rode o workflow LIARTE VNext com a versão anterior e a nova. Ele instala a anterior e espera a nova chegar pelo GitHub.
 
 ## Dependências
 

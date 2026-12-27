@@ -115,6 +115,23 @@ internal static class Words
         ["meses"] = Dimension.Month,
         ["ano"] = Dimension.Year,
         ["anos"] = Dimension.Year,
+        ["anual"] = Dimension.Year,
+        ["anuais"] = Dimension.Year,
+        ["anualmente"] = Dimension.Year,
+        ["trimestre"] = Dimension.Quarter,
+        ["trimestres"] = Dimension.Quarter,
+        ["trimestral"] = Dimension.Quarter,
+        ["trimestrais"] = Dimension.Quarter,
+        ["trimestralmente"] = Dimension.Quarter,
+        ["semestre"] = Dimension.Semester,
+        ["semestres"] = Dimension.Semester,
+        ["semestral"] = Dimension.Semester,
+        ["semestrais"] = Dimension.Semester,
+        ["semestralmente"] = Dimension.Semester,
+        ["continente"] = Dimension.Continent,
+        ["continentes"] = Dimension.Continent,
+        ["regiao"] = Dimension.Region,
+        ["regioes"] = Dimension.Region,
     };
 
     /// <summary>Abreviações correntes de produtos acompanhados.</summary>
@@ -234,9 +251,19 @@ internal static class Words
 
     /// <summary>No plural, ou "origem", já pedem uma lista: "origens da acetona".</summary>
     public static readonly HashSet<string> ListedDimensions =
-        ["paises", "origem", "origens", "procedencia", "procedencias", "produtos", "mercadorias", "estados", "ufs", "portos", "aeroportos", "urfs", "alfandegas", "municipios", "cidades"];
+        ["paises", "origem", "origens", "procedencia", "procedencias", "produtos", "mercadorias", "estados", "ufs", "portos", "aeroportos", "urfs", "alfandegas", "municipios", "cidades",
+        "continentes", "regioes", "trimestres", "semestres", "anual", "anuais", "anualmente", "trimestral", "trimestrais", "trimestralmente", "semestral", "semestrais", "semestralmente"];
 
-    /// <summary>Retirar uma parte do total ainda não é possível; ignorar a palavra inverteria a resposta.</summary>
+    /// <summary>Retiram do total o filtro que vem depois: "sem a China". "Menos", "fora" e "não" têm regra própria.</summary>
+    public static readonly HashSet<string> Without =
+        ["sem", "exceto", "excluindo", "excluido", "excluida", "excluidos", "excluidas", "tirando", "descontando", "salvo", "desconsiderando", "desconsidere", "desconsidera", "ignorando", "ignore", "ignora", "removendo", "retirando", "retire", "retira", "tire", "tira", "exclui", "exclua", "excluir", "remova", "remove", "remover"];
+
+    /// <summary>Entre a exclusão e o nome: "sem contar os que vieram da China".</summary>
+    public static readonly HashSet<string> WithoutFillers =
+        ["o", "a", "os", "as", "de", "do", "da", "dos", "das", "ser", "serem", "seja", "sejam", "sao", "for", "forem", "foi", "foram", "veio", "vieram", "vem", "venha", "venham", "vindo", "vinda", "vindos", "vindas", "contar", "considerar", "incluir", "que", "importacao", "importacoes", "compra", "compras", "dados",
+        "origem", "origens", "pais", "paises", "produto", "produtos", "ncm", "estado", "estados", "uf", "por", "pelo", "pela", "para", "pra", "entrou", "entraram", "passou", "passaram", "chegou", "chegaram", "no", "na", "nos", "nas", "em"];
+
+    /// <summary>Sem um nome depois, estas palavras não podem ser ignoradas: a resposta sairia invertida.</summary>
     public static readonly HashSet<string> Exclusions = ["sem", "exceto", "excluindo", "tirando", "descontando", "salvo", "nao", "outros", "outras", "demais", "alem"];
 
     public static readonly HashSet<string> Causes = ["porque", "motivo", "motivos", "causa", "causas", "razao", "razoes"];
@@ -253,7 +280,7 @@ internal static class Words
     /// <summary>Não mudam o que está sendo pedido.</summary>
     public static readonly HashSet<string> Neutral =
     [
-        "a", "o", "as", "os", "um", "uma", "e", "ou", "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", "ao", "aos", "para", "pra", "pro", "pelo", "pela", "pelos", "pelas",
+        "conta", "usado", "usada", "usados", "usadas", "a", "o", "as", "os", "um", "uma", "e", "ou", "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", "ao", "aos", "para", "pra", "pro", "pelo", "pela", "pelos", "pelas",
         "com", "entre", "ate", "desde", "partir", "durante", "dentro", "sobre", "x", "que", "se", "como", "quando", "qual", "quais", "quanto", "quanta", "quantos", "quantas",
         "quem", "onde", "por", "cada", "foi", "foram", "e", "eh", "sao", "era", "eram", "esta", "estao", "estava", "ser", "tem", "teve", "tiveram", "ter", "houve", "ha", "fica", "ficou", "veio", "vieram", "vem", "vinda", "vindas", "vindo",
         "este", "esta", "esse", "essa", "neste", "nesta", "nesse", "nessa", "deste", "desta", "desse", "dessa", "isso", "isto", "aquele", "aquela", "ultimo", "ultima", "ultimos", "ultimas",
@@ -276,7 +303,7 @@ internal static class Words
     /// </summary>
     public static readonly HashSet<string> Common =
     [
-        "abaixo", "alvos", "caibam", "clara", "claras", "claros", "conexoes", "curta", "curtas", "curto", "curtos", "estudo", "estudos", "faixa", "faixas", "faria", "force", "guia", "guias", "idade", "indica", "libera", "medida", "medidas", "medido", "melhora", "menus", "refina", "secoes", "serve", "suave", "testado", "testados", "anual", "anuais", "aquilo", "caixa", "caixas", "comigo", "contar", "contas", "costa", "costas", "lento", "ligar", "mesas", "ponto", "pontos", "portas", "portao", "posto", "postos", "produtor", "produtores", "traco", "tracos", "corte", "cortes", "frente", "frentes", "junto", "juntos", "justo", "justos", "segura", "variado", "variados", "fonte", "fontes", "feira", "prego", "pregos", "preso", "presos", "preto", "pretos",
+        "abaixo", "alvos", "caibam", "clara", "claras", "claros", "conexoes", "curta", "curtas", "curto", "curtos", "estudo", "estudos", "faixa", "faixas", "faria", "force", "guia", "guias", "idade", "indica", "libera", "medida", "medidas", "medido", "melhora", "menus", "refina", "secoes", "serve", "suave", "testado", "testados", "aquilo", "caixa", "caixas", "comigo", "contar", "contas", "costa", "costas", "lento", "ligar", "mesas", "ponto", "pontos", "portas", "portao", "posto", "postos", "produtor", "produtores", "traco", "tracos", "corte", "cortes", "frente", "frentes", "junto", "juntos", "justo", "justos", "segura", "variado", "variados", "fonte", "fontes", "feira", "prego", "pregos", "preso", "presos", "preto", "pretos",
         "tanto", "tantos", "tanta", "tantas", "varios", "varias",
     ];
 
@@ -286,5 +313,6 @@ internal static class Words
         .. Municipal, .. Links, .. Articles, .. Compare, .. Growth, .. Decline, .. Evolution, .. Share, .. Least, .. Most, .. Best, .. Listing, .. Price, .. Weight, .. Value, .. Records,
         .. Company, .. OtherSubjects, .. Exclusions, .. Causes, .. Average, .. Show, .. Firms, .. Exports, .. Writes, .. Neutral,
         .. Cost, .. Sellers, .. Sales, .. Sells, .. Frequent, .. Standing, .. Commands, .. Openers, .. Switches, .. ListedDimensions, .. Abbreviations.Keys, "numero", "retrasado", "proximo", "proxima", "proximos", "cambio", "significa", "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
+        .. Without, .. Regions.Phrases.SelectMany(phrase => phrase.Said), "bloco", "nem", "fora", "anteriores",
     ];
 }
