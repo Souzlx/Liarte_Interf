@@ -77,7 +77,7 @@ jobs:
         run: |
           # Vale só nesta máquina e só para o ensaio; o certificado de verdade nunca passa por aqui.
           $certificate = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=LIARTE ensaio' -CertStoreLocation Cert:/CurrentUser/My
-          Export-Certificate $certificate -FilePath "$env:RUNNER_TEMP/ensaio.cer" | Out-Null
+          Export-Certificate -Cert $certificate -FilePath "$env:RUNNER_TEMP/ensaio.cer" | Out-Null
           Import-Certificate "$env:RUNNER_TEMP/ensaio.cer" -CertStoreLocation Cert:/LocalMachine/Root | Out-Null
           Copy-Item artifacts/instalador artifacts/seguinte -Recurse
           ./tools/empacotar.ps1 -Version 6.0.999-ensaio.1 -Output artifacts/seguinte -SignParams "/fd sha256 /sha1 $($certificate.Thumbprint)"
