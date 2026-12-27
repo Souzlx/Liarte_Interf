@@ -1,5 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:views="using:LIARTE.Modules.Imports.UI.Views" xmlns:c="using:LIARTE.Design.Controls" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels"
              x:Class="LIARTE.Modules.Imports.UI.Views.SummaryView" x:DataType="vm:ImportsViewModel">
   <ScrollViewer>
     <StackPanel Spacing="16" Margin="0,0,16,0">
@@ -9,6 +9,7 @@
             <TextBlock Classes="small strong iris" Text="{Binding View.Hero.Title, FallbackValue=''}" />
             <TextBlock Classes="figure onNavy" FontSize="34" Text="{Binding View.Hero.Value, FallbackValue=''}" ToolTip.Tip="{Binding View.Hero.Exact, FallbackValue=''}" />
             <TextBlock Classes="small onNavyMuted number" TextAlignment="Left" Text="{Binding View.Hero.Exact, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="small onNavyMuted number" TextAlignment="Left" Text="{Binding View.Hero.Detail, FallbackValue=''}" IsVisible="{Binding View.Hero.Detail.Length, FallbackValue=False}" TextWrapping="Wrap" />
           </StackPanel>
         </Border>
         <Border Classes="card" c:AdaptiveRow.Weight="2.45" Padding="8,16">
@@ -121,6 +122,8 @@
           </StackPanel>
         </Border>
       </c:AdaptiveRow>
+
+      <views:ComparisonView />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

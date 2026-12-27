@@ -15,6 +15,13 @@
       <SolidColorBrush x:Key="AccentBrush" Color="#007C88" />
       <SolidColorBrush x:Key="PrimaryBrush" Color="#1655A6" />
       <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#114686" />
+      <SolidColorBrush x:Key="ShareFirstBrush" Color="#0F3F7F" />
+      <SolidColorBrush x:Key="OnShareFirstBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ShareSecondBrush" Color="#2F6AB8" />
+      <SolidColorBrush x:Key="OnShareSecondBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ShareThirdBrush" Color="#A9C6EA" />
+      <SolidColorBrush x:Key="OnShareThirdBrush" Color="#152B3F" />
+      <SolidColorBrush x:Key="ShareOthersBrush" Color="#E1E8EE" />
       <SolidColorBrush x:Key="WarningBrush" Color="#8A5300" />
       <SolidColorBrush x:Key="WarningPaperBrush" Color="#FFF6E5" />
       <SolidColorBrush x:Key="DangerBrush" Color="#B3261E" />
@@ -38,6 +45,13 @@
       <SolidColorBrush x:Key="AccentBrush" Color="#5BC8DB" />
       <SolidColorBrush x:Key="PrimaryBrush" Color="#3D7BE0" />
       <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#2B6BD7" />
+      <SolidColorBrush x:Key="ShareFirstBrush" Color="#9CC0F5" />
+      <SolidColorBrush x:Key="OnShareFirstBrush" Color="#101923" />
+      <SolidColorBrush x:Key="ShareSecondBrush" Color="#3A70BE" />
+      <SolidColorBrush x:Key="OnShareSecondBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ShareThirdBrush" Color="#23477A" />
+      <SolidColorBrush x:Key="OnShareThirdBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="ShareOthersBrush" Color="#566A7E" />
       <SolidColorBrush x:Key="WarningBrush" Color="#FFC670" />
       <SolidColorBrush x:Key="WarningPaperBrush" Color="#33291A" />
       <SolidColorBrush x:Key="DangerBrush" Color="#FFB4AB" />
