@@ -1,3 +1,5 @@
+"""Interface Qt: consulta, filtros, paginação, ordenação e busca."""
+
 from __future__ import annotations
 
 import tempfile

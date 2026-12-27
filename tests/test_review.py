@@ -1,3 +1,5 @@
+"""Casos difíceis de filtros, paginação, busca e limites dos caches."""
+
 from __future__ import annotations
 from dataclasses import replace
 from decimal import Decimal, localcontext
