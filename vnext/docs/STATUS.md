@@ -1,6 +1,6 @@
 # Estado atual
 
-As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026. Os comandos do Assistente estão em revisão na branch `feat/vnext-assistente-comandos`. Nenhuma versão foi publicada.
+As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos do Assistente desde 27/12/2026. A `6.0.0-beta.4` é a primeira versão publicada, como prévia. A versão estável do LIARTE continua sendo a 5.3.1, em Python.
 
 ## Pronto e verificado
 
@@ -24,7 +24,7 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 ## O que falta para distribuir
 
 - **Certificado de assinatura.** Sem ele, o Windows mostra um aviso ao abrir o instalador.
-- **Autorização para publicar.** Ainda não há nenhuma versão do LIARTE 6.
+- **Atualização pelo GitHub.** Só foi ensaiada com pastas locais; a próxima versão publicada será o primeiro teste real.
 - **Teste em outro computador**, de preferência com Windows 10 e com o antivírus da empresa.
 
 ## O que falta no Estoque

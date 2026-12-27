@@ -200,6 +200,8 @@ A base local foi usada só no computador de desenvolvimento. Nenhum dado dela es
 
 A última rodada, de 60 mil perguntas inéditas, não teve leitura errada; 98 com erro de digitação foram recusadas. O teste do dia a dia usa 2.000 perguntas fixas; `LIARTE_SEMENTES` e `LIARTE_PERGUNTAS` rodam outros sorteios. O gerador só conhece os jeitos de falar escritos nele, então uma frase realmente nova ainda pode falhar.
 
+O responsável instalou a `6.0.0-beta.4` no próprio computador, testou e aprovou em 27/12/2026.
+
 **Comandos.** 179 pedidos foram escritos com o resultado esperado antes de rodar, inclusive frases parecidas que não podem acionar nada. Três foram lidos errado e corrigidos. Todos estão em `comandos-simulados.txt`. Um teste pela janela confere que o tema muda e continua valendo, que cada tela abre e que "abra as importações da China em 2025" mostra o mesmo número da resposta.
 
 **Aprendizado.** Uma palavra ensinada dá o mesmo número que a pergunta escrita por extenso, continua valendo depois de reabrir e deixa de valer ao ser esquecida. Significados que o assistente não entende são recusados. O fluxo foi feito pela tela, com mouse e teclado, em dois tamanhos e nos dois temas.
