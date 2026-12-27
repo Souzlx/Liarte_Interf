@@ -77,6 +77,26 @@ public sealed class ComparisonTests : StoreTest
         Assert.False(view.Comparison.HasConcentration);
     }
 
+    /// <summary>Uma amostra de menos de 1.000 kg não aparece entre os preços principais, mas continua na lista completa.</summary>
+    [Fact]
+    public async Task Amostra_fica_fora_da_lista_curta_de_precos()
+    {
+        Source.Facts.Clear();
+        Source.Facts.Add(StubSource.Fact(Covered.End, "29161220", "China", 100_00, 1_000));
+        Source.Facts.Add(StubSource.Fact(Covered.End, "29161220", "Suíça", 900_00, 999));
+        await SyncAllAsync();
+        var period = new MonthRange(Covered.End, Covered.End);
+        var both = new ResultPresentation(await Reader().QueryAsync(new Selection { Period = period }, null, Token)).Comparison;
+        Assert.Equal(["Suíça", "China"], both.AllPrices.Select(row => row.Country));
+        Assert.Equal(["China"], both.MainPrices.Select(row => row.Country));
+        Assert.True(both.HasOtherPrices);
+
+        // Quando ninguém chega a 1.000 kg, a lista não fica vazia.
+        var alone = new ResultPresentation(await Reader().QueryAsync(new Selection { Period = period, Countries = ["Suíça"] }, null, Token)).Comparison;
+        Assert.Equal(["Suíça"], alone.MainPrices.Select(row => row.Country));
+        Assert.False(alone.HasOtherPrices);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -195,6 +215,11 @@ public sealed class ComparisonTests : StoreTest
 
         // Preço por origem: todas as origens do recorte, da maior para a menor.
         Assert.Equal(ranking.Select(item => item.Cents), comparison.AllPrices.Select(row => Cents([.. now.Where(fact => fact.Country == row.Country)])));
+
+        // A lista curta deixa de fora quem trouxe menos de 1.000 kg, a não ser que todos tenham trazido.
+        OriginPrice[] heavy = [.. comparison.AllPrices.Where(row => Kg([.. now.Where(fact => fact.Country == row.Country)]) >= 1000)];
+        Assert.Equal((heavy.Length > 0 ? heavy : comparison.AllPrices).Take(6), comparison.MainPrices);
+        Assert.Equal(comparison.AllPrices.Count > comparison.MainPrices.Count, comparison.HasOtherPrices);
         foreach (var row in comparison.AllPrices)
         {
             TradeFact[] mine = [.. now.Where(fact => fact.Country == row.Country)];

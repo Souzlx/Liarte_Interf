@@ -55,6 +55,9 @@ public enum OriginOrder
 public sealed partial class ResultPresentation
 {
     private const int ShortOriginList = 4;
+
+    /// <summary>Abaixo disso o preço por quilo de uma origem não serve de comparação.</summary>
+    internal const int RelevantKg = 1000;
     internal const string MixedProducts = "Média do conjunto: mudanças na composição também movem o preço. Escolha um produto para comparar origens.";
     private readonly MarketAnalysis _analysis;
 
@@ -205,12 +208,12 @@ public sealed partial class ResultPresentation
     public IReadOnlyList<OriginRow> Origins(OriginOrder order, bool relevantOnly)
     {
         var average = _analysis.Total.UnitPrice;
-        var origins = _analysis.Origins.Where(origin => !relevantOnly || origin.Total.Kg >= 1000);
+        var origins = _analysis.Origins.Where(origin => !relevantOnly || origin.Total.Kg >= RelevantKg);
         origins = order switch
         {
             // Sem peso não há preço comparável: essas origens ficam ao final.
             OriginOrder.PriceAscending => origins.OrderBy(origin => origin.Total.UnitPrice is null).ThenBy(origin => origin.Total.UnitPrice ?? default),
-            OriginOrder.Value => _analysis.OriginsByValue.Where(origin => !relevantOnly || origin.Total.Kg >= 1000),
+            OriginOrder.Value => _analysis.OriginsByValue.Where(origin => !relevantOnly || origin.Total.Kg >= RelevantKg),
             _ => origins,
         };
         return [.. origins.Select(origin => new OriginRow(
