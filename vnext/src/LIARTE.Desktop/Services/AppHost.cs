@@ -99,6 +99,7 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton<IInventoryExporter>(_ => new InventoryExporter());
         services.AddSingleton<InventoryExportViewModel>();
         services.AddSingleton<InventoryViewModel>();
+        services.AddSingleton<ILessonStore>(_ => new LessonStore(Path.Combine(profile.DataDirectory, "assistente-aprendizado.json")));
         services.AddSingleton<IAssistant, ImportAssistant>();
         services.AddSingleton<AssistantViewModel>();
         services.AddSingleton<HomeViewModel>();

@@ -7,8 +7,8 @@ namespace LIARTE.Modules.Assistant.UI.ViewModels;
 /// <param name="Share">Só para desenhar a barra; o percentual exato está em <paramref name="Detail"/>.</param>
 public sealed record AnswerLine(string Label, string Value, string Detail, double Share, bool HasShare);
 
-/// <summary>Uma pergunta e a sua resposta, que não muda mesmo que a base seja atualizada depois.</summary>
-public sealed partial class ExchangeViewModel(string question) : ObservableObject
+/// <summary>Uma pergunta e a sua resposta, que só muda se o usuário corrigir a leitura.</summary>
+public sealed partial class ExchangeViewModel(string question, ImportQuestion? previous) : ObservableObject
 {
     [ObservableProperty]
     private bool _isWaiting = true;
@@ -21,7 +21,41 @@ public sealed partial class ExchangeViewModel(string question) : ObservableObjec
     [NotifyPropertyChangedFor(nameof(HasMessage))]
     private string _message = "";
 
+    /// <summary>Trecho não reconhecido, que pode ser ensinado aqui mesmo.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanTeach), nameof(TeachLabel), nameof(LessonTitle), nameof(LessonHint))]
+    private string _unknown = "";
+
+    /// <summary>O que uma lição anterior mudou na leitura desta pergunta.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLearned))]
+    private string _learned = "";
+
+    [ObservableProperty]
+    private bool _isLiked;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanTeach))]
+    private bool _isTeaching;
+
+    [ObservableProperty]
+    private string _meaning = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLessonError))]
+    private string _lessonError = "";
+
     public string Question { get; } = question;
+    public ImportQuestion? Previous { get; } = previous;
+
+    /// <summary>Uma continuação, como "e da Índia?", só vale nesta conversa: guardá-la responderia errado em outra.</summary>
+    public bool CanKeep { get; } = !QuestionReader.IsFollowUp(question);
+    public bool HasLearned => Learned.Length > 0;
+    public bool HasLessonError => LessonError.Length > 0;
+    public bool CanTeach => Unknown.Length > 0 && !IsTeaching;
+    public string TeachLabel => $"Ensinar “{Unknown}”";
+    public string LessonTitle => Unknown.Length > 0 ? $"“{Unknown}” quer dizer" : "Eu quis dizer";
+    public string LessonHint => Unknown.Length > 0 ? "Ex.: acetona e MEK" : "";
     public bool HasMessage => Message.Length > 0;
     public bool HasAnswer => Answer is not null;
     public Indicator? Headline => Answer is { } answer ? Show(answer.Headline) : null;

@@ -33,4 +33,11 @@ public sealed record Answer
 }
 
 /// <summary>Uma resposta com números ou o motivo de não haver uma.</summary>
-public sealed record Reply(Answer? Answer, string Message = "");
+public sealed record Reply(Answer? Answer, string Message = "")
+{
+    /// <summary>Trecho não reconhecido, que o usuário pode ensinar.</summary>
+    public string Unknown { get; init; } = "";
+
+    /// <summary>Lições que mudaram a leitura desta pergunta.</summary>
+    public IReadOnlyList<Lesson> Used { get; init; } = [];
+}

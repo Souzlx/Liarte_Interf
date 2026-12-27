@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using LIARTE.Modules.Assistant.UI.ViewModels;
 
 namespace LIARTE.Modules.Assistant.UI.Views;
@@ -36,6 +37,25 @@ public sealed partial class AssistantView : UserControl
         if (model is not null)
         {
             model.Advanced += ShowLast;
+        }
+    }
+
+    /// <summary>O campo da lição recebe o foco ao abrir.</summary>
+    private void OnLessonAttached(object? sender, VisualTreeAttachmentEventArgs e)
+    {
+        if (sender is Panel panel)
+        {
+            panel.PropertyChanged += (_, change) =>
+            {
+                if (change.Property == IsVisibleProperty && panel.IsVisible)
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        panel.BringIntoView();
+                        panel.GetVisualDescendants().OfType<TextBox>().FirstOrDefault()?.Focus();
+                    }, DispatcherPriority.Background);
+                }
+            };
         }
     }
 

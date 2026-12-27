@@ -19,6 +19,7 @@ public sealed class ImportBaseFixture : IAsyncLifetime
     public SqliteImportReader Reader { get; private set; } = null!;
     public QuestionReader Questions { get; private set; } = null!;
     public ImportAssistant Assistant { get; private set; } = null!;
+    public Func<ILessonStore, ImportAssistant> Create { get; private set; } = null!;
 
     public async ValueTask InitializeAsync()
     {
@@ -40,7 +41,8 @@ public sealed class ImportBaseFixture : IAsyncLifetime
 
         Facts = facts;
         Reader = new SqliteImportReader(database, catalog);
-        Assistant = new ImportAssistant(Reader, Reader, catalog, clock);
+        Create = store => new ImportAssistant(Reader, Reader, catalog, store, clock);
+        Assistant = Create(new MemoryLessons());
         Questions = new QuestionReader(
             Coverage, catalog, await Reader.GetOptionsAsync(Coverage, ImportBase.General, CancellationToken.None), await Reader.GetOptionsAsync(Coverage, ImportBase.Municipal, CancellationToken.None));
     }
@@ -49,6 +51,15 @@ public sealed class ImportBaseFixture : IAsyncLifetime
     {
         Directory.Delete(_folder, recursive: true);
         return ValueTask.CompletedTask;
+    }
+
+    public sealed class MemoryLessons : ILessonStore
+    {
+        public Lessons Saved { get; private set; } = Lessons.None;
+
+        public Lessons Load() => Saved;
+
+        public void Save(Lessons lessons) => Saved = lessons;
     }
 
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider

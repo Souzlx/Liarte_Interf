@@ -1,21 +1,51 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LIARTE.Modules.Assistant.UI.ViewModels" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             xmlns:domain="using:LIARTE.Modules.Assistant.Domain"
              x:Class="LIARTE.Modules.Assistant.UI.Views.AssistantView" x:DataType="vm:AssistantViewModel">
   <UserControl.KeyBindings>
     <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
   </UserControl.KeyBindings>
+  <UserControl.Styles>
+    <Style Selector="Button.liked"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+  </UserControl.Styles>
   <Grid RowDefinitions="Auto,*,Auto" Margin="28,28,28,24" RowSpacing="20">
-    <Grid ColumnDefinitions="*,Auto" MaxWidth="880">
+    <Grid ColumnDefinitions="*,Auto,Auto" MaxWidth="880">
       <TextBlock Classes="display" Text="Assistente" AutomationProperties.HeadingLevel="1" />
-      <Button Grid.Column="1" Classes="link" Content="Limpar" Command="{Binding ClearCommand}" IsVisible="{Binding HasExchanges}" AutomationProperties.Name="Limpar conversa" />
+      <Button Grid.Column="1" Classes="link" Content="Aprendido" IsVisible="{Binding HasLessons}" AutomationProperties.Name="O que o Assistente aprendeu">
+        <Button.Flyout>
+          <Flyout Placement="BottomEdgeAlignedRight">
+            <ScrollViewer MaxHeight="360" Width="380">
+              <ItemsControl ItemsSource="{Binding Lessons}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="domain:Lesson">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,4">
+                      <StackPanel Spacing="2">
+                        <TextBlock Classes="strong" Text="{Binding Said}" TextWrapping="Wrap" />
+                        <TextBlock Classes="small muted" Text="{Binding Meaning}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="icon" CommandParameter="{Binding}" Command="{Binding $parent[ScrollViewer].((vm:AssistantViewModel)DataContext).ForgetCommand}"
+                              ToolTip.Tip="Esquecer" AutomationProperties.Name="{Binding Said, StringFormat='Esquecer {0}'}">
+                        <PathIcon Data="{StaticResource CloseIcon}" Width="11" Height="11" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+      <Button Grid.Column="2" Classes="link" Content="Limpar" Command="{Binding ClearCommand}" IsVisible="{Binding HasExchanges}" AutomationProperties.Name="Limpar conversa" />
     </Grid>
 
     <ItemsControl Grid.Row="1" ItemsSource="{Binding Examples}" IsVisible="{Binding IsEmpty}" MaxWidth="880" VerticalAlignment="Center">
       <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="x:String">
-          <Button Classes="pill" Padding="16,10" CornerRadius="18" Content="{Binding}" CommandParameter="{Binding}"
-                  Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).AskExampleCommand}" />
+          <Button Classes="pill" Padding="16,10" CornerRadius="18" CommandParameter="{Binding}" AutomationProperties.Name="{Binding}"
+                  Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).AskExampleCommand}">
+            <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+          </Button>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
@@ -30,7 +60,11 @@
                 <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
               </Border>
               <ProgressBar Classes="thin" IsIndeterminate="True" Width="80" HorizontalAlignment="Left" IsVisible="{Binding IsWaiting}" AutomationProperties.Name="Consultando" />
-              <TextBlock Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
+              <WrapPanel ItemSpacing="6" IsVisible="{Binding HasMessage}">
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                <Button Classes="link" Content="{Binding TeachLabel}" IsVisible="{Binding CanTeach}" CommandParameter="{Binding}"
+                        Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).CorrectCommand}" />
+              </WrapPanel>
               <Border Classes="card" Padding="24,22" IsVisible="{Binding HasAnswer}">
                 <StackPanel Spacing="18">
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
@@ -76,12 +110,36 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
 
-                  <StackPanel Spacing="4">
-                    <TextBlock Classes="small muted" Text="{Binding Answer.Scope, FallbackValue=''}" TextWrapping="Wrap" Background="Transparent" ToolTip.Tip="{Binding Source}" />
-                    <TextBlock Classes="small warning" Text="{Binding Notice}" TextWrapping="Wrap" IsVisible="{Binding Notice.Length}" />
-                  </StackPanel>
+                  <Grid ColumnDefinitions="*,Auto,Auto">
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="small muted" Text="{Binding Learned}" TextWrapping="Wrap" IsVisible="{Binding HasLearned}" />
+                      <TextBlock Classes="small muted" Text="{Binding Answer.Scope, FallbackValue=''}" TextWrapping="Wrap" Background="Transparent" ToolTip.Tip="{Binding Source}" />
+                      <TextBlock Classes="small warning" Text="{Binding Notice}" TextWrapping="Wrap" IsVisible="{Binding Notice.Length}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="icon" Classes.liked="{Binding IsLiked}" VerticalAlignment="Bottom" IsVisible="{Binding CanKeep}" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).LikeCommand}" ToolTip.Tip="Acertou" AutomationProperties.Name="Acertou">
+                      <PathIcon Data="{StaticResource LikeIcon}" />
+                    </Button>
+                    <Button Grid.Column="2" Classes="icon" VerticalAlignment="Bottom" IsVisible="{Binding CanKeep}" CommandParameter="{Binding}"
+                            Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).CorrectCommand}" ToolTip.Tip="Não era isso" AutomationProperties.Name="Não era isso">
+                      <PathIcon Data="{StaticResource DislikeIcon}" />
+                    </Button>
+                  </Grid>
                 </StackPanel>
               </Border>
+              <StackPanel Spacing="8" IsVisible="{Binding IsTeaching}" AttachedToVisualTree="OnLessonAttached">
+                <TextBlock Classes="strong" Text="{Binding LessonTitle}" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <TextBox Text="{Binding Meaning}" MaxLength="300" PlaceholderText="{Binding LessonHint}" AutomationProperties.Name="{Binding LessonTitle}">
+                    <TextBox.KeyBindings>
+                      <KeyBinding Gesture="Enter" Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).TeachCommand}" CommandParameter="{Binding}" />
+                      <KeyBinding Gesture="Escape" Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).CorrectCommand}" CommandParameter="{Binding}" />
+                    </TextBox.KeyBindings>
+                  </TextBox>
+                  <Button Grid.Column="1" Classes="primary" Content="Guardar" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).TeachCommand}" />
+                </Grid>
+              </StackPanel>
+              <TextBlock Classes="small warning" Text="{Binding LessonError}" TextWrapping="Wrap" IsVisible="{Binding HasLessonError}" />
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

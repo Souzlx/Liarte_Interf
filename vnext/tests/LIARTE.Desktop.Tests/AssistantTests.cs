@@ -134,8 +134,124 @@ public sealed class AssistantTests
         Assert.True(slow.AskCommand.CanExecute(null));
     }
 
+    /// <summary>Ensinar pela tela, com o teclado e o mouse, e encontrar tudo depois de reabrir.</summary>
+    [AvaloniaTheory]
+    [InlineData(1440, 900, false)]
+    [InlineData(760, 560, true)]
+    public async Task Ensinar_corrigir_marcar_e_esquecer(double width, double height, bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        var theme = $"{width}x{height}-{(dark ? "escuro" : "claro")}";
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        host.Shell.OpenCommand.Execute("assistant");
+        var assistant = host.Shell.Assistant;
+
+        await AskAsync("quanto importamos de solventes em 2025?");
+        Capture(window, "ensinar-" + theme);
+        Click(window, "Ensinar “solventes”");
+        var field = window.GetVisualDescendants().OfType<TextBox>().Single(box => box.IsEffectivelyVisible && AutomationProperties.GetName(box) == "“solventes” quer dizer");
+        await TestApp.WaitUntilAsync(() => field.IsFocused, "campo da lição pronto");
+        window.KeyTextInput("tíner");
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        await TestApp.WaitUntilAsync(() => assistant.Exchanges[^1].HasLessonError, "lição recusada");
+        Assert.False(assistant.HasLessons);
+        assistant.Exchanges[^1].Meaning = "acetona e MEK";
+        window.UpdateLayout();
+        Capture(window, "ensinando-" + theme);
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        await TestApp.WaitUntilAsync(() => !assistant.IsBusy && assistant.Exchanges[^1].HasAnswer, "resposta com a palavra ensinada");
+        Assert.Equal("“solventes”: acetona e MEK", assistant.Exchanges[^1].Learned);
+        Assert.Single(assistant.Exchanges);
+
+        // "Não era isso" troca a leitura da pergunta inteira.
+        await AskAsync("como foi a acetona?");
+        Click(window, "Não era isso");
+        Assert.Equal("como foi a acetona?", assistant.Exchanges[^1].Meaning);
+        assistant.Exchanges[^1].Meaning = "evolução do preço da acetona";
+        Click(window, "Guardar");
+        await TestApp.WaitUntilAsync(() => !assistant.IsBusy && assistant.Exchanges[^1].HasChart, "pergunta corrigida");
+
+        await AskAsync("quais portos mais receberam estireno?");
+        Click(window, "Acertou");
+        Assert.True(assistant.Exchanges[^1].IsLiked);
+        window.UpdateLayout();
+        Capture(window, "aprendido-" + theme);
+        Assert.True(assistant.Exchanges[^1].CanKeep);
+        await AskAsync("e de acetona?");
+        Assert.True(assistant.Exchanges[^1].HasAnswer);
+        Assert.False(assistant.Exchanges[^1].CanKeep);
+
+        (host, window) = await profile.OpenAsync(width, height);
+        host.Shell.OpenCommand.Execute("assistant");
+        assistant = host.Shell.Assistant;
+        Assert.Equal("quais portos mais receberam estireno?", assistant.Examples[0]);
+        window.UpdateLayout();
+        Capture(window, "sugestoes-" + theme);
+        Assert.Equal(["como foi a acetona?", "solventes"], assistant.Lessons.Select(lesson => lesson.Said));
+        await AskAsync("importações de solventes em 2024");
+        Assert.True(assistant.Exchanges[^1].HasAnswer);
+        Click(window, "O que o Assistente aprendeu");
+        var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == "O que o Assistente aprendeu").Flyout!;
+        var content = (Control)flyout.Content!;
+        var popup = TopLevel.GetTopLevel(content)!;
+        popup.UpdateLayout();
+        popup.UpdateLayout();
+        Capture(popup, "lista-" + theme);
+        var forget = content.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == "Esquecer solventes");
+        var center = forget.TranslatePoint(new Point(forget.Bounds.Width / 2, forget.Bounds.Height / 2), popup)!.Value;
+        popup.MouseDown(center, MouseButton.Left);
+        popup.MouseUp(center, MouseButton.Left);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["como foi a acetona?"], assistant.Lessons.Select(lesson => lesson.Said));
+
+        async Task AskAsync(string question)
+        {
+            assistant.Text = question;
+            assistant.AskCommand.Execute(null);
+            await TestApp.WaitUntilAsync(() => !assistant.IsBusy && assistant.Exchanges.Count > 0 && assistant.Exchanges[^1].Question == question, question);
+            window.UpdateLayout();
+        }
+    }
+
+    [Fact]
+    public void Aprendizado_ilegivel_nao_impede_o_uso_e_deixa_copia()
+    {
+        var folder = Directory.CreateTempSubdirectory("liarte-licoes-").FullName;
+        var file = Path.Combine(folder, "aprendizado.json");
+        try
+        {
+            var store = new Services.LessonStore(file);
+            Assert.Empty(store.Load().Corrections);
+            store.Save(Modules.Assistant.Domain.Lessons.None.With(new("solventes", "acetona")).WithLiked("importações de 2025", true));
+            Assert.Equal("acetona", new Services.LessonStore(file).Load().Corrections.Single().Meaning);
+            File.WriteAllText(file, "{\"Corrections\":[null,{\"Said\":\"\",\"Meaning\":\"x\"}],\"Liked\":null}");
+            Assert.Empty(store.Load().Corrections);
+            File.WriteAllText(file, "não é json");
+            Assert.Empty(store.Load().Corrections);
+            Assert.Equal("não é json", File.ReadAllText(file + ".ilegivel"));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
     private sealed class NeverAnswers : Modules.Assistant.Application.IAssistant
     {
+        public Modules.Assistant.Domain.Lessons Learned => Modules.Assistant.Domain.Lessons.None;
+
+        public Task<string> TeachAsync(Modules.Assistant.Domain.Lesson lesson, Modules.Assistant.Domain.ImportQuestion? previous, CancellationToken cancellationToken) => Task.FromResult("");
+
+        public void Forget(Modules.Assistant.Domain.Lesson lesson)
+        {
+        }
+
+        public void Like(string question, bool liked)
+        {
+        }
+
         public async Task<Modules.Assistant.Domain.Reply> AskAsync(string text, Modules.Assistant.Domain.ImportQuestion? previous, CancellationToken cancellationToken)
         {
             await Task.Delay(Timeout.Infinite, cancellationToken);
@@ -146,7 +262,9 @@ public sealed class AssistantTests
     private static void Click(MainWindow window, string name)
     {
         window.UpdateLayout();
-        var button = window.GetVisualDescendants().OfType<Button>().First(item => item.IsEffectivelyVisible && (AutomationProperties.GetName(item) == name || item.Content as string == name));
+        var button = window.GetVisualDescendants().OfType<Button>().Last(item => item.IsEffectivelyVisible && (AutomationProperties.GetName(item) == name || item.Content as string == name));
+        button.BringIntoView();
+        window.UpdateLayout();
         var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
         window.MouseDown(center, MouseButton.Left);
         window.MouseUp(center, MouseButton.Left);
@@ -154,7 +272,7 @@ public sealed class AssistantTests
         window.UpdateLayout();
     }
 
-    private static void Capture(MainWindow window, string name)
+    private static void Capture(TopLevel window, string name)
     {
         var frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);

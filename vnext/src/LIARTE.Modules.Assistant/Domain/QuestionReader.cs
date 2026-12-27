@@ -6,7 +6,10 @@ using LIARTE.Modules.Imports.Domain;
 namespace LIARTE.Modules.Assistant.Domain;
 
 /// <summary>Um pedido entendido ou o motivo de não ter sido.</summary>
-public sealed record Interpretation(ImportQuestion? Question, string Message = "");
+/// <param name="Question">Pedido fechado; nulo quando a pergunta não foi entendida.</param>
+/// <param name="Message">Motivo, para mostrar ao usuário.</param>
+/// <param name="Unknown">Trecho que ninguém ensinou ainda, quando foi esse o motivo.</param>
+public sealed record Interpretation(ImportQuestion? Question, string Message = "", string Unknown = "");
 
 /// <summary>
 /// Lê perguntas em português sobre Importações, sem serviço externo. A regra central é não adivinhar: uma
@@ -67,9 +70,12 @@ public sealed partial class QuestionReader
         }
         catch (NotUnderstoodException exception)
         {
-            return new Interpretation(null, exception.Message);
+            return new Interpretation(null, exception.Message, exception.Unknown);
         }
     }
+
+    /// <summary>"e da China?" depende da pergunta anterior.</summary>
+    public static bool IsFollowUp(string text) => Split(text) is ["e" or "mas", ..];
 
     private static (string Name, HashSet<string> Words)[] Places(IReadOnlyList<string> places) =>
         [.. places.Select(place => (place, Split(Application.ImportOperations.PlaceName(place)).Where(word => word.Length > 2 && !word.All(char.IsAsciiDigit)).Select(Singular).ToHashSet(StringComparer.Ordinal)))];
@@ -79,9 +85,12 @@ public sealed partial class QuestionReader
     private static string[] Split(string text) => [.. Word().Matches(SearchText.Key(text)).Select(match => match.Value)];
 
     /// <summary>Basta para comparar "acetonas" com "acetona"; os dois lados passam pela mesma regra.</summary>
-    private static string Singular(string word) => word.Length > 4 && word[^1] == 's' ? word[..^1] : word;
+    internal static string Singular(string word) => word.Length > 4 && word[^1] == 's' ? word[..^1] : word;
 
-    private sealed class NotUnderstoodException(string message) : Exception(message);
+    private sealed class NotUnderstoodException(string message, string unknown = "") : Exception(message)
+    {
+        public string Unknown => unknown;
+    }
 
     /// <param name="Raw">Texto digitado.</param>
     /// <param name="Key">Sem acentos e em minúsculas.</param>
@@ -416,9 +425,10 @@ public sealed partial class QuestionReader
         {
             var text = string.Concat(Tokens[start..(end + 1)].Select((token, index) => (index == 0 ? "" : token.Before) + token.Raw));
             var key = string.Join(' ', Tokens[start..(end + 1)].Select(token => token.Key));
-            return new(!_isMunicipal && _owner._municipalPlaces.Any(place => City(place.Name) == key)
-                ? $"Para um município, pergunte por “cidade de {text}”."
-                : $"Não reconheci “{text}”.");
+            var (message, unknown) = !_isMunicipal && _owner._municipalPlaces.Any(place => City(place.Name) == key)
+                ? ($"Para um município, pergunte por “cidade de {text}”.", "")
+                : ($"Não reconheci “{text}”.", text);
+            return new NotUnderstoodException(message, unknown);
         }
 
         // Períodos
