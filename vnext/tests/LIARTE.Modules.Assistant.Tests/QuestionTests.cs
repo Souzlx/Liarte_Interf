@@ -179,10 +179,26 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("qual a participação em 2025", "Diga de qual origem, produto ou UF é a participação.")]
     [InlineData("top 50 países", "Listo até 20 itens.")]
     [InlineData("compare 2023, 2024 e 2025", "Compare dois períodos por vez.")]
-    [InlineData("importações sem a China", "Ainda não sei excluir uma parte. Diga só o que deve entrar.")]
-    [InlineData("importações de acetona exceto China", "Ainda não sei excluir uma parte. Diga só o que deve entrar.")]
-    [InlineData("acetona menos China em 2025", "Ainda não sei excluir uma parte. Diga só o que deve entrar.")]
-    [InlineData("acetona que não veio da China", "Ainda não sei excluir uma parte. Diga só o que deve entrar.")]
+    [InlineData("quais produtos não vieram da China?", "Só sei excluir origem, produto, UF ou local, como “sem a China”.")]
+    [InlineData("não importamos nada da Bélgica?", "Só sei excluir origem, produto, UF ou local, como “sem a China”.")]
+    [InlineData("valor da acetona sem o frete", "Só sei excluir origem, produto, UF ou local, como “sem a China”.")]
+    [InlineData("importações dos demais países", "Só sei excluir origem, produto, UF ou local, como “sem a China”.")]
+    [InlineData("importações sem acetona da China", "Não sei excluir uma combinação. Exclua a origem ou o produto.")]
+    [InlineData("importações da China sem a China", "Não sobra nada depois dessa exclusão.")]
+    [InlineData("exclua os registros da China", "Eu só consulto. Nada é alterado por aqui.")]
+    [InlineData("participação da Índia sem a China", "Só calculo a participação no total.")]
+    [InlineData("participação da Alemanha na Europa", "Só calculo a participação no total.")]
+    [InlineData("importações da Oceania em 2025", "A base não tem países desta região: Oceania.")]
+    [InlineData("importações do sudeste asiático", "Não reconheci “sudeste”.")]
+    [InlineData("importações do nordeste da China", "Não reconheci “nordeste”.")]
+    [InlineData("importações do leste europeu", "Não reconheci “leste”.")]
+    [InlineData("importações da região", "Não reconheci “região”.")]
+    [InlineData("compare a Europa com a China em 2025", "Compare países com países e continentes com continentes.")]
+    [InlineData("compare a União Europeia com a Ásia em 2025", "Compare países com países e continentes com continentes.")]
+    [InlineData("média por trimestre em 2025", "Só calculo a média por mês.")]
+    [InlineData("importações do quarto trimestre de 2026", "A base não tem out/26 – dez/26: cobre jan/23 – set/26.")]
+    [InlineData("setembro contra o trimestre anterior", "Compare períodos do mesmo tamanho.")]
+    [InlineData("quais países importaram por trimestre", "Listo por uma coisa de cada vez.")]
     [InlineData("por que o preço da acetona subiu?", "A base mostra os números, não os motivos.")]
     [InlineData("qual a previsão de preço da acetona", "Não reconheci “previsão”.")]
     [InlineData("valor da acetona em reais", "A base está em dólares e não tem câmbio.")]
@@ -266,13 +282,129 @@ public sealed class QuestionTests(ImportBaseFixture data)
         }
     }
 
+    [Theory]
+    // Exclusões
+    [InlineData("importações sem a China", "Total Value | sem China | 2025-10..2026-09")]
+    [InlineData("importações de acetona exceto China", "Total Value | 29141100 sem China | 2025-10..2026-09")]
+    [InlineData("acetona menos China em 2025", "Total Value | 29141100 sem China | 2025-01..2025-12")]
+    [InlineData("acetona que não veio da China", "Total Value | 29141100 sem China | 2025-10..2026-09")]
+    [InlineData("quanto importamos em 2025 tirando a China e os Estados Unidos?", "Total Value | sem China,Estados Unidos | 2025-01..2025-12")]
+    [InlineData("quanto importamos em 2025 sem a China, a Índia e a Alemanha", "Total Value | sem China,Índia,Alemanha | 2025-01..2025-12")]
+    [InlineData("volume de acetona sem a China para São Paulo em 2025", "Total Weight | 29141100 sem China SP | 2025-01..2025-12")]
+    [InlineData("qual país mais vendeu acetona fora a China em 2025", "Ranking Value por Country | 29141100 sem China | 2025-01..2025-12")]
+    [InlineData("quais os 3 maiores países sem contar a China em 2025", "Ranking Value por Country top 3 | sem China | 2025-01..2025-12")]
+    [InlineData("todos os países menos a China em 2025", "Ranking Value por Country | sem China | 2025-01..2025-12")]
+    [InlineData("qual país vendeu menos acetona em 2025", "Ranking Value por Country crescente | 29141100 | 2025-01..2025-12")]
+    [InlineData("quem vendeu menos acetona em 2025, a China ou a Índia?", "Ranking Value por Country crescente | 29141100 China,Índia | 2025-01..2025-12")]
+    [InlineData("quem vendeu menos, a China ou a Índia, em 2025?", "Ranking Value por Country crescente | China,Índia | 2025-01..2025-12")]
+    [InlineData("quantos quilos entraram menos a Alemanha em 2025", "Total Weight | sem Alemanha | 2025-01..2025-12")]
+    [InlineData("quantos estados compraram sílica menos Taiwan em 2025", "Count Value por State | 28112290 sem Taiwan | 2025-01..2025-12")]
+    [InlineData("acetona fora Taiwan em 2025", "Total Value | 29141100 sem Taiwan | 2025-01..2025-12")]
+    [InlineData("acetona sem a China em Santos em 2025", "Total Value | 29141100 sem China 0817800 - PORTO DE SANTOS | 2025-01..2025-12")]
+    [InlineData("importações em 2025 sem acetona", "Total Value | sem Acetona | 2025-01..2025-12")]
+    [InlineData("importações em 2025 sem a China nem acetona", "Total Value | sem Acetona sem China | 2025-01..2025-12")]
+    [InlineData("importações em 2025 que não foram para São Paulo", "Total Value | sem SP | 2025-01..2025-12")]
+    [InlineData("importações em 2025 exceto pelo porto de Santos", "Total Value | sem PORTO DE SANTOS | 2025-01..2025-12")]
+    [InlineData("importações por município em 2025 sem acetona", "Ranking Value por Place municipal | sem SH4 2914 | 2025-01..2025-12")]
+    [InlineData("preço da acetona sem a China por mês em 2025", "Evolution Price | 29141100 sem China | 2025-01..2025-12")]
+    [InlineData("compare 2025 com 2024 sem a China", "Comparison Value | sem China | 2025-01..2025-12 contra 2024-01..2024-12")]
+    [InlineData("importações em 2025 sem os Países Baixos", "Total Value | sem Holanda | 2025-01..2025-12")]
+    // Regiões
+    [InlineData("quanto importamos da Europa em 2025?", "Total Value | Europa | 2025-01..2025-12")]
+    [InlineData("importações da União Europeia em 2025", "Total Value | União Europeia | 2025-01..2025-12")]
+    [InlineData("acetona da Ásia em 2025", "Total Value | 29141100 Ásia sem Oriente Médio | 2025-01..2025-12")]
+    [InlineData("importações do Oriente Médio em 2025", "Total Value | Oriente Médio | 2025-01..2025-12")]
+    [InlineData("importações da África em 2025", "Total Value | África | 2025-01..2025-12")]
+    [InlineData("importações da África do Sul em 2025", "Total Value | África do Sul | 2025-01..2025-12")]
+    [InlineData("importações da Europa sem a Alemanha em 2025", "Total Value | Europa sem Alemanha | 2025-01..2025-12")]
+    [InlineData("importações fora da Europa em 2025", "Total Value | sem Europa | 2025-01..2025-12")]
+    [InlineData("quais países da Europa mais venderam acetona em 2025", "Ranking Value por Country | 29141100 Europa | 2025-01..2025-12")]
+    [InlineData("países asiáticos que mais venderam em 2025", "Ranking Value por Country | Ásia sem Oriente Médio | 2025-01..2025-12")]
+    [InlineData("importações por continente em 2025", "Ranking Value por Continent | 2025-01..2025-12")]
+    [InlineData("qual continente mais vendeu acetona em 2025", "Ranking Value por Continent | 29141100 | 2025-01..2025-12")]
+    [InlineData("compare a Europa com a Ásia em 2025", "Ranking Value por Continent top 20 | Europa,Ásia sem Oriente Médio | 2025-01..2025-12")]
+    [InlineData("qual a participação da Europa em 2025", "Share Value | Europa | 2025-01..2025-12")]
+    [InlineData("importações do nordeste em 2025", "Total Value | Nordeste | 2025-01..2025-12")]
+    [InlineData("quanto foi para a região sul em 2025", "Total Value | Sul | 2025-01..2025-12")]
+    [InlineData("estados do sul em 2025", "Ranking Value por State | Sul | 2025-01..2025-12")]
+    [InlineData("importações para o sul do Brasil em 2025", "Total Value | Sul | 2025-01..2025-12")]
+    [InlineData("importações no sul do Brasil da China em 2025", "Total Value | China Sul | 2025-01..2025-12")]
+    [InlineData("importações por região em 2025", "Ranking Value por Region | 2025-01..2025-12")]
+    [InlineData("qual região mais importou estireno em 2025", "Ranking Value por Region | 29025000 | 2025-01..2025-12")]
+    [InlineData("importações da China para o Nordeste em 2025", "Total Value | China Nordeste | 2025-01..2025-12")]
+    [InlineData("importações da Coreia do Sul para o Rio Grande do Sul em 2025", "Total Value | Coreia do Sul RS | 2025-01..2025-12")]
+    // Trimestres e semestres
+    [InlineData("total por trimestre em 2025", "Ranking Value por Quarter top 20 cronológico | 2025-01..2025-12")]
+    [InlineData("importações por semestre", "Ranking Value por Semester top 20 cronológico | 2024-07..2026-09")]
+    [InlineData("importações trimestrais de acetona", "Ranking Value por Quarter top 20 cronológico | 29141100 | 2025-10..2026-09")]
+    [InlineData("evolução trimestral do preço da acetona", "Ranking Price por Quarter top 20 cronológico | 29141100 | 2025-10..2026-09")]
+    [InlineData("qual trimestre de 2025 teve mais importação", "Ranking Value por Quarter | 2025-01..2025-12")]
+    [InlineData("qual o melhor trimestre para comprar acetona em 2025", "Ranking Value por Quarter | 29141100 | 2025-01..2025-12")]
+    [InlineData("importações anuais de acetona", "Ranking Value por Year top 20 cronológico | 29141100 | 2023-01..2026-09")]
+    [InlineData("segundo trimestre foi melhor que o primeiro?", "Comparison Value | 2026-04..2026-06 contra 2026-01..2026-03")]
+    [InlineData("compare o primeiro com o segundo trimestre de 2025", "Comparison Value | 2025-04..2025-06 contra 2025-01..2025-03")]
+    [InlineData("primeiro trimestre de 2026 contra primeiro trimestre de 2025", "Comparison Value | 2026-01..2026-03 contra 2025-01..2025-03")]
+    [InlineData("importações do quarto trimestre", "Total Value | 2025-10..2025-12")]
+    [InlineData("compare os últimos 3 meses com os 3 meses anteriores", "Comparison Value | 2026-07..2026-09 contra 2026-04..2026-06")]
+    [InlineData("importações deste semestre", "Total Value | 2026-07..2026-09")]
+    [InlineData("este semestre contra o semestre anterior", "Comparison Value | 2026-07..2026-09 contra 2026-01..2026-03")]
+    public void Recortes_por_exclusao_regiao_e_trimestre(string question, string expected)
+    {
+        var interpretation = data.Questions.Read(question, null, ImportBaseFixture.Today);
+        Assert.Equal(expected, interpretation.Question is { } read ? Describe(read) : interpretation.Message);
+    }
+
+    [Fact]
+    public void Continuacao_acumula_exclusoes_e_mantem_a_regiao()
+    {
+        ImportQuestion? previous = null;
+        foreach (var (text, expected) in new[]
+        {
+            ("quanto importamos de acetona em 2025?", "Total Value | 29141100 | 2025-01..2025-12"),
+            ("e sem a China?", "Total Value | 29141100 sem China | 2025-01..2025-12"),
+            ("tirando também a Índia", "Total Value | 29141100 sem China,Índia | 2025-01..2025-12"),
+            ("e por país?", "Ranking Value por Country | 29141100 sem China,Índia | 2025-01..2025-12"),
+            ("e da Europa?", "Ranking Value por Country | 29141100 Europa | 2025-01..2025-12"),
+            ("e em 2024?", "Ranking Value por Country | 29141100 Europa | 2024-01..2024-12"),
+            ("sem a Alemanha", "Ranking Value por Country | 29141100 Europa sem Alemanha | 2024-01..2024-12"),
+            ("e por trimestre?", "Ranking Value por Quarter top 20 cronológico | 29141100 Europa sem Alemanha | 2024-01..2024-12"),
+            ("quanto importamos da Europa em 2025?", "Total Value | Europa | 2025-01..2025-12"),
+            ("compare com a Ásia", "Ranking Value por Continent top 20 | Europa,Ásia sem Oriente Médio | 2025-01..2025-12"),
+            ("quanto importamos da China e da Índia em 2025?", "Total Value | China,Índia | 2025-01..2025-12"),
+            ("e sem a China?", "Total Value | Índia | 2025-01..2025-12"),
+            ("importações por continente em 2025", "Ranking Value por Continent | 2025-01..2025-12"),
+            ("e da Europa?", "Total Value | Europa | 2025-01..2025-12"),
+        })
+        {
+            var read = data.Questions.Read(text, previous, ImportBaseFixture.Today);
+            Assert.Equal((text, expected), (text, read.Question is { } question ? Describe(question) : read.Message));
+            previous = read.Question;
+        }
+    }
+
+    /// <summary>Países que a fonte publica e que o Brasil já importou aparecem em um continente, escritos de qualquer jeito.</summary>
+    [Fact]
+    public void Paises_tem_um_continente_so()
+    {
+        foreach (var (country, continent) in new[]
+        {
+            ("Tcheca, República", "Europa"), ("República Tcheca", "Europa"), ("Coveite (Kuweit)", "Oriente Médio"), ("Congo, República Democrática do", "África"), ("Guiné-Bissau", "África"), ("Trinidad e Tobago", "América Central e Caribe"),
+            ("Estados Unidos", "América do Norte"), ("Taiwan", "Ásia sem Oriente Médio"), ("Ilhas Cayman", "América Central e Caribe"), ("Cayman, Ilhas", "América Central e Caribe"), ("Atlântida", "Outras origens"),
+        })
+        {
+            Assert.Equal(continent, Regions.ContinentOf(country));
+        }
+    }
+
     internal static string Describe(ImportQuestion question)
     {
         static string Period(MonthRange period) => period.Count == 1 ? period.Start.ToString() : $"{period.Start}..{period.End}";
         var selection = question.Selection;
         var head = $"{question.Kind} {question.Measure}{(question.By is null ? "" : $" por {question.By}")}"
             + (question.Rows == 5 ? "" : $" top {question.Rows}") + (question.Ascending ? " crescente" : "") + (question.Chronological ? " cronológico" : "") + (selection.Base == ImportBase.Municipal ? " municipal" : "");
-        var filters = string.Join(' ', new[] { selection.Codes, selection.Countries, selection.States, selection.Places }.Where(values => values.Count > 0).Select(values => string.Join(',', values)));
+        var filters = string.Join(' ', new[] { (Dimension.Product, selection.Codes), (Dimension.Country, selection.Countries), (Dimension.State, selection.States), (Dimension.Place, selection.Places) }
+            .Where(filter => filter.Item2.Count > 0).Select(filter => question.Cuts.TryGetValue(filter.Item1, out var cut)
+                ? string.Join(' ', new[] { string.Join(',', cut.Of), cut.Without.Count == 0 ? "" : "sem " + string.Join(',', cut.Without) }.Where(part => part.Length > 0)) : string.Join(',', filter.Item2)));
         return string.Join(" | ", new[] { head, filters, Period(selection.Period) + (question.Baseline is null ? "" : $" contra {Period(question.Baseline)}") }.Where(part => part.Length > 0));
     }
 }

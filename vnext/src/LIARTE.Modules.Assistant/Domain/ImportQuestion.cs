@@ -26,7 +26,20 @@ public enum Dimension
     Place,
     Month,
     Year,
+    Quarter,
+    Semester,
+
+    /// <summary>Divisão do mundo das tabelas oficiais.</summary>
+    Continent,
+
+    /// <summary>Região do Brasil.</summary>
+    Region,
 }
+
+/// <summary>Como foi dito um filtro que não é uma lista simples: "Europa", "sem China".</summary>
+/// <param name="Of">O que entra; vazio quando é tudo.</param>
+/// <param name="Without">O que sai.</param>
+public sealed record Cut(IReadOnlyList<string> Of, IReadOnlyList<string> Without);
 
 public enum QuestionKind
 {
@@ -67,6 +80,15 @@ public sealed record ImportQuestion
 
     /// <summary>"Por ano" lista do mais recente para o mais antigo, e não do maior para o menor.</summary>
     public bool Chronological { get; init; }
+
+    /// <summary>
+    /// Nome dos filtros de região ou com exclusão. Os valores que entram na conta estão sempre em
+    /// <see cref="Selection"/>, um a um; isto só diz como mostrá-los.
+    /// </summary>
+    public IReadOnlyDictionary<Dimension, Cut> Cuts { get; init; } = new Dictionary<Dimension, Cut>();
+
+    /// <summary>O que a leitura de uma região precisa avisar.</summary>
+    public string RegionNotice { get; init; } = "";
 
     /// <summary>A pergunta fala em "nós", mas a base é do Brasil inteiro.</summary>
     public bool AsksAboutCompany { get; init; }
