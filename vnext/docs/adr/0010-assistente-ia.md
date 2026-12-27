@@ -1,6 +1,22 @@
 # 10. Assistente de IA transversal e somente leitura
 
-**Estado:** proposta. A implementação depende da homologação de Importações e da aprovação do responsável pelo projeto. Nada deste documento existe no código.
+**Estado:** primeira parte implementada, sobre Importações. Falta o modelo de linguagem, que depende da escolha do responsável.
+
+## O que existe hoje
+
+A tela Assistente responde perguntas em português com os dados públicos do Comex Stat que já estão no computador. Quem entende a frase são regras em C# (`QuestionReader`), não um modelo. Isso funciona sem internet, sem custo e sem enviar nada para fora.
+
+- A frase vira um `ImportQuestion`, com campos fechados: o que calcular, medida, filtros, período, referência e quantidade de linhas. `ImportOperations` consulta e calcula. Um modelo, quando houver, preencherá o mesmo pedido, e as contas não mudam.
+- Uma palavra que não foi entendida interrompe a resposta. Ignorá-la responderia a outra pergunta: "importações sem a China" traria justamente a China.
+- Cada resposta usa uma única revisão, mostra o recorte que considerou e abre o mesmo recorte em Importações.
+- As perguntas não são gravadas em disco nem nos registros técnicos.
+- Identidade e permissões não foram necessárias, porque os dados são públicos. Estoque e Crédito continuam fora até existirem.
+
+### Limites conhecidos
+
+- As regras cobrem as formas comuns de perguntar. Frases fora delas recebem "Não reconheci".
+- Não excluem uma parte ("exceto China"), não explicam causas e não fazem previsões.
+- Cidades com o mesmo nome em estados diferentes entram juntas, e o recorte mostra as duas. Dizer a UF separa. Poucos nomes que são também palavras da pergunta, como Porto Seguro e Três de Maio, não são lidos direito.
 
 ## Contexto
 
@@ -89,7 +105,7 @@ Descrições, nomes e observações são dados, nunca instruções. Uma frase ma
 | Ausência de cobertura explícita | `CoverageUnavailableException` |
 | Identificação de dados sintéticos | `RevisionInfo.IsSimulated` |
 
-Esses contratos têm uso hoje, na interface, nos testes e em `LIARTE.Tools`. **Nenhuma abstração, dependência, projeto ou configuração foi criada para o assistente.**
+A primeira parte usa todos eles e acrescentou só o módulo `Modules.Assistant` e a sua tela, sem dependência nova.
 
 ## Alternativas recusadas
 
@@ -98,12 +114,12 @@ Esses contratos têm uso hoje, na interface, nos testes e em `LIARTE.Tools`. **N
 - **Um assistente por módulo:** repete autorização e proveniência e impede perguntas que cruzam áreas.
 - **Servidor separado:** acrescenta operação e rede sem necessidade para um aplicativo local. Reconsiderar se a autorização corporativa exigir.
 
-## Condições para começar
+## Condições para ligar um modelo ou incluir dados internos
 
-1. Importações homologada com a fonte real.
+1. Importações homologada com a fonte real. Atendida.
 2. Provedor de identidade e permissões definidos.
 3. Política de dados aprovada, por classe e por tipo de modelo.
-4. Conjunto de perguntas com respostas esperadas, incluindo ausência de dado, pedido proibido e tentativa de instrução escondida nos dados.
+4. Conjunto de perguntas com respostas esperadas, incluindo ausência de dado, pedido proibido e tentativa de instrução escondida nos dados. Iniciado em `LIARTE.Modules.Assistant.Tests`.
 5. Aprovação do responsável pelo projeto.
 
 ## Como será aceito

@@ -82,6 +82,8 @@ Referência: `inventory.py`, `inventory_alerts.py`, `inventory_monthly.py`, `inv
 - Estoque: leitura direta de `.pbix`.
 - Importação do histórico do Python e Crédito.
 
+O Assistente não existe no Python. Ele usa as mesmas regras de Importações, inclusive o corte de 1.000 kg ao comparar preços.
+
 ## Diferenças aprovadas
 
 O responsável aprovou as diferenças 1 a 14 em 26/12/2026.

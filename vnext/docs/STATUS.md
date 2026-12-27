@@ -1,10 +1,10 @@
 # Estado atual
 
-As Fases 01 a 03 estão na `main` desde 26/12/2026. A Fase 04, Estoque, está em revisão na branch `feat/vnext-estoque`. Nenhuma versão foi publicada.
+As Fases 01 a 04 estão na `main` desde 26/12/2026. O Assistente está em revisão na branch `feat/vnext-assistente`. Nenhuma versão foi publicada.
 
 ## Pronto e verificado
 
-- Aplicativo Avalonia para Windows x64 com Início, Importações, Estoque e Preferências, em tema claro e escuro.
+- Aplicativo Avalonia para Windows x64 com Início, Importações, Estoque, Assistente e Preferências, em tema claro e escuro.
 - Importações com Resumo, Compras e Registros; filtros, busca, ordenação e paginação.
 - Seis métricas no gráfico mensal, com referência de três meses e cópia dos valores.
 - Exportação para Excel (período completo ou filtros atuais) e PDF comercial, com andamento e cancelamento. O arquivo sai da mesma revisão que está na tela e é relido antes de substituir o anterior.
@@ -15,6 +15,7 @@ As Fases 01 a 03 estão na `main` desde 26/12/2026. A Fase 04, Estoque, está em
 
 - Estoque com Resumo, Posições, Produtos, Comparar e Alertas, a partir de uma base `.liarte` aberta pelo usuário; filtros, busca, limites de alerta ajustáveis e Excel. A data da posição fica sempre visível e vira aviso depois de 31 dias.
 - As dez bases de Estoque anteriores ficam guardadas e voltam com um clique.
+- Assistente que responde perguntas em português sobre Importações, com a base local. Entende por regras, sem modelo de linguagem; o que não reconhece, ele diz.
 
 Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
@@ -23,7 +24,6 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 ## O que falta para distribuir
 
 - **Certificado de assinatura.** Sem ele, o Windows mostra um aviso ao abrir o instalador.
-- **Local das atualizações.** O repositório é privado desde 26/12/2026, e o aplicativo instalado não consegue ler as publicações dele. Falta escolher outro local, sem colocar credencial no aplicativo. Até lá, a busca falha em silêncio e nada mais é afetado.
 - **Autorização para publicar.** Ainda não há nenhuma versão do LIARTE 6.
 - **Teste em outro computador**, de preferência com Windows 10 e com o antivírus da empresa.
 
@@ -34,7 +34,8 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 ## O que não existe ainda
 
 - Importação do histórico do Python e o fluxo de Power BI.
-- Crédito e assistente de IA. Este último tem só a [proposta de arquitetura](adr/0010-assistente-ia.md).
+- Crédito.
+- Modelo de linguagem no Assistente, e perguntas sobre Estoque. Veja [o que falta](adr/0010-assistente-ia.md#condições-para-ligar-um-modelo-ou-incluir-dados-internos).
 - Usuários e permissões.
 
 ## Pendências de validação
@@ -43,6 +44,7 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 | --- | --- |
 | Carga integral semanal | Aprovar a [diferença 15](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Regras do Estoque | Aprovar as [diferenças 16 a 25](PARIDADE.md#diferenças-que-aguardam-validação) |
+| Assistente | Usar com perguntas do dia a dia e anotar as que ele não reconhece |
 | Pausa da fonte (HTTP 429) | Só testada com respostas simuladas; nos 72 pedidos reais, a fonte não pediu pausa |
 | Excel | O arquivo passou no esquema oficial Open XML; falta abri-lo no Microsoft Excel, que não há nesta máquina |
 | Janela de salvar e abrir arquivo | Usam os diálogos do sistema; falta repetir com uso real |

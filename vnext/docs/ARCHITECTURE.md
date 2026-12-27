@@ -9,6 +9,8 @@ O LIARTE VNext é um aplicativo Windows que consulta uma base local. A internet 
 | `LIARTE.Core` | Perfil, cadastro de módulos, meses, números exatos, busca sem acentos, gravação atômica | Só o .NET |
 | `LIARTE.Modules.Imports` | Regras, contratos, sincronização e SQLite de Importações | `Core`, Microsoft.Data.Sqlite |
 | `LIARTE.Modules.Inventory` | Regras, leitura da base e Excel de Estoque | `Core` e `Documents` |
+| `LIARTE.Modules.Assistant` | Leitura da pergunta e respostas exatas | `Core` e os contratos de leitura de `Modules.Imports` |
+| `LIARTE.Modules.Assistant.UI` | Tela da conversa | `Modules.UI` e o módulo |
 | `LIARTE.Documents` | Gravador de Excel e publicação segura de arquivos | `Core` |
 | `LIARTE.Design` | Cores, estilos, marca, painéis e gráfico | Avalonia |
 | `LIARTE.Modules.UI` | Filtros, período e andamento de exportação, comuns aos módulos | `Core` e `Design` |
@@ -20,7 +22,7 @@ O LIARTE VNext é um aplicativo Windows que consulta uma base local. A internet 
 
 Dentro do módulo há três camadas: `Domain` (regras puras), `Application` (contratos e coordenação) e `Infrastructure` (SQLite, HTTP e fonte simulada). Os testes de arquitetura reprovam dependências no sentido errado.
 
-Um módulo novo entra com o par `Modules.X` e `Modules.X.UI` e seu registro no `AppHost`. Um módulo nunca conhece o outro.
+Um módulo novo entra com o par `Modules.X` e `Modules.X.UI` e seu registro no `AppHost`. Um módulo nunca conhece o outro. A exceção é o Assistente, que existe para consultar os demais e só usa os contratos de leitura; nenhum módulo o conhece.
 
 ## Da fonte à tela
 
@@ -58,6 +60,12 @@ Um arquivo aberto é lido uma vez, validado por inteiro e só então copiado par
 Antes de trocar a base, a atual vai para `estoque-anteriores`; se isso falhar, a troca não acontece. São mantidas dez, conferidas por SHA-256 ao voltar.
 
 A análise é uma função pura: mesma base e mesmo recorte, mesmo resultado. A tela, os alertas e o Excel usam o mesmo objeto. A busca da tabela só esconde linhas; não muda totais nem classes.
+
+## Assistente
+
+`QuestionReader` transforma a frase em um `ImportQuestion`; `ImportOperations` o executa em uma única revisão e devolve um `Answer` com os números já formatados. Os nomes de países, UFs, portos e municípios vêm da própria base.
+
+A leitura marca cada palavra que usou. Se sobrar uma que não seja neutra, a resposta é "Não reconheci". Uma continuação, como "e da Índia?", herda da pergunta anterior só o que não foi dito.
 
 ## Exatidão
 
