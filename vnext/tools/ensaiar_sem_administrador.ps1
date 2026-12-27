@@ -25,10 +25,13 @@ icacls $folder /grant "${user}:(OI)(CI)M" /Q | Out-Null
 @"
 `$ErrorActionPreference = 'Stop'
 # O processo herda as variáveis de quem o criou; as pastas precisam ser as deste usuário.
-`$env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
-`$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
-`$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
-`$env:TEMP = `$env:TMP = Join-Path `$env:LOCALAPPDATA 'Temp'
+`$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+`$env:USERPROFILE = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\`$sid").ProfileImagePath
+`$env:HOMEPATH = `$env:USERPROFILE.Substring(2)
+`$env:USERNAME = '$user'
+`$env:LOCALAPPDATA = "`$env:USERPROFILE\AppData\Local"
+`$env:APPDATA = "`$env:USERPROFILE\AppData\Roaming"
+`$env:TEMP = `$env:TMP = "`$env:LOCALAPPDATA\Temp"
 # Quem nunca entrou no Windows ainda não tem estas pastas.
 New-Item -ItemType Directory -Force `$env:TEMP, "`$env:USERPROFILE\Desktop", "`$env:APPDATA\Microsoft\Windows\Start Menu\Programs" | Out-Null
 try { & '$folder/ensaiar_instalador.ps1' -First '$folder/atual' -Next '$folder/seguinte' -NextVersion '$NextVersion' -UsuarioComum; exit 0 }
