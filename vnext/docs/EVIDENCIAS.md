@@ -163,6 +163,18 @@ No ensaio, a versão em Python é representada por arquivos de teste nas pastas 
 
 **Não verificado:** instalação por um usuário sem administrador (a máquina do CI é administradora), Windows 10, antivírus corporativo, atualização vinda do GitHub e convivência com uma instalação real em Python.
 
+### Mais cenários (27/12/2026)
+
+O ensaio completo (instalar, abrir, atualizar, preservar os dados e remover) passou nas quatro combinações: Windows Server 2022, da geração do Windows 10, e Windows Server 2025, da geração do Windows 11, cada um com administrador e com um usuário comum recém-criado.
+
+| Verificação | Resultado |
+| --- | --- |
+| Microsoft Defender, com definições do dia | Nenhuma ameaça no instalador e nos pacotes |
+| Assinatura, com certificado de teste | 14 arquivos com assinatura válida, inclusive os executáveis dentro do pacote |
+| Atualização de uma versão sem assinatura para uma assinada | Concluída |
+
+**Não verificado:** Windows 10 de verdade, antivírus corporativo e um certificado reconhecido pelo Windows.
+
 ## Fase 04: Estoque (26/12/2026)
 
 | Verificação | Resultado |
