@@ -1,5 +1,6 @@
 namespace LIARTE.Modules.Inventory.Domain;
 
+/// <summary>Produto do cadastro.</summary>
 public sealed record Product(string Code, string Name, string Group, string Kind, string Unit);
 
 /// <summary>Saldo atual. Quantidade em milionésimos da unidade e custo em centavos de real; ambos podem ser negativos.</summary>
@@ -21,6 +22,7 @@ public sealed record Sale(string Product, string Branch, string Unit, DateOnly D
     public bool IsPositive => HadPositive ?? Quantity > 0;
 }
 
+/// <summary>Filial ou armazém do cadastro.</summary>
 public sealed record Place(string Code, string Name);
 
 /// <summary>Uma base completa e validada. Nunca muda depois de lida.</summary>

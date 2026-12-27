@@ -5,6 +5,7 @@ using LIARTE.Modules.Inventory.UI.ViewModels;
 
 namespace LIARTE.Modules.Inventory.UI.Views;
 
+/// <summary>Tela Estoque: filtros, abas e a escolha do arquivo da base.</summary>
 public sealed partial class InventoryView : UserControl
 {
     public InventoryView() => InitializeComponent();

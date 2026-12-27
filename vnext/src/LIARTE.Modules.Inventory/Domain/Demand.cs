@@ -130,5 +130,6 @@ internal sealed class Demand
         }
     }
 
+    /// <summary>Média, desvio padrão e coeficiente de variação da venda mensal. Nulo quando os meses completos não bastam para a conta.</summary>
     internal readonly record struct Statistics(ExactRatio? Mean, ExactRatio? Deviation, ExactRatio? Variation);
 }

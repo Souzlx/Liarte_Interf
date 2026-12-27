@@ -31,6 +31,7 @@ public sealed class InventoryExporter(TimeProvider? time = null) : IInventoryExp
     }
 }
 
+/// <summary>Monta as abas do Excel de Estoque.</summary>
 internal sealed class InventoryWorkbook(StockReport report)
 {
     private readonly InventoryData data = report.Data;

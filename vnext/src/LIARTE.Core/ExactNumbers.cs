@@ -59,6 +59,7 @@ public readonly record struct ExactRatio : IComparable<ExactRatio>
     public static implicit operator ExactRatio(BigInteger value) => new(value, BigInteger.One);
 }
 
+/// <summary>Leitura e escrita de números exatos em português: da métrica publicada pela fonte ao texto da tela.</summary>
 public static partial class ExactNumbers
 {
     private const int MaximumTextLength = 256;

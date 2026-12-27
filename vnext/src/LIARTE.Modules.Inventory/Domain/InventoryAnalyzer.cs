@@ -168,16 +168,19 @@ public static class InventoryAnalyzer
 
     private static DateOnly Min(DateOnly left, DateOnly right) => left < right ? left : right;
 
+    /// <summary>Identifica um saldo: produto, filial, armazém e unidade.</summary>
     internal readonly record struct Position(string Product, string Branch, string Warehouse, string Unit)
     {
         public static Position Of(Balance balance) => new(balance.Product, balance.Branch, balance.Warehouse, balance.Unit);
     }
 
+    /// <summary>Identifica uma demanda: produto, filial e unidade. As vendas não informam o armazém.</summary>
     internal readonly record struct DemandKey(string Product, string Branch, string Unit)
     {
         public static DemandKey Of(Balance balance) => new(balance.Product, balance.Branch, balance.Unit);
     }
 
+    /// <summary>Filtros de cadastro e local, preparados para testar cada linha da base.</summary>
     internal sealed class Scope
     {
         private readonly HashSet<string> _products;

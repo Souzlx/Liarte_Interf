@@ -4,6 +4,7 @@ using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Imports.Infrastructure;
 
+/// <summary>Falha que a fonte simulada provoca, para ensaiar a recuperação sem acessar o Comex Stat.</summary>
 public enum SyntheticFault
 {
     None,

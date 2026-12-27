@@ -5,6 +5,7 @@ using LIARTE.Modules.Imports.UI.ViewModels;
 
 namespace LIARTE.Modules.Imports.UI.Views;
 
+/// <summary>Tela Importações: filtros, abas e menu Exportar.</summary>
 public sealed partial class ImportsView : UserControl
 {
     public ImportsView() => InitializeComponent();

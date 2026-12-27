@@ -7,6 +7,7 @@ using SQLitePCL;
 
 namespace LIARTE.Modules.Imports.Infrastructure;
 
+/// <summary>Acompanha cada cópia de segurança e identifica catálogo, revisão, período e SHA-256 do arquivo.</summary>
 public sealed record BackupManifest(int Schema, string Catalog, long Revision, string Digest, string Start, string End, string Sha256);
 
 /// <summary>

@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace LIARTE.Core;
 
+/// <summary>Tipo do perfil. Decide a fonte dos dados e impede que dados reais e sintéticos se misturem.</summary>
 public enum ProfileKind
 {
     /// <summary>Perfil de trabalho. Nunca recebe dados sintéticos.</summary>

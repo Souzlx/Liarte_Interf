@@ -4,11 +4,13 @@ using LIARTE.Modules.Inventory.Domain;
 
 namespace LIARTE.Modules.Inventory.UI.ViewModels;
 
+/// <summary>Mês na lista da comparação.</summary>
 public sealed record MonthOption(Month Month)
 {
     public string Label => Month.ShortLabel;
 }
 
+/// <summary>Medida na lista da comparação: custo, ou quantidade e vendas de uma unidade.</summary>
 public sealed record MeasureOption(Measure Measure)
 {
     public string Label => Measure.Kind switch
@@ -19,6 +21,7 @@ public sealed record MeasureOption(Measure Measure)
     };
 }
 
+/// <summary>Diferença de um produto ou filial entre os dois meses.</summary>
 public sealed record DifferenceRow(string Name, string Code, string Before, string After, string Change, string Percentage, bool IsDecrease);
 
 /// <summary>Dois meses lado a lado, por produto ou por filial.</summary>

@@ -4,6 +4,7 @@ using Microsoft.Data.Sqlite;
 
 namespace LIARTE.Modules.Imports.Infrastructure;
 
+/// <summary>Parte de uma revisão, uma base em um mês, com a contagem e o SHA-256 esperados.</summary>
 internal sealed record PartitionMember(long PartitionId, ImportBase Base, Month Month, long Rows, string Digest);
 
 /// <summary>Relê os fatos gravados e confere contagem, conteúdo e rótulos derivados de cada partição.</summary>

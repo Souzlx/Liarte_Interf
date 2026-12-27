@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace LIARTE.Desktop.Services;
 
+/// <summary>Tema escolhido; "System" acompanha o Windows.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ThemePreference>))]
 public enum ThemePreference
 {
@@ -11,6 +12,7 @@ public enum ThemePreference
     Dark,
 }
 
+/// <summary>Preferências pessoais gravadas no perfil. Não contém dados de consulta.</summary>
 public sealed record UserSettings(ThemePreference Theme = ThemePreference.System);
 
 /// <summary>Preferências locais. Um arquivo ilegível volta ao padrão sem impedir a abertura.</summary>

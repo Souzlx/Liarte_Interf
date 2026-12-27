@@ -1,5 +1,6 @@
 namespace LIARTE.Modules.Inventory.Domain;
 
+/// <summary>Classe do produto na curva ABC, pelo capital em estoque.</summary>
 public enum AbcClass
 {
     /// <summary>Produto sem capital positivo.</summary>
@@ -9,6 +10,7 @@ public enum AbcClass
     C,
 }
 
+/// <summary>Faixa de dias desde a última venda.</summary>
 public enum SaleRecency
 {
     Within30Days,
@@ -17,6 +19,7 @@ public enum SaleRecency
     NoSale,
 }
 
+/// <summary>Sinal do saldo. Saldo negativo é mostrado como está na base, sem correção.</summary>
 public enum BalanceSign
 {
     Positive,

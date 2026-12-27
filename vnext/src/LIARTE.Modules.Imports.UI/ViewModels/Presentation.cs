@@ -7,18 +7,24 @@ using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Imports.UI.ViewModels;
 
+/// <summary>Participação de um país no valor, no painel Origens do Resumo.</summary>
 public sealed record OriginShare(string Country, string Value, string Share, double Fraction);
 
+/// <summary>Linha da tabela que acompanha o gráfico mensal.</summary>
 public sealed record MonthRow(string Month, string Value, string Weight, string Price, string Records);
 
+/// <summary>Linha de Compras: preços de um país, a distância da média do recorte ("Versus"), a variação no último mês e em quantos meses há preço.</summary>
 public sealed record OriginRow(string Country, string Fob, string Price, string Freight, string Weight, string Versus, string Change, string Months);
 
+/// <summary>Linha de Registros, com todos os campos publicados já formatados.</summary>
 public sealed record RecordRow(
     string Month, string Product, string Code, string State, string Country, string Place,
     string Fob, string Freight, string Insurance, string Cif, string Weight, string Price, string Description, bool HasCosts);
 
+/// <summary>Cabeçalho clicável de uma coluna de Registros.</summary>
 public sealed record SortHeader(SortColumn Column, string Title, bool IsNumeric, string Name, IRelayCommand<SortColumn> Command);
 
+/// <summary>O que o gráfico mensal pode mostrar.</summary>
 public enum ChartMetric
 {
     Value,
@@ -29,6 +35,7 @@ public enum ChartMetric
     Change,
 }
 
+/// <summary>Item da lista de métricas do gráfico.</summary>
 public sealed record MetricOption(ChartMetric Metric, string Label);
 
 /// <param name="Latest">Valor do último mês e sua variação.</param>
@@ -36,6 +43,7 @@ public sealed record MetricOption(ChartMetric Metric, string Label);
 /// <param name="Reference">Nome da linha de três meses; vazio quando não há linha.</param>
 public sealed record ChartSummary(string Latest, string Context, string Reference);
 
+/// <summary>Ordem da lista de países em Compras.</summary>
 public enum OriginOrder
 {
     Weight,

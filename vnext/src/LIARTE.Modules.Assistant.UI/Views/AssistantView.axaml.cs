@@ -6,6 +6,7 @@ using LIARTE.Modules.Assistant.UI.ViewModels;
 
 namespace LIARTE.Modules.Assistant.UI.Views;
 
+/// <summary>Tela da conversa. O código cuida só da rolagem e do foco.</summary>
 public sealed partial class AssistantView : UserControl
 {
     private AssistantViewModel? _model;

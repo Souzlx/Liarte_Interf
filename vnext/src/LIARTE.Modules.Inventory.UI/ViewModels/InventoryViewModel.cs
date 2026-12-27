@@ -18,6 +18,7 @@ public sealed record CopyRow(InventoryCopy Copy, TimeZoneInfo Zone, bool IsRepea
     public string Replaced => "Trocada em " + TimeZoneInfo.ConvertTime(Copy.ReplacedAt, Zone).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 }
 
+/// <summary>Tela Estoque: base aberta, filtros, abas, limites de alerta e exportação.</summary>
 public sealed partial class InventoryViewModel : ObservableObject
 {
     /// <summary>Depois disso a data da posição aparece como aviso: decidir com estoque de outro mês é um risco.</summary>

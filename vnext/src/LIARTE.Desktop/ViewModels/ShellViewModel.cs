@@ -10,6 +10,7 @@ using LIARTE.Modules.Inventory.UI.ViewModels;
 
 namespace LIARTE.Desktop.ViewModels;
 
+/// <summary>Janela principal: menu, módulo aberto, comandos do Assistente e avisos de atualização da base e do aplicativo.</summary>
 public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     private readonly ModuleRegistry _modules;

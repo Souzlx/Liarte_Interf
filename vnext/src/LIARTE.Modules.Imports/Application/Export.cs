@@ -2,6 +2,7 @@ using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Imports.Application;
 
+/// <summary>Quanto da consulta vai para o arquivo.</summary>
 public enum ExportScope
 {
     /// <summary>As duas bases, com todo o período consultado e sem os demais filtros.</summary>
@@ -26,6 +27,7 @@ public sealed record ExportRequest(ExportFormat Format, ExportScope Scope, Selec
     }
 }
 
+/// <summary>Gera o arquivo pedido e só substitui o destino depois de conferi-lo.</summary>
 public interface IImportExporter
 {
     Task<ExportResult> ExportAsync(ExportRequest request, IProgress<ExportProgress>? progress, CancellationToken cancellationToken);
@@ -43,6 +45,7 @@ public interface IImportSnapshot
     IReadOnlyList<ImportRecord> Read(Selection selection, Month month);
 }
 
+/// <summary>Dá acesso a leituras longas de uma revisão fixa, mesmo que uma atualização termine no meio.</summary>
 public interface IImportSnapshotReader
 {
     /// <summary>Executa a leitura fora da interface. Recusa períodos sem cobertura e revisões já descartadas.</summary>

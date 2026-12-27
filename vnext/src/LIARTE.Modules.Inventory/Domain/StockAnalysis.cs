@@ -29,12 +29,14 @@ public sealed record ClosingMonth(Month Month, BigInteger? Cost, bool IsPartial,
 /// <summary>Vendas de um mês em uma unidade; quantidade nula fora do período observado.</summary>
 public sealed record SalesMonth(Month Month, string Unit, BigInteger? Quantity, bool IsPartial);
 
+/// <summary>Capital parado em um produto, com a participação acumulada que define a classe ABC.</summary>
 public sealed record ProductCapital(Product Product, BigInteger Cost, ExactRatio Share, ExactRatio Cumulative, AbcClass Class);
 
 /// <param name="Month">Último mês com fechamento.</param>
 /// <param name="Change">Variação percentual sobre o mês imediatamente anterior; nula com lacuna, mês parcial ou base não positiva.</param>
 public sealed record ClosingSummary(ClosingMonth Month, ExactRatio? Change);
 
+/// <summary>Resultado completo de um recorte. A tela, os alertas e o Excel usam este mesmo objeto.</summary>
 public sealed record StockAnalysis(
     StockSelection Selection, IReadOnlyList<StockRow> Rows, BigInteger TotalCost, int ProductsInStock,
     IReadOnlyList<(string Unit, BigInteger Quantity)> Quantities, ExactRatio? MedianTurnover, int TurnoverPositions, Month? TurnoverMonth, BigInteger StaleCost,

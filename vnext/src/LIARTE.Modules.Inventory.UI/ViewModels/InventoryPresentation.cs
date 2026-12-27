@@ -4,6 +4,7 @@ using LIARTE.Modules.Inventory.Domain;
 
 namespace LIARTE.Modules.Inventory.UI.ViewModels;
 
+/// <summary>Coluna que ordena as posições.</summary>
 public enum PositionColumn
 {
     Product,
@@ -19,11 +20,14 @@ public enum PositionColumn
     Variation,
 }
 
+/// <summary>Linha de Posições: saldo de um produto em um armazém, com cobertura, giro e variação da venda mensal.</summary>
 public sealed record PositionRow(
     string Product, string Code, string Branch, string Warehouse, string Quantity, string Cost, string Class, string LastSale, string Coverage, string Turnover, string Variation, bool IsNegative);
 
+/// <summary>Linha de Alertas.</summary>
 public sealed record AlertRow(string Product, string Code, string Branch, string Quantity, string Cost, string LastSale, string Days, string Coverage);
 
+/// <summary>Barra de participação do Resumo de Estoque.</summary>
 public sealed record ShareRow(string Name, string Value, string Share, double Fraction, string? Tip = null);
 
 /// <param name="Label">Nome na lista.</param>
