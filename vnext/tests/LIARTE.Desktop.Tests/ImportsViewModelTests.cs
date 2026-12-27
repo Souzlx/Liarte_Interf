@@ -170,6 +170,21 @@ public sealed class ImportsViewModelTests
         Assert.Equal(["SP"], view.View.Result.Selection.States);
     }
 
+    [Fact]
+    public async Task Fechar_espera_guardar_a_ultima_consulta_e_na_ordem()
+    {
+        var view = await OpenAsync();
+        await view.DisposeAsync();
+        var gate = _session.Gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await view.SortCommand.ExecuteAsync(SortColumn.Fob);
+        await view.SortCommand.ExecuteAsync(SortColumn.Weight);
+        var closing = view.DisposeAsync().AsTask();
+        Assert.False(closing.IsCompleted);
+        gate.SetResult();
+        await closing;
+        Assert.Equal([SortColumn.Fob, SortColumn.Weight], _session.Saves.TakeLast(2).Select(selection => selection.Sort));
+    }
+
     private async Task<ImportsViewModel> OpenAsync(Selection? saved = null)
     {
         _session.Saved = saved;
@@ -196,8 +211,13 @@ public sealed class ImportsViewModelTests
 
         public Selection? Load() => Saved;
 
+        public List<Selection> Saves { get; } = [];
+        public TaskCompletionSource? Gate { get; set; }
+
         public void Save(Selection selection)
         {
+            Gate?.Task.Wait();
+            Saves.Add(selection);
         }
     }
 
