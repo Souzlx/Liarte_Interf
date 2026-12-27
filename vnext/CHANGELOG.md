@@ -2,7 +2,9 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
-## Próxima versão
+## 6.0.0-beta.8, 27/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.8)
 
 - A assistente ganhou um nome: **Lia**. Ela atende por ele em qualquer ponto da frase, e as respostas continuam as mesmas.
 
