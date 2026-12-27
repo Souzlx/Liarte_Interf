@@ -43,6 +43,45 @@ public enum Dimension
 /// <param name="Without">O que sai.</param>
 public sealed record Cut(IReadOnlyList<string> Of, IReadOnlyList<string> Without);
 
+/// <summary>Combinação que sai da conta: "sem a acetona da China". Lista vazia não restringe aquela dimensão.</summary>
+/// <param name="Label">Como mostrar, no recorte.</param>
+public sealed record Exclusion(
+    IReadOnlyList<string> Codes, IReadOnlyList<string> Countries, IReadOnlyList<string> States, IReadOnlyList<string> Places, string Label)
+{
+    /// <summary>O recorte inteiro está dentro da exclusão.</summary>
+    public bool Covers(Selection selection) =>
+        Holds(Codes, selection.Codes) && Holds(Countries, selection.Countries) && Holds(States, selection.States) && Holds(Places, selection.Places);
+
+    /// <summary>A parte da exclusão que está no recorte; nula quando não há nada em comum.</summary>
+    public Selection? Within(Selection selection)
+    {
+        IReadOnlyList<string>?[] parts = [Meet(Codes, selection.Codes), Meet(Countries, selection.Countries), Meet(States, selection.States), Meet(Places, selection.Places)];
+        return parts.Contains(null) ? null : selection with { Codes = parts[0]!, Countries = parts[1]!, States = parts[2]!, Places = parts[3]! };
+    }
+
+    private static bool Holds(IReadOnlyList<string> own, IReadOnlyList<string> chosen) =>
+        own.Count == 0 || (chosen.Count > 0 && !chosen.Except(own, StringComparer.Ordinal).Any());
+
+    private static IReadOnlyList<string>? Meet(IReadOnlyList<string> own, IReadOnlyList<string> chosen)
+    {
+        if (own.Count == 0 || chosen.Count == 0)
+        {
+            return own.Count == 0 ? chosen : own;
+        }
+
+        string[] both = [.. own.Intersect(chosen, StringComparer.Ordinal)];
+        return both.Length == 0 ? null : both;
+    }
+}
+
+/// <summary>Quais variações interessam: "em que meses caiu" pede só as quedas.</summary>
+public enum Turn
+{
+    Any,
+    Rise,
+    Fall,
+}
+
 /// <summary>Tipo de conta pedida. Lista fechada: uma pergunta fora dela é recusada.</summary>
 public enum QuestionKind
 {
@@ -61,6 +100,15 @@ public enum QuestionKind
 
     /// <summary>Registros da base, do maior para o menor.</summary>
     Records,
+
+    /// <summary>Cada mês, trimestre, semestre ou ano contra o anterior.</summary>
+    Steps,
+
+    /// <summary>Duas listas cruzadas: "por país e por porto".</summary>
+    Cross,
+
+    /// <summary>Os primeiros de uma lista em cada item de outra: "o principal país de cada porto".</summary>
+    Leaders,
 }
 
 /// <summary>
@@ -71,10 +119,21 @@ public sealed record ImportQuestion
 {
     public const int MaximumRows = 20;
 
+    /// <summary>Quantos cabem lado a lado em cada linha.</summary>
+    public const int MaximumLeaders = 5;
+
     public required QuestionKind Kind { get; init; }
     public required Selection Selection { get; init; }
     public Measure Measure { get; init; }
     public Dimension? By { get; init; }
+
+    /// <summary>Segunda lista de um cruzamento; em <see cref="QuestionKind.Leaders"/>, a do "de cada".</summary>
+    public Dimension? Across { get; init; }
+
+    public Turn Turn { get; init; }
+
+    /// <summary>Combinações fora da conta. As exclusões de uma dimensão só já saem de <see cref="Selection"/>.</summary>
+    public IReadOnlyList<Exclusion> Except { get; init; } = [];
 
     /// <summary>Período de referência de uma comparação.</summary>
     public MonthRange? Baseline { get; init; }
@@ -116,6 +175,16 @@ public sealed record ImportQuestion
             throw new ArgumentException("Falta dizer o que listar.");
         }
 
+        if (Kind == QuestionKind.Steps ? !IsTime(By) : Kind is QuestionKind.Cross or QuestionKind.Leaders && (By is null || Across is null || By == Across))
+        {
+            throw new ArgumentException("Falta dizer o que listar.");
+        }
+
+        if (Kind == QuestionKind.Records && Except.Count > 0)
+        {
+            throw new ArgumentException("Não listo registros com essa exclusão. Exclua a origem ou o produto.");
+        }
+
         if (Kind == QuestionKind.Comparison && Baseline is null)
         {
             throw new ArgumentException("Falta o período de referência.");
@@ -123,4 +192,6 @@ public sealed record ImportQuestion
 
         return this with { Selection = Selection.Validated() };
     }
+
+    public static bool IsTime(Dimension? by) => by is Dimension.Month or Dimension.Year or Dimension.Quarter or Dimension.Semester;
 }

@@ -14,7 +14,7 @@ public sealed partial class ExchangeViewModel(string question, ImportQuestion? p
     private bool _isWaiting = true;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasAnswer), nameof(Headline), nameof(Figures), nameof(HasFigures), nameof(Lines), nameof(HasLines), nameof(Points), nameof(HasChart), nameof(Source), nameof(Notice))]
+    [NotifyPropertyChangedFor(nameof(HasAnswer), nameof(Headline), nameof(Figures), nameof(HasFigures), nameof(Lines), nameof(HasLines), nameof(Points), nameof(HasChart), nameof(HasTable), nameof(CanOpen), nameof(Source), nameof(Notice))]
     private Answer? _answer;
 
     [ObservableProperty]
@@ -69,6 +69,8 @@ public sealed partial class ExchangeViewModel(string question, ImportQuestion? p
     public IReadOnlyList<ChartPoint> Points => [.. (Answer?.Series ?? []).Select((point, index) => new ChartPoint(
         point.Month.ShortLabel, point.Value?.ToPlotValue(), point.Text, index == Answer!.Series.Count - 1))];
     public bool HasChart => Answer?.Series.Count > 1;
+    public bool HasTable => Answer?.Table is not null;
+    public bool CanOpen => Answer?.CanOpen == true;
     public string Notice => Answer?.Notice ?? "";
     public string Source => Answer is { Revision: { } revision } ? $"{(revision.IsSimulated ? "Dados de demonstração" : "Comex Stat")}, revisão {revision.Id}, {revision.Coverage.ShortLabel}" : "";
 

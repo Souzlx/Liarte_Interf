@@ -115,6 +115,58 @@ public sealed class AssistantTests
         }
     }
 
+    /// <summary>Tabelas e variações: nada cortado, e o que não couber na janela rola dentro do cartão.</summary>
+    [AvaloniaTheory]
+    [InlineData(1440, 900, false)]
+    [InlineData(1093, 614, true)]
+    [InlineData(760, 560, false)]
+    public async Task Tabelas_e_variacoes_cabem_na_janela(double width, double height, bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        host.Shell.OpenCommand.Execute("assistant");
+        var assistant = host.Shell.Assistant;
+        string[] questions = ["importações por país e por porto", "preço da acetona por país mês a mês", "qual o principal país de cada porto?", "os 3 maiores portos por estado", "variação mensal da acetona em 2025", "importações por produto e por ano, sem a acetona da China"];
+        var index = 0;
+        foreach (var question in questions)
+        {
+            await assistant.AskExampleCommand.ExecuteAsync(question);
+            var exchange = assistant.Exchanges[^1];
+            Assert.True(exchange.HasAnswer, $"{question}: {exchange.Message}");
+            for (var pass = 0; pass < 3; pass++)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+
+            Capture(window, $"lista-{++index}-{width}x{height}-{(dark ? "escuro" : "claro")}");
+            var view = window.GetVisualDescendants().OfType<AssistantView>().Single();
+            Assert.All(view.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && !string.IsNullOrEmpty(text.Text)), text =>
+            {
+                Assert.False(text.TextLayout.TextLines.Any(line => line.HasCollapsed || line.HasOverflowed), $"{question}: texto cortado '{text.Text}'");
+                Assert.True(text.FindAncestorOfType<AnswerTableGrid>() is not null || text.TranslatePoint(new Point(text.Bounds.Width, 0), window)!.Value.X <= width + 0.5, $"{question}: '{text.Text}' sai da janela");
+            });
+            Assert.Equal(exchange.HasTable, exchange.Answer!.Table is not null);
+            if (exchange.Answer.Table is { } table)
+            {
+                var grid = view.GetVisualDescendants().OfType<AnswerTableGrid>().Last(item => item.IsEffectivelyVisible);
+                Assert.Same(table, grid.Table);
+                Assert.Equal(table.Rows.Count + 1, grid.RowDefinitions.Count);
+                var scroller = grid.FindAncestorOfType<ScrollViewer>()!;
+                Assert.True(scroller.TranslatePoint(new Point(scroller.Bounds.Width, 0), window)!.Value.X <= width);
+                Assert.True(width < 1000 || scroller.Extent.Width <= scroller.Viewport.Width + 0.5, $"{question}: a tabela não coube em {width}");
+            }
+        }
+
+        // A tela de Importações não sabe tirar uma combinação: abrir mostraria outro número.
+        Assert.False(assistant.Exchanges[^1].CanOpen);
+        await assistant.AskExampleCommand.ExecuteAsync("abra isso em importações");
+        Assert.True(host.Shell.IsAssistant);
+        Assert.Equal("A tela de Importações não tem esse filtro.", assistant.Exchanges[^1].Message);
+    }
+
     /// <summary>Um comando muda a janela de verdade, e o tema escolhido continua valendo depois de reabrir.</summary>
     [AvaloniaFact]
     public async Task Comandos_abrem_telas_mudam_o_tema_e_limpam_a_conversa()

@@ -250,3 +250,12 @@ Conferido em 27/12/2026, com dados de demonstração.
 Não conferido: leitor de tela, mais de um monitor com escalas diferentes e o teclado físico na janela real.
 
 **O nome Lia (27/12/2026).** Nenhum dos 1.950 nomes da base pública contém "Lia". Cada pergunta de `perguntas-simuladas.txt` é relida com "Lia," no começo, no fim e depois de "oi", e a leitura precisa ser idêntica à da pergunta sem o nome.
+
+**Listas cruzadas, variações e combinações (27/12/2026).**
+
+- **Leitura.** 20.000 frases sorteadas, em dez sorteios, foram lidas como o esperado. As leituras erradas encontradas no caminho viraram casos em `perguntas-simuladas.txt`.
+- **Números.** 4.000 perguntas sorteadas, em dois sorteios, deram o mesmo resultado que uma soma feita à parte, direto dos registros simulados.
+- **Base pública.** Em uma cópia local, com 29 anos de dados, o total de 2025, o total sem a acetona da China, a China por ano, a acetona mês a mês e a contagem de origens bateram com consultas SQL feitas fora do aplicativo. A resposta mais demorada levou 1,5 segundo.
+- **Tela.** As tabelas cabem em 1440 e 1093 pontos de largura. Em 760, as mais largas rolam para o lado. Na janela real do Windows 11, em 1920 × 1080, as três respostas foram conferidas no tema escuro, com dados de demonstração.
+
+Não conferido: as tabelas na janela real com a interface a 150 % e com leitor de tela.

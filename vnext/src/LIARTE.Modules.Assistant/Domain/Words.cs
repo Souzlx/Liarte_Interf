@@ -204,7 +204,10 @@ internal static class Words
         ["compare", "comparar", "comparacao", "comparado", "comparada", "comparando", "comparativo", "versus", "vs", "contra", "diferenca", "diferencas", "relacao"];
 
     public static readonly HashSet<string> Growth =
-        ["variacao", "variacoes", "variou", "variaram", "cresceu", "cresceram", "crescimento", "aumentou", "aumentaram", "aumento", "subiu", "subiram", "alta", "mudou", "mudaram", "ganhou", "ganharam", "subindo", "aumentando", "crescendo", "variando", "mudando", "crescer", "aumentar", "subir", "encareceu", "encareceram"];
+        ["variacao", "variacoes", "variou", "variaram", "cresceu", "cresceram", "crescimento", "aumentou", "aumentaram", "aumento", "subiu", "subiram", "alta", "altas", "mudou", "mudaram", "ganhou", "ganharam", "subindo", "aumentando", "crescendo", "variando", "mudando", "crescer", "aumentar", "subir", "encareceu", "encareceram"];
+
+    /// <summary>Mudança sem lado: "variou" não diz se subiu.</summary>
+    public static readonly HashSet<string> Neither = ["variacao", "variacoes", "variou", "variaram", "variando", "mudou", "mudaram", "mudando"];
 
     public static readonly HashSet<string> Decline =
         ["caiu", "cairam", "baixou", "baixaram", "baixar", "baixando", "queda", "quedas", "reduziu", "reduziram", "reducao", "diminuiu", "diminuiram", "diminuicao", "perdeu", "perderam", "recuou", "recuaram", "caindo", "diminuindo", "reduzindo", "recuando", "cair", "diminuir", "barateou", "baratearam"];
@@ -213,6 +216,9 @@ internal static class Words
         ["evolucao", "evoluiu", "evoluiram", "evoluindo", "historico", "historicos", "historica", "historicas", "serie", "tendencia", "mensal", "mensais", "mensalmente", "grafico", "comportamento"];
 
     public static readonly HashSet<string> Share = ["proporcao", "participacao", "participacoes", "percentual", "porcentagem", "fatia", "share", "representa", "representam", "representou", "%", "cento", "depende", "dependemos", "dependente", "dependentes", "dependencia"];
+
+    /// <summary>"Cruze país com porto".</summary>
+    public static readonly HashSet<string> Crosses = ["cruze", "cruzar", "cruza", "cruzando", "cruzado", "cruzada", "cruzados", "cruzadas", "cruzamento"];
 
     public static readonly HashSet<string> Least = ["menor", "menores", "menos", "minimo", "minima", "barato", "barata", "baratos", "baratas", "baixo", "baixa", "baixos", "fraco", "fracos"];
     public static readonly HashSet<string> Most = ["maior", "maiores", "mais", "maximo", "maxima", "caro", "cara", "caros", "caras", "alto", "altos", "principal", "principais", "top", "ranking", "pior", "piores", "pico", "campeao", "campea", "campeoes", "forte", "fortes"];
@@ -285,7 +291,7 @@ internal static class Words
         "quem", "onde", "por", "cada", "foi", "foram", "e", "eh", "sao", "era", "eram", "esta", "estao", "estava", "ser", "tem", "teve", "tiveram", "ter", "houve", "ha", "fica", "ficou", "veio", "vieram", "vem", "vinda", "vindas", "vindo",
         "este", "esta", "esse", "essa", "neste", "nesta", "nesse", "nessa", "deste", "desta", "desse", "dessa", "isso", "isto", "aquele", "aquela", "ultimo", "ultima", "ultimos", "ultimas",
         "me", "eu", "voce", "te", "mim", "diga", "diz", "dizer", "mostre", "mostra", "mostrar", "informe", "informar", "fale", "falar", "conte", "veja", "ver", "traga", "quero", "queria", "gostaria", "preciso", "pode", "poderia", "saber", "consulte", "consultar", "consulta", "busque", "calcule",
-        "favor", "obrigado", "obrigada", "oi", "ola", "bom", "boa", "dia", "tarde", "noite", "liarte", "assistente", "lia", "tudo", "total", "totais", "totalizou", "soma", "geral", "ali", "la", "aqui", "ja", "ainda", "so", "somente", "apenas", "tambem", "entao", "mas", "agora", "hoje", "atual", "atualmente", "atuais", "recente", "recentes",
+        "favor", "obrigado", "obrigada", "oi", "ola", "bom", "boa", "dia", "tarde", "noite", "liarte", "assistente", "lia", "tabela", "tudo", "total", "totais", "totalizou", "soma", "geral", "ali", "la", "aqui", "ja", "ainda", "so", "somente", "apenas", "tambem", "entao", "mas", "agora", "hoje", "atual", "atualmente", "atuais", "recente", "recentes",
         "importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compras", "comprou", "compraram", "comprar", "comprado", "comprados", "entrou", "entraram", "entra", "entram", "entrada", "entradas", "chegou", "chegaram", "chegada", "trouxe", "trouxeram",
         "exportou", "exporta", "exportam", "exportaram", "vendeu", "vende", "vendem", "venderam", "fornece", "fornecem", "forneceu", "forneceram", "enviou", "enviaram", "origina",
         "brasil", "brasileiro", "brasileira", "brasileiros", "brasileiras", "mercado", "comex", "stat", "dados", "informacao", "informacoes", "numeros", "resultado", "resultados", "resumo", "analise", "relatorio", "situacao",
@@ -310,7 +316,7 @@ internal static class Words
     public static readonly HashSet<string> Known =
     [
         .. Months.Keys, .. Numbers.Keys, .. Ordinals.Keys, .. Units.Keys, .. Dimensions.Keys, .. Products.Keys, .. Countries.SelectMany(item => item.Said),
-        .. Municipal, .. Links, .. Articles, .. Compare, .. Growth, .. Decline, .. Evolution, .. Share, .. Least, .. Most, .. Best, .. Listing, .. Price, .. Weight, .. Value, .. Records,
+        .. Municipal, .. Links, .. Articles, .. Compare, .. Growth, .. Decline, .. Crosses, .. Evolution, .. Share, .. Least, .. Most, .. Best, .. Listing, .. Price, .. Weight, .. Value, .. Records,
         .. Company, .. OtherSubjects, .. Exclusions, .. Causes, .. Average, .. Show, .. Firms, .. Exports, .. Writes, .. Neutral,
         .. Cost, .. Sellers, .. Sales, .. Sells, .. Frequent, .. Standing, .. Commands, .. Openers, .. Switches, .. ListedDimensions, .. Abbreviations.Keys, "numero", "retrasado", "proximo", "proxima", "proximos", "cambio", "significa", "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
         .. Without, .. Regions.Phrases.SelectMany(phrase => phrase.Said), "bloco", "nem", "fora", "anteriores",

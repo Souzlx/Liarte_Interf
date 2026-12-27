@@ -79,6 +79,8 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
 
     private static IEnumerable<string> Shown(ImportQuestion question, Answer answer) => question switch
     {
+        _ when answer.Table is { } table => [.. question.Kind == QuestionKind.Leaders ? [] : new[] { string.Join(" / ", table.Columns) }, .. table.Rows.Select(row => $"{row.Label}: {string.Join(" / ", row.Cells.Select(cell => cell.Text + (cell.Detail.Length > 0 ? $" ({cell.Detail})" : ""))).TrimEnd(' ', '/')}")],
+        { Kind: QuestionKind.Steps } when answer.Rows.Count > 0 => answer.Rows.Select(row => $"{row.Label}: {row.Value} {row.Detail}"),
         { Kind: QuestionKind.Evolution } when answer.Series.Count > 0 => answer.Series.Select(point => point.Text),
         { Kind: QuestionKind.Records } when answer.Rows.Count > 0 => answer.Rows.Select(row => row.Value),
         { By: not null, Kind: not QuestionKind.Count } when answer.Rows.Count > 0 => answer.Rows.Select(row => $"{row.Label}: {row.Value}"),
@@ -88,7 +90,7 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
     private IEnumerable<string> Calculate(ImportQuestion question)
     {
         var measure = question.Measure;
-        var facts = Facts(question.Selection).ToArray();
+        var facts = Facts(question, question.Selection).ToArray();
         switch (question.Kind)
         {
             case QuestionKind.Total:
@@ -103,9 +105,15 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
                 var records = facts.Select(fact => Value(measure, [fact])!.Value.Numerator);
                 return facts.Length == 0 ? ["Sem importações"] : (question.Ascending ? records.Order() : records.OrderDescending()).Take(question.Rows).Select(value => Text(measure, value));
             case QuestionKind.Share:
-                var whole = Facts(question.Selection with { Countries = [] }).ToArray();
+                var whole = Facts(question, question.Selection with { Countries = [] }).ToArray();
                 return [Value(Measure.Value, whole)!.Value.Numerator is { IsZero: false } all
                     ? ExactNumbers.Format(ExactRatio.Create(Value(Measure.Value, facts)!.Value.Numerator * 100, all), 1) + " %" : "—"];
+            case QuestionKind.Steps:
+                return Steps(question);
+            case QuestionKind.Cross:
+                return Cross(question, facts);
+            case QuestionKind.Leaders:
+                return Leaders(question, facts);
             case QuestionKind.Comparison:
                 return Compare(question, facts);
             default:
@@ -145,9 +153,126 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
         return ordered.Take(question.Rows).Select(item => $"{item.Label}: {Text(question.Measure, item.Value)}");
     }
 
+    private static bool IsTime(Dimension by) => by is Dimension.Month or Dimension.Quarter or Dimension.Semester or Dimension.Year;
+
+    private static string LabelBy(ImportQuestion question, Dimension by, TradeFact fact) => Label(question with { By = by }, fact);
+
+    private static string[] TimeLabels(ImportQuestion question, TradeFact any, Dimension by) =>
+        [.. question.Selection.Period.Months.Select(month => LabelBy(question, by, any with { Month = month })).Distinct()];
+
+    private static string Bare(Measure measure, TradeFact[] facts) => facts.Length == 0 && measure is not (Measure.Price or Measure.FobPrice or Measure.FreightPrice) ? "0"
+        : Text(measure, Value(measure, facts)).Replace("US$ ", "", StringComparison.Ordinal).Replace(" kg", "", StringComparison.Ordinal);
+
+    /// <summary>Soma célula por célula a partir dos registros, sem aproveitar os totais já feitos.</summary>
+    private static IEnumerable<string> Cross(ImportQuestion question, TradeFact[] facts)
+    {
+        if (facts.Length == 0)
+        {
+            return ["Sem importações"];
+        }
+
+        var (by, across) = (question.By!.Value, question.Across!.Value);
+        if (IsTime(across) && TimeLabels(question, facts[0], across).Length > 6)
+        {
+            (by, across) = (across, by);
+        }
+
+        var priced = question.Measure is Measure.Price or Measure.FobPrice or Measure.FreightPrice;
+        List<(string Title, string[] Labels)> Slots(Dimension dimension, int most, bool rows)
+        {
+            var labels = IsTime(dimension) ? rows ? [.. TimeLabels(question, facts[0], dimension).Reverse()] : TimeLabels(question, facts[0], dimension)
+                : facts.GroupBy(fact => LabelBy(question, dimension, fact)).OrderByDescending(group => Value(priced ? Measure.Value : question.Measure, [.. group])!.Value).ThenBy(group => group.Key, StringComparer.Ordinal).Select(group => group.Key).ToArray();
+            var fits = labels.Length <= most + 1;
+            List<(string, string[])> slots = [.. (fits ? labels : labels[..most]).Select(label => (label, new[] { label }))];
+            if (!fits)
+            {
+                slots.Add((IsTime(dimension) ? "Anteriores" : dimension is Dimension.Country or Dimension.State or Dimension.Place ? "Outras" : "Outros", labels[most..]));
+            }
+
+            return slots;
+        }
+
+        var columns = Slots(across, 5, rows: false);
+        var closing = priced ? "Média" : "Total";
+        string Row(string title, TradeFact[] own) => $"{title}: {string.Join(" / ", columns.Select(column => own.Where(fact => column.Labels.Contains(LabelBy(question, across, fact))).ToArray()).Append(own).Select(cell => Bare(question.Measure, cell)))}";
+        return [string.Join(" / ", columns.Select(column => column.Title).Append(closing)),
+            .. Slots(by, IsTime(by) ? 20 : question.Rows, rows: true).Select(row => Row(row.Title, [.. facts.Where(fact => row.Labels.Contains(LabelBy(question, by, fact)))])), Row(closing, facts)];
+    }
+
+    private static IEnumerable<string> Leaders(ImportQuestion question, TradeFact[] facts)
+    {
+        var (by, across, measure) = (question.By!.Value, question.Across!.Value, question.Measure);
+        if (facts.Length == 0)
+        {
+            return ["Sem importações"];
+        }
+
+        var priced = measure is Measure.Price;
+        var groups = facts.GroupBy(fact => LabelBy(question, across, fact)).ToArray();
+        groups = IsTime(across) ? [.. groups.OrderByDescending(group => group.First().Month.Index)] : [.. groups.OrderByDescending(group => Value(Measure.Value, [.. group])!.Value).ThenBy(group => group.Key, StringComparer.Ordinal)];
+        List<string> rows = [];
+        foreach (var group in groups)
+        {
+            var items = group.GroupBy(fact => LabelBy(question, by, fact)).Select(item => (Label: item.Key, Facts: item.ToArray())).Where(item => Value(measure, item.Facts) is not null).ToArray();
+            if (priced && items.Any(item => item.Facts.Sum(fact => fact.Kg) >= 1000))
+            {
+                items = [.. items.Where(item => item.Facts.Sum(fact => fact.Kg) >= 1000)];
+            }
+
+            items = [.. (question.Ascending ? items.OrderBy(item => Value(measure, item.Facts)!.Value) : items.OrderByDescending(item => Value(measure, item.Facts)!.Value)).ThenBy(item => item.Label, StringComparer.Ordinal).Take(question.Rows)];
+            if (items.Length == 0)
+            {
+                continue;
+            }
+
+            string Part(TradeFact[] own) => priced ? Text(measure, Value(measure, own)) : Value(measure, [.. group])!.Value.Numerator is { IsZero: false } whole ? ExactNumbers.Format(ExactRatio.Create(Value(measure, own)!.Value.Numerator * 100, whole), 1) + " %" : "—";
+            rows.Add($"{group.Key}: " + (question.Rows > 1 ? string.Join(" / ", Enumerable.Range(0, question.Rows).Select(place => place < items.Length ? $"{items[place].Label} ({Part(items[place].Facts)})" : "")).TrimEnd(' ', '/')
+                : $"{items[0].Label} / {Bare(measure, items[0].Facts)} / {(priced ? $"{ExactNumbers.Format(items[0].Facts.Sum(fact => fact.Kg))} kg" : Part(items[0].Facts))}"));
+        }
+
+        // O cabeçalho tem nomes de colunas, não números.
+        return rows.Take(20);
+    }
+
+    private IEnumerable<string> Steps(ImportQuestion question)
+    {
+        var (size, name) = question.By switch { Dimension.Month => (1, ""), Dimension.Quarter => (3, "trimestre"), Dimension.Semester => (6, "semestre"), _ => (12, "") };
+        var (first, last) = (question.Selection.Period.Start, question.Selection.Period.End);
+        if (!Facts(question, question.Selection).Any())
+        {
+            return ["Sem importações"];
+        }
+
+        List<(string Label, ExactRatio? Change, ExactRatio? Percent)> steps = [];
+        for (var start = first; start.Index + size - 1 <= last.Index; start = start.Add(1))
+        {
+            if ((start.Number - 1) % size != 0)
+            {
+                continue;
+            }
+
+            ExactRatio? Of(Month from) => Value(question.Measure, [.. Facts(question, question.Selection with { Period = new MonthRange(from, from.Add(size - 1)) })]);
+            var now = Of(start);
+            var then = start.Year == 2023 && start.Number <= size ? null : Of(start.Add(-size));
+            ExactRatio? change = now is { } a && then is { } b ? Minus(a, b) : null;
+            var label = size == 1 ? start.Label : size == 12 ? $"{start.Year}" : $"{((start.Number - 1) / size) + 1}º {name} de {start.Year}";
+            steps.Add((label, change, change is { } c && !then!.Value.Numerator.IsZero ? ExactRatio.Create(c.Numerator * then.Value.Denominator * 100, c.Denominator * then.Value.Numerator) : null));
+        }
+
+        steps = question.Turn switch
+        {
+            Turn.Rise => [.. steps.Where(step => step.Change is { Numerator.Sign: > 0 })],
+            Turn.Fall => [.. steps.Where(step => step.Change is { Numerator.Sign: < 0 })],
+            _ => steps,
+        };
+        steps = question.Chronological ? [.. steps.AsEnumerable().Reverse()] : question.Turn == Turn.Fall ? [.. steps.OrderBy(step => step.Change!.Value)] : [.. steps.OrderByDescending(step => step.Change!.Value)];
+        return steps.Count > 0 ? steps.Take(question.Rows).Select(step => $"{step.Label}: {(step.Change is { } change ? Signed(question.Measure, change) : "—")} {(step.Percent is null ? "—" : ExactNumbers.Signed(step.Percent, 1) + " %")}")
+            : [question.Turn == Turn.Fall ? "Nenhuma queda" : "Nenhuma alta"];
+    }
+
     private string[] Compare(ImportQuestion question, TradeFact[] facts)
     {
-        var before = Facts(question.Selection with { Period = question.Baseline! }).ToArray();
+        var before = Facts(question, question.Selection with { Period = question.Baseline! }).ToArray();
         if (question.By is null)
         {
             var (now, then) = (Value(question.Measure, facts), Value(question.Measure, before));
@@ -164,7 +289,8 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
                 .Take(question.Rows).Select(item => $"{item.Label}: {Signed(question.Measure, item.Change)}")];
     }
 
-    private IEnumerable<TradeFact> Facts(Selection selection) => data.Facts.Where(fact =>
+    private IEnumerable<TradeFact> Facts(ImportQuestion question, Selection selection) => data.Facts.Where(fact => !question.Except.Any(gone =>
+            gone.Codes.Contains(fact.Code) && (gone.Countries.Count == 0 || gone.Countries.Contains(SourceLabels.Country(fact.Country))) && (gone.States.Count == 0 || gone.States.Contains(SourceLabels.State(fact.State)))) &&
         fact.Base == selection.Base && fact.Month >= selection.Period.Start && fact.Month <= selection.Period.End
         && (selection.Codes.Count == 0 || selection.Codes.Contains(fact.Code)) && (selection.Countries.Count == 0 || selection.Countries.Contains(SourceLabels.Country(fact.Country)))
         && (selection.States.Count == 0 || selection.States.Contains(SourceLabels.State(fact.State))) && (selection.Places.Count == 0 || selection.Places.Contains(fact.Place)));
