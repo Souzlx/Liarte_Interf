@@ -1,0 +1,148 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Imports.UI.Views.ComparisonView" x:DataType="vm:ImportsViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="SeriesTemplate" x:DataType="vm:ComparisonSeries">
+      <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" ItemSpacing="16" LineSpacing="4">
+          <TextBlock Classes="title" Text="{Binding Title}" AutomationProperties.HeadingLevel="2" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Border Width="16" Height="3" CornerRadius="1.5" Background="{DynamicResource PrimaryBrush}" />
+            <TextBlock Classes="small muted" Text="{Binding Current}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding PreviousPeriod}" Background="Transparent">
+            <Border Width="16" Height="3" CornerRadius="1.5" Background="{DynamicResource FieldStrokeBrush}" />
+            <TextBlock Classes="small muted" Text="{Binding Previous}" />
+          </StackPanel>
+        </WrapPanel>
+        <WrapPanel DockPanel.Dock="Top" ItemSpacing="10" Margin="0,8,0,2">
+          <TextBlock Classes="figure" Text="{Binding Change}" />
+          <TextBlock Classes="muted" Text="{Binding Totals}" />
+        </WrapPanel>
+        <c:ComparisonChart Height="226" Points="{Binding Points}" Title="{Binding Name}" PreviousEnd="{Binding PreviousEnd}"
+                           LineBrush="{DynamicResource PrimaryBrush}" PreviousBrush="{DynamicResource FieldStrokeBrush}" TextBrush="{DynamicResource InkBrush}"
+                           MutedBrush="{DynamicResource MutedBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
+      </DockPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <StackPanel Spacing="16">
+    <c:AdaptiveRow Breakpoint="860" IsVisible="{Binding View.Comparison.HasSeries, FallbackValue=False}">
+      <Border Classes="card"><ContentControl Content="{Binding View.Comparison.Value, FallbackValue={x:Null}}" ContentTemplate="{StaticResource SeriesTemplate}" HorizontalContentAlignment="Stretch" /></Border>
+      <Border Classes="card"><ContentControl Content="{Binding View.Comparison.Weight, FallbackValue={x:Null}}" ContentTemplate="{StaticResource SeriesTemplate}" HorizontalContentAlignment="Stretch" /></Border>
+    </c:AdaptiveRow>
+
+    <c:AdaptiveRow Breakpoint="960">
+      <Border Classes="card" IsVisible="{Binding View.Comparison.HasConcentration, FallbackValue=False}">
+        <StackPanel Spacing="12">
+          <Panel MinHeight="28"><TextBlock Classes="title" Text="Concentração das origens" AutomationProperties.HeadingLevel="2" /></Panel>
+          <ContentControl Content="{Binding View.Comparison.Bars[0], FallbackValue={x:Null}}">
+            <ContentControl.ContentTemplate>
+              <DataTemplate x:DataType="vm:ShareBar">
+                <WrapPanel ItemSpacing="14" LineSpacing="4">
+                  <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding First.IsVisible}">
+                    <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource ShareFirstBrush}" />
+                    <TextBlock Classes="small muted" Text="{Binding First.Name}" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Second.IsVisible}">
+                    <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource ShareSecondBrush}" />
+                    <TextBlock Classes="small muted" Text="{Binding Second.Name}" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Third.IsVisible}">
+                    <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource ShareThirdBrush}" />
+                    <TextBlock Classes="small muted" Text="{Binding Third.Name}" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Others.IsVisible}">
+                    <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource ShareOthersBrush}" />
+                    <TextBlock Classes="small muted" Text="{Binding Others.Name}" />
+                  </StackPanel>
+                </WrapPanel>
+              </DataTemplate>
+            </ContentControl.ContentTemplate>
+          </ContentControl>
+          <ItemsControl ItemsSource="{Binding View.Comparison.Bars, FallbackValue={x:Null}}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ShareBar">
+                <StackPanel Spacing="6" Margin="0,0,0,10">
+                  <TextBlock Classes="small muted" Text="{Binding Period}" />
+                  <c:ColumnsPanel Height="32" Widths="{Binding Widths}">
+                    <Border Background="{DynamicResource ShareFirstBrush}" CornerRadius="3" Margin="0,0,2,0" IsVisible="{Binding First.IsVisible}" ToolTip.Tip="{Binding First.Tip}">
+                      <TextBlock Classes="small strong" HorizontalAlignment="Center" Foreground="{DynamicResource OnShareFirstBrush}" Text="{Binding First.Text}" AutomationProperties.Name="{Binding First.Tip}" />
+                    </Border>
+                    <Border Background="{DynamicResource ShareSecondBrush}" CornerRadius="3" Margin="0,0,2,0" IsVisible="{Binding Second.IsVisible}" ToolTip.Tip="{Binding Second.Tip}">
+                      <TextBlock Classes="small strong" HorizontalAlignment="Center" Foreground="{DynamicResource OnShareSecondBrush}" Text="{Binding Second.Text}" AutomationProperties.Name="{Binding Second.Tip}" />
+                    </Border>
+                    <Border Background="{DynamicResource ShareThirdBrush}" CornerRadius="3" Margin="0,0,2,0" IsVisible="{Binding Third.IsVisible}" ToolTip.Tip="{Binding Third.Tip}">
+                      <TextBlock Classes="small strong" HorizontalAlignment="Center" Foreground="{DynamicResource OnShareThirdBrush}" Text="{Binding Third.Text}" AutomationProperties.Name="{Binding Third.Tip}" />
+                    </Border>
+                    <Border Background="{DynamicResource ShareOthersBrush}" CornerRadius="3" IsVisible="{Binding Others.IsVisible}" ToolTip.Tip="{Binding Others.Tip}">
+                      <TextBlock Classes="small strong" HorizontalAlignment="Center" Foreground="{DynamicResource InkBrush}" Text="{Binding Others.Text}" AutomationProperties.Name="{Binding Others.Tip}" />
+                    </Border>
+                  </c:ColumnsPanel>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel>
+            <c:ColumnsPanel Widths="2.2*,.8*,1.25*" Height="28" Margin="-8,0">
+              <TextBlock />
+              <TextBlock Classes="cell number small muted strong" Text="Agora" />
+              <TextBlock Classes="cell number small muted strong" Text="{Binding View.Comparison.PreviousName, FallbackValue=''}" ToolTip.Tip="{Binding View.Comparison.MissingTip, FallbackValue={x:Null}}" />
+            </c:ColumnsPanel>
+            <ItemsControl ItemsSource="{Binding View.Comparison.Concentrations, FallbackValue={x:Null}}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ConcentrationRow">
+                  <StackPanel>
+                    <Border Classes="rule" />
+                    <c:ColumnsPanel Widths="2.2*,.8*,1.25*" Height="37" Margin="-8,0">
+                      <TextBlock Classes="cell" Text="{Binding Title}" />
+                      <TextBlock Classes="cell number strong" Text="{Binding Current}" ToolTip.Tip="{Binding CurrentTip}" />
+                      <TextBlock Classes="cell number muted" Text="{Binding Previous}" ToolTip.Tip="{Binding PreviousTip}" />
+                    </c:ColumnsPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <Border Classes="card" c:AdaptiveRow.Weight="1.3">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto" MinHeight="28">
+            <TextBlock Classes="title" Text="{Binding View.Comparison.PriceTitle, FallbackValue=''}" ToolTip.Tip="{Binding View.Comparison.PriceTip, FallbackValue={x:Null}}" AutomationProperties.HeadingLevel="2" />
+            <Button Grid.Column="1" Classes="link" Margin="0,0,-8,0" Command="{Binding TogglePricesCommand}" Content="{Binding PricesToggleLabel}"
+                    AutomationProperties.Name="{Binding PricesToggleLabel, StringFormat='{}{0} no preço por origem'}" IsVisible="{Binding View.Comparison.HasOtherPrices, FallbackValue=False}" />
+          </Grid>
+          <c:ColumnsPanel Widths="1.4*,.8*,1.3*,1*,1.2*" Height="28" Margin="-8,0">
+            <TextBlock Classes="cell small muted strong" Text="Origem" />
+            <TextBlock Classes="cell number small muted strong" Text="{Binding View.Comparison.PriceName, FallbackValue=''}" />
+            <TextBlock Classes="cell number small muted strong" Text="{Binding View.Comparison.PreviousName, FallbackValue=''}" ToolTip.Tip="{Binding View.Comparison.MissingTip, FallbackValue={x:Null}}" />
+            <TextBlock Classes="cell number small muted strong" Text="Variação" />
+            <TextBlock Classes="cell small muted strong" Margin="24,0,8,0" Text="{Binding View.Comparison.TrendName, FallbackValue=''}" />
+          </c:ColumnsPanel>
+          <ScrollViewer x:Name="PricesScroll" MaxHeight="264" Margin="0,-8,-16,0">
+            <ItemsControl ItemsSource="{Binding OriginPrices}" Margin="0,0,16,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:OriginPrice">
+                  <StackPanel>
+                    <Border Classes="rule" />
+                    <c:ColumnsPanel Widths="1.4*,.8*,1.3*,1*,1.2*" Height="42" Margin="-8,0">
+                      <TextBlock Classes="cell strong" Text="{Binding Country}" ToolTip.Tip="{Binding Country}" />
+                      <TextBlock Classes="cell number strong" Text="{Binding Price}" />
+                      <TextBlock Classes="cell number muted" Text="{Binding Previous}" />
+                      <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right" Margin="8,0">
+                        <Path Width="8" Height="7" Stretch="Fill" VerticalAlignment="Center" Fill="{DynamicResource WarningBrush}" Data="M0 7 L4 0 L8 7 Z" IsVisible="{Binding IsUp}" />
+                        <Path Width="8" Height="7" Stretch="Fill" VerticalAlignment="Center" Fill="{DynamicResource AccentBrush}" Data="M0 0 L8 0 L4 7 Z" IsVisible="{Binding IsDown}" />
+                        <TextBlock Classes="number strong" Text="{Binding Change}" />
+                      </StackPanel>
+                      <c:Sparkline Margin="24,9,8,9" Values="{Binding Trend}" LineBrush="{DynamicResource PrimaryBrush}" ToolTip.Tip="{Binding TrendText}" AutomationProperties.Name="{Binding TrendText}" />
+                    </c:ColumnsPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </StackPanel>
+      </Border>
+    </c:AdaptiveRow>
+  </StackPanel>
+</UserControl>

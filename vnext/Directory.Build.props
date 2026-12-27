@@ -16,7 +16,7 @@
     <NuGetAuditLevel>low</NuGetAuditLevel>
     <SatelliteResourceLanguages>pt-BR;en</SatelliteResourceLanguages>
     <VersionPrefix>6.0.0</VersionPrefix>
-    <VersionSuffix>beta.5</VersionSuffix>
+    <VersionSuffix>beta.6</VersionSuffix>
     <Product>LIARTE</Product>
     <Company>LIARTE</Company>
     <IncludeSourceRevisionInInformationalVersion>true</IncludeSourceRevisionInInformationalVersion>

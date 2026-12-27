@@ -259,6 +259,122 @@ public sealed class AcceptanceTests
         await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Selection.Countries.Count == 1, "origem aplicada");
     }
 
+    /// <summary>A linha "Outras N" abre a lista completa dentro do cartão, sem empurrar o gráfico.</summary>
+    [AvaloniaTheory]
+    [InlineData(1440, 900, false)]
+    [InlineData(1093, 614, true)]
+    [InlineData(760, 560, false)]
+    public async Task Outras_origens_abrem_a_lista_completa(double width, double height, bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        var imports = host.Shell.Imports;
+        Section(host, 0);
+        window.UpdateLayout();
+        var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().Single(item => item.Name == "OriginsScroll");
+        Assert.True(scroll.Extent.Height <= scroll.Viewport.Height + 0.5, "a lista curta cabe sem rolar");
+        var others = imports.View!.OtherOrigins!.Country;
+
+        Click(window, $"Ver {others}");
+        Assert.True(imports.ShowsAllOrigins);
+        Assert.Equal(imports.View.Result.Analysis.Origins.Count, imports.OriginShares.Count);
+        Assert.True(scroll.Bounds.Height <= imports.ChartHeight + 0.5);
+        Assert.True(scroll.Extent.Height > scroll.Viewport.Height, "a lista completa rola");
+        Assert.Equal("Ver menos", (window.FocusManager!.GetFocusedElement() as Button)?.Content);
+        Capture(window, $"origens-{width}x{height}");
+        scroll.ScrollToEnd();
+        window.UpdateLayout();
+        var last = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.IsEffectivelyVisible && text.Text == imports.OriginShares[^1].Country && text.FindAncestorOfType<ScrollViewer>() == scroll);
+        Assert.InRange(last.TranslatePoint(default, scroll)!.Value.Y, 0, scroll.Bounds.Height);
+        Capture(window, $"origens-fim-{width}x{height}");
+
+        Click(window, "Ver menos");
+        Assert.False(imports.ShowsAllOrigins);
+        Assert.Equal(4, imports.OriginShares.Count);
+        Capture(window, $"origens-curta-{width}x{height}");
+    }
+
+    /// <summary>Blocos do ano anterior: nada cortado, lista completa de preços e leitura pelo teclado.</summary>
+    [AvaloniaTheory]
+    [InlineData(1440, 900, false)]
+    [InlineData(1440, 900, true)]
+    [InlineData(1136, 700, false)]  // a menor largura com os gráficos lado a lado
+    [InlineData(1236, 700, false)]  // a menor largura com as tabelas lado a lado
+    [InlineData(1093, 614, true)]
+    [InlineData(760, 560, false)]
+    public async Task Comparacao_com_o_ano_anterior_cabe_e_responde(double width, double height, bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        var imports = host.Shell.Imports;
+        Section(host, 0);
+        window.UpdateLayout();
+        var comparison = imports.View!.Comparison;
+        var section = window.GetVisualDescendants().OfType<ComparisonView>().Single();
+        var charts = section.GetVisualDescendants().OfType<ComparisonChart>().ToArray();
+        Assert.Equal(2, charts.Length);
+        var page = section.FindAncestorOfType<ScrollViewer>()!;
+        for (var step = 0; ; step++)
+        {
+            Capture(window, $"comparacao-{width}x{height}-{(dark ? "escuro" : "claro")}-{step}");
+            if (page.Offset.Y + page.Viewport.Height >= page.Extent.Height - 1)
+            {
+                break;
+            }
+
+            page.Offset = new Avalonia.Vector(0, page.Offset.Y + page.Viewport.Height - 40);
+            window.UpdateLayout();
+        }
+
+        void NothingIsCut() => Assert.All(section.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && !string.IsNullOrEmpty(text.Text)), text =>
+        {
+            Assert.False(text.TextLayout.TextLines.Any(line => line.HasCollapsed || line.HasOverflowed), $"texto cortado '{text.Text}'");
+            Assert.True(text.TextLayout.Width <= text.Bounds.Width + 0.5, $"texto maior que o espaço '{text.Text}'");
+        });
+        NothingIsCut();
+
+        // Com mais de 12 meses, a comparação recua dois anos e os nomes ficam mais longos.
+        var year = imports.View.Result.Selection;
+        await imports.OpenAsync(year with { Period = new Core.MonthRange(year.Period.Start.Add(-1), year.Period.End) }, false);
+        window.UpdateLayout();
+        Assert.Equal("Período anterior", imports.View.Comparison.PreviousName);
+        NothingIsCut();
+        await imports.OpenAsync(year, false);
+        window.UpdateLayout();
+        comparison = imports.View.Comparison;
+
+        Assert.True(charts[0].Focus());
+        window.KeyPressQwerty(PhysicalKey.ArrowLeft, RawInputModifiers.None);
+        var reading = AutomationProperties.GetName(charts[0])!;
+        Assert.Contains($"{comparison.Value!.Points[^1].Label}, {comparison.Value.Points[^1].Text} · {comparison.Value.Points[^1].ReferenceText}", reading);
+        charts[0].BringIntoView();
+        window.UpdateLayout();
+        Capture(window, $"comparacao-leitura-{width}x{height}-{(dark ? "escuro" : "claro")}");
+
+        Assert.Equal(6, imports.OriginPrices.Count);
+        Click(window, "Ver todas no preço por origem");
+        Assert.Equal(imports.View.Result.Analysis.Origins.Count, imports.OriginPrices.Count);
+        Assert.Equal(4, imports.OriginShares.Count);
+        Capture(window, $"comparacao-precos-{width}x{height}-{(dark ? "escuro" : "claro")}");
+        Click(window, "Ver menos no preço por origem");
+        Assert.Equal(6, imports.OriginPrices.Count);
+    }
+
+    /// <summary>O eixo não parte do zero, então as marcas precisam ser redondas e conter todos os valores.</summary>
+    [Theory]
+    [InlineData(21.6, 33.1, new[] { 20.0, 25, 30, 35 })]
+    [InlineData(6.8, 10.4, new[] { 6.0, 7, 8, 9, 10, 11 })]
+    [InlineData(0, 3, new[] { 0.0, 1, 2, 3 })]
+    [InlineData(0, 0, new[] { 0.0, 1 })]
+    [InlineData(100, 100, new[] { 80.0, 85, 90, 95, 100 })]
+    [InlineData(1.02, 1.05, new[] { 0.8, 0.9, 1, 1.1 })]
+    public void Marcas_do_eixo_sao_redondas(double minimum, double maximum, double[] expected) =>
+        Assert.Equal(expected, ComparisonChart.Ticks(minimum, maximum).Select(tick => Math.Round(tick, 6)));
+
     /// <summary>Exportação, gráfico e restauração pela interface, com arquivos verdadeiros.</summary>
     [AvaloniaTheory]
     [InlineData(false)]

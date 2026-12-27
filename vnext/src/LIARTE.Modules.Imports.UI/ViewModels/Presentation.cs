@@ -54,6 +54,8 @@ public enum OriginOrder
 /// <summary>Textos e séries de um resultado aceito. Toda a apresentação nasce do mesmo objeto de análise.</summary>
 public sealed partial class ResultPresentation
 {
+    private const int ShortOriginList = 4;
+    internal const string MixedProducts = "Média do conjunto: mudanças na composição também movem o preço. Escolha um produto para comparar origens.";
     private readonly MarketAnalysis _analysis;
 
     public ResultPresentation(ImportQueryResult result)
@@ -63,16 +65,23 @@ public sealed partial class ResultPresentation
         var total = _analysis.Total;
         var general = _analysis.Base == ImportBase.General;
         ValueName = general ? "CIF" : "FOB";
+        Comparison = new ComparisonPresentation(_analysis, result.Previous);
         Hero = new Indicator(
-            $"Valor {ValueName}", ExactNumbers.CompactMoney(total.ValueCents), "", ExactNumbers.Money(total.ValueCents));
+            $"Valor {ValueName}", ExactNumbers.CompactMoney(total.ValueCents), Comparison.ValueChange, ExactNumbers.Money(total.ValueCents));
         Indicators =
         [
-            new Indicator("Peso (kg)", ExactNumbers.Format(total.Kg)),
-            new Indicator(PricePerKg, Price(total.UnitPrice), total.UnweighedCents.IsZero ? "" : $"{ExactNumbers.CompactMoney(total.UnweighedCents)} sem peso"),
+            new Indicator("Peso (kg)", ExactNumbers.Format(total.Kg), Comparison.WeightChange),
+            new Indicator(PricePerKg, Price(total.UnitPrice), string.Join('\n', new[]
+            {
+                Comparison.PriceChange, total.UnweighedCents.IsZero ? "" : $"{ExactNumbers.CompactMoney(total.UnweighedCents)} sem peso",
+            }.Where(text => text.Length > 0))),
             new Indicator(general ? "NCMs" : "SH4", ExactNumbers.Format(_analysis.Codes.Count)),
             new Indicator("Origens", ExactNumbers.Format(_analysis.Origins.Count)),
         ];
-        Shares = BuildShares(4);
+        var origins = _analysis.OriginsByValue;
+        AllOrigins = [.. origins.Select(origin => Share(origin.Country, origin.Total.ValueCents))];
+        OtherOrigins = BuildOtherOrigins(origins);
+        MainOrigins = OtherOrigins is null ? AllOrigins : [.. AllOrigins.Take(ShortOriginList)];
         Months = [.. _analysis.Months.Reverse().Select(month => new MonthRow(
             month.Month.Label, ExactNumbers.Money(month.Total.ValueCents), ExactNumbers.Format(month.Total.Kg), Price(month.Total.UnitPrice), ExactNumbers.Format(month.Total.Records)))];
         Purchases = BuildPurchases();
@@ -85,8 +94,17 @@ public sealed partial class ResultPresentation
     public string ValueName { get; }
     public string PricePerKg => ValueName + "/kg";
     public Indicator Hero { get; }
+    public ComparisonPresentation Comparison { get; }
     public IReadOnlyList<Indicator> Indicators { get; }
-    public IReadOnlyList<OriginShare> Shares { get; }
+
+    /// <summary>Todas as origens, do maior para o menor valor.</summary>
+    public IReadOnlyList<OriginShare> AllOrigins { get; }
+
+    /// <summary>Lista curta do Resumo.</summary>
+    public IReadOnlyList<OriginShare> MainOrigins { get; }
+
+    /// <summary>Soma das origens fora da lista curta; nulo quando todas já aparecem.</summary>
+    public OriginShare? OtherOrigins { get; }
     public IReadOnlyList<MonthRow> Months { get; }
     public IReadOnlyList<Indicator> Purchases { get; }
     public IReadOnlyList<RecordRow> Records { get; }
@@ -132,7 +150,7 @@ public sealed partial class ResultPresentation
             ChartMetric.Weight => "Peso líquido publicado, sem conversão entre produtos.",
             ChartMetric.Value => $"Valores nominais em US$, {(HasCosts ? "CIF com frete e seguro" : "FOB")}.",
             ChartMetric.Change => $"Variação do valor {ValueName} nominal sobre o mês imediatamente anterior.",
-            _ when _analysis.Codes.Count > 1 => "Média do conjunto: mudanças na composição também movem o preço. Escolha um produto para comparar origens.",
+            _ when _analysis.Codes.Count > 1 => MixedProducts,
             _ => "Referência histórica, não é cotação de fornecedor.",
         };
         var available = values.Count(item => item.Value is not null);
@@ -192,7 +210,7 @@ public sealed partial class ResultPresentation
         {
             // Sem peso não há preço comparável: essas origens ficam ao final.
             OriginOrder.PriceAscending => origins.OrderBy(origin => origin.Total.UnitPrice is null).ThenBy(origin => origin.Total.UnitPrice ?? default),
-            OriginOrder.Value => origins.OrderByDescending(origin => origin.Total.ValueCents),
+            OriginOrder.Value => _analysis.OriginsByValue.Where(origin => !relevantOnly || origin.Total.Kg >= 1000),
             _ => origins,
         };
         return [.. origins.Select(origin => new OriginRow(
@@ -215,22 +233,24 @@ public sealed partial class ResultPresentation
             : [latestPrice, rolling, share];
     }
 
-    private IReadOnlyList<OriginShare> BuildShares(int limit)
+    /// <summary>Soma das origens que não cabem na lista curta. Uma única restante aparece com o próprio nome.</summary>
+    private OriginShare? BuildOtherOrigins(IReadOnlyList<OriginAnalysis> ordered)
     {
-        var ordered = _analysis.Origins.OrderByDescending(origin => origin.Total.ValueCents).ToArray();
-        var items = ordered.Take(limit).Select(origin => (origin.Country, Value: origin.Total.ValueCents)).ToList();
-        if (ordered.Length > limit)
+        if (ordered.Count <= ShortOriginList + 1)
         {
-            var others = ordered.Skip(limit).Aggregate(BigInteger.Zero, (sum, origin) => sum + origin.Total.ValueCents);
-            items.Add(($"Outras {ordered.Length - limit}", others));
+            return null;
         }
 
-        return [.. items.Select(item =>
-        {
-            var share = ExactRatio.Create(item.Value * 100, _analysis.Total.ValueCents);
-            return new OriginShare(item.Country, ExactNumbers.CompactMoney(item.Value), Number(share, 1, " %"), share?.ToPlotValue() ?? 0);
-        })];
+        var others = ordered.Skip(ShortOriginList).Aggregate(BigInteger.Zero, (sum, origin) => sum + origin.Total.ValueCents);
+        return Share($"Outras {ordered.Count - ShortOriginList}", others);
     }
+
+    private OriginShare Share(string name, BigInteger value) => new(
+        name, ExactNumbers.CompactMoney(value), ShareText(value, _analysis.Total.ValueCents), ExactRatio.Create(value * 100, _analysis.Total.ValueCents)?.ToPlotValue() ?? 0);
+
+    /// <summary>"0,0 %" ao lado de um valor pareceria erro; abaixo de meio décimo, o limite informa mais.</summary>
+    internal static string ShareText(BigInteger value, BigInteger total) =>
+        value > 0 && value * 2000 < total ? "< 0,1 %" : Number(ExactRatio.Create(value * 100, total), 1, " %");
 
     private static RecordRow Row(ImportRecord record)
     {
@@ -249,7 +269,7 @@ public sealed partial class ResultPresentation
 
     private static string Price(ExactRatio? value) => value is null ? "—" : "US$ " + ExactNumbers.Format(value, 3);
 
-    private static string Number(ExactRatio? value, int decimals, string suffix = "") => value is null ? "—" : ExactNumbers.Format(value, decimals) + suffix;
+    internal static string Number(ExactRatio? value, int decimals, string suffix = "") => value is null ? "—" : ExactNumbers.Format(value, decimals) + suffix;
 
-    private static string Percent(ExactRatio? value) => value is null ? "—" : ExactNumbers.Signed(value, 1) + " %";
+    internal static string Percent(ExactRatio? value) => value is null ? "—" : ExactNumbers.Signed(value, 1) + " %";
 }

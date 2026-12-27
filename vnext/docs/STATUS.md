@@ -1,11 +1,12 @@
 # Estado atual
 
-As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos do Assistente desde 27/12/2026. As versões 6 são publicadas como prévia; a mais recente é a `6.0.0-beta.5`. A versão estável do LIARTE continua sendo a 5.3.1, em Python.
+As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos do Assistente desde 27/12/2026. As versões 6 são publicadas como prévia; a mais recente é a `6.0.0-beta.6`. A versão estável do LIARTE continua sendo a 5.3.1, em Python.
 
 ## Pronto e verificado
 
 - Aplicativo Avalonia para Windows x64 com Início, Importações, Estoque, Assistente e Preferências, em tema claro e escuro.
 - Importações com Resumo, Compras e Registros; filtros, busca, ordenação e paginação.
+- Comparação com o mesmo período do ano anterior, concentração das origens e preço por origem, no Resumo.
 - Seis métricas no gráfico mensal, com referência de três meses e cópia dos valores.
 - Exportação para Excel (período completo ou filtros atuais) e PDF comercial, com andamento e cancelamento. O arquivo sai da mesma revisão que está na tela e é relido antes de substituir o anterior.
 - Base SQLite com revisões integrais, troca atômica e retomada após falha.
@@ -43,6 +44,7 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 | --- | --- |
 | Carga integral semanal | Aprovar a [diferença 15](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Regras do Estoque | Aprovar as [diferenças 16 a 25](PARIDADE.md#diferenças-que-aguardam-validação) |
+| Comparação no Resumo | Aprovar a [diferença 27](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Regiões do Assistente | Aprovar a [diferença 26](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Assistente | Usar com perguntas do dia a dia, ensinar as palavras que ele não reconhece e anotar o que não der para ensinar |
 | Pausa da fonte (HTTP 429) | Só testada com respostas simuladas; nos 72 pedidos reais, a fonte não pediu pausa |

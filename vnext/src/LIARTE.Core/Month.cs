@@ -93,6 +93,16 @@ public sealed record MonthRange
 
     public MonthRange Shifted(int months) => new(Start.Add(months), End.Add(months));
 
+    /// <summary>
+    /// Os mesmos meses, recuados em anos inteiros até não haver sobreposição: um ano para até 12 meses, dois para até 24.
+    /// Nulo quando o recuo passaria do primeiro mês do contrato.
+    /// </summary>
+    public MonthRange? SameMonthsBefore()
+    {
+        var shift = (Count + 11) / 12 * 12;
+        return Start.Index - shift < Month.First.Index ? null : Shifted(-shift);
+    }
+
     public bool Contains(Month month) => month >= Start && month <= End;
 
     public bool Contains(MonthRange other) => other.Start >= Start && other.End <= End;

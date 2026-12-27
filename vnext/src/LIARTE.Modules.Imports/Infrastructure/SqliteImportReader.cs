@@ -13,7 +13,7 @@ namespace LIARTE.Modules.Imports.Infrastructure;
 /// </summary>
 public sealed class SqliteImportReader(string databasePath, ImportCatalog catalog) : IImportReader, IImportSnapshotReader
 {
-    private const int CachedAnalyses = 8;
+    private const int CachedAnalyses = 16;
 
     private readonly Lock _cacheLock = new();
     private readonly LinkedList<(string Key, MarketAnalysis Value)> _cache = new();
@@ -30,8 +30,22 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
             var scope = new FactFilter(revision.Id, valid);
             var analysis = Analyze(connection, revision, scope, valid, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            return new ImportQueryResult(valid, revision, analysis, ReadPage(connection, scope, valid, analysis.Total.Records, cancellationToken));
+            var page = ReadPage(connection, scope, valid, analysis.Total.Records, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+            return new ImportQueryResult(valid, revision, analysis, page, AnalyzePrevious(connection, revision, valid, cancellationToken));
         }, cancellationToken);
+    }
+
+    /// <summary>Sem cobertura completa não há comparação: um mês ausente pareceria uma queda.</summary>
+    private MarketAnalysis? AnalyzePrevious(SqliteConnection connection, RevisionInfo revision, Selection selection, CancellationToken cancellationToken)
+    {
+        if (selection.Period.SameMonthsBefore() is not { } period || !IsCovered(connection, revision, period))
+        {
+            return null;
+        }
+
+        var previous = selection with { Period = period };
+        return Analyze(connection, revision, new FactFilter(revision.Id, previous), previous, cancellationToken);
     }
 
     public Task<T> ReadSnapshotAsync<T>(MonthRange period, long revisionId, Func<IImportSnapshot, T> read, CancellationToken cancellationToken) =>
@@ -104,12 +118,14 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
             ?? throw new CoverageUnavailableException(revisionId is null
                 ? "A primeira carga da base local ainda não foi concluída."
                 : "A revisão solicitada não está mais disponível nesta base.");
-        var covered = revision.Coverage.Contains(period) && connection.Scalar<long>(
-            "SELECT count(*) FROM manifest WHERE revision_id=$1 AND month BETWEEN $2 AND $3", revision.Id, period.Start.Index, period.End.Index) == period.Count * 2L;
-        return covered
+        return IsCovered(connection, revision, period)
             ? revision
             : throw new CoverageUnavailableException($"O período não possui cobertura local completa. A base aceita cobre {revision.Coverage.Label.ToLowerInvariant()}.");
     }
+
+    private static bool IsCovered(SqliteConnection connection, RevisionInfo revision, MonthRange period) =>
+        revision.Coverage.Contains(period) && connection.Scalar<long>(
+            "SELECT count(*) FROM manifest WHERE revision_id=$1 AND month BETWEEN $2 AND $3", revision.Id, period.Start.Index, period.End.Index) == period.Count * 2L;
 
     private MarketAnalysis Analyze(SqliteConnection connection, RevisionInfo revision, FactFilter scope, Selection selection, CancellationToken cancellationToken)
     {

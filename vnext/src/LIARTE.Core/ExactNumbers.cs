@@ -133,6 +133,20 @@ public static partial class ExactNumbers
 
     public static string CompactReal(BigInteger cents) => Compact(cents, "R$");
 
+    /// <summary>Peso em toneladas a partir de uma tonelada; abaixo disso, em quilos.</summary>
+    public static string CompactWeight(BigInteger kg)
+    {
+        foreach (var (divisor, label) in new[] { (1_000_000_000L, "mi t"), (1_000_000L, "mil t"), (1_000L, "t") })
+        {
+            if (BigInteger.Abs(kg) >= divisor)
+            {
+                return $"{Format(ExactRatio.Create(kg, divisor), 2)} {label}";
+            }
+        }
+
+        return $"{Group(kg, 0)} kg";
+    }
+
     private static string Compact(BigInteger cents, string currency)
     {
         foreach (var (divisor, label) in new[] { (1_000_000_000L, "bi"), (1_000_000L, "mi"), (1_000L, "mil") })

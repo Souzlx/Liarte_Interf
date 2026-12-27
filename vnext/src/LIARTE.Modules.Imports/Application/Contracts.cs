@@ -67,7 +67,12 @@ public sealed record ImportRecord(long Ordinal, TradeFact Fact, string Product, 
 public sealed record RecordPage(IReadOnlyList<ImportRecord> Rows, long Total, int Page, int Pages);
 
 /// <summary>Indicadores, séries, origens e página lidos da mesma revisão, na mesma transação.</summary>
-public sealed record ImportQueryResult(Selection Selection, RevisionInfo Revision, MarketAnalysis Analysis, RecordPage Records);
+/// <param name="Selection">Recorte validado.</param>
+/// <param name="Revision">Revisão que produziu todos os números.</param>
+/// <param name="Analysis">Indicadores do período.</param>
+/// <param name="Records">Página de registros.</param>
+/// <param name="Previous">Os mesmos filtros nos mesmos meses do ano anterior; nulo quando a base não cobre esse período inteiro.</param>
+public sealed record ImportQueryResult(Selection Selection, RevisionInfo Revision, MarketAnalysis Analysis, RecordPage Records, MarketAnalysis? Previous = null);
 
 /// <summary>Produto disponível no filtro: código, nome curto e descrição oficial.</summary>
 public sealed record CodeOption(string Code, string Name, string Description);
