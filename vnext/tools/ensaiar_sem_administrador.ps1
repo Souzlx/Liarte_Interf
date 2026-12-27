@@ -29,13 +29,14 @@ icacls $folder /grant "${user}:(OI)(CI)M" /Q | Out-Null
 `$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
 `$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
 `$env:TEMP = `$env:TMP = Join-Path `$env:LOCALAPPDATA 'Temp'
-New-Item -ItemType Directory -Force `$env:TEMP, ([Environment]::GetFolderPath('Desktop', 'Create')), ([Environment]::GetFolderPath('Programs', 'Create')) | Out-Null
+# Quem nunca entrou no Windows ainda não tem estas pastas.
+New-Item -ItemType Directory -Force `$env:TEMP, "`$env:USERPROFILE\Desktop", "`$env:APPDATA\Microsoft\Windows\Start Menu\Programs" | Out-Null
 try { & '$folder/ensaiar_instalador.ps1' -First '$folder/atual' -Next '$folder/seguinte' -NextVersion '$NextVersion' -UsuarioComum; exit 0 }
 catch { Write-Host `$_; exit 1 }
 "@ | Set-Content (Join-Path $folder 'usuario.ps1')
 
 $log = Join-Path $folder 'saida.txt'
-$process = Start-Process (Get-Process -Id $PID).Path -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$folder/usuario.ps1" -Credential ([pscredential]::new($user, $password)) `
+$process = Start-Process (Get-Process -Id $PID).Path -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$folder/usuario.ps1" -LoadUserProfile -Credential ([pscredential]::new($user, $password)) `
     -WorkingDirectory $folder -RedirectStandardOutput $log -RedirectStandardError "$log.erros" -PassThru
 $null = $process.Handle
 $finished = $process.WaitForExit(600000)
