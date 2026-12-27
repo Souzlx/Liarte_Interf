@@ -1,0 +1,153 @@
+namespace LIARTE.Modules.Assistant.Domain;
+
+/// <content>O que a Lia diz. É sempre cordial, não finge ser uma pessoa, não devolve ofensas e não cita números da base.</content>
+public static partial class SmallTalk
+{
+    /// <summary>Depois disto, quem volta é recebido de volta.</summary>
+    private const int DaysAway = 7;
+
+    /// <summary>O único número que não vem da base: o telefone do CVV, gratuito e aberto o dia todo.</summary>
+    private const string Support = "Sinto muito que você esteja passando por isso. Eu sou só um programa, mas agora mesmo há alguém para ouvir você: o CVV atende no 188, de graça, a qualquer hora.";
+
+    /// <summary>Um pedido de respeito que acompanha uma resposta com números.</summary>
+    private static readonly string[] Reminders = ["Aqui está. Vamos manter a conversa respeitosa, por favor.", "Respondo com prazer, e com respeito fica melhor.", "Segue a resposta. Só peço gentileza na conversa."];
+
+    /// <summary>Frases de cada assunto por tom. Sem uma lista própria, o tom usa a neutra.</summary>
+    private static readonly Dictionary<(Topic Topic, Tone Tone), string[]> Lines = new()
+    {
+        [(Topic.HowAreYou, Tone.Neutral)] = ["Tudo certo por aqui.", "Tudo bem por aqui, obrigada.", "Tudo em ordem por aqui."],
+        [(Topic.HowAreYou, Tone.Casual)] = ["Tudo ótimo por aqui!", "Tudo joia!", "Tudo certinho por aqui!"],
+        [(Topic.HowAreYou, Tone.Formal)] = ["Tudo bem, obrigada por perguntar.", "Tudo em ordem, obrigada.", "Muito bem, obrigada."],
+        [(Topic.Well, Tone.Neutral)] = ["Que bom!", "Bom saber!", "Ótimo!"],
+        [(Topic.Thanks, Tone.Neutral)] = ["De nada!", "Por nada!", "Disponha!", "Não há de quê!"],
+        [(Topic.Thanks, Tone.Casual)] = ["Imagina!", "De nada!", "Tamo junto!", "Por nada!"],
+        [(Topic.Thanks, Tone.Formal)] = ["Disponha.", "Não há de quê.", "Às ordens."],
+        [(Topic.Goodbye, Tone.Neutral)] = ["Até logo{0}!", "Até mais{0}!", "Até a próxima{0}!"],
+        [(Topic.Goodbye, Tone.Casual)] = ["Até mais{0}!", "Tchau, tchau{0}!", "Falou{0}, até mais!"],
+        [(Topic.Goodbye, Tone.Formal)] = ["Até logo{0}.", "Até a próxima{0}.", "Até breve{0}."],
+        [(Topic.Wishes, Tone.Neutral)] = ["Para você também!", "Obrigada, igualmente!", "Igualmente!"],
+        [(Topic.Praise, Tone.Neutral)] = ["Que bom que ajudou!", "Obrigada! Que bom que deu certo.", "Obrigada!"],
+        [(Topic.Praise, Tone.Casual)] = ["Aí sim! Que bom que ajudou.", "Obrigada! Bom demais quando dá certo.", "Valeu!"],
+        [(Topic.Praise, Tone.Formal)] = ["Obrigada. Bom saber que foi útil.", "Agradeço. Que bom que ajudou.", "Muito obrigada."],
+        [(Topic.Agreement, Tone.Neutral)] = ["Certo! É só perguntar quando precisar.", "Combinado. Estou por aqui.", "Perfeito. Quando quiser, é só chamar."],
+        [(Topic.Agreement, Tone.Casual)] = ["Beleza! Qualquer coisa, é só chamar.", "Fechado! Estou por aqui.", "Show! É só chamar."],
+        [(Topic.Agreement, Tone.Formal)] = ["Certo. Fico à disposição.", "Perfeito. Estou à disposição.", "Combinado. Quando precisar, é só perguntar."],
+        [(Topic.No, Tone.Neutral)] = ["Tudo bem. Se precisar, estou por aqui.", "Sem problema. É só chamar quando quiser.", "Certo. Fico por aqui."],
+        [(Topic.Apology, Tone.Neutral)] = ["Sem problema!", "Não foi nada!", "Tudo bem, acontece!"],
+        [(Topic.Complaint, Tone.Neutral)] =
+        [
+            "Desculpe. Diga de outro jeito e eu tento de novo. Se eu li a pergunta errado, o polegar para baixo na resposta me ensina.",
+            "Peço desculpas por não ter ajudado. Tente com o produto, o país ou o período, como “acetona da China por mês”.",
+            "Desculpe por isso. Vamos tentar de novo: o que você queria saber?",
+        ],
+        [(Topic.Lost, Tone.Neutral)] =
+        [
+            "Vamos juntos. Diga um produto e o que quer saber dele, como “de onde vem a acetona?”.",
+            "Sem pressa. Comece por algo simples, como “preço do estireno mês a mês”, e depois continue com “e do MEK?”.",
+            "Um bom começo é “quanto importamos este ano?”. A partir daí, você pode pedir por país, por porto ou por mês.",
+        ],
+        [(Topic.WhoAreYou, Tone.Neutral)] = ["Sou a Lia, a assistente do LIARTE. Respondo sobre as importações publicadas no Comex Stat.", "Meu nome é Lia. Sou a assistente do LIARTE e cuido das perguntas sobre importações.", "Lia, prazer! Ajudo a consultar as importações sem precisar montar filtros."],
+        [(Topic.AreYouHuman, Tone.Neutral)] = ["Não sou uma pessoa: sou a Lia, um programa do LIARTE. Mas pode falar comigo à vontade.", "Sou um programa, a assistente do LIARTE. Os números que mostro vêm sempre da base, nunca de um palpite.", "Sou um programa de computador, com bastante gosto por importações. Gente de verdade é com você."],
+        [(Topic.Help, Tone.Neutral)] =
+        [
+            "Claro! Respondo sobre valor, peso, preço, origem e destino das importações. Tente “valor e peso por país” ou “de onde vem a acetona?”. Também abro telas e mudo o tema.",
+            "Com prazer. Pergunte, por exemplo, “preço do estireno mês a mês” ou “qual o principal país de cada porto?”. Também abro telas e mudo o tema.",
+            "Posso dizer quanto veio, de onde, por qual porto e a que preço. Um exemplo: “importações deste ano sem a China”.",
+        ],
+        [(Topic.AreYouThere, Tone.Neutral)] = ["Estou aqui{0}!", "Oi{0}, estou aqui!", "Pode falar{0}!"],
+        [(Topic.AreYouThere, Tone.Formal)] = ["Estou à disposição{0}.", "Pois não{0}?", "Estou aqui{0}. Pode perguntar."],
+        [(Topic.Laugh, Tone.Neutral)] = ["Bom humor ajuda!", "Assim o dia rende mais!", "Que bom ver você de bom humor!"],
+        [(Topic.Joke, Tone.Neutral)] = ["Piada não é o meu forte, mas número eu trago certinho.", "Fico devendo a piada. De importação eu entendo mais.", "Se eu contar uma, a planilha não ri. Melhor eu ficar nos números."],
+        [(Topic.Affection, Tone.Neutral)] = ["Que gentileza, obrigada!", "Obrigada pelo carinho!", "Fico agradecida!"],
+        [(Topic.Introduction, Tone.Neutral)] = ["Prazer{0}!", "Muito prazer{0}!", "Que bom conhecer você{0}!"],
+        [(Topic.ForgetMe, Tone.Neutral)] = ["Pronto, esqueci.", "Feito. Não lembro mais.", "Certo, apaguei o que lembrava de você."],
+        [(Topic.Personal, Tone.Neutral)] = ["Prefiro deixar esse assunto de lado. Nas importações, conte comigo.", "Essa eu passo, com carinho. Quer ver algum número?", "Vamos ficar nas importações, que é onde eu ajudo de verdade."],
+        [(Topic.Offense, Tone.Neutral)] =
+        [
+            "Vamos manter a conversa respeitosa. Se algo não saiu como você queria, me diga e eu tento de novo.",
+            "Entendo a irritação, mas prefiro seguir com respeito. O que você precisa encontrar?",
+            "Prefiro não entrar nesse tom. Quando quiser, retomamos as importações.",
+        ],
+        [(Topic.Distress, Tone.Neutral)] = [Support],
+    };
+
+    private static readonly Dictionary<Tone, string[]> Invitations = new()
+    {
+        [Tone.Neutral] = ["O que você quer saber das importações?", "Em que posso ajudar?", "Por onde começamos?", "O que vamos consultar?"],
+        [Tone.Casual] = ["Bora ver o quê?", "O que você quer saber?", "Manda a pergunta!", "O que vamos olhar hoje?"],
+        [Tone.Formal] = ["Em que posso ajudar?", "Como posso ser útil?", "O que gostaria de consultar?"],
+    };
+
+    /// <summary>Responde e devolve o que passou a lembrar.</summary>
+    /// <param name="talk">O que foi dito.</param>
+    /// <param name="tone">O tom da mensagem; neutro usa o de costume.</param>
+    /// <param name="manner">O que já se sabe da pessoa.</param>
+    /// <param name="now">Hora do computador, para "bom dia" e para saber quando foi a última conversa.</param>
+    /// <param name="opensQuestion">Vem antes de uma resposta: só cumprimenta, sem convidar a perguntar.</param>
+    public static (string Text, Manner Manner) Reply(Talk talk, Tone tone, Manner manner, DateTime now, bool opensQuestion = false)
+    {
+        ArgumentNullException.ThrowIfNull(talk);
+        ArgumentNullException.ThrowIfNull(manner);
+        tone = tone == Tone.Neutral ? manner.Usual() : tone;
+        var topics = talk.Topics;
+        bool Has(params Topic[] any) => any.Any(topics.Contains);
+        var known = Has(Topic.ForgetMe) ? Manner.Unknown with { Turn = manner.Turn } : talk.Name.Length > 0 ? manner with { Name = talk.Name } : manner;
+        var today = DateOnly.FromDateTime(now);
+        var call = known.Name.Length > 0 ? ", " + known.Name : "";
+        List<string> said = [];
+
+        // Depois do principal, uma concordância ou uma risada não pede resposta própria.
+        Topic[] main = [.. topics.Where(topic => topic is not (Topic.Agreement or Topic.Laugh or Topic.No))];
+        foreach (var topic in Has(Topic.Distress) ? [Topic.Distress] : main.Length > 0 ? main.Take(3) : topics.Take(1))
+        {
+            var text = topic switch
+            {
+                Topic.Greeting => Greet(talk, tone, known, now, closes: Has(Topic.Thanks, Topic.Goodbye, Topic.Wishes)),
+                Topic.WhoAmI => known.Name.Length > 0 ? $"Você me disse que é {known.Name}." : "Você ainda não me disse o seu nome. Como posso chamar você?",
+                _ => Pick(Lines.GetValueOrDefault((topic, tone)) ?? Lines[(topic, Tone.Neutral)], known.Turn),
+            };
+
+            // O nome aparece uma vez só: "Olá, Lucas! Prazer!".
+            said.Add(text.Replace("{0}", call, StringComparison.Ordinal));
+            call = text.Contains("{0}", StringComparison.Ordinal) ? "" : call;
+        }
+
+        var invites = !opensQuestion && topics.All(topic => topic is Topic.Greeting or Topic.HowAreYou or Topic.Well or Topic.AreYouThere or Topic.Introduction or Topic.Laugh or Topic.Agreement or Topic.Apology)
+            && Has(Topic.Greeting, Topic.HowAreYou, Topic.Well, Topic.AreYouThere, Topic.Introduction);
+        if (invites && !said[^1].EndsWith('?'))
+        {
+            said.Add(Pick(Invitations[tone], known.Turn));
+        }
+
+        return (string.Join(' ', said), known with { Turn = (known.Turn + 1) % 10_000, Greeted = Has(Topic.Greeting) ? today : known.Greeted });
+    }
+
+    /// <summary>O pedido de respeito que acompanha uma resposta com números.</summary>
+    public static string Remind(Manner manner)
+    {
+        ArgumentNullException.ThrowIfNull(manner);
+        return Pick(Reminders, manner.Turn);
+    }
+
+    private static string Greet(Talk talk, Tone tone, Manner manner, DateTime now, bool closes)
+    {
+        var today = DateOnly.FromDateTime(now);
+        var clock = now.Hour switch { >= 5 and < 12 => "Bom dia", >= 12 and < 18 => "Boa tarde", _ => "Boa noite" };
+        var word = talk.Greeting switch
+        {
+            "bom dia" or "bomdia" => "Bom dia",
+            "boa tarde" or "boatarde" => "Boa tarde",
+            "boa noite" or "boanoite" => "Boa noite",
+            _ => tone == Tone.Formal ? clock : Pick(tone == Tone.Casual ? ["Oi", "Opa", "Olá"] : ["Olá", "Oi", clock], manner.Turn),
+        };
+        if (!closes && manner.Greeted == today)
+        {
+            return Pick(tone == Tone.Formal ? ["Olá novamente{0}.", "Olá outra vez{0}.", "Pois não{0}."] : ["Olá de novo{0}!", "Oi outra vez{0}!", "Que bom falar com você de novo{0}!"], manner.Turn);
+        }
+
+        var back = !closes && manner.Greeted is { } last && today.DayNumber - last.DayNumber >= DaysAway ? " Que bom ter você de volta." : "";
+        return $"{word}{{0}}{(tone == Tone.Formal ? "." : "!")}{back}";
+    }
+
+    private static string Pick(string[] options, int turn) => options[turn % options.Length];
+}

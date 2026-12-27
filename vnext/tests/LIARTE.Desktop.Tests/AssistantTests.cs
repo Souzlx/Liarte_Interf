@@ -257,7 +257,7 @@ public sealed class AssistantTests
         window.KeyTextInput("tíner");
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         await TestApp.WaitUntilAsync(() => assistant.Exchanges[^1].HasLessonError, "lição recusada");
-        Assert.False(assistant.HasLessons);
+        Assert.False(assistant.HasLearned);
         assistant.Exchanges[^1].Meaning = "acetona e MEK";
         window.UpdateLayout();
         Capture(window, "ensinando-" + theme);
@@ -346,6 +346,10 @@ public sealed class AssistantTests
         public Task<string> TeachAsync(Modules.Assistant.Domain.Lesson lesson, Modules.Assistant.Domain.ImportQuestion? previous, CancellationToken cancellationToken) => Task.FromResult("");
 
         public void Forget(Modules.Assistant.Domain.Lesson lesson)
+        {
+        }
+
+        public void Forget(Modules.Assistant.Domain.Trait trait)
         {
         }
 

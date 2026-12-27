@@ -19,6 +19,9 @@ public interface IAssistant
 
     void Forget(Lesson lesson);
 
+    /// <summary>Esquece o nome ou o tom de quem conversa.</summary>
+    void Forget(Trait trait);
+
     void Like(string question, bool liked);
 }
 
@@ -31,13 +34,14 @@ public interface ILessonStore
 }
 
 /// <summary>
-/// Responde com a base local de Importações. Não acessa a rede. Só guarda o que o usuário mandar guardar:
-/// uma correção ou uma pergunta marcada como certa.
+/// Responde com a base local de Importações. Não acessa a rede. Guarda o que o usuário mandar guardar, uma correção ou
+/// uma pergunta marcada como certa, e o jeito de falar com ele (<see cref="Manner"/>), sem o texto das conversas.
 /// </summary>
 public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader snapshots, ImportCatalog catalog, ILessonStore store, TimeProvider time) : IAssistant
 {
     private const string MissingBase = "A base de Importações ainda não foi baixada.";
     private readonly ImportOperations _operations = new(reader, snapshots);
+    private readonly Lock _saving = new();
     private (string Digest, QuestionReader Reader)? _prepared;
     private Lessons? _learned;
 
@@ -46,6 +50,29 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
     private DateOnly Today => DateOnly.FromDateTime(time.GetLocalNow().DateTime);
 
     public async Task<Reply> AskAsync(string text, ImportQuestion? previous, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        if (text.Length > QuestionReader.MaximumLength || Courtesy.Clean(text) is not { Crossed: true, Text: var clean })
+        {
+            return await ReadAsync(text, previous, cancellationToken).ConfigureAwait(false);
+        }
+
+        // O palavrão não muda o que foi pedido: a pergunta é respondida sem ele.
+        if (SmallTalk.IsEmpty(clean) || SmallTalk.Read(clean) is not null)
+        {
+            return new Reply(null, Speak(new Talk([Topic.Offense]), "")) { Crossed = true };
+        }
+
+        var reply = await ReadAsync(clean, previous, cancellationToken).ConfigureAwait(false);
+        return (reply.Answer, reply.Command, reply.Message) switch
+        {
+            (not null, _, _) => reply with { Message = SmallTalk.Remind(Learned.Manner), Crossed = true },
+            (_, AssistantCommand.None, not MissingBase) => new Reply(null, "Vamos manter a conversa respeitosa. Pode fazer a pergunta de outro jeito?") { Crossed = true },
+            _ => reply with { Crossed = true },
+        };
+    }
+
+    private async Task<Reply> ReadAsync(string text, ImportQuestion? previous, CancellationToken cancellationToken)
     {
         // O limite vale para o que foi digitado; uma lição pode alongar o texto.
         var (taught, used) = text.Length > QuestionReader.MaximumLength ? (text, []) : Learned.Apply(text);
@@ -58,6 +85,12 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
                 : new Reply(null, command.Message) { Command = command.Command, Used = used };
         }
 
+        // Uma gentileza também não depende da base.
+        if (command is null && text.Length <= QuestionReader.MaximumLength && SmallTalk.Read(taught) is { } talk)
+        {
+            return new Reply(null, Speak(talk, text)) { Used = used };
+        }
+
         var revision = await reader.GetActiveRevisionAsync(cancellationToken).ConfigureAwait(false);
         if (revision is null)
         {
@@ -67,17 +100,71 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var questions = await PrepareAsync(revision, cancellationToken).ConfigureAwait(false);
         taught = command?.Question ?? taught;
         var interpretation = questions.Read(taught, previous, Today);
-        return interpretation.Question is { } question
-            ? new Reply(await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false)) { Command = command?.Command ?? AssistantCommand.None, Used = used, Follows = interpretation.Follows }
-            : new Reply(null, interpretation.Message) { Used = used, Unknown = interpretation.Unknown };
+        if (interpretation.Question is not { } question)
+        {
+            return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Unknown = interpretation.Unknown };
+        }
+
+        var answer = await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false);
+        return new Reply(answer, Greet(text)) { Command = command?.Command ?? AssistantCommand.None, Used = used, Follows = interpretation.Follows };
+    }
+
+    /// <summary>"Bom dia, quanto importamos da China?" recebe o cumprimento de volta, acima do número.</summary>
+    private string Greet(string text)
+    {
+        if (SmallTalk.Opening(text) is { } talk)
+        {
+            return Speak(talk, text, opensQuestion: true);
+        }
+
+        if (SmallTalk.ToneOf(text) is var tone and not Tone.Neutral)
+        {
+            Remember(manner => manner.Heard(tone));
+        }
+
+        return "";
+    }
+
+    private string Speak(Talk talk, string text, bool opensQuestion = false)
+    {
+        var tone = SmallTalk.ToneOf(text);
+        var said = "";
+        Remember(manner =>
+        {
+            (said, manner) = SmallTalk.Reply(talk, tone, manner, time.GetLocalNow().DateTime, opensQuestion);
+            return talk.Topics.Contains(Topic.ForgetMe) ? manner : manner.Heard(tone);
+        });
+        return said;
+    }
+
+    /// <summary>Sem conseguir gravar, a lembrança vale até fechar o aplicativo: não é motivo para deixar de responder.</summary>
+    private void Remember(Func<Manner, Manner> change)
+    {
+        lock (_saving)
+        {
+            var lessons = Learned with { Manner = change(Learned.Manner) };
+            try
+            {
+                Save(lessons);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                _learned = lessons;
+            }
+        }
     }
 
     public async Task<string> TeachAsync(Lesson lesson, ImportQuestion? previous, CancellationToken cancellationToken)
     {
         lesson = lesson with { Said = lesson.Said.Trim(), Meaning = lesson.Meaning.Trim() };
+        if (Courtesy.Crosses(lesson.Said) || Courtesy.Crosses(lesson.Meaning))
+        {
+            return "Prefiro não guardar essas palavras.";
+        }
+
         if (CommandReader.Read(lesson.Meaning) is { Question: "", Command: not AssistantCommand.None })
         {
-            Save(Learned.With(lesson));
+            Change(learned => learned.With(lesson));
             return "";
         }
 
@@ -95,13 +182,23 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             return interpretation.Message;
         }
 
-        Save(Learned.With(lesson));
+        Change(learned => learned.With(lesson));
         return "";
     }
 
-    public void Forget(Lesson lesson) => Save(Learned.Without(lesson));
+    public void Forget(Lesson lesson) => Change(learned => learned.Without(lesson));
 
-    public void Like(string question, bool liked) => Save(Learned.WithLiked(question, liked));
+    public void Forget(Trait trait) => Change(learned => learned with { Manner = learned.Manner.Without(trait) });
+
+    public void Like(string question, bool liked) => Change(learned => learned.WithLiked(question, liked));
+
+    private void Change(Func<Lessons, Lessons> change)
+    {
+        lock (_saving)
+        {
+            Save(change(Learned));
+        }
+    }
 
     private void Save(Lessons lessons)
     {

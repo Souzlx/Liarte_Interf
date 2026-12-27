@@ -23,6 +23,9 @@ public sealed partial record Lessons
     /// <summary>Perguntas marcadas como certas, da mais recente para a mais antiga.</summary>
     public IReadOnlyList<string> Liked { get; init; } = [];
 
+    /// <summary>Como falar com quem usa este computador.</summary>
+    public Manner Manner { get; init; } = Manner.Unknown;
+
     /// <summary>Ensinar de novo a mesma expressão substitui o significado anterior.</summary>
     public Lessons With(Lesson lesson) =>
         this with { Corrections = [.. Corrections.Where(item => !IsSame(item, lesson)).Append(lesson).TakeLast(MaximumLessons)] };
