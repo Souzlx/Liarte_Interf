@@ -76,7 +76,8 @@ Close-App
 $copies = @(Get-ChildItem "$data/demo/dados/copias" -Recurse -Filter manifesto.json).Count
 
 Start-Process $exe -ArgumentList $options
-Wait-Until { (Test-Path "$app/current/sq.version") -and (Get-Version) -eq $NextVersion } 'instala a versão nova na abertura seguinte' 90
+# A pasta inteira é trocada: o arquivo pode sumir entre uma leitura e outra.
+Wait-Until { try { (Get-Version) -eq $NextVersion } catch { $false } } 'instala a versão nova na abertura seguinte' 90
 Wait-Until { (Get-App | Where-Object MainWindowTitle -eq 'LIARTE').Count -eq 1 } 'reabre depois de atualizar'
 Assert-That (-not (Test-Path "$data/padrao")) 'reabre no mesmo perfil'
 Assert-That ((Test-Path $database) -and @(Get-ChildItem "$data/demo/dados/copias" -Recurse -Filter manifesto.json).Count -ge $copies) 'os dados foram preservados'

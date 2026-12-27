@@ -10,7 +10,7 @@ using LIARTE.Modules.Inventory.UI.ViewModels;
 
 namespace LIARTE.Desktop.ViewModels;
 
-/// <summary>Janela principal: menu, módulo aberto, comandos do Assistente e avisos de atualização da base e do aplicativo.</summary>
+/// <summary>Janela principal: menu, módulo aberto, "Ir para", atalhos, comandos do Assistente e avisos de atualização da base e do aplicativo.</summary>
 public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     private readonly ModuleRegistry _modules;
@@ -29,6 +29,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsImports), nameof(IsInventory), nameof(IsAssistant), nameof(IsPreferences))]
     private ObservableObject _page;
 
+    [ObservableProperty]
+    private bool _showsShortcuts;
+
     public ShellViewModel(
         AppProfile profile, ModuleRegistry modules, SyncCoordinator coordinator, HomeViewModel home, ImportsViewModel imports, InventoryViewModel inventory, AssistantViewModel assistant,
         PreferencesViewModel preferences, IAppUpdates updates)
@@ -43,6 +46,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Assistant = assistant;
         Preferences = preferences;
         _page = home;
+        Palette = new PaletteViewModel(Entries);
+        preferences.ShortcutsRequested += OpenShortcuts;
+        imports.Saved.OpenRequested += _ => Page = Imports!;
         Home.OpenRequested += Open;
         Assistant.OpenRequested += question =>
         {
@@ -62,11 +68,15 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>A janela deve fechar para que a nova versão seja instalada.</summary>
     public event Action? RestartRequested;
 
+    /// <summary>A janela deve entrar em tela cheia ou sair dela.</summary>
+    public event Action? FullScreenRequested;
+
     public HomeViewModel Home { get; }
     public ImportsViewModel Imports { get; }
     public InventoryViewModel Inventory { get; }
     public AssistantViewModel Assistant { get; }
     public PreferencesViewModel Preferences { get; }
+    public PaletteViewModel Palette { get; }
     public bool IsDemo => _profile.IsDemo;
     public bool HasUpdate => ReadyVersion is not null;
     public bool IsHome => Page == Home;
@@ -138,6 +148,80 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         Preferences.Refresh();
         Page = Preferences;
+    }
+
+    /// <summary>Refaz a consulta na base local.</summary>
+    [RelayCommand]
+    private Task RefreshAsync() => Imports.RetryCommand.ExecuteAsync(null);
+
+    [RelayCommand]
+    private void SaveQuery() => OpenMenu(ImportsMenu.SaveQuery);
+
+    /// <summary>Exporta o que está na tela: no Estoque, a base aberta; nas demais, Importações.</summary>
+    [RelayCommand]
+    private void Export()
+    {
+        if (!IsInventory)
+        {
+            OpenMenu(ImportsMenu.Export);
+        }
+        else if (Inventory.HasResult && Inventory.Export.ExportCommand.CanExecute(null))
+        {
+            Inventory.Export.ExportCommand.Execute(null);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenPalette()
+    {
+        ShowsShortcuts = false;
+        Palette.ToggleCommand.Execute(null);
+    }
+
+    [RelayCommand]
+    private void OpenShortcuts()
+    {
+        Palette.Close();
+        ShowsShortcuts = true;
+    }
+
+    [RelayCommand]
+    private void CloseShortcuts() => ShowsShortcuts = false;
+
+    partial void OnPageChanged(ObservableObject value) => CloseOverlays();
+
+    private void CloseOverlays()
+    {
+        Palette.Close();
+        ShowsShortcuts = false;
+    }
+
+    /// <summary>O menu fica em Importações; se a tela acabou de ser trocada, ele espera ela aparecer.</summary>
+    private void OpenMenu(ImportsMenu menu)
+    {
+        CloseOverlays();
+        Page = Imports;
+        Dispatcher.UIThread.Post(() => Imports.RequestMenu(menu), DispatcherPriority.Background);
+    }
+
+    private IReadOnlyList<PaletteEntry> Entries()
+    {
+        var saved = Imports.Saved.Items.Select(item => new PaletteEntry("Consultas salvas", item.Name, "StarIcon", "", () => Imports.Saved.OpenCommand.Execute(item)));
+        var dark = Avalonia.Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        return
+        [
+            .. saved,
+            new("Ações", "Salvar consulta", "SaveIcon", "Ctrl+S", SaveQuery),
+            new("Ações", "Exportar", "ExportIcon", "Ctrl+E", Export),
+            new("Ações", dark ? "Usar tema claro" : "Usar tema escuro", "SettingsIcon", "", () => Preferences.Theme = (int)(dark ? ThemePreference.Light : ThemePreference.Dark)),
+            new("Ações", "Tela cheia", "FullScreenIcon", "F11", () => FullScreenRequested?.Invoke()),
+            new("Ações", "Atalhos do teclado", "KeyboardIcon", "F1", OpenShortcuts),
+            new("Telas", "Início", "HomeIcon", "Ctrl+1", OpenHome),
+            new("Telas", "Importações", "ImportsIcon", "Ctrl+2", () => Open("imports")),
+            new("Telas", "Estoque", "InventoryIcon", "Ctrl+3", () => Open("inventory")),
+            new("Telas", "Assistente", "AssistantIcon", "Ctrl+4", () => Open("assistant")),
+            new("Telas", "Preferências", "SettingsIcon", "Ctrl+5", OpenPreferences),
+        ];
     }
 
     /// <summary>A lista fechada do que o Assistente pode acionar. Nada aqui altera dados.</summary>

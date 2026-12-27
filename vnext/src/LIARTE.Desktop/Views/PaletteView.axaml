@@ -1,0 +1,56 @@
+<v:Overlay xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:v="using:LIARTE.Desktop.Views"
+           x:Class="LIARTE.Desktop.Views.PaletteView" x:DataType="vm:PaletteViewModel">
+  <v:Overlay.Styles>
+    <Style Selector="Button.entry">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="MinHeight" Value="42" />
+      <Setter Property="Padding" Value="14,4" />
+      <Setter Property="Focusable" Value="False" />
+      <Style Selector="^.selected">
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+    </Style>
+    <Style Selector="Button.entry PathIcon"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}" /></Style>
+    <Style Selector="TextBox#SearchBox"><Setter Property="BorderThickness" Value="0" /></Style>
+    <Style Selector="TextBox#SearchBox:focus /template/ Border#PART_BorderElement"><Setter Property="BorderThickness" Value="0" /></Style>
+  </v:Overlay.Styles>
+  <Border Background="#8C101923" PointerPressed="OnBackdropPressed" Padding="20,64,20,20">
+    <Border Classes="dialog" MaxWidth="620" VerticalAlignment="Top" AutomationProperties.Name="Ir para">
+      <DockPanel>
+        <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Height="58" FontSize="17" Padding="22,0" CornerRadius="0" PlaceholderText="Ir para…" Text="{Binding Search}"
+                 AutomationProperties.Name="Ir para" AutomationProperties.HelpText="{Binding Selected.Title, FallbackValue=''}" />
+        <Border DockPanel.Dock="Top" Classes="rule" />
+        <TextBlock DockPanel.Dock="Top" Classes="muted" Margin="24,20" Text="Nada encontrado" IsVisible="{Binding IsEmpty}" AutomationProperties.LiveSetting="Polite" />
+        <ScrollViewer x:Name="Results" IsVisible="{Binding !IsEmpty}">
+          <ItemsControl ItemsSource="{Binding Groups}" Margin="10,2,10,10">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaletteGroup">
+                <StackPanel>
+                  <TextBlock Classes="muted small" Margin="14,10,14,4" Text="{Binding Title}" />
+                  <ItemsControl ItemsSource="{Binding Entries}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PaletteEntry">
+                        <Button Classes="entry" Classes.selected="{Binding IsSelected}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}"
+                                Command="{Binding $parent[v:PaletteView].((vm:PaletteViewModel)DataContext).RunCommand}">
+                          <DockPanel>
+                            <PathIcon DockPanel.Dock="Left" Width="16" Height="16" Margin="0,0,14,0" Data="{Binding Icon, Converter={x:Static v:Overlay.Icons}}" />
+                            <v:KeyCaps DockPanel.Dock="Right" Keys="{Binding Keys}" />
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                          </DockPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Border>
+</v:Overlay>

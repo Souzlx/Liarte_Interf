@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -13,7 +14,15 @@ public enum ThemePreference
 }
 
 /// <summary>Preferências pessoais gravadas no perfil. Não contém dados de consulta.</summary>
-public sealed record UserSettings(ThemePreference Theme = ThemePreference.System);
+/// <param name="Theme">Tema da interface.</param>
+/// <param name="Scale">Tamanho da interface, em porcentagem.</param>
+public sealed record UserSettings(ThemePreference Theme = ThemePreference.System, int Scale = 100)
+{
+    /// <summary>Tamanhos oferecidos. Um valor fora da lista, vindo do arquivo, volta a 100 %.</summary>
+    public static readonly ImmutableArray<int> Scales = [100, 110, 125, 150];
+
+    public int Scale { get; init; } = Scales.Contains(Scale) ? Scale : 100;
+}
 
 /// <summary>Preferências locais. Um arquivo ilegível volta ao padrão sem impedir a abertura.</summary>
 public sealed class UserSettingsStore(string path)

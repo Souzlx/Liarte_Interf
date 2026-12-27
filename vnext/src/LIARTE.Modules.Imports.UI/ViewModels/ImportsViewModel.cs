@@ -8,6 +8,13 @@ using Microsoft.Extensions.Logging;
 
 namespace LIARTE.Modules.Imports.UI.ViewModels;
 
+/// <summary>Menus de Importações que um atalho pode abrir.</summary>
+public enum ImportsMenu
+{
+    SaveQuery,
+    Export,
+}
+
 /// <summary>
 /// Consulta de Importações. Cada pedido novo cancela o anterior, e um resultado só é exibido se ainda
 /// for o último pedido. Em falha ou cancelamento, o último resultado aceito permanece na tela.
@@ -16,6 +23,7 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
 {
     private readonly IImportReader _reader;
     private readonly IQuerySessionStore _session;
+    private readonly ISavedQueryStore _savedQueries;
     private readonly ILogger<ImportsViewModel> _logger;
     private CancellationTokenSource? _query;
     private Selection? _requested;
@@ -102,9 +110,12 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
     [ObservableProperty]
     private string _emptyMessage = "";
 
-    public ImportsViewModel(IImportReader reader, IQuerySessionStore session, ExportViewModel export, ILogger<ImportsViewModel> logger)
+    public ImportsViewModel(IImportReader reader, IQuerySessionStore session, ISavedQueryStore savedQueries, SavedQueriesViewModel saved, ExportViewModel export, ILogger<ImportsViewModel> logger)
     {
         Export = export;
+        Saved = saved;
+        saved.OpenRequested += query => _ = OpenSavedAsync(query);
+        _savedQueries = savedQueries;
         _reader = reader;
         _session = session;
         _logger = logger;
@@ -118,7 +129,11 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
     /// <summary>Pedido de nova tentativa quando ainda não há base. A tela não conhece a sincronização.</summary>
     public event Action? UpdateRequested;
 
+    /// <summary>Um atalho pediu um menu da tela.</summary>
+    public event Action<ImportsMenu>? MenuRequested;
+
     public ExportViewModel Export { get; }
+    public SavedQueriesViewModel Saved { get; }
 
     /// <summary>Coloca um texto na área de transferência. Fornecido pela janela.</summary>
     public Func<string, Task>? CopyText { get; set; }
@@ -176,8 +191,9 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
     {
         // Desde já: sem isso a tela afirmaria "sem dados" enquanto a sessão é lida.
         IsLoading = true;
-        var saved = await Task.Run(_session.Load);
-        await RunAsync(saved);
+        var (last, queries) = await Task.Run(() => (_session.Load(), _savedQueries.Load()));
+        Saved.Load(queries);
+        await RunAsync(last);
     }
 
     /// <summary>Andamento da carga. Só aparece enquanto não há dados para mostrar.</summary>
@@ -234,6 +250,15 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
     {
         Section = showsRecords ? 2 : 0;
         return RunAsync(selection with { PageSize = PageSize, Page = 1 });
+    }
+
+    public void RequestMenu(ImportsMenu menu) => MenuRequested?.Invoke(menu);
+
+    /// <summary>O período é calculado com a cobertura de agora, que pode ser maior que a da tela. Sem ela, a consulta mostra o erro.</summary>
+    private async Task OpenSavedAsync(SavedQuery query)
+    {
+        var selection = await ActiveCoverageAsync() is { } coverage ? query.Resolve(coverage) : query.Selection;
+        await RunAsync(selection with { PageSize = PageSize });
     }
 
     [RelayCommand]
@@ -505,6 +530,7 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
         Search = selection.Search;
         PageSize = selection.PageSize;
         HasFilters = selection.HasFilters || selection.Search.Length > 0;
+        Saved.Show(selection, _revision.Coverage, options);
     }
 
     private IReadOnlyList<SortHeader> BuildHeaders(Selection selection, bool costs)

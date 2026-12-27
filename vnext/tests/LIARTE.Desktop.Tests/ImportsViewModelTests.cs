@@ -12,6 +12,7 @@ public sealed class ImportsViewModelTests
     private readonly FakeReader _reader = new();
     private readonly FakeSession _session = new();
     private readonly FakeExporter _exporter = new();
+    private readonly FakeSavedQueries _savedQueries = new();
 
     [Fact]
     public async Task Pedido_novo_descarta_o_resultado_do_anterior()
@@ -215,10 +216,71 @@ public sealed class ImportsViewModelTests
         Assert.Equal(shown, view.OriginShares.Count);
     }
 
+    [Fact]
+    public async Task Consulta_salva_com_nome_repetido_limite_e_falha_ao_gravar()
+    {
+        var view = await OpenAsync();
+        var saved = view.Saved;
+        saved.Begin();
+        Assert.Equal(("Todas as importações", "Salvar", false), (saved.Name, saved.SaveLabel, saved.IsSaved));
+        saved.SaveCommand.Execute(null);
+        await FilterAsync(view, "China");
+        saved.Begin();
+        Assert.Equal("China", saved.Name);
+
+        // Usar o nome de outra a substitui, e o botão diz isso antes.
+        saved.Name = "TODAS as importacoes ";
+        Assert.Equal("Substituir", saved.SaveLabel);
+        saved.SaveCommand.Execute(null);
+        Assert.Equal(["China"], Assert.Single(_savedQueries.Queries).Selection.Countries);
+
+        // Renomear para o nome de outra deixa uma só.
+        await FilterAsync(view, "Alemanha");
+        Save(saved, "Alemanha");
+        saved.Begin();
+        saved.Name = "TODAS as importacoes";
+        saved.SaveCommand.Execute(null);
+        Assert.Equal(["Alemanha"], Assert.Single(_savedQueries.Queries).Selection.Countries);
+
+        saved.Begin();
+        saved.Name = "  ";
+        Assert.False(saved.SaveCommand.CanExecute(null));
+
+        _savedQueries.Fails = true;
+        saved.DeleteCommand.Execute(null);
+        Assert.NotEqual("", saved.Error);
+        Assert.Single(saved.Items);
+        _savedQueries.Fails = false;
+
+        saved.Load([.. Enumerable.Range(0, SavedQuery.MaximumQueries).Select(index => new SavedQuery($"Consulta {index}", SavedPeriod.Fixed, new Selection { Period = new MonthRange(Coverage.Start, Coverage.Start), Search = $"{index}" }))]);
+        saved.Begin();
+        saved.SaveCommand.Execute(null);
+        Assert.Contains("limite", saved.Error);
+        Assert.Equal(SavedQuery.MaximumQueries, saved.Items.Count);
+    }
+
+    private static Task FilterAsync(ImportsViewModel view, string country)
+    {
+        view.Countries.Begin();
+        foreach (var option in view.Countries.Visible)
+        {
+            option.IsSelected = option.Value == country;
+        }
+
+        return view.Countries.ApplyCommand.ExecuteAsync(null);
+    }
+
+    private static void Save(SavedQueriesViewModel saved, string name)
+    {
+        saved.Begin();
+        saved.Name = name;
+        saved.SaveCommand.Execute(null);
+    }
+
     private async Task<ImportsViewModel> OpenAsync(Selection? saved = null)
     {
         _session.Saved = saved;
-        var view = new ImportsViewModel(_reader, _session, new ExportViewModel(_exporter, NullLogger<ExportViewModel>.Instance), NullLogger<ImportsViewModel>.Instance);
+        var view = new ImportsViewModel(_reader, _session, _savedQueries, new SavedQueriesViewModel(_savedQueries, NullLogger<SavedQueriesViewModel>.Instance), new ExportViewModel(_exporter, NullLogger<ExportViewModel>.Instance), NullLogger<ImportsViewModel>.Instance);
         await view.InitializeAsync();
         return view;
     }
@@ -249,6 +311,16 @@ public sealed class ImportsViewModelTests
             Gate?.Task.Wait();
             Saves.Add(selection);
         }
+    }
+
+    private sealed class FakeSavedQueries : ISavedQueryStore
+    {
+        public IReadOnlyList<SavedQuery> Queries { get; set; } = [];
+        public bool Fails { get; set; }
+
+        public IReadOnlyList<SavedQuery> Load() => Queries;
+
+        public void Save(IReadOnlyList<SavedQuery> queries) => Queries = Fails ? throw new IOException("disco cheio") : queries;
     }
 
     private sealed class Hold

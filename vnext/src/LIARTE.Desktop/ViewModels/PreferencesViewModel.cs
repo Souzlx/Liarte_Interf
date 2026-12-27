@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LIARTE.Desktop.ViewModels;
 
-/// <summary>Tela Preferências: tema, atualização da base, cópias de segurança e, no perfil de demonstração, a fonte simulada.</summary>
+/// <summary>Tela Preferências: tema, tamanho da interface, atualização da base, cópias de segurança e, no perfil de demonstração, a fonte simulada.</summary>
 public sealed partial class PreferencesViewModel : ObservableObject
 {
     private readonly SyncCoordinator _coordinator;
@@ -20,6 +20,12 @@ public sealed partial class PreferencesViewModel : ObservableObject
 
     [ObservableProperty]
     private int _theme;
+
+    /// <summary>Tamanho da interface, em porcentagem.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ScaleIndex))]
+    [NotifyCanExecuteChangedFor(nameof(EnlargeCommand), nameof(ReduceCommand))]
+    private int _scale;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(UpdateCommand), nameof(AuditCommand), nameof(CancelCommand))]
@@ -67,7 +73,8 @@ public sealed partial class PreferencesViewModel : ObservableObject
         _settings = settings;
         _logger = logger;
         _simulated = services.GetService(typeof(SyntheticComexSource)) as SyntheticComexSource;
-        _theme = (int)settings.Load().Theme;
+        var saved = settings.Load();
+        (_theme, _scale) = ((int)saved.Theme, saved.Scale);
         Backups = backups;
     }
 
@@ -75,6 +82,16 @@ public sealed partial class PreferencesViewModel : ObservableObject
     public string Version => AppVersion.Current;
     public BackupsViewModel Backups { get; }
     public bool IsDemo => _simulated is not null;
+    public IReadOnlyList<string> Scales { get; } = [.. UserSettings.Scales.Select(scale => $"{scale} %")];
+
+    public int ScaleIndex
+    {
+        get => UserSettings.Scales.IndexOf(Scale);
+        set => Scale = value >= 0 ? UserSettings.Scales[value] : Scale;
+    }
+
+    /// <summary>A lista de atalhos foi pedida.</summary>
+    public event Action? ShortcutsRequested;
 
     public IReadOnlyList<string> Themes { get; } = ["Automático", "Claro", "Escuro"];
     public IReadOnlyList<string> Scenarios { get; } =
@@ -148,9 +165,32 @@ public sealed partial class PreferencesViewModel : ObservableObject
             application.RequestedThemeVariant = Variant(preference);
         }
 
+        Save(settings => settings with { Theme = preference });
+    }
+
+    partial void OnScaleChanged(int value) => Save(settings => settings with { Scale = value });
+
+    private bool CanEnlarge => ScaleIndex < UserSettings.Scales.Length - 1;
+
+    private bool CanReduce => ScaleIndex > 0;
+
+    [RelayCommand(CanExecute = nameof(CanEnlarge))]
+    private void Enlarge() => ScaleIndex++;
+
+    [RelayCommand(CanExecute = nameof(CanReduce))]
+    private void Reduce() => ScaleIndex--;
+
+    [RelayCommand]
+    private void ResetScale() => Scale = 100;
+
+    [RelayCommand]
+    private void ShowShortcuts() => ShortcutsRequested?.Invoke();
+
+    private void Save(Func<UserSettings, UserSettings> change)
+    {
         try
         {
-            _settings.Save(_settings.Load() with { Theme = preference });
+            _settings.Save(change(_settings.Load()));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

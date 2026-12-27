@@ -54,7 +54,7 @@
             </WrapPanel>
             <Panel Height="{Binding ChartHeight}">
               <c:ColumnChart IsVisible="{Binding ShowsChart}" Points="{Binding ChartPoints}" Title="{Binding ChartTitle}"
-                             BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource AccentBrush}" TextBrush="{DynamicResource InkBrush}"
+                             BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource HighlightBrush}" TextBrush="{DynamicResource InkBrush}"
                              MutedBrush="{DynamicResource MutedBrush}" ReferenceBrush="{DynamicResource PrimaryBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
               <DockPanel IsVisible="{Binding ShowsValues}">
                 <c:ColumnsPanel DockPanel.Dock="Top" Widths="1.4*,1.4*,1*,1*,.7*" Height="30">

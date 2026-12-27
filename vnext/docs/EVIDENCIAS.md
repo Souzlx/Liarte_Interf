@@ -9,7 +9,7 @@ Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windo
 | `LIARTE.Modules.Imports.Tests` | 273 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
 | `LIARTE.Modules.Inventory.Tests` | 74 aprovados | Regras, arquivos e paridade do Estoque |
 | `LIARTE.Modules.Assistant.Tests` | 258 aprovados | Leitura de 697 perguntas escritas, 2.000 sorteadas e 179 comandos, recusas, continuações e respostas conferidas por soma independente |
-| `LIARTE.Desktop.Tests` | 68 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
+| `LIARTE.Desktop.Tests` | 70 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
 | `LIARTE.Architecture.Tests` | 18 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, ponto único de acesso à rede |
 
 `dotnet list package --vulnerable --include-transitive` não encontrou vulnerabilidade conhecida. As dependências distribuídas usam licenças MIT, Apache 2.0 e, no caso do ANGLE, BSD.
@@ -237,3 +237,14 @@ O responsável instalou a `6.0.0-beta.4` no próprio computador, testou e aprovo
 **Tempo.** Com essa base, desde 1997, as respostas levaram de 2 a 441 ms.
 
 [Imagem da tela](evidencias/assistente.png).
+
+## Consultas salvas, tamanho e atalhos
+
+Conferido em 27/12/2026, com dados de demonstração.
+
+- **Consultas salvas.** Salvar, abrir, renomear, substituir e excluir foram feitos pela tela, em dois tamanhos e nos dois temas. O valor total ao reabrir é o mesmo de antes. Com a chegada de um mês novo, a consulta que acompanha a base andou um mês e a fixa ficou.
+- **Tamanho.** A 150 %, nenhum botão sai da janela nas sete telas conferidas, e menus e dicas crescem na mesma proporção. Na janela real do Windows 11, em 1920 × 1080, menus e listas abriram no lugar e no tamanho certos a 125 % e a 150 %. As telas também cabem em 910 × 485, o que sobra de um monitor de 1366 × 768 a 150 %.
+- **Atalhos.** O teste percorre a própria lista mostrada em F1, então um atalho sem efeito reprova.
+- **Cor.** `ComfortTests` mede a diferença entre o destaque e as outras barras na visão comum e em simulações de protanopia, deuteranopia e tritanopia, nos dois temas.
+
+Não conferido: leitor de tela, mais de um monitor com escalas diferentes e o teclado físico na janela real.
