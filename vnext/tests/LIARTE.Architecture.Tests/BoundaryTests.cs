@@ -90,7 +90,7 @@ public sealed partial class BoundaryTests
         Assert.Equal(["AppHost.cs"], Files("LIARTE.Desktop").Concat(Files("LIARTE.Modules.Imports.UI"))
             .Where(file => File.ReadAllText(file).Contains("ComexApiSource", StringComparison.Ordinal)).Select(Path.GetFileName));
         Assert.Equal(["AppHost.cs"], Files("LIARTE.Desktop").Concat(Files("LIARTE.Modules.Assistant")).Concat(Files("LIARTE.Modules.Assistant.UI"))
-            .Where(file => File.ReadAllText(file).Contains("LocalRephraser", StringComparison.Ordinal)).Select(Path.GetFileName));
+            .Where(file => File.ReadAllText(file).Contains("LocalIntentModel", StringComparison.Ordinal)).Select(Path.GetFileName));
         var tests = Directory.GetFiles(Path.Combine(Source, "..", "tests"), "*.cs", SearchOption.AllDirectories).Where(file => Path.GetFileName(file) != "BoundaryTests.cs");
         Assert.All(tests, file => Assert.DoesNotContain("CreateHandler()", File.ReadAllText(file)));
     }

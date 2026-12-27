@@ -92,26 +92,6 @@ public sealed partial class QuestionReader
         }
     }
 
-    /// <summary>
-    /// A frase reescrita pede o mesmo que a digitada: os mesmos nomes, números, meses e exclusões, sem nenhum a mais nem a
-    /// menos. Uma palavra desconhecida que pode ser um nome, como em "preço do zorbital", impede a reescrita: sumiria sem aviso.
-    /// </summary>
-    public bool Keeps(string said, string rewritten, DateOnly today)
-    {
-        var (before, after) = (new Reading(this, said, today).Tokens, new Reading(this, rewritten, today).Tokens);
-        var kept = after.Select(token => token.Stem).ToHashSet(StringComparer.Ordinal);
-        return after.Where(IsEssential).Select(token => token.Stem).ToHashSet(StringComparer.Ordinal).SetEquals(before.Where(IsEssential).Select(token => token.Stem))
-            && !before.Zip(before.Skip(1)).Any(pair => (char.IsUpper(pair.Second.Raw[0]) || pair.First.Key is "de" or "do" or "da" or "dos" or "das")
-                && !_vocabulary.Contains(pair.Second.Key) && !kept.Contains(pair.Second.Stem));
-    }
-
-    private bool IsEssential(Token token) =>
-        token.Key.Any(char.IsAsciiDigit) || Words.Months.ContainsKey(token.Key) || (Words.Numbers.ContainsKey(token.Key) && !Words.Neutral.Contains(token.Key)) || Words.Exclusions.Contains(token.Key) || Words.Without.Contains(token.Key)
-        || Words.Products.ContainsKey(token.Key) || (_stateCodes.Contains(token.Raw, StringComparer.Ordinal) && token.Raw.Length == 2)
-        || (!Words.Neutral.Contains(token.Key) && !Words.Links.Contains(token.Key)
-            && (_productWords.Contains(token.Stem) || _countryWords.Contains(token.Stem) || _municipalWords.Contains(token.Stem)
-                || _states.Any(state => state.Words.Contains(token.Key)) || _generalPlaces.Any(place => place.Words.Contains(token.Stem))));
-
     private static (string Name, HashSet<string> Words)[] Places(IReadOnlyList<string> places) =>
         [.. places.Select(place => (place, Split(Application.ImportOperations.PlaceName(place)).Where(word => word.Length > 2 && !word.All(char.IsAsciiDigit)).Select(Singular).ToHashSet(StringComparer.Ordinal)))];
 

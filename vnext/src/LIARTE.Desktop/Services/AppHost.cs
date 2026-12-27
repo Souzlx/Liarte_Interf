@@ -103,8 +103,8 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton<InventoryExportViewModel>();
         services.AddSingleton<InventoryViewModel>();
         services.AddSingleton<ILessonStore>(_ => new LessonStore(Path.Combine(profile.DataDirectory, "assistente-aprendizado.json")));
-        services.AddSingleton<IRephraser>(provider => new LocalRephraser(
-            Path.Combine(AppContext.BaseDirectory, "modelo", LocalRephraser.FileName), provider.GetRequiredService<ILogger<LocalRephraser>>()));
+        services.AddSingleton<IIntentModel>(provider => new LocalIntentModel(
+            Path.Combine(AppContext.BaseDirectory, "modelo", LocalIntentModel.FileName), Path.Combine(profile.DataDirectory, "modelo"), provider.GetRequiredService<ILogger<LocalIntentModel>>()));
         services.AddSingleton<IAssistant, ImportAssistant>();
         services.AddSingleton<AssistantViewModel>();
         services.AddSingleton<HomeViewModel>();

@@ -48,16 +48,25 @@ O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader`
 
 ### Modelo local, em teste
 
-Quando as regras não entendem uma frase, um modelo pequeno pode reescrevê-la. Roda no processador do próprio computador, sem rede e sem custo por uso.
+Quando as regras não entendem uma frase, um modelo pequeno pode reconhecer que tipo de pergunta ela é. Roda no processador do próprio computador, sem rede e sem custo por uso.
 
-- `IRephraser` é o contrato: recebe a pergunta e devolve uma frase, ou nada. `LocalRephraser`, em `LIARTE.Modules.Assistant.Model`, usa a biblioteca LLamaSharp (licença MIT) e o arquivo `modelo/lia.gguf`, ao lado do programa.
-- O modelo não vê dados da base, não responde perguntas e não escreve números novos. A gramática só aceita uma frase curta ou "?".
-- `QuestionReader.Keeps` recusa a frase que acrescente, troque ou perca um nome, um número, um mês ou uma exclusão. Também recusa quando uma palavra desconhecida pode ser um nome, como em "preço do zorbital".
-- O que passa vira a pergunta "Você quis dizer …?". Só é respondido depois do clique, pelas mesmas regras e contas. O clique guarda a lição, então a mesma frase é respondida direto da próxima vez.
-- Não é chamado para o que as regras já respondem ou recusam com motivo, nem para mensagens com palavrão. Há limite de 20 segundos, e dá para cancelar.
-- Sem o arquivo, com ele estragado ou sem memória, a Lia funciona como antes.
+- `IIntentModel` é o contrato: recebe a frase e devolve um item de uma lista fechada (`Intent`), ou nada. `LocalIntentModel`, em `LIARTE.Modules.Assistant.Model`, usa a biblioteca LLamaSharp (licença MIT) e o arquivo `modelo/lia.gguf`, ao lado do programa. Sem o arquivo, a Lia funciona só com as regras.
+- O modelo não vê a base, não escreve texto e não calcula. `QuestionReader.Rewrite` monta a frase com os nomes e o período que as regras reconheceram e confere se ela é entendida com os mesmos filtros.
+- Não há sugestão quando algo ficaria de fora: uma exclusão, dois períodos ou uma palavra que pode ser um nome, como em "preço do zorbital".
+- A frase vira a pergunta "Você quis dizer …?". Só é respondida depois do clique, pelas mesmas regras e contas. O clique guarda a lição, então a mesma frase é respondida direto da próxima vez.
+- Não é chamado para o que as regras já respondem ou recusam com motivo, nem para mensagens com palavrão. A Lia espera até 20 segundos, e dá para cancelar.
+- As instruções são processadas uma vez por computador e guardadas em `modelo/preparado.bin`, na pasta de dados do perfil, com verificação de integridade. A memória é devolvida depois de dez minutos sem uso.
+- Um erro dentro da biblioteca fecha o programa, e o C# não consegue evitar. Por isso só é usada a leitura do texto, sem gramática nem geração. Se o programa fechar três vezes com o modelo trabalhando, ele fica desligado até a próxima versão.
 
-A biblioteca está na versão 0.30.0 porque a 1.1.2 exige pacotes do .NET 11, e o LIARTE usa o .NET 10. `RephraseTests` cobre o contrato com um modelo simulado. Com `LIARTE_MODELO` apontando para um arquivo, também mede o modelo de verdade em `frases-simuladas.txt`.
+**Modelo escolhido:** Qwen3.5-2B, comprimido em 4 bits (1,28 GB, licença Apache 2.0), descrito em `tools/modelo.json`. Cada arquivo de uma publicação no GitHub precisa ter menos de 2 GiB, o que exclui modelos maiores dentro do instalador.
+
+**Primeira tentativa, abandonada:** pedir ao modelo a frase inteira. Levava de 4 a 8 segundos e, em 13 perguntas válidas, só quatro frases serviram, todas parecidas com os exemplos.
+
+**Medição de 27/12/2026,** com `frases-simuladas.txt` e um Ryzen 7 5700X, sem placa de vídeo: de 106 frases, 82 certas, 5 trocadas e 19 sem sugestão; 0,4 segundo por frase. A primeira preparação levou 15 segundos, e abrir de novo, 2,5. Limitado a dois núcleos, a preparação levou 31 segundos e cada frase, 0,7: ali, a primeira pergunta fica sem sugestão, e as seguintes já têm. Falta medir em um computador mais simples de verdade. O LIARTE passou de 231 MB para 1,8 GB de memória com o modelo aberto.
+
+**No instalador:** com o modelo, o `Setup.exe` passa de 69 MB para 1,28 GB. A primeira atualização de quem já usa a versão sem modelo tem esse tamanho; entre duas versões com o mesmo modelo, 0,15 MB. O Velopack guarda o pacote completo, então o LIARTE ocupa cerca de 2,7 GB em disco.
+
+A biblioteca está na versão 0.30.0 porque a 1.1.2 exige pacotes do .NET 11, e o LIARTE usa o .NET 10. `SuggestionTests` cobre o contrato com um modelo simulado e, com `LIARTE_MODELO` apontando para o arquivo, repete a medição.
 
 ### Limites conhecidos
 

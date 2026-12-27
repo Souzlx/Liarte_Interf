@@ -21,8 +21,8 @@ public sealed class ImportBaseFixture : IAsyncLifetime
     public ImportAssistant Assistant { get; private set; } = null!;
     public Func<ILessonStore, ImportAssistant> Create { get; private set; } = null!;
 
-    /// <summary>Assistente com um modelo simulado: pergunta digitada, frase devolvida.</summary>
-    public Func<ILessonStore, Func<string, string>, ImportAssistant> CreateWithModel { get; private set; } = null!;
+    /// <summary>Assistente com um modelo simulado: pergunta digitada, tipo devolvido.</summary>
+    public Func<ILessonStore, Func<string, Intent?>, ImportAssistant> CreateWithModel { get; private set; } = null!;
 
     public async ValueTask InitializeAsync()
     {
@@ -44,8 +44,8 @@ public sealed class ImportBaseFixture : IAsyncLifetime
 
         Facts = facts;
         Reader = new SqliteImportReader(database, catalog);
-        CreateWithModel = (store, model) => new ImportAssistant(Reader, Reader, catalog, store, new SimulatedRephraser(model), clock);
-        Create = store => CreateWithModel(store, _ => "");
+        CreateWithModel = (store, model) => new ImportAssistant(Reader, Reader, catalog, store, new SimulatedModel(model), clock);
+        Create = store => CreateWithModel(store, _ => null);
         Assistant = Create(new MemoryLessons());
         Questions = new QuestionReader(
             Coverage, catalog, await Reader.GetOptionsAsync(Coverage, ImportBase.General, CancellationToken.None), await Reader.GetOptionsAsync(Coverage, ImportBase.Municipal, CancellationToken.None));
@@ -66,9 +66,9 @@ public sealed class ImportBaseFixture : IAsyncLifetime
         public void Save(Lessons lessons) => Saved = lessons;
     }
 
-    private sealed class SimulatedRephraser(Func<string, string> model) : IRephraser
+    private sealed class SimulatedModel(Func<string, Intent?> model) : IIntentModel
     {
-        public Task<string> RephraseAsync(string question, CancellationToken cancellationToken) => Task.FromResult(model(question));
+        public Task<Intent?> GuessAsync(string question, CancellationToken cancellationToken) => Task.FromResult(model(question));
     }
 
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider

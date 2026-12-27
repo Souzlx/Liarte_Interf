@@ -239,7 +239,7 @@ internal static class Words
     public static readonly HashSet<string> Company = ["importamos", "compramos", "trazemos", "dependemos", "gastamos", "pagamos", "trouxemos", "recebemos", "gente", "nosso", "nossa", "nossos", "nossas"];
 
     public static readonly HashSet<string> OtherSubjects = ["estoque", "estoques", "saldo", "saldos", "giro", "armazem", "armazens", "credito", "creditos", "cliente", "clientes", "inadimplencia", "titulo", "titulos"];
-    public static readonly HashSet<string> Firms = ["empresa", "empresas", "importador", "importadores", "importadora", "importadoras", "comprador", "compradores", "fabricante", "fabricantes", "marca", "marcas", "concorrente", "concorrentes"];
+    public static readonly HashSet<string> Firms = ["empresa", "empresas", "transportadora", "transportadoras", "despachante", "despachantes", "importador", "importadores", "importadora", "importadoras", "comprador", "compradores", "fabricante", "fabricantes", "marca", "marcas", "concorrente", "concorrentes"];
 
     /// <summary>A fonte só conhece o país de quem vendeu; a resposta diz isso.</summary>
     public static readonly HashSet<string> Sellers = ["exportador", "exportadores", "fornecedor", "fornecedores", "vendedor", "vendedores"];
@@ -262,7 +262,7 @@ internal static class Words
 
     /// <summary>Retiram do total o filtro que vem depois: "sem a China". "Menos", "fora" e "não" têm regra própria.</summary>
     public static readonly HashSet<string> Without =
-        ["sem", "exceto", "excluindo", "excluido", "excluida", "excluidos", "excluidas", "tirando", "descontando", "salvo", "desconsiderando", "desconsidere", "desconsidera", "ignorando", "ignore", "ignora", "removendo", "retirando", "retire", "retira", "tire", "tira", "exclui", "exclua", "excluir", "remova", "remove", "remover"];
+        ["sem", "exceto", "excluindo", "excluido", "excluida", "excluidos", "excluidas", "tirando", "descontando", "salvo", "desconsiderando", "desconsidere", "desconsidera", "ignorando", "ignore", "ignora", "removendo", "retirando", "retire", "retira", "tire", "tira", "esquece", "esqueca", "esquecendo", "exclui", "exclua", "excluir", "remova", "remove", "remover"];
 
     /// <summary>Entre a exclusão e o nome: "sem contar os que vieram da China".</summary>
     public static readonly HashSet<string> WithoutFillers =

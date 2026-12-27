@@ -34,20 +34,20 @@ public interface ILessonStore
 }
 
 /// <summary>
-/// Reescreve, neste computador, uma pergunta que as regras não entenderam. Devolve só uma frase: ela volta pelas mesmas
-/// regras, e nenhum número vem daqui.
+/// Reconhece, neste computador, o tipo de uma pergunta que as regras não entenderam. Não vê a base, não escreve texto e
+/// não calcula: a frase sugerida é montada pelas regras.
 /// </summary>
-public interface IRephraser
+public interface IIntentModel
 {
-    /// <returns>A frase, ou vazio quando não há modelo ou não há o que sugerir.</returns>
-    Task<string> RephraseAsync(string question, CancellationToken cancellationToken);
+    /// <returns>O tipo, ou nulo quando não há modelo ou ele não tem confiança.</returns>
+    Task<Intent?> GuessAsync(string question, CancellationToken cancellationToken);
 }
 
 /// <summary>
 /// Responde com a base local de Importações. Não acessa a rede. Guarda o que o usuário mandar guardar, uma correção ou
 /// uma pergunta marcada como certa, e o jeito de falar com ele (<see cref="Manner"/>), sem o texto das conversas.
 /// </summary>
-public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader snapshots, ImportCatalog catalog, ILessonStore store, IRephraser rephraser, TimeProvider time) : IAssistant
+public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader snapshots, ImportCatalog catalog, ILessonStore store, IIntentModel model, TimeProvider time) : IAssistant
 {
     private const string MissingBase = "A base de Importações ainda não foi baixada.";
     private readonly ImportOperations _operations = new(reader, snapshots);
@@ -112,7 +112,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var interpretation = questions.Read(taught, previous, Today);
         if (interpretation.Question is not { } question)
         {
-            var suggestion = canSuggest && interpretation.IsLost ? await SuggestAsync(questions, taught, previous, cancellationToken).ConfigureAwait(false) : "";
+            var suggestion = canSuggest && interpretation.IsLost ? await SuggestAsync(questions, taught, cancellationToken).ConfigureAwait(false) : "";
             return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Unknown = interpretation.Unknown, Suggestion = suggestion };
         }
 
@@ -120,12 +120,9 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         return new Reply(answer, Greet(text)) { Command = command?.Command ?? AssistantCommand.None, Used = used, Follows = interpretation.Follows };
     }
 
-    /// <summary>Só vira sugestão a frase que as regras entendem e que pede o mesmo que foi digitado.</summary>
-    private async Task<string> SuggestAsync(QuestionReader questions, string text, ImportQuestion? previous, CancellationToken cancellationToken)
-    {
-        var rewritten = (await rephraser.RephraseAsync(text, cancellationToken).ConfigureAwait(false)).Trim();
-        return rewritten.Length is > 0 and <= QuestionReader.MaximumLength && questions.Keeps(text, rewritten, Today) && questions.Read(rewritten, previous, Today).Question is not null ? rewritten : "";
-    }
+    /// <summary>O modelo só é consultado se a frase tiver nomes ou assunto que as regras possam repetir por inteiro.</summary>
+    private async Task<string> SuggestAsync(QuestionReader questions, string text, CancellationToken cancellationToken) =>
+        questions.CanRewrite(text, Today) && await model.GuessAsync(text, cancellationToken).ConfigureAwait(false) is { } intent ? questions.Rewrite(text, intent, Today) : "";
 
     /// <summary>"Bom dia, quanto importamos da China?" recebe o cumprimento de volta, acima do número.</summary>
     private string Greet(string text)

@@ -29,7 +29,7 @@ As cinco suítes são independentes e podem rodar ao mesmo tempo depois de um ú
 - Valores são inteiros (centavos, quilos e, no Estoque, milionésimos da unidade). Razões usam `ExactRatio`. `double` só aparece na geometria dos gráficos.
 - Falta de cobertura não é zero. Peso zero não gera preço. As bases geral (NCM) e municipal (SH4) nunca são somadas.
 - O Assistente nunca ignora uma palavra desconhecida nem escreve um número que não saiu de `ImportOperations`. Toda leitura errada encontrada vira um caso em `QuestionTests` ou em `perguntas-simuladas.txt`; revise a leitura antes de mudar o esperado. Todo nome da base precisa ser reconhecido (`KnownNamesTests`). Uma lição do usuário só troca palavras antes da leitura; nunca guarda números. Comandos saem só da lista de `AssistantCommand` e nunca alteram dados. Uma frase de conversa entra em `conversas-simuladas.txt`, só vale quando a mensagem inteira é conversa e nunca toma o lugar de uma pergunta.
-- O modelo local só reescreve a pergunta, por `IRephraser`. A frase passa por `QuestionReader.Keeps` e só é respondida depois que o usuário confirma.
+- O modelo local só escolhe o tipo da pergunta, por `IIntentModel`. A frase é montada e conferida por `QuestionReader.Rewrite` e só é respondida depois que o usuário confirma.
 - Uma revisão só fica visível depois de completa, conferida e ativada em uma única transação.
 - A interface não tem subtítulos nem frases explicativas: só números, ações e avisos que mudam uma decisão. Explicação ocasional vai para a dica.
 - Migrações do SQLite são acrescentadas em `Schema.cs`; as existentes não são editadas depois de publicadas.

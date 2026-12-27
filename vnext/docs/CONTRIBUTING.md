@@ -117,6 +117,16 @@ Requer PowerShell 7. O resultado fica em `artifacts/instalador`. Para testar sem
 
 O job `ensaio` repete isso no Windows Server 2022, da geração do Windows 10, e no 2025, com administrador e com um usuário comum. `tools/examinar_pacotes.ps1` examina uma pasta com o Microsoft Defender e pode rodar em qualquer computador.
 
+### Incluir o modelo da Lia
+
+`-Model` recebe o arquivo do modelo, que não fica no repositório. `tools/modelo.json` diz qual é, de onde vem e a impressão digital; um arquivo diferente é recusado. A licença dele entra em `LICENCAS.txt`.
+
+```powershell
+./tools/empacotar.ps1 -Model C:/modelos/Qwen3.5-2B-Q4_K_M.gguf
+```
+
+Para medir o acerto e o tempo, aponte `LIARTE_MODELO` para o arquivo e rode `SuggestionTests`.
+
 ### Assinar
 
 `-SignParams` recebe os argumentos do `signtool` e a geração para se algum arquivo do LIARTE sair sem assinatura válida. O CI ensaia esse caminho com um certificado de teste. Com o certificado de verdade no repositório do Windows ou no aplicativo do fornecedor:

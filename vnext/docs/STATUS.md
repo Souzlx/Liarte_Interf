@@ -37,7 +37,7 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
 - Importação do histórico do Python e o fluxo de Power BI.
 - Crédito.
-- Modelo de linguagem no Assistente, e perguntas sobre Estoque. Veja [o que falta](adr/0010-assistente-ia.md#condições-para-ligar-um-modelo-ou-incluir-dados-internos).
+- Modelo de linguagem na Lia, em teste em um branch próprio, e perguntas sobre Estoque. Veja [o que falta](adr/0010-assistente-ia.md#condições-para-ligar-um-modelo-ou-incluir-dados-internos).
 - Usuários e permissões.
 
 ## Pendências de validação
