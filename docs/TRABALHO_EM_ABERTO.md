@@ -22,18 +22,11 @@ Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm
 
 **Para retomar:** a conferência com o PBIX, do PR 11, quando a fonte de Estoque for definida.
 
-## Branches em aberto do LIARTE 6
-
-Nenhum tem pull request. Os dois aguardam aprovação do responsável, nesta ordem:
-
-| Branch | O que traz |
-| --- | --- |
-| `feat/vnext-tela-cheia` | Versão 6.0.0-beta.7: aplicativo até o topo da janela e tela cheia |
-| `feat/vnext-conforto` | Parte do anterior. Consultas salvas, tamanho da interface, **Ir para**, atalhos e nova cor de destaque |
-
 ## Branches já integrados
 
 Os branches dos PRs 17 a 27 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
+
+`feat/vnext-tela-cheia` e `feat/vnext-conforto` foram integrados juntos na versão 6.0.0-beta.7 e podem ser removidos, com aprovação do responsável.
 
 ## LIARTE 6
 

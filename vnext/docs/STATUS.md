@@ -1,6 +1,6 @@
 # Estado atual
 
-As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos do Assistente desde 27/12/2026. As versões 6 são publicadas como prévia; a mais recente é a `6.0.0-beta.6`. A `6.0.0-beta.7` está pronta em um branch e aguarda aprovação. A versão estável do LIARTE continua sendo a 5.3.1, em Python.
+As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos do Assistente desde 27/12/2026. As versões 6 são publicadas como prévia; a mais recente é a `6.0.0-beta.7`. A versão estável do LIARTE continua sendo a 5.3.1, em Python.
 
 ## Pronto e verificado
 
@@ -22,7 +22,7 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
 - Instalador do Windows com o .NET incluído, atualização automática e uma janela por perfil. Convive com a versão em Python.
 
-No branch `feat/vnext-conforto`, ainda fora da `main`: consultas salvas, tamanho da interface, **Ir para**, atalhos e a nova cor de destaque do gráfico.
+- Consultas salvas em Importações, tamanho da interface de 100 a 150 %, **Ir para**, atalhos do teclado e tela cheia.
 
 ## O que falta para distribuir
 
