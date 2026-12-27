@@ -2,9 +2,14 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
-## Próxima versão
+## 6.0.0-beta.6, 27/12/2026
 
-- No Resumo de Importações, **Ver todas** ou um clique em "Outras" abre a lista com cada origem.
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.6)
+
+- O Resumo de Importações compara valor, peso e CIF/kg com o mesmo período do ano anterior, com gráficos mês a mês.
+- Mostra quanto das compras depende da maior origem, das três maiores e de quantas origens somam 80 %.
+- Mostra o preço por kg de cada origem, a variação e a evolução no período.
+- **Ver todas** ou um clique em "Outras" abre a lista com cada origem.
 - Uma participação muito pequena aparece como "< 0,1 %", e não mais como zero.
 
 ## 6.0.0-beta.5, 27/12/2026

@@ -6,11 +6,11 @@ Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windo
 
 | Suíte | Resultado | O que cobre |
 | --- | --- | --- |
-| `LIARTE.Modules.Imports.Tests` | 260 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
+| `LIARTE.Modules.Imports.Tests` | 273 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
 | `LIARTE.Modules.Inventory.Tests` | 74 aprovados | Regras, arquivos e paridade do Estoque |
-| `LIARTE.Modules.Assistant.Tests` | 159 aprovados | Leitura de 697 perguntas escritas, 2.000 sorteadas e 179 comandos, recusas, continuações e respostas conferidas por soma independente |
-| `LIARTE.Desktop.Tests` | 48 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
-| `LIARTE.Architecture.Tests` | 17 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, ponto único de acesso à rede |
+| `LIARTE.Modules.Assistant.Tests` | 258 aprovados | Leitura de 697 perguntas escritas, 2.000 sorteadas e 179 comandos, recusas, continuações e respostas conferidas por soma independente |
+| `LIARTE.Desktop.Tests` | 68 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
+| `LIARTE.Architecture.Tests` | 18 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, ponto único de acesso à rede |
 
 `dotnet list package --vulnerable --include-transitive` não encontrou vulnerabilidade conhecida. As dependências distribuídas usam licenças MIT, Apache 2.0 e, no caso do ANGLE, BSD.
 
@@ -88,6 +88,14 @@ Foram comparados FOB, frete, seguro, CIF e peso na base geral, e FOB e peso na m
 
 Cuidado ao repetir: sem detalhe mensal, o Comex aplica os meses do período a todos os anos. De janeiro de 1997 a novembro de 2026, ele soma só de janeiro a novembro de cada ano. Peça anos completos ou use o detalhe mensal.
 
+## Comparação no Resumo (27/12/2026)
+
+`ComparisonTests` sorteia 180 recortes, nas duas bases, e refaz cada número da tela direto dos registros simulados.
+
+A mesma conferência foi feita com uma cópia da base pública do computador do responsável, de 1.446.044 registros. Um programa à parte, em Python, somou as linhas do SQLite em 260 recortes, 252 deles com período anterior. Os 19.897 textos comparados coincidiram: totais, variações, cada mês dos gráficos, participações e preço de cada origem. A cópia foi apagada, e nada dela está no repositório.
+
+A tela foi conferida em cinco larguras, com tema claro e escuro, sem texto cortado. [Imagem](evidencias/comparacao.png).
+
 ## Queda do processo durante a atualização
 
 `LIARTE.Tools ensaio-queda` encerrou à força 20 processos em momentos variados de uma atualização de 100 mil registros. Depois de cada queda, conferiu o total e todas as linhas.
@@ -123,6 +131,8 @@ O cache de disco do Windows não foi esvaziado entre as execuções. Portanto, n
 | Todo o período, página 500 | 63 / 92 | 612 / 733 |
 
 Foram 15 repetições com 100 mil registros e 10 com 1 milhão; com 10, o P95 é o maior valor. O pico de memória do medidor ficou em 73 MB nos dois volumes. A carga completa levou 2,6 s e 10,2 s, com pico de 132 MB e 378 MB.
+
+**Com a comparação (27/12/2026).** Cada consulta passou a ler também o período anterior. Com 1 milhão de registros e 6 repetições da mesma base, antes e depois: 12 meses foram de 194 para 318 ms, e 12 meses com 1 NCM e 2 origens, de 27 para 47 ms. Todo o período não mudou, porque não há anterior a ler. A memória ficou em 74 MB.
 
 O plano de execução usa a chave primária do manifesto e a dos registros. A primeira versão ordenava tudo em uma árvore temporária para agrupar; a troca está explicada na [decisão 6](adr/README.md).
 
