@@ -7,7 +7,9 @@
 A tela Assistente responde perguntas em português com os dados públicos do Comex Stat que já estão no computador. Quem entende a frase são regras em C# (`QuestionReader`), não um modelo. Isso funciona sem internet, sem custo e sem enviar nada para fora.
 
 - A frase vira um `ImportQuestion`, com campos fechados: o que calcular, medida, filtros, período, referência e quantidade de linhas. `ImportOperations` consulta e calcula. Um modelo, quando houver, preencherá o mesmo pedido, e as contas não mudam.
-- Uma palavra que não foi entendida interrompe a resposta. Ignorá-la responderia a outra pergunta: "importações sem a China" traria justamente a China.
+- Uma palavra que não foi entendida interrompe a resposta. Ignorá-la responderia a outra pergunta.
+- "Sem a China", "da Europa" e "para o Nordeste" viram a lista exata de países ou UFs que entram na conta, a partir dos nomes da base. O recorte mostra o que foi dito, não a lista.
+- Os nomes de países, UFs, portos e municípios vêm da base e mudam com ela. O código guarda só o que a base não diz: outros nomes do mesmo país (`CountryNames`) e a que região cada um pertence (`Regions`).
 - Cada resposta usa uma única revisão, mostra o recorte que considerou e abre o mesmo recorte em Importações.
 - As perguntas não são gravadas em disco nem nos registros técnicos, exceto as que o usuário marca como certas ou corrige.
 - Identidade e permissões não foram necessárias, porque os dados são públicos. Estoque e Crédito continuam fora até existirem.
@@ -36,10 +38,11 @@ O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader`
 ### Limites conhecidos
 
 - As regras cobrem as formas comuns de perguntar. Frases fora delas recebem "Não reconheci".
-- Não excluem uma parte ("exceto China"), não explicam causas e não fazem previsões.
-- Não cruzam duas listas ("por porto e por país"), não agrupam por trimestre e não comparam participações entre períodos. Nesses casos, dizem isso.
+- Não explicam causas e não fazem previsões.
+- Não excluem uma combinação ("sem a acetona da China") nem comparam um país com um continente.
+- Não cruzam duas listas ("por porto e por país"), não listam variações mês a mês e não comparam participações entre períodos. Nesses casos, dizem isso.
 - "Fornecedor" é respondido por país, com aviso, porque a fonte não identifica empresas. Perguntas sobre vendas são recusadas.
-- Cidades com o mesmo nome em estados diferentes entram juntas, e o recorte mostra as duas. Dizer a UF separa. Poucos nomes que são também palavras da pergunta, como Porto Seguro e Três de Maio, não são lidos direito.
+- Cidades com o mesmo nome em estados diferentes entram juntas, e o recorte mostra as duas. Dizer a UF separa.
 
 ## Contexto
 

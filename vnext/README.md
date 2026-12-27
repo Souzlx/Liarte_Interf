@@ -6,7 +6,7 @@ O módulo de Importações está completo: dados do Comex Stat, consulta, gráfi
 
 ## Instalar
 
-O instalador ainda não foi publicado. O CI gera um, sem assinatura, no job `instalador` de cada PR. Não é preciso instalar o .NET nem ter acesso de administrador.
+Baixe `LiarteApp-win-Setup.exe` da prévia mais recente em [Releases](https://github.com/Souzlx/Liarte_Interf/releases). Não é preciso instalar o .NET nem ter acesso de administrador. O instalador ainda não tem assinatura digital, então o Windows mostra um aviso. As próximas versões chegam pelo próprio aplicativo.
 
 ## Executar pelo código
 

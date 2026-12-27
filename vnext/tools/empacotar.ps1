@@ -45,6 +45,19 @@ $arguments = @('--packId', 'LiarteApp', '--packVersion', $Version, '--packDir', 
 if ($SignParams) { $arguments += @('--signParams', $SignParams) }
 dotnet vpk pack @arguments
 
+if ($SignParams) {
+    # O executável dentro do pacote também precisa da assinatura: é ele que fica no computador e abre todo dia.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $check = Join-Path ([IO.Path]::GetTempPath()) "liarte-assinatura-$PID"
+    New-Item -ItemType Directory $check | Out-Null
+    [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path "$Output/LiarteApp-$Version-full.nupkg").Path, $check)
+    $signed = @(Get-Item "$Output/LiarteApp-win-Setup.exe") + @(Get-ChildItem $check -Recurse -Include 'LIARTE.Desktop.exe', 'LIARTE.*.dll')
+    $wrong = $signed | Get-AuthenticodeSignature | Where-Object Status -ne 'Valid'
+    Remove-Item $check -Recurse
+    if ($wrong) { $wrong | Format-Table Status, Path -AutoSize; throw 'Há arquivos sem assinatura válida.' }
+    Write-Host "$($signed.Count) arquivos com assinatura válida."
+}
+
 $files = Get-ChildItem $Output -File | Where-Object Name -match '\.(exe|zip|nupkg|json)$'
 $files | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" } | Set-Content (Join-Path $Output 'SHA256.txt')
 $files | Select-Object Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } } | Format-Table -AutoSize

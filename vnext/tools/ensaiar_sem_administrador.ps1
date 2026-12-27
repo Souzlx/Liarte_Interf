@@ -1,0 +1,44 @@
+<#
+.SYNOPSIS
+  Roda ensaiar_instalador.ps1 com um usuário comum, criado só para isso. Use só em máquina descartável; o CI é o lugar normal.
+.PARAMETER First
+  Pasta com o instalador da versão inicial.
+.PARAMETER Next
+  Pasta com os pacotes da versão seguinte.
+#>
+param([Parameter(Mandatory)][string]$First, [Parameter(Mandatory)][string]$Next, [Parameter(Mandatory)][string]$NextVersion)
+$ErrorActionPreference = 'Stop'
+if (-not $env:CI) { throw 'Este ensaio cria um usuário do Windows. Rode no CI.' }
+$folder = Join-Path $env:SystemDrive 'liarte-ensaio'
+New-Item -ItemType Directory $folder | Out-Null
+Copy-Item $First (Join-Path $folder 'atual') -Recurse
+Copy-Item $Next (Join-Path $folder 'seguinte') -Recurse
+Copy-Item (Join-Path $PSScriptRoot 'ensaiar_instalador.ps1') $folder
+
+# A senha existe só durante o ensaio e não é mostrada.
+$user = 'liarte-ensaio'
+$password = ConvertTo-SecureString ('aA1!' + [guid]::NewGuid().ToString('N')) -AsPlainText -Force
+New-LocalUser $user -Password $password -AccountNeverExpires | Out-Null
+Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $user
+icacls $folder /grant "${user}:(OI)(CI)M" /Q | Out-Null
+
+@"
+`$ErrorActionPreference = 'Stop'
+# O processo herda as variáveis de quem o criou; as pastas precisam ser as deste usuário.
+`$env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
+`$env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
+`$env:APPDATA = [Environment]::GetFolderPath('ApplicationData')
+`$env:TEMP = `$env:TMP = Join-Path `$env:LOCALAPPDATA 'Temp'
+New-Item -ItemType Directory -Force `$env:TEMP, ([Environment]::GetFolderPath('Desktop', 'Create')), ([Environment]::GetFolderPath('Programs', 'Create')) | Out-Null
+try { & '$folder/ensaiar_instalador.ps1' -First '$folder/atual' -Next '$folder/seguinte' -NextVersion '$NextVersion' -UsuarioComum; exit 0 }
+catch { Write-Host `$_; exit 1 }
+"@ | Set-Content (Join-Path $folder 'usuario.ps1')
+
+$log = Join-Path $folder 'saida.txt'
+$process = Start-Process (Get-Process -Id $PID).Path -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$folder/usuario.ps1" -Credential ([pscredential]::new($user, $password)) `
+    -WorkingDirectory $folder -RedirectStandardOutput $log -RedirectStandardError "$log.erros" -PassThru
+$null = $process.Handle
+$finished = $process.WaitForExit(600000)
+Get-Content $log, "$log.erros" -ErrorAction SilentlyContinue
+if (-not $finished) { throw 'O ensaio com usuário comum não terminou em 10 minutos.' }
+if ($process.ExitCode -ne 0) { throw "O ensaio com usuário comum falhou ($($process.ExitCode))." }

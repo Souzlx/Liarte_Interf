@@ -202,6 +202,12 @@ A última rodada, de 60 mil perguntas inéditas, não teve leitura errada; 98 co
 
 O responsável instalou a `6.0.0-beta.4` no próprio computador, testou e aprovou em 27/12/2026.
 
+**Exclusões, regiões e trimestres (27/12/2026).** O gerador passou a sortear também esses pedidos, com a conta refeita direto dos registros. Os sorteios acharam leituras erradas, todas corrigidas: "menos Taiwan" pedia o menor valor, "sul do Brasil da China" era recusado e "e com a China?", depois de "sem a China", mostrava só a China. Depois das correções, mais de 60 mil perguntas inéditas passaram sem erro. Outras 102 frases livres foram revistas uma a uma e entraram em `perguntas-simuladas.txt`.
+
+**Todos os nomes, de novo.** Com uma cópia da base pública do computador do responsável, cada um dos 196 países, 27 UFs, 109 unidades da Receita e 1.562 municípios foi perguntado pelo nome, e todos foram reconhecidos. Antes disso, "Abreu e Lima" trazia também Nova Lima, "Alto Araguaia" virava o maior registro e "República Centro-Africana" virava a África. `KnownNamesTests` repete a conferência com a lista pública de países e, com `LIARTE_BASE`, com qualquer base.
+
+**Números na base real.** Em 2.100 perguntas sorteadas sobre a mesma cópia, a resposta foi comparada com a soma feita à parte, em Python, direto das linhas do SQLite. Todas coincidiram. A cópia foi apagada, e nada dela está no repositório.
+
 **Comandos.** 179 pedidos foram escritos com o resultado esperado antes de rodar, inclusive frases parecidas que não podem acionar nada. Três foram lidos errado e corrigidos. Todos estão em `comandos-simulados.txt`. Um teste pela janela confere que o tema muda e continua valendo, que cada tela abre e que "abra as importações da China em 2025" mostra o mesmo número da resposta.
 
 **Aprendizado.** Uma palavra ensinada dá o mesmo número que a pergunta escrita por extenso, continua valendo depois de reabrir e deixa de valer ao ser esquecida. Significados que o assistente não entende são recusados. O fluxo foi feito pela tela, com mouse e teclado, em dois tamanhos e nos dois temas.
