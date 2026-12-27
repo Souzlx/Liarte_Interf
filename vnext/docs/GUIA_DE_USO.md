@@ -14,7 +14,7 @@ Não é preciso ser administrador. O LIARTE 5 continua funcionando ao lado, com 
 
 - **Filtros:** período, base, produtos, origens, UF e URF. A escolha vale depois de **Aplicar**.
 - **Base geral** traz NCM, URF e valor CIF. **Base municipal** traz SH4, município e valor FOB. As duas nunca são somadas.
-- **Resumo** mostra os totais, o gráfico mensal e as maiores origens; **Ver todas** abre a lista completa. Abaixo, compara com o mesmo período do ano anterior e mostra a concentração e o preço de cada origem. **Compras** compara o preço por kg de cada país. **Registros** lista cada linha publicada.
+- **Resumo** mostra os totais, o gráfico mensal e as maiores origens; **Ver todas** abre a lista completa. Abaixo, compara com o mesmo período do ano anterior e mostra a concentração e o preço das maiores origens com pelo menos 1.000 kg; **Ver todas** inclui as demais. **Compras** compara o preço por kg de cada país. **Registros** lista cada linha publicada.
 - **Exportar** gera o Excel do período completo, o Excel com os filtros atuais ou o PDF.
 
 ### Consultas salvas
@@ -64,6 +64,7 @@ Responde perguntas sobre Importações com os dados que já estão no computador
 | Uma participação | "Qual a participação da China nos acetatos?" |
 | Uma comparação | "Importações do 3º trimestre contra o 2º" |
 | Duas listas cruzadas | "Importações por país e por porto" |
+| Vários números juntos | "Valor, peso e preço por país" |
 | O primeiro de cada | "Qual o principal país de cada porto?" |
 | A variação de cada período | "Variação mensal da acetona em 2025" |
 | Quando mudou | "Em quais meses o preço do estireno caiu?" |

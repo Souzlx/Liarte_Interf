@@ -119,4 +119,6 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 28 em 27/12
 
 ## Diferenças que aguardam validação
 
-Nenhuma no momento. A próxima recebe o número 29.
+29. **Volume mínimo no preço por origem do Resumo.** A lista curta traz as seis maiores origens com pelo menos 1.000 kg no período, o mesmo corte de Compras. Se nenhuma chega a isso, mostra as maiores. **Ver todas** continua com todas as origens, e o preço do ano anterior aparece mesmo quando veio de pouco volume. Muda a última frase da diferença 27.
+
+A próxima recebe o número 30.
