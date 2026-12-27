@@ -2,9 +2,11 @@
 
 Situação em **27/12/2026**. Ao integrar ou encerrar um item, atualize esta página no mesmo pull request.
 
-## Pull requests do LIARTE 5
+## Pull requests encerrados do LIARTE 5
 
-Os PRs 10 a 16 formam uma pilha: cada um parte do anterior, e o branch do 16 contém os outros seis. Os checks estão aprovados em todos. Juntos, têm 23 commits que não estão na `main` nem na versão 5.3.1.
+Os PRs 10 a 16 foram encerrados sem integrar em 27/12/2026, por decisão do responsável: o desenvolvimento segue no LIARTE 6. Não há pull request do LIARTE 5 aberto.
+
+Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm 23 commits que não estão na `main` nem na versão 5.3.1. Os branches foram mantidos, e os PRs podem ser reabertos.
 
 | PR | O que traz | No LIARTE 6 |
 | --- | --- | --- |
@@ -18,7 +20,7 @@ Os PRs 10 a 16 formam uma pilha: cada um parte do anterior, e o branch do 16 con
 
 **Não apague o branch do PR 16,** `feat/imports-clean-dashboard`. A ponta dele, `29f9e036`, é a referência das regras do LIARTE 6. A tag `referencia-regras-python` guarda o mesmo commit.
 
-**Decisão pendente do responsável:** integrar a pilha em uma nova versão do LIARTE 5 ou encerrá-la, com o LIARTE 6 no lugar. Encerrar os PRs não apaga o código enquanto a tag existir.
+**Para retomar:** a conferência com o PBIX, do PR 11, quando a fonte de Estoque for definida.
 
 ## Branches já integrados
 
@@ -34,6 +36,7 @@ Todo o conteúdo destes está na `main`. Podem ser removidos sem perda, com apro
 | `feat/vnext-assistente` | [22](https://github.com/Souzlx/Liarte_Interf/pull/22) |
 | `feat/vnext-assistente-comandos` | [23](https://github.com/Souzlx/Liarte_Interf/pull/23) |
 | `feat/vnext-assistente-recortes` | [24](https://github.com/Souzlx/Liarte_Interf/pull/24) |
+| `docs/organizacao-github` | [25](https://github.com/Souzlx/Liarte_Interf/pull/25) |
 
 ## LIARTE 6
 
