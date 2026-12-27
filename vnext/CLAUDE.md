@@ -32,10 +32,11 @@ As cinco suítes são independentes e podem rodar ao mesmo tempo depois de um ú
 - Uma revisão só fica visível depois de completa, conferida e ativada em uma única transação.
 - A interface não tem subtítulos nem frases explicativas: só números, ações e avisos que mudam uma decisão. Explicação ocasional vai para a dica.
 - Migrações do SQLite são acrescentadas em `Schema.cs`; as existentes não são editadas depois de publicadas.
+- Todo tipo em `src/` tem `<summary>`. Mudança visível atualiza `docs/GUIA_DE_USO.md` e `CHANGELOG.md`; mudança de etapa ou de aprovação, `docs/PROCESSOS.md`. PRs e branches abertos ficam em `docs/TRABALHO_EM_ABERTO.md`, na raiz.
 
 ## Fontes de verdade
 
-1. As regras do Python no commit `29f9e036f8451b44ef57a05337922d2f82871de7` (`src/liarte_core`, `src/liarte_engine`).
+1. As regras do Python no commit `29f9e036f8451b44ef57a05337922d2f82871de7` (`src/liarte_core`, `src/liarte_engine`), guardado na tag `referencia-regras-python`. Ele não está na `main`.
 2. `tests/fixtures/paridade/`, gerado por `tools/parity/referencia_python.py` e `exportacao_python.py`, e `tests/fixtures/estoque/`, por `estoque_python.py`. Não edite à mão: se um teste divergir, corrija o C# ou registre a mudança.
 3. `docs/PARIDADE.md` lista cada regra e cada diferença intencional. Toda mudança semântica entra ali e aguarda validação do responsável.
 

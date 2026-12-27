@@ -37,12 +37,14 @@ O estoque vem de uma base local; não há sincronização com o ERP. A base não
 
 | Preciso de… | LIARTE 5 | LIARTE 6 |
 | --- | --- | --- |
+| Aprender a usar | [Guia da interface](docs/GUIA_INTERFACE_MODULAR.md) | [Guia de uso](vnext/docs/GUIA_DE_USO.md) |
 | Ver o que está pronto e o que falta | [Estado](docs/STATUS.md) | [Estado](vnext/docs/STATUS.md) e [próximas fases](vnext/docs/ROADMAP.md) |
 | Entender o código | [Arquitetura](docs/ARQUITETURA.md) | [Arquitetura](vnext/docs/ARCHITECTURE.md) e [decisões](vnext/docs/adr/README.md) |
-| Contribuir | [Guia](CONTRIBUTING.md) | [Guia](vnext/docs/CONTRIBUTING.md) |
+| Contribuir | [Guia](CONTRIBUTING.md) e [organização do repositório](docs/GOVERNANCA_REPOSITORIO.md) | [Guia](vnext/docs/CONTRIBUTING.md) e [processos](vnext/docs/PROCESSOS.md) |
+| Ver o que mudou | [Notas por versão](docs/README.md#releases-e-evidências) | [Histórico de versões](vnext/CHANGELOG.md) |
 | Conferir testes e medições | [Evidências por versão](docs/README.md#releases-e-evidências) | [Evidências](vnext/docs/EVIDENCIAS.md) e [paridade com o LIARTE 5](vnext/docs/PARIDADE.md) |
 
-O [portal de documentação](docs/README.md) reúne os guias de uso. Para pedir ajuda ou relatar um problema, veja [Suporte](SUPPORT.md).
+Índices completos: [LIARTE 5](docs/README.md) e [LIARTE 6](vnext/docs/README.md). O que está aberto ou aguarda decisão está em [Trabalho em aberto](docs/TRABALHO_EM_ABERTO.md). Para pedir ajuda ou relatar um problema, veja [Suporte](SUPPORT.md).
 
 ## Desenvolver
 

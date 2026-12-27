@@ -7,7 +7,7 @@ Este guia descreve o fluxo do repositório e a configuração administrativa pro
 - `main` reúne alterações concluídas. Desenvolvimento ocorre em branches curtas, como `feat/`, `fix/`, `docs/` e `chore/`, com pull request explicando o resultado e a validação.
 - O check **tests** executa a suíte da aplicação em todos os PRs e pushes da `main`. O check **repository** confere a estrutura e os links locais da documentação, além de padrões conhecidos de arquivos que não devem ser versionados.
 - Os fluxos usam actions fixadas por commit e permissões limitadas. Builds Windows e instaladores são iniciados manualmente; execuções da mesma branch são serializadas sem cancelar uma publicação em andamento.
-- Uma branch só pode ser removida quando não tem commits exclusivos em relação à `main` e não sustenta um PR aberto. Releases, tags, evidências e bases canônicas não são arquivos temporários.
+- Uma branch só pode ser removida quando não tem commits exclusivos em relação à `main` e não sustenta um PR aberto. Releases, tags, evidências e bases canônicas não são arquivos temporários. [Trabalho em aberto](TRABALHO_EM_ABERTO.md) lista cada branch e PR e o que não pode ser apagado.
 
 A proteção desejada para `main` exige PR, os checks **tests** e **repository** aprovados e atualizados, e conversas resolvidas. Não exige uma segunda pessoa para aprovar o próprio trabalho: o projeto permite manutenção por um único responsável. Force push, exclusão da `main` e bypass administrativo ficam bloqueados nessa política.
 

@@ -1,0 +1,86 @@
+# Guia de uso
+
+## Instalar
+
+1. Baixe o instalador do LIARTE 6 na [página inicial do repositório](../../README.md#baixar).
+2. Abra o arquivo. Como ele ainda não tem assinatura digital, o Windows mostra um aviso: escolha **Mais informações** e **Executar assim mesmo**. Faça isso só com o arquivo baixado de lá.
+3. Na primeira abertura, o aplicativo baixa os dados do Comex Stat desde 1997, em cerca de 4 minutos.
+
+Não é preciso ser administrador. O LIARTE 5 continua funcionando ao lado, com os dados dele.
+
+## Importações
+
+![Resumo das importações](evidencias/resumo-claro.png)
+
+- **Filtros:** período, base, produtos, origens, UF e URF. A escolha vale depois de **Aplicar**.
+- **Base geral** traz NCM, URF e valor CIF. **Base municipal** traz SH4, município e valor FOB. As duas nunca são somadas.
+- **Resumo** mostra os totais, o gráfico mensal e as origens. **Compras** compara o preço por kg de cada país. **Registros** lista cada linha publicada.
+- **Exportar** gera o Excel do período completo, o Excel com os filtros atuais ou o PDF.
+
+A fonte soma cada mês por produto, país, UF e local. Um registro não é um embarque, e a fonte não informa o fornecedor.
+
+## Estoque
+
+![Resumo de Estoque, com dados de demonstração](evidencias/estoque.png)
+
+**Abrir base** lê um arquivo `.liarte` gerado pelo LIARTE 5. O arquivo original não é alterado. A data da posição fica ao lado do título e vira aviso depois de 31 dias.
+
+- **Resumo:** custo, quantidade, giro e tempo desde a última venda.
+- **Posições:** saldo por produto, filial e armazém.
+- **Produtos:** vendas em 1, 3 ou 6 meses, comparadas com o período anterior. Um clique abre a história do produto.
+- **Comparar:** diferença entre dois meses.
+- **Alertas:** produtos parados ou com pouca cobertura, com limites que você escolhe.
+
+As dez bases anteriores ficam guardadas e podem voltar.
+
+## Assistente
+
+![Conversa com o Assistente, com dados de demonstração](evidencias/assistente.png)
+
+Responde perguntas sobre Importações com os dados que já estão no computador. Nada é enviado para fora.
+
+| Para saber | Pergunte |
+| --- | --- |
+| Um total | "Quanto importamos de acetona em 2025?" |
+| Uma lista | "Quais estados mais importam MEK?" |
+| Um preço | "Preço do estireno mês a mês" |
+| Uma participação | "Qual a participação da China nos acetatos?" |
+| Uma comparação | "Importações do 3º trimestre contra o 2º" |
+| Tudo menos uma parte | "Importações em 2025 sem a China" |
+| Uma região | "Quanto veio da Europa para o Nordeste?" |
+| A continuação da conversa | "E da Índia?" |
+
+Ele também obedece a "abra o estoque", "mude para o modo escuro" e "limpe a conversa".
+
+**Confira o recorte.** Abaixo de cada resposta aparecem produto, origem e período considerados. O botão com o gráfico abre o mesmo recorte em Importações.
+
+**Quando ele não entende,** diz qual palavra não reconheceu e não arrisca um número. **Ensinar** guarda o significado: "solventes" pode querer dizer "acetona e MEK". O polegar para baixo corrige uma leitura errada; **Aprendido** lista e apaga o que foi ensinado.
+
+Ele não explica causas, não faz previsões e ainda não responde sobre Estoque. Veja os [limites conhecidos](adr/0010-assistente-ia.md#limites-conhecidos).
+
+## Atualizações e cópias
+
+- **Dados:** com o aplicativo aberto, ele verifica a cada cinco minutos se o Comex Stat publicou algo novo. Em **Preferências**, **Verificar atualizações** faz isso na hora e **Baixar tudo de novo** refaz a base.
+- **Aplicativo:** uma versão nova é baixada em segundo plano e instalada na próxima abertura.
+- **Cópias de segurança:** uma é criada depois de cada atualização dos dados, e as cinco mais recentes ficam em **Preferências**. **Restaurar** guarda a base substituída, sem apagá-la.
+
+## Onde ficam os arquivos
+
+| Pasta em `%LOCALAPPDATA%` | Conteúdo | Ao desinstalar |
+| --- | --- | --- |
+| `LiarteApp` | Aplicativo | É removida |
+| `LIARTE-VNext\padrao\dados` | Bases, cópias, alertas e aprendizado do Assistente | Permanece |
+| `LIARTE-VNext\padrao\logs` | Registros técnicos de sete dias, sem valores nem filtros | Permanece |
+
+## Atalhos
+
+`Ctrl+1` Início, `Ctrl+2` Importações, `Ctrl+3` Estoque, `Ctrl+4` Assistente, `Ctrl+5` Preferências.
+
+## Algo deu errado
+
+| Situação | O que fazer |
+| --- | --- |
+| "A fonte pediu uma pausa" | Aguarde o prazo mostrado. A base atual continua funcionando |
+| A base não abre | Em **Preferências**, restaure uma cópia ou use **Baixar tudo de novo** |
+| O Assistente respondeu outra coisa | Use o polegar para baixo. Se persistir, [relate](../../SUPPORT.md) a pergunta e o que esperava |
+| Outro problema | [Suporte](../../SUPPORT.md). Nunca anexe bases ou dados da empresa |

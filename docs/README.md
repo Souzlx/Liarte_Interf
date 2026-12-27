@@ -1,6 +1,6 @@
 # Documentação da LIARTE
 
-Esta pasta trata do **LIARTE 5**, em Python. O **LIARTE 6** tem documentação própria: [apresentação](../vnext/README.md), [estado atual](../vnext/docs/STATUS.md) e [arquitetura](../vnext/docs/ARCHITECTURE.md).
+Esta pasta trata do **LIARTE 5**, em Python. O **LIARTE 6** tem documentação própria: comece pelo [índice](../vnext/docs/README.md).
 
 Comece pelo caminho correspondente à sua tarefa. A versão estável atual é **5.3.1**, com Setup, ZIP portátil e checksums. A RC2 e a 5.3.0 permanecem disponíveis como entregas históricas. O [estado do projeto](STATUS.md) registra a referência atual, e as [releases no GitHub](https://github.com/Souzlx/Liarte_Interf/releases) oferecem os pacotes compilados.
 
@@ -57,6 +57,7 @@ Os documentos da série 5.2.0 sobre central, acesso automático e clientes anter
 | Testar, compilar e publicar o instalador | [Fluxo da entrega estável](INSTALACAO_531.md#validação-da-distribuição) |
 | Conferir termos dos componentes distribuídos | [Licenças e distribuição](LICENCAS.md) |
 | Manter branches, CI, issues e configurações do GitHub | [Organização do repositório](GOVERNANCA_REPOSITORIO.md) |
+| Ver PRs, branches e decisões pendentes | [Trabalho em aberto](TRABALHO_EM_ABERTO.md) |
 
 Os testes comuns usam dados sintéticos. O ensaio de instalação/desinstalação foi feito para o perfil descartável do CI; seu guia descreve os limites desse cenário. Dados empresariais, credenciais e perfis de uso não pertencem às contribuições.
 

@@ -140,7 +140,7 @@ Nunca coloque o certificado, a senha ou a chave no repositório nem no CI.
 
 **Só com autorização do responsável.**
 
-1. Defina a versão em `Directory.Build.props`.
+1. Defina a versão em `Directory.Build.props` e descreva as mudanças em [CHANGELOG.md](../CHANGELOG.md).
 2. Gere o pacote na mesma pasta que contém a versão anterior, com `-SignParams` e o certificado.
 3. Anexe à publicação do GitHub o `Setup.exe`, os arquivos `.nupkg` e `releases.win.json`. Sem este último, a atualização não encontra a versão.
 4. Marque como prévia toda versão com sufixo, como `-beta.1`.
@@ -150,6 +150,10 @@ Nunca coloque o certificado, a senha ou a chave no repositório nem no CI.
 ## Dependências
 
 As versões ficam em `Directory.Packages.props` e os arquivos `packages.lock.json` são versionados. Ao atualizar um pacote, confira licença e vulnerabilidades e inclua os arquivos de bloqueio no mesmo commit.
+
+## Comentários e documentos
+
+Todo tipo tem um `<summary>` que diz para que serve; um teste confere. Dentro dos métodos, comente só o motivo que o código não mostra. Os exemplos do [guia de uso](GUIA_DE_USO.md) são perguntados ao Assistente a cada teste.
 
 ## Commits
 
