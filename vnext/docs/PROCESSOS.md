@@ -5,7 +5,7 @@ Como o LIARTE 6 é mantido, o que garante cada etapa e o que nunca pode ser apag
 ## Da ideia à versão publicada
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Pedido] --> B[Branch própria]
     B --> C[Código, testes e documentos]
     C --> D[Homologação local]
