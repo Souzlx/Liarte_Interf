@@ -161,7 +161,7 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [Theory]
     [InlineData("quanto importamos de ácido acrílico em 2025", "Não reconheci “ácido acrílico”.")]
     [InlineData("quanto importamos de acrilato de metila", "Não reconheci “acrilato de metila”.")]
-    [InlineData("quanto importamos de acetona do Chile em 2025", "Não reconheci “Chile”.")]
+    [InlineData("quanto importamos de acetona do Chile em 2025", "A base não tem importações desta origem: Chile.")]
     [InlineData("acetona da China com desconto", "Não reconheci “desconto”.")]
     [InlineData("quanto importamos em 37", "Não reconheci “37”.")]
     [InlineData("quanto importamos de 12345678", "O NCM 12345678 não é acompanhado.")]
@@ -202,7 +202,7 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("por que o preço da acetona subiu?", "A base mostra os números, não os motivos.")]
     [InlineData("qual a previsão de preço da acetona", "Não reconheci “previsão”.")]
     [InlineData("valor da acetona em reais", "A base está em dólares e não tem câmbio.")]
-    [InlineData("quanto importamos da Coreia do Norte?", "Não reconheci “Norte”.")]
+    [InlineData("quanto importamos da Coreia do Norte?", "A base não tem importações desta origem: Coreia do Norte.")]
     [InlineData("importações de 15/03/2025", "Não reconheci “15”.")]
     [InlineData("obrigado", "Pergunte sobre preço, valor, peso, origem ou destino das importações. Também abro telas e mudo o tema.")]
     [InlineData("oi, tudo bem?", "Pergunte sobre preço, valor, peso, origem ou destino das importações. Também abro telas e mudo o tema.")]
@@ -245,11 +245,20 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("importações da cidade de Cascavel em 2025", "Total Value municipal | Cascavel - CE,Cascavel - PR | 2025-01..2025-12")]
     [InlineData("importações pelo porto de Rio Grande em 2025", "Total Value | 1017700 - PORTO DE RIO GRANDE | 2025-01..2025-12")]
     [InlineData("importações da Inglaterra em 2025", "Total Value | Inglaterra | 2025-01..2025-12")]
+    [InlineData("importações da República Tcheca em 2025", "Total Value | Tcheca, República | 2025-01..2025-12")]
+    [InlineData("importações do Kuwait em 2025", "Total Value | Coveite (Kuweit) | 2025-01..2025-12")]
+    [InlineData("importações da República Democrática do Congo em 2025", "Total Value | Congo, República Democrática | 2025-01..2025-12")]
+    [InlineData("importações do Congo em 2025", "Total Value | Congo | 2025-01..2025-12")]
+    [InlineData("importações das Ilhas Virgens Britânicas em 2025", "Total Value | Virgens, Ilhas (Britânicas) | 2025-01..2025-12")]
+    [InlineData("importações das Ilhas Malvinas em 2025", "Total Value | Falkland (Malvinas) | 2025-01..2025-12")]
+    [InlineData("importações chinesas em 2025", "Total Value | China | 2025-01..2025-12")]
+    [InlineData("importações sem os produtos chineses em 2025", "Total Value | sem China | 2025-01..2025-12")]
+    [InlineData("importações da Coreia do Norte em 2025", "A base não tem importações desta origem: Coreia do Norte.")]
     [InlineData("importações da serra em 2025", "Não reconheci “serra”.")]
     [InlineData("importações de Paulínia em 2025", "Para um município, pergunte por “cidade de Paulínia”.")]
     public void Nomes_parecidos_nao_se_misturam(string question, string expected)
     {
-        var general = new FilterOptions([], ["China", "Inglaterra", "Porto Rico", "Reino Unido", "Serra Leoa"], ["SP"],
+        var general = new FilterOptions([], ["China", "Congo", "Congo, República Democrática", "Coreia do Sul", "Coveite (Kuweit)", "Falkland (Malvinas)", "Inglaterra", "Porto Rico", "Reino Unido", "Serra Leoa", "Tcheca, República", "Virgens, Ilhas (Americanas)", "Virgens, Ilhas (Britânicas)"], ["SP"],
             ["1010500 - RIO GRANDE", "1017700 - PORTO DE RIO GRANDE", "0717600 - PORTO DO RIO DE JANEIRO"]);
         var municipal = new FilterOptions([], ["China"], ["SP"],
             ["Campina Grande - PB", "Campinas - SP", "Cascavel - CE", "Cascavel - PR", "Nova Campina - SP", "Paulínia - SP", "Rio Grande - RS", "Rio Grande da Serra - SP"]);
@@ -295,6 +304,12 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("quais os 3 maiores países sem contar a China em 2025", "Ranking Value por Country top 3 | sem China | 2025-01..2025-12")]
     [InlineData("todos os países menos a China em 2025", "Ranking Value por Country | sem China | 2025-01..2025-12")]
     [InlineData("qual país vendeu menos acetona em 2025", "Ranking Value por Country crescente | 29141100 | 2025-01..2025-12")]
+    [InlineData("qual foi o pior trimestre de acetona em 2025?", "Ranking Value por Quarter crescente | 29141100 | 2025-01..2025-12")]
+    [InlineData("qual o pior preço da acetona em 2025?", "Ranking Price por Country | 29141100 | 2025-01..2025-12")]
+    [InlineData("quanto importamos sem a China de acetona em 2025", "Total Value | 29141100 sem China | 2025-01..2025-12")]
+    [InlineData("retire a China da conta em 2025", "Total Value | sem China | 2025-01..2025-12")]
+    [InlineData("quem vende mais, Europa ou Ásia, em 2025?", "Ranking Value por Continent | Europa,Ásia sem Oriente Médio | 2025-01..2025-12")]
+    [InlineData("quais portos do Sul receberam mais importação em 2025?", "Ranking Value por Place | Sul | 2025-01..2025-12")]
     [InlineData("quem vendeu menos acetona em 2025, a China ou a Índia?", "Ranking Value por Country crescente | 29141100 China,Índia | 2025-01..2025-12")]
     [InlineData("quem vendeu menos, a China ou a Índia, em 2025?", "Ranking Value por Country crescente | China,Índia | 2025-01..2025-12")]
     [InlineData("quantos quilos entraram menos a Alemanha em 2025", "Total Weight | sem Alemanha | 2025-01..2025-12")]
@@ -372,6 +387,13 @@ public sealed class QuestionTests(ImportBaseFixture data)
             ("compare com a Ásia", "Ranking Value por Continent top 20 | Europa,Ásia sem Oriente Médio | 2025-01..2025-12"),
             ("quanto importamos da China e da Índia em 2025?", "Total Value | China,Índia | 2025-01..2025-12"),
             ("e sem a China?", "Total Value | Índia | 2025-01..2025-12"),
+            ("importações em 2025 sem China nem Índia", "Total Value | sem China,Índia | 2025-01..2025-12"),
+            ("e com a Índia?", "Total Value | sem China | 2025-01..2025-12"),
+            ("e com a China?", "Total Value | 2025-01..2025-12"),
+            ("e sem a China?", "Total Value | sem China | 2025-01..2025-12"),
+            ("e só com a China?", "Total Value | China | 2025-01..2025-12"),
+            ("qual região mais recebeu acetona em 2025?", "Ranking Value por Region | 29141100 | 2025-01..2025-12"),
+            ("e o Sul?", "Total Value | 29141100 Sul | 2025-01..2025-12"),
             ("importações por continente em 2025", "Ranking Value por Continent | 2025-01..2025-12"),
             ("e da Europa?", "Total Value | Europa | 2025-01..2025-12"),
         })

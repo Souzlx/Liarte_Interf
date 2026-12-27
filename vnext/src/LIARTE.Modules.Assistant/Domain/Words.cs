@@ -280,7 +280,7 @@ internal static class Words
     /// <summary>Não mudam o que está sendo pedido.</summary>
     public static readonly HashSet<string> Neutral =
     [
-        "a", "o", "as", "os", "um", "uma", "e", "ou", "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", "ao", "aos", "para", "pra", "pro", "pelo", "pela", "pelos", "pelas",
+        "conta", "usado", "usada", "usados", "usadas", "a", "o", "as", "os", "um", "uma", "e", "ou", "de", "do", "da", "dos", "das", "em", "no", "na", "nos", "nas", "ao", "aos", "para", "pra", "pro", "pelo", "pela", "pelos", "pelas",
         "com", "entre", "ate", "desde", "partir", "durante", "dentro", "sobre", "x", "que", "se", "como", "quando", "qual", "quais", "quanto", "quanta", "quantos", "quantas",
         "quem", "onde", "por", "cada", "foi", "foram", "e", "eh", "sao", "era", "eram", "esta", "estao", "estava", "ser", "tem", "teve", "tiveram", "ter", "houve", "ha", "fica", "ficou", "veio", "vieram", "vem", "vinda", "vindas", "vindo",
         "este", "esta", "esse", "essa", "neste", "nesta", "nesse", "nessa", "deste", "desta", "desse", "dessa", "isso", "isto", "aquele", "aquela", "ultimo", "ultima", "ultimos", "ultimas",

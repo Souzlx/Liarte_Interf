@@ -28,12 +28,17 @@ public sealed partial class QuestionReader
     private readonly HashSet<string> _productWords;
     private readonly (string[] Words, string Ncm)[] _internalProducts;
     private readonly (string Name, string[] Words)[] _countries;
+    private readonly (string Name, string[] Words)[] _spokenCountries;
+    private readonly (string Name, string[] Words)[] _absentCountries;
     private readonly string[] _stateCodes;
     private readonly (string Code, string[] Words)[] _states;
     private readonly (string Name, HashSet<string> Words)[] _generalPlaces;
     private readonly (string Name, HashSet<string> Words)[] _municipalPlaces;
     private readonly HashSet<string> _vocabulary;
     private readonly HashSet<string> _municipalWords;
+
+    /// <summary>Palavras certas que não servem para corrigir outras: "Chile" não é "chinês" com uma letra trocada.</summary>
+    private readonly HashSet<string> _countryWords;
 
     public QuestionReader(MonthRange coverage, ImportCatalog catalog, FilterOptions general, FilterOptions municipal)
     {
@@ -43,6 +48,11 @@ public sealed partial class QuestionReader
         _productWords = [.. _products.SelectMany(product => product.Words)];
         _internalProducts = [.. catalog.Products.Select(item => (Split(item.Product), item.Ncm)).OrderByDescending(item => item.Item1.Length)];
         _countries = [.. general.Countries.Union(municipal.Countries, StringComparer.Ordinal).Select(name => (name, Split(name).Select(Singular).ToArray()))];
+        string[] names = [.. _countries.Select(country => country.Name)];
+        string[] Stems(string text) => [.. Split(text).Select(Singular)];
+        _spokenCountries = CountryNames.Spoken(names, Stems);
+        var present = _spokenCountries.Select(form => string.Join(' ', form.Words)).ToHashSet(StringComparer.Ordinal);
+        _absentCountries = [.. CountryNames.Spoken([.. Regions.Countries.Where(name => !names.Any(country => Regions.Canonical(country) == Regions.Canonical(name)))], Stems).Where(form => !present.Contains(string.Join(' ', form.Words)))];
         _stateCodes = [.. general.States.Union(municipal.States, StringComparer.Ordinal)];
         _states = [.. SourceLabels.StateNames.Select(pair => (pair.Value, Split(pair.Key))).OrderByDescending(item => item.Item2.Length)];
         _generalPlaces = Places(general.Places);
@@ -52,6 +62,7 @@ public sealed partial class QuestionReader
             .. Words.Known, .. _productWords, .. _countries.SelectMany(country => country.Words), .. _states.SelectMany(state => state.Words),
             .. _generalPlaces.SelectMany(place => place.Words),
         ];
+        _countryWords = [.. _spokenCountries.Concat(_absentCountries).SelectMany(country => country.Words)];
         _municipalWords = [.. _municipalPlaces.SelectMany(place => place.Words)];
     }
 
@@ -193,7 +204,9 @@ public sealed partial class QuestionReader
             var evolves = Take(Words.Evolution) || Contains("mes", "a", "mes") || Contains("por", "mes") || Contains("cada", "mes");
             var shares = (Take(Words.Share) | (Any("parte") && !_used[Tokens.FindIndex(token => token.Key == "parte")] && Take("parte"))) && !grows;
             var best = Take(Words.Best);
-            var least = Take(Words.Least) || (best && measure is Measure.Price or Measure.FobPrice or Measure.FreightPrice or Measure.Freight);
+            // O pior preço é o mais alto; o pior mês é o que menos importou.
+            var costs = measure is Measure.Price or Measure.FobPrice or Measure.FreightPrice or Measure.Freight;
+            var least = Take(Words.Least) || (best && costs) || (Any("pior", "piores") && !costs && !Any("que"));
             var orders = Take(Words.Most) || least || best;
             var standing = Take(Words.Standing);
             var by = ReadDimension(orders || standing);
@@ -310,6 +323,13 @@ public sealed partial class QuestionReader
                 _ => by,
             };
             var areas = SideBySide(Dimension.Country) ?? SideBySide(Dimension.State);
+            if (areas is not null && by is Dimension.Country or Dimension.State && Any("ou", "x") && Any("quem", "onde") && !Tokens.Exists(token => Words.Dimensions.ContainsKey(token.Key) && token.Key is not ("quem" or "onde")))
+            {
+                // "Quem vende mais, Europa ou Ásia" põe continentes lado a lado, não os países deles.
+                RefuseMixedSides(areas.Value);
+                by = areas;
+            }
+
             var many = areas ?? (_countries.Count > 1 ? Dimension.Country : _codes.Count > 1 ? Dimension.Product : _states.Count > 1 ? Dimension.State : _places.Count > 1 ? Dimension.Place : (Dimension?)null);
             var priced = measure is Measure.Price or Measure.FobPrice or Measure.FreightPrice;
             if (priced && _codes.Count > 1)
@@ -351,6 +371,11 @@ public sealed partial class QuestionReader
             {
                 // "O menor preço de 2025" é o de um mês; "a acetona mais barata" é a de uma origem.
                 var extreme = priced && (Any(Words.Price) || Any("frete")) && Any("maior", "menor", "maiores", "menores", "maximo", "minimo", "alto", "baixo", "pico") && _countries.Count < 2;
+                if (_codes.Count < 2 && areas is { } sides)
+                {
+                    RefuseMixedSides(sides);
+                }
+
                 by = _codes.Count > 1 ? Dimension.Product : areas is not null ? areas : extreme || _countries.Count == 1 ? Dimension.Month : Dimension.Country;
             }
 
@@ -407,6 +432,11 @@ public sealed partial class QuestionReader
 
                 before = before with { Codes = [.. before.Codes.Select(code => code[..4]).Distinct(StringComparer.Ordinal)], Places = [] };
                 cuts.Remove(Dimension.Place);
+            }
+
+            if (Any("com", "incluindo", "inclua", "inclui") && !compares && !Any("so", "somente", "apenas", "exclusivamente"))
+            {
+                before = Restored(before, cuts);
             }
 
             var period = periods.Count > 0 ? periods[^1] : before.Period;
@@ -652,6 +682,13 @@ public sealed partial class QuestionReader
 
                 if ((!_used[index] && Words.Exclusions.Contains(Tokens[index].Key)) || (Tokens[index].Key == "menos" && !lessIsOrder))
                 {
+                    // "Sem a Argentina": o que falta é a base conhecer a Argentina, não saber excluir.
+                    var target = Tokens.FindIndex(index + 1, token => !Words.Neutral.Contains(token.Key));
+                    if (target > 0 && !_used[target] && !Words.Known.Contains(Tokens[target].Key) && !Words.Exclusions.Contains(Tokens[target].Key))
+                    {
+                        throw Unknown(target, target);
+                    }
+
                     throw new NotUnderstoodException("Só sei excluir origem, produto, UF ou local, como “sem a China”.");
                 }
             }
@@ -686,6 +723,11 @@ public sealed partial class QuestionReader
         {
             var text = string.Concat(Tokens[start..(end + 1)].Select((token, index) => (index == 0 ? "" : token.Before) + token.Raw));
             var key = string.Join(' ', Tokens[start..(end + 1)].Select(token => token.Key));
+            if (Absent(start) is { } absent && (_isMunicipal || !_owner._municipalPlaces.Any(place => City(place.Name) == key)))
+            {
+                return NoImports(absent.Name);
+            }
+
             var (message, unknown) = !_isMunicipal && _owner._municipalPlaces.Any(place => City(place.Name) == key)
                 ? ($"Para um município, pergunte por “cidade de {text}”.", "")
                 : ($"Não reconheci “{text}”.", text);
@@ -777,6 +819,12 @@ public sealed partial class QuestionReader
                     {
                         if (last is not null && last != mention.Dimension && !Tokens[(end == 0 ? index : end)..position].Exists(token => token.Key is "e" or "nem" or "ou"))
                         {
+                            if (last != Dimension.Product)
+                            {
+                                // "Sem a China de acetona": a acetona é o assunto, não o que sai.
+                                break;
+                            }
+
                             // "Sem acetona da China" tira só essa combinação, que não é um filtro.
                             throw new NotUnderstoodException("Não sei excluir uma combinação. Exclua a origem ou o produto.");
                         }
@@ -839,11 +887,55 @@ public sealed partial class QuestionReader
             return word switch
             {
                 "fora" => next is "o" or "a" or "os" or "as" or "do" or "da" or "dos" or "das" or "de" || Names(index + 1) is not null,
-                "nao" => before is "que" or "e" or "mas",
+                "nao" => before is "que" or "e" or "mas" || Names(index + 1) == Dimension.Country,
                 "menos" => Subtracts(index, before, next),
                 _ => Words.Without.Contains(word),
             };
         }
+
+        /// <summary>"E com a China?" depois de "sem a China" desfaz a exclusão; não pede só a China.</summary>
+        private Selection Restored(Selection before, Dictionary<Dimension, Cut> cuts)
+        {
+            var municipal = before.Base == ImportBase.Municipal;
+            foreach (var (dimension, cut) in cuts.ToArray())
+            {
+                var said = FilterOf(dimension)!;
+                var regions = _regions.FindAll(region => region.Dimension == dimension);
+                string[] names = [.. said.Select(value => NameOf(dimension, value, municipal)).Concat(regions.Select(region => region.Region)).Distinct(StringComparer.Ordinal)];
+                if (names.Length == 0 || names.Except(cut.Without, StringComparer.Ordinal).Any())
+                {
+                    continue;
+                }
+
+                string[] without = [.. cut.Without.Except(names, StringComparer.Ordinal)];
+                var earlier = dimension switch { Dimension.Product => before.Codes, Dimension.Country => before.Countries, Dimension.State => before.States, _ => before.Places };
+                IReadOnlyList<string> values = without.Length + cut.Of.Count == 0 ? [] : [.. earlier.Union(said, StringComparer.Ordinal).Union(regions.SelectMany(region => region.Values), StringComparer.Ordinal)];
+                before = dimension switch
+                {
+                    Dimension.Product => before with { Codes = values },
+                    Dimension.Country => before with { Countries = values },
+                    Dimension.State => before with { States = values },
+                    _ => before with { Places = values },
+                };
+                cuts.Remove(dimension);
+                if (values.Count > 0)
+                {
+                    cuts[dimension] = new Cut(cut.Of, without);
+                }
+
+                said.Clear();
+                _regions.RemoveAll(region => region.Dimension == dimension);
+            }
+
+            return before;
+        }
+
+        private static string NameOf(Dimension dimension, string value, bool municipal) => dimension switch
+        {
+            Dimension.Product => municipal ? $"SH4 {value}" : ImportCatalog.ProductName(value, value),
+            Dimension.Place => Application.ImportOperations.PlaceName(value),
+            _ => value,
+        };
 
         private Dimension? Names(int index) => _mentions.Find(mention => mention.Start == index)?.Dimension;
 
@@ -870,12 +962,7 @@ public sealed partial class QuestionReader
             IReadOnlyList<string> Values(Dimension dimension, IReadOnlyList<string> values) =>
                 dimension == Dimension.Product && municipal ? [.. values.Select(code => code[..4]).Distinct(StringComparer.Ordinal)] : values;
             string[] Names(Dimension dimension, IReadOnlyList<string> values) =>
-                [.. values.Select(value => dimension switch
-                {
-                    Dimension.Product => municipal ? $"SH4 {value}" : ImportCatalog.ProductName(value, value),
-                    Dimension.Place => Application.ImportOperations.PlaceName(value),
-                    _ => value,
-                }).Distinct(StringComparer.Ordinal)];
+                [.. values.Select(value => NameOf(dimension, value, municipal)).Distinct(StringComparer.Ordinal)];
             IReadOnlyList<string> Resolve(Dimension dimension, IReadOnlyList<string> earlier)
             {
                 var said = Values(dimension, FilterOf(dimension)!);
@@ -960,7 +1047,7 @@ public sealed partial class QuestionReader
             for (var index = 0; index < Tokens.Count; index++)
             {
                 var (said, name) = Regions.Phrases.FirstOrDefault(phrase => phrase.Said.Select((word, offset) => At(index + offset) == word).All(match => match));
-                if (said is null || (said is ["africa"] && At(index + 1) == "do" && At(index + 2) == "sul"))
+                if (said is null || (said is ["africa"] && At(index + 1) == "do" && At(index + 2) == "sul") || (name == "África" && At(index - 1) is "centro" or "sul"))
                 {
                     continue;
                 }
@@ -970,7 +1057,8 @@ public sealed partial class QuestionReader
                 var titled = At(before) is "regiao" or "regioes" or "continente" or "bloco";
                 var national = At(end) is "do" && At(end + 1) is "brasil" or "pais";
                 if (name is "Sul" or "Norte" && !titled && !national && !(At(start - 1) is "no" or "ao" or "pro") && !(At(start - 1) == "o" && At(start - 2) is "para" or "pra")
-                    && !(At(start - 1) == "do" && At(start - 2) is "estado" or "estados" or "ufs"))
+                    && !(At(start - 1) == "do" && At(start - 2) is "estado" or "estados" or "ufs" or "porto" or "portos")
+                    && !(At(start - 1) == "o" && At(start - 2) == "e" && start == 2 && end == Tokens.Count))
                 {
                     // "Coreia do Norte" e "Paranaguá do Sul" não são regiões.
                     continue;
@@ -1616,12 +1704,31 @@ public sealed partial class QuestionReader
 
                 var runs = _owner._countries.Select(country => (country.Name, Full: country.Words.Length, Run: Run(index, country.Words))).Where(item =>
                     item.Run == item.Full || (item.Run > 0 && Tokens[index].Key.Length >= 4 && (item.Run > 1 || !Words.VagueCountry.Contains(Tokens[index].Stem)))).ToArray();
-                if (runs.Length == 0)
+                var longest = runs.Length == 0 ? 0 : runs.Max(item => item.Run);
+                var spoken = _owner._spokenCountries.Select(form => (form.Name, End: Spoken(index, form.Words))).Where(item => item.End > 0).ToArray();
+                var reach = spoken.Length == 0 ? 0 : spoken.Max(item => item.End) - index;
+                if (longest > 0 && Absent(index) is { } absent && absent.End - index > Math.Max(longest, reach))
+                {
+                    // "Coreia do Norte" não vira Coreia do Sul só porque a base não tem a primeira.
+                    throw NoImports(absent.Name);
+                }
+
+                if (reach > 0 && (reach > longest || !runs.Any(item => item.Run == longest && item.Run == item.Full)))
+                {
+                    foreach (var country in spoken.Where(item => item.End == index + reach).Select(item => item.Name))
+                    {
+                        Add(_found, country);
+                    }
+
+                    Mentioned(Dimension.Country, index, index + reach);
+                    continue;
+                }
+
+                if (longest == 0)
                 {
                     continue;
                 }
 
-                var longest = runs.Max(item => item.Run);
                 var best = runs.Where(item => item.Run == longest).ToArray();
                 foreach (var country in best.Any(item => item.Run == item.Full) ? best.Where(item => item.Run == item.Full) : best)
                 {
@@ -1631,6 +1738,36 @@ public sealed partial class QuestionReader
                 Mentioned(Dimension.Country, index, index + longest);
             }
         }
+
+        /// <summary>Fim do nome dito por inteiro, com ou sem "de" no meio; zero se não for ele.</summary>
+        private int Spoken(int index, string[] words)
+        {
+            var position = index;
+            for (var word = 0; word < words.Length; word++)
+            {
+                while (word > 0 && position < Tokens.Count && Tokens[position].Key is "de" or "do" or "da" or "dos" or "das")
+                {
+                    position++;
+                }
+
+                if (position >= Tokens.Count || _used[position] || Tokens[position].Stem != words[word])
+                {
+                    return 0;
+                }
+
+                position++;
+            }
+
+            return position;
+        }
+
+        private (string Name, int End)? Absent(int index)
+        {
+            var (name, end) = _owner._absentCountries.Select(form => (form.Name, End: Spoken(index, form.Words))).DefaultIfEmpty().MaxBy(item => item.End);
+            return end > 0 ? (name, end) : null;
+        }
+
+        private static NotUnderstoodException NoImports(string country) => new($"A base não tem importações desta origem: {country}.");
 
         private int Run(int index, string[] words)
         {
@@ -1655,7 +1792,7 @@ public sealed partial class QuestionReader
             for (var index = 0; index < Tokens.Count; index++)
             {
                 var qualifier = Tokens[index].Key is "porto" or "aeroporto" or "alfandega" or "urf" || (_isMunicipal && Words.Municipal.Contains(Tokens[index].Key));
-                if (_used[index] || (qualifiedOnly && !qualifier))
+                if (_used[index] || (qualifiedOnly && !qualifier && !(index > 0 && Tokens[index - 1].Key is "por" or "pelo" or "pela" or "em")))
                 {
                     continue;
                 }
@@ -1664,6 +1801,34 @@ public sealed partial class QuestionReader
                 if (qualifier && Tokens[index].Key is "porto" or "aeroporto")
                 {
                     words.Add(Tokens[index].Key);
+                }
+
+                if (WholePlace(places, qualifier ? index + 1 : index) is { Names.Length: > 0 } whole)
+                {
+                    Array.ForEach(whole.Names, name => Add(_found, name));
+                    var after = whole.End;
+                    if (_isMunicipal && after < Tokens.Count && Tokens[after].Key.Length == 2 && whole.Names.Where(name => name.EndsWith(" - " + Tokens[after].Key.ToUpperInvariant(), StringComparison.Ordinal)).ToArray() is { Length: > 0 } inState)
+                    {
+                        // "Cascavel - PR" não é a do Ceará.
+                        _found.Clear();
+                        _found.AddRange(inState);
+                        after++;
+                    }
+
+                    for (var spent = qualifier ? index + 1 : index; spent < after; spent++)
+                    {
+                        // "Alto Araguaia" não pede o mais alto e "Dois Irmãos" não é um número.
+                        Tokens[spent] = Tokens[spent] with { Key = "@" };
+                    }
+
+                    Mentioned(Dimension.Place, index, after);
+                    index = after - 1;
+                    continue;
+                }
+
+                if (qualifiedOnly && !qualifier)
+                {
+                    continue;
                 }
 
                 var (end, found) = (0, Array.Empty<string>());
@@ -1719,6 +1884,35 @@ public sealed partial class QuestionReader
                     index = end - 1;
                 }
             }
+        }
+
+        /// <summary>O nome inteiro, palavra por palavra. Na base geral só interessa quando parte dele teria outro sentido na pergunta.</summary>
+        private (string[] Names, int End) WholePlace((string Name, HashSet<string> Words)[] places, int start)
+        {
+            while (start < Tokens.Count && Tokens[start].Key is "de" or "do" or "da" or "dos" or "das")
+            {
+                start++;
+            }
+
+            var best = (Names: Array.Empty<string>(), End: 0);
+            if (start >= Tokens.Count || _used[start])
+            {
+                return best;
+            }
+
+            var first = Tokens[start].Key;
+            foreach (var group in places.Select(place => (place.Name, City: City(place.Name))).Where(place => place.City.StartsWith(first, StringComparison.Ordinal)).GroupBy(place => place.City, StringComparer.Ordinal))
+            {
+                var words = group.Key.Split(' ');
+                var end = start + words.Length;
+                if (end > best.End && end <= Tokens.Count && words.Index().All(word => !_used[start + word.Index] && Tokens[start + word.Index].Key == word.Item)
+                    && (_isMunicipal || (words.Length > 1 && words.Any(word => word == "e" || Words.Months.ContainsKey(word) || (Words.Known.Contains(word) && !Words.VaguePlace.Contains(Singular(word)) && !Words.Links.Contains(word))))))
+                {
+                    best = ([.. group.Select(place => place.Name)], end);
+                }
+            }
+
+            return best;
         }
 
         /// <summary>Nome do local sem o código e sem a UF.</summary>
@@ -2133,7 +2327,7 @@ public sealed partial class QuestionReader
                     continue;
                 }
 
-                if (_owner._municipalWords.Contains(token.Stem))
+                if (_owner._municipalWords.Contains(token.Stem) || _owner._countryWords.Contains(token.Stem))
                 {
                     continue;
                 }
