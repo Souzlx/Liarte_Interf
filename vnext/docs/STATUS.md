@@ -15,7 +15,7 @@ As Fases 01 a 04 estão na `main` desde 26/12/2026. O Assistente está em revis�
 
 - Estoque com Resumo, Posições, Produtos, Comparar e Alertas, a partir de uma base `.liarte` aberta pelo usuário; filtros, busca, limites de alerta ajustáveis e Excel. A data da posição fica sempre visível e vira aviso depois de 31 dias.
 - As dez bases de Estoque anteriores ficam guardadas e voltam com um clique.
-- Assistente que responde perguntas em português sobre Importações, com a base local. Entende por regras, sem modelo de linguagem; o que não reconhece, ele diz.
+- Assistente que responde perguntas em português sobre Importações, com a base local. Entende por regras, sem modelo de linguagem; o que não reconhece, ele diz e pode ser ensinado. O aprendizado fica no computador.
 
 Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
@@ -44,7 +44,7 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 | --- | --- |
 | Carga integral semanal | Aprovar a [diferença 15](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Regras do Estoque | Aprovar as [diferenças 16 a 25](PARIDADE.md#diferenças-que-aguardam-validação) |
-| Assistente | Usar com perguntas do dia a dia e anotar as que ele não reconhece |
+| Assistente | Usar com perguntas do dia a dia, ensinar as palavras que ele não reconhece e anotar o que não der para ensinar |
 | Pausa da fonte (HTTP 429) | Só testada com respostas simuladas; nos 72 pedidos reais, a fonte não pediu pausa |
 | Excel | O arquivo passou no esquema oficial Open XML; falta abri-lo no Microsoft Excel, que não há nesta máquina |
 | Janela de salvar e abrir arquivo | Usam os diálogos do sistema; falta repetir com uso real |

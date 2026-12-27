@@ -67,6 +67,8 @@ A análise é uma função pura: mesma base e mesmo recorte, mesmo resultado. A 
 
 A leitura marca cada palavra que usou. Se sobrar uma que não seja neutra, a resposta é "Não reconheci". Uma continuação, como "e da Índia?", herda da pergunta anterior só o que não foi dito.
 
+`Lessons` guarda o que o usuário ensinou e troca palavras antes da leitura. `ILessonStore` fica no módulo, e o arquivo, no `Desktop`.
+
 ## Exatidão
 
 - Dinheiro é guardado em centavos e peso em quilos, como inteiros de 64 bits por registro. Um registro acima disso é recusado, nunca truncado.

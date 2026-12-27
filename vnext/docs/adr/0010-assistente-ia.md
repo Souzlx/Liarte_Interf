@@ -9,8 +9,18 @@ A tela Assistente responde perguntas em português com os dados públicos do Com
 - A frase vira um `ImportQuestion`, com campos fechados: o que calcular, medida, filtros, período, referência e quantidade de linhas. `ImportOperations` consulta e calcula. Um modelo, quando houver, preencherá o mesmo pedido, e as contas não mudam.
 - Uma palavra que não foi entendida interrompe a resposta. Ignorá-la responderia a outra pergunta: "importações sem a China" traria justamente a China.
 - Cada resposta usa uma única revisão, mostra o recorte que considerou e abre o mesmo recorte em Importações.
-- As perguntas não são gravadas em disco nem nos registros técnicos.
+- As perguntas não são gravadas em disco nem nos registros técnicos, exceto as que o usuário marca como certas ou corrige.
 - Identidade e permissões não foram necessárias, porque os dados são públicos. Estoque e Crédito continuam fora até existirem.
+
+### Aprendizado com o uso
+
+O assistente não treina um modelo: guarda o que o usuário ensina e aplica nas perguntas seguintes.
+
+- "Ensinar" dá significado a uma palavra não reconhecida: "solventes" quer dizer "acetona e MEK".
+- "Não era isso" associa a pergunta inteira a outra forma de dizê-la. "Acertou" põe a pergunta entre as sugestões.
+- Uma lição só troca palavras por outras que as regras já entendem. O significado é lido antes de guardar e recusado se não for compreendido. Assim, uma lição pode levar a outro recorte, mas nunca a uma conta errada.
+- A resposta mostra a lição que usou, e "Aprendido" lista e esquece cada uma.
+- Fica em `assistente-aprendizado.json`, na pasta de dados do perfil, só neste computador. Uma continuação, como "e da Índia?", não é guardada, porque depende da conversa.
 
 ### Limites conhecidos
 
