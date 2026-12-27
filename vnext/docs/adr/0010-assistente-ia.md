@@ -1,6 +1,6 @@
 # 10. Assistente de IA transversal e somente leitura
 
-**Estado:** primeira parte implementada, sobre Importações. Falta o modelo de linguagem, que depende da escolha do responsável.
+**Estado:** primeira parte implementada, sobre Importações. O modelo de linguagem local está em teste e ainda não acompanha o instalador.
 
 ## O que existe hoje
 
@@ -45,6 +45,19 @@ O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader`
 - "Abra as importações da China em 2025" responde e abre o mesmo recorte em Importações. Se o recorte não for entendido, nada é aberto.
 - Atualizar a base e exportar continuam nas telas próprias; o Assistente diz onde. Nenhum comando altera dados.
 - O tema é a única preferência que um comando muda, porque aparece na hora e se desfaz do mesmo jeito.
+
+### Modelo local, em teste
+
+Quando as regras não entendem uma frase, um modelo pequeno pode reescrevê-la. Roda no processador do próprio computador, sem rede e sem custo por uso.
+
+- `IRephraser` é o contrato: recebe a pergunta e devolve uma frase, ou nada. `LocalRephraser`, em `LIARTE.Modules.Assistant.Model`, usa a biblioteca LLamaSharp (licença MIT) e o arquivo `modelo/lia.gguf`, ao lado do programa.
+- O modelo não vê dados da base, não responde perguntas e não escreve números novos. A gramática só aceita uma frase curta ou "?".
+- `QuestionReader.Keeps` recusa a frase que acrescente, troque ou perca um nome, um número, um mês ou uma exclusão. Também recusa quando uma palavra desconhecida pode ser um nome, como em "preço do zorbital".
+- O que passa vira a pergunta "Você quis dizer …?". Só é respondido depois do clique, pelas mesmas regras e contas. O clique guarda a lição, então a mesma frase é respondida direto da próxima vez.
+- Não é chamado para o que as regras já respondem ou recusam com motivo, nem para mensagens com palavrão. Há limite de 20 segundos, e dá para cancelar.
+- Sem o arquivo, com ele estragado ou sem memória, a Lia funciona como antes.
+
+A biblioteca está na versão 0.30.0 porque a 1.1.2 exige pacotes do .NET 11, e o LIARTE usa o .NET 10. `RephraseTests` cobre o contrato com um modelo simulado. Com `LIARTE_MODELO` apontando para um arquivo, também mede o modelo de verdade em `frases-simuladas.txt`.
 
 ### Limites conhecidos
 

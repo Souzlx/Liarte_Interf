@@ -1,5 +1,6 @@
 using LIARTE.Desktop.ViewModels;
 using LIARTE.Modules.Assistant.Application;
+using LIARTE.Modules.Assistant.Model;
 using LIARTE.Modules.Assistant.UI.ViewModels;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
@@ -102,6 +103,8 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton<InventoryExportViewModel>();
         services.AddSingleton<InventoryViewModel>();
         services.AddSingleton<ILessonStore>(_ => new LessonStore(Path.Combine(profile.DataDirectory, "assistente-aprendizado.json")));
+        services.AddSingleton<IRephraser>(provider => new LocalRephraser(
+            Path.Combine(AppContext.BaseDirectory, "modelo", LocalRephraser.FileName), provider.GetRequiredService<ILogger<LocalRephraser>>()));
         services.AddSingleton<IAssistant, ImportAssistant>();
         services.AddSingleton<AssistantViewModel>();
         services.AddSingleton<HomeViewModel>();

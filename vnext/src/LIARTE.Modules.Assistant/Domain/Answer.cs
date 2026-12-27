@@ -63,6 +63,9 @@ public sealed record Reply(Answer? Answer, string Message = "")
     /// <summary>Trecho não reconhecido, que o usuário pode ensinar.</summary>
     public string Unknown { get; init; } = "";
 
+    /// <summary>Outro jeito de dizer a pergunta não entendida. Só é respondido se o usuário confirmar.</summary>
+    public string Suggestion { get; init; } = "";
+
     /// <summary>A leitura usou a pergunta anterior e não vale fora desta conversa.</summary>
     public bool Follows { get; init; }
 

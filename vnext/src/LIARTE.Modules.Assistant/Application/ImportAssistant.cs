@@ -34,10 +34,20 @@ public interface ILessonStore
 }
 
 /// <summary>
+/// Reescreve, neste computador, uma pergunta que as regras não entenderam. Devolve só uma frase: ela volta pelas mesmas
+/// regras, e nenhum número vem daqui.
+/// </summary>
+public interface IRephraser
+{
+    /// <returns>A frase, ou vazio quando não há modelo ou não há o que sugerir.</returns>
+    Task<string> RephraseAsync(string question, CancellationToken cancellationToken);
+}
+
+/// <summary>
 /// Responde com a base local de Importações. Não acessa a rede. Guarda o que o usuário mandar guardar, uma correção ou
 /// uma pergunta marcada como certa, e o jeito de falar com ele (<see cref="Manner"/>), sem o texto das conversas.
 /// </summary>
-public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader snapshots, ImportCatalog catalog, ILessonStore store, TimeProvider time) : IAssistant
+public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader snapshots, ImportCatalog catalog, ILessonStore store, IRephraser rephraser, TimeProvider time) : IAssistant
 {
     private const string MissingBase = "A base de Importações ainda não foi baixada.";
     private readonly ImportOperations _operations = new(reader, snapshots);
@@ -54,7 +64,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         ArgumentNullException.ThrowIfNull(text);
         if (text.Length > QuestionReader.MaximumLength || Courtesy.Clean(text) is not { Crossed: true, Text: var clean })
         {
-            return await ReadAsync(text, previous, cancellationToken).ConfigureAwait(false);
+            return await ReadAsync(text, previous, canSuggest: true, cancellationToken).ConfigureAwait(false);
         }
 
         // O palavrão não muda o que foi pedido: a pergunta é respondida sem ele.
@@ -63,7 +73,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             return new Reply(null, Speak(new Talk([Topic.Offense]), "")) { Crossed = true };
         }
 
-        var reply = await ReadAsync(clean, previous, cancellationToken).ConfigureAwait(false);
+        var reply = await ReadAsync(clean, previous, canSuggest: false, cancellationToken).ConfigureAwait(false);
         return (reply.Answer, reply.Command, reply.Message) switch
         {
             (not null, _, _) => reply with { Message = SmallTalk.Remind(Learned.Manner), Crossed = true },
@@ -72,7 +82,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         };
     }
 
-    private async Task<Reply> ReadAsync(string text, ImportQuestion? previous, CancellationToken cancellationToken)
+    private async Task<Reply> ReadAsync(string text, ImportQuestion? previous, bool canSuggest, CancellationToken cancellationToken)
     {
         // O limite vale para o que foi digitado; uma lição pode alongar o texto.
         var (taught, used) = text.Length > QuestionReader.MaximumLength ? (text, []) : Learned.Apply(text);
@@ -102,11 +112,19 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var interpretation = questions.Read(taught, previous, Today);
         if (interpretation.Question is not { } question)
         {
-            return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Unknown = interpretation.Unknown };
+            var suggestion = canSuggest && interpretation.IsLost ? await SuggestAsync(questions, taught, previous, cancellationToken).ConfigureAwait(false) : "";
+            return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Unknown = interpretation.Unknown, Suggestion = suggestion };
         }
 
         var answer = await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false);
         return new Reply(answer, Greet(text)) { Command = command?.Command ?? AssistantCommand.None, Used = used, Follows = interpretation.Follows };
+    }
+
+    /// <summary>Só vira sugestão a frase que as regras entendem e que pede o mesmo que foi digitado.</summary>
+    private async Task<string> SuggestAsync(QuestionReader questions, string text, ImportQuestion? previous, CancellationToken cancellationToken)
+    {
+        var rewritten = (await rephraser.RephraseAsync(text, cancellationToken).ConfigureAwait(false)).Trim();
+        return rewritten.Length is > 0 and <= QuestionReader.MaximumLength && questions.Keeps(text, rewritten, Today) && questions.Read(rewritten, previous, Today).Question is not null ? rewritten : "";
     }
 
     /// <summary>"Bom dia, quanto importamos da China?" recebe o cumprimento de volta, acima do número.</summary>

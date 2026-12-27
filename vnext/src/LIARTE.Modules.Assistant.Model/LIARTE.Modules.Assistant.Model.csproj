@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../LIARTE.Modules.Assistant/LIARTE.Modules.Assistant.csproj" />
+    <PackageReference Include="LLamaSharp" />
+    <PackageReference Include="LLamaSharp.Backend.Cpu" />
+    <Using Include="LIARTE.Core" />
+    <InternalsVisibleTo Include="LIARTE.Modules.Assistant.Tests" />
+  </ItemGroup>
+</Project>

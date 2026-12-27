@@ -108,14 +108,20 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
     }
 
     [RelayCommand]
-    private async Task TeachAsync(ExchangeViewModel exchange)
+    private Task TeachAsync(ExchangeViewModel exchange) =>
+        LearnAsync(exchange, exchange.Unknown.Length > 0 ? new Lesson(exchange.Unknown, exchange.Meaning) : new Lesson(exchange.Question, exchange.Meaning, IsWholeQuestion: true));
+
+    /// <summary>Confirmar a sugestão também a ensina: da próxima vez a mesma pergunta é respondida direto.</summary>
+    [RelayCommand]
+    private Task AcceptAsync(ExchangeViewModel exchange) => LearnAsync(exchange, new Lesson(exchange.Question, exchange.Suggestion, IsWholeQuestion: true));
+
+    private async Task LearnAsync(ExchangeViewModel exchange, Lesson lesson)
     {
         if (IsBusy)
         {
             return;
         }
 
-        var lesson = exchange.Unknown.Length > 0 ? new Lesson(exchange.Unknown, exchange.Meaning) : new Lesson(exchange.Question, exchange.Meaning, IsWholeQuestion: true);
         try
         {
             exchange.LessonError = await assistant.TeachAsync(lesson, exchange.Previous, CancellationToken.None);
@@ -184,7 +190,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
     {
         IsBusy = true;
         exchange.IsWaiting = true;
-        exchange.Message = exchange.Unknown = exchange.Learned = "";
+        exchange.Message = exchange.Unknown = exchange.Suggestion = exchange.Learned = "";
         Advanced?.Invoke();
         var command = AssistantCommand.None;
         using var asking = _asking = new CancellationTokenSource();
@@ -194,6 +200,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
             exchange.Answer = reply.Answer;
             exchange.Message = reply.Message;
             exchange.Unknown = reply.Unknown;
+            exchange.Suggestion = reply.Suggestion;
             exchange.CanKeep = !reply.Follows && !reply.Crossed;
             command = reply.Command;
             exchange.Learned = string.Join(" · ", reply.Used.Select(Describe));
