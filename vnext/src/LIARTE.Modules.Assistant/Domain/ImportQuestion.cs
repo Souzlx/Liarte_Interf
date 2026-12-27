@@ -125,6 +125,9 @@ public sealed record ImportQuestion
     public required QuestionKind Kind { get; init; }
     public required Selection Selection { get; init; }
     public Measure Measure { get; init; }
+
+    /// <summary>Os outros números pedidos juntos: em "valor e peso por país", o peso.</summary>
+    public IReadOnlyList<Measure> Also { get; init; } = [];
     public Dimension? By { get; init; }
 
     /// <summary>Segunda lista de um cruzamento; em <see cref="QuestionKind.Leaders"/>, a do "de cada".</summary>
@@ -165,7 +168,7 @@ public sealed record ImportQuestion
             throw new ArgumentException("Pedido inválido.");
         }
 
-        if (Selection.Base == ImportBase.Municipal && Measure is Measure.Freight or Measure.Insurance or Measure.FreightPrice)
+        if (Selection.Base == ImportBase.Municipal && Also.Prepend(Measure).Any(measure => measure is Measure.Freight or Measure.Insurance or Measure.FreightPrice))
         {
             throw new ArgumentException("A base municipal não publica frete nem seguro.");
         }
@@ -173,6 +176,13 @@ public sealed record ImportQuestion
         if (Kind is QuestionKind.Ranking or QuestionKind.Count && By is null)
         {
             throw new ArgumentException("Falta dizer o que listar.");
+        }
+
+        // Um registro já mostra o valor e o peso.
+        if (Also.Count > 0 && Kind is not (QuestionKind.Total or QuestionKind.Latest or QuestionKind.Ranking)
+            && !(Kind == QuestionKind.Records && Also.Prepend(Measure).All(measure => measure is Measure.Value or Measure.Weight)))
+        {
+            throw new ArgumentException("Esta conta sai com um número de cada vez: valor, peso ou preço.");
         }
 
         if (Kind == QuestionKind.Steps ? !IsTime(By) : Kind is QuestionKind.Cross or QuestionKind.Leaders && (By is null || Across is null || By == Across))
@@ -192,6 +202,8 @@ public sealed record ImportQuestion
 
         return this with { Selection = Selection.Validated() };
     }
+
+    public static bool IsPrice(Measure measure) => measure is Measure.Price or Measure.FobPrice or Measure.FreightPrice;
 
     public static bool IsTime(Dimension? by) => by is Dimension.Month or Dimension.Year or Dimension.Quarter or Dimension.Semester;
 }

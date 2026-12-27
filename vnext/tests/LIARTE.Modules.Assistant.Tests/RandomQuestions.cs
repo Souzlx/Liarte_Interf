@@ -103,7 +103,7 @@ public sealed class RandomQuestions(int seed)
 
     private RandomQuestion Create()
     {
-        var (form, text, question) = _random.Next(33) switch
+        var (form, text, question) = _random.Next(36) switch
         {
             0 or 1 or 2 => Total(),
             3 => Price(),
@@ -126,6 +126,7 @@ public sealed class RandomQuestions(int seed)
             28 => Led(),
             29 or 30 => Stepped(),
             31 or 32 => WithoutBoth(),
+            33 or 34 or 35 => Together(),
             _ => Against(),
         };
         text = Pick(Openings) + text + (Chance(70) ? "?" : "") + (Chance(8) ? Pick(Endings) : "");
@@ -257,6 +258,45 @@ public sealed class RandomQuestions(int seed)
         }
 
         return form;
+    }
+
+    /// <summary>Dois ou três números na mesma pergunta, na ordem em que foram sorteados.</summary>
+    private (string Form, string Text, ImportQuestion Question) Together()
+    {
+        (Measure Measure, string[] Nouns)[] measures =
+        [
+            (Measure.Value, ["valor", "valor importado", "valor CIF", "valor total"]), (Measure.Weight, ["peso", "volume", "peso total", "peso em kg"]), (Measure.Price, ["preço", "preço médio", "preço por quilo"]),
+            (Measure.Freight, ["frete", "valor do frete"]), (Measure.Insurance, ["seguro", "valor do seguro"]), (Measure.Fob, ["valor FOB"]), (Measure.Records, ["número de importações", "quantidade de registros"]),
+        ];
+        _random.Shuffle(measures);
+        var chosen = measures[..(Chance(65) ? 2 : 3)];
+        var nouns = chosen.Select(item => Pick(item.Nouns)).ToArray();
+        var article = Chance(30) ? "o " : "";
+        var said = string.Join(", ", nouns[..^1].Select(noun => article + noun)) + " e " + article + nouns[^1];
+        said = said.Replace("o quantidade", "a quantidade", StringComparison.Ordinal);
+        var question = new ImportQuestion { Kind = QuestionKind.Ranking, Measure = chosen[0].Measure, Also = [.. chosen[1..].Select(item => item.Measure)], Rows = 10, Selection = Filter(null).Selection };
+        if (Chance(25))
+        {
+            var whole = Filter(null);
+            return Fill(Say(Pick("{0} {W}", "qual {0} {W}"), said), whole, Period(), question with { Kind = QuestionKind.Total, Rows = 5, Selection = whole.Selection });
+        }
+
+        var list = Pick(Lists);
+        var filters = Filter(list.Dimension);
+        question = question with { By = list.Dimension, Selection = filters.Selection };
+        if (Chance(35))
+        {
+            var time = Pick(Times);
+            return Fill(Say(Pick("{0} por {1} {W}", "{0} em cada {1} {W}"), said, time.One), filters, Whole(time.Dimension), question with { By = time.Dimension, Rows = 20, Chronological = true });
+        }
+
+        if (chosen[0].Measure != Measure.Price && Chance(25))
+        {
+            var rows = _random.Next(2, 9);
+            return Fill(Say("top {2} {1} por {0} {W}", said, list.Many, rows.ToString(System.Globalization.CultureInfo.InvariantCulture)), filters, Period(), question with { Rows = rows });
+        }
+
+        return Fill(Say(Pick("{0} por {1} {W}", "{0} de cada {1} {W}", "importações por {1} com {0} {W}"), said, list.One), filters, Period(), question);
     }
 
     private (string Form, string Text, ImportQuestion Question) Led()
@@ -731,13 +771,13 @@ public sealed class RandomQuestions(int seed)
                     var list = Pick(Lists);
                     if (list.Dimension != previous.By && Cleared(selection, list.Dimension).HasFilters == selection.HasFilters && Same(Cleared(selection, list.Dimension), selection))
                     {
-                        return Next(Pick("e por {0}?", "por {0}", "agora por {0}"), list.One, previous with { Kind = QuestionKind.Ranking, By = list.Dimension }, "lista");
+                        return Next(Pick("e por {0}?", "por {0}", "agora por {0}"), list.One, previous with { Kind = QuestionKind.Ranking, By = list.Dimension, Rows = previous.Also.Count > 0 && previous.Kind == QuestionKind.Total ? 10 : previous.Rows }, "lista");
                     }
 
                     break;
-                case 5 when previous.Kind is QuestionKind.Total or QuestionKind.Ranking:
+                case 5 when previous.Kind is QuestionKind.Total or QuestionKind.Ranking && !(previous.Also.Count > 0 && previous.By == Dimension.Month):
                     var (measure, words) = Pick<(Measure, string)>((Measure.Weight, "em quilos"), (Measure.Weight, "em volume"), (Measure.Records, "em número de importações"), (Measure.Value, "em valor"), (Measure.Weight, "o peso"), selection.Base == ImportBase.Municipal ? (Measure.Weight, "em peso") : (Measure.Freight, "o frete"));
-                    return Next(Pick("e {0}?", "agora {0}"), words, previous with { Measure = measure }, "medida");
+                    return Next(Pick("e {0}?", "agora {0}"), words, previous with { Measure = measure, Also = [] }, "medida");
             }
         }
 

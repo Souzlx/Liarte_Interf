@@ -79,7 +79,8 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
 
     private static IEnumerable<string> Shown(ImportQuestion question, Answer answer) => question switch
     {
-        _ when answer.Table is { } table => [.. question.Kind == QuestionKind.Leaders ? [] : new[] { string.Join(" / ", table.Columns) }, .. table.Rows.Select(row => $"{row.Label}: {string.Join(" / ", row.Cells.Select(cell => cell.Text + (cell.Detail.Length > 0 ? $" ({cell.Detail})" : ""))).TrimEnd(' ', '/')}")],
+        _ when answer.Table is { } table => [.. question.Kind is QuestionKind.Leaders or QuestionKind.Ranking ? [] : new[] { string.Join(" / ", table.Columns) }, .. table.Rows.Select(row => $"{row.Label}: {string.Join(" / ", row.Cells.Select(cell => cell.Text + (cell.Detail.Length > 0 ? $" ({cell.Detail})" : ""))).TrimEnd(' ', '/')}")],
+        { Kind: QuestionKind.Total, Also.Count: > 0 } when answer.Figures.Count > 0 => [answer.Headline.Value, .. answer.Figures.Take(question.Also.Count).Select(figure => figure.Value)],
         { Kind: QuestionKind.Steps } when answer.Rows.Count > 0 => answer.Rows.Select(row => $"{row.Label}: {row.Value} {row.Detail}"),
         { Kind: QuestionKind.Evolution } when answer.Series.Count > 0 => answer.Series.Select(point => point.Text),
         { Kind: QuestionKind.Records } when answer.Rows.Count > 0 => answer.Rows.Select(row => row.Value),
@@ -94,7 +95,7 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
         switch (question.Kind)
         {
             case QuestionKind.Total:
-                return [facts.Length == 0 ? "Sem importações" : Text(measure, Value(measure, facts))];
+                return facts.Length == 0 ? ["Sem importações"] : question.Also.Prepend(measure).Select(item => Text(item, Value(item, facts)));
             case QuestionKind.Latest:
                 return [facts.Length == 0 ? "Sem importações" : Month.FromIndex(facts.Max(fact => fact.Month.Index)).Label];
             case QuestionKind.Average:
@@ -116,6 +117,8 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
                 return Leaders(question, facts);
             case QuestionKind.Comparison:
                 return Compare(question, facts);
+            case QuestionKind.Ranking when question.Also.Count > 0:
+                return Together(question, facts);
             default:
                 return List(question, facts);
         }
@@ -197,6 +200,32 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
         string Row(string title, TradeFact[] own) => $"{title}: {string.Join(" / ", columns.Select(column => own.Where(fact => column.Labels.Contains(LabelBy(question, across, fact))).ToArray()).Append(own).Select(cell => Bare(question.Measure, cell)))}";
         return [string.Join(" / ", columns.Select(column => column.Title).Append(closing)),
             .. Slots(by, IsTime(by) ? 20 : question.Rows, rows: true).Select(row => Row(row.Title, [.. facts.Where(fact => row.Labels.Contains(LabelBy(question, by, fact)))])), Row(closing, facts)];
+    }
+
+    /// <summary>Um número por coluna, somado direto dos registros de cada linha.</summary>
+    private static IEnumerable<string> Together(ImportQuestion question, TradeFact[] facts)
+    {
+        if (facts.Length == 0)
+        {
+            return ["Sem importações"];
+        }
+
+        var by = question.By!.Value;
+        Measure[] measures = [question.Measure, .. question.Also];
+        bool IsPrice(Measure measure) => measure is Measure.Price or Measure.FobPrice or Measure.FreightPrice;
+        var order = measures.Where(measure => !IsPrice(measure)).Append(Measure.Value).First();
+        var labels = IsTime(by) ? [.. TimeLabels(question, facts[0], by).Reverse()]
+            : facts.GroupBy(fact => LabelBy(question, by, fact)).OrderByDescending(group => Value(order, [.. group])!.Value).ThenBy(group => group.Key, StringComparer.Ordinal).Select(group => group.Key).ToArray();
+        var most = IsTime(by) ? 20 : question.Rows;
+        var shown = labels.Length <= most + 1 ? labels.Length : most;
+        string Row(string title, TradeFact[] own) => $"{title}: {string.Join(" / ", measures.Select(measure => Bare(measure, own)))}";
+        List<string> rows = [.. labels[..shown].Select(label => Row(label, [.. facts.Where(fact => LabelBy(question, by, fact) == label)]))];
+        if (shown < labels.Length)
+        {
+            rows.Add(Row(IsTime(by) ? "Anteriores" : by is Dimension.Country or Dimension.State or Dimension.Place ? "Outras" : "Outros", [.. facts.Where(fact => labels[shown..].Contains(LabelBy(question, by, fact)))]));
+        }
+
+        return [.. rows, Row(measures.All(IsPrice) ? "Média" : "Total", facts)];
     }
 
     private static IEnumerable<string> Leaders(ImportQuestion question, TradeFact[] facts)

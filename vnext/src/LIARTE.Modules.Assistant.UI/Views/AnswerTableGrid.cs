@@ -58,7 +58,7 @@ public sealed class AnswerTableGrid : Grid
             Place(Text(row.Label, row.IsTotal ? "strong" : "", 220), index, 0);
             for (var column = 0; column < row.Cells.Count; column++)
             {
-                Place(Cell(row.Cells[column], IsNumber(table, column), row.IsTotal || (!table.HasNames && column == row.Cells.Count - 1), $"{row.Label}, {table.Columns[column]}"), index, column + 1);
+                Place(Cell(row.Cells[column], IsNumber(table, column), row.IsTotal || (table.ClosesRows && column == row.Cells.Count - 1), $"{row.Label}, {table.Columns[column]}"), index, column + 1);
             }
         }
     }
