@@ -21,6 +21,7 @@ public sealed class LessonStore(string path) : ILessonStore
             {
                 Corrections = [.. (saved.Corrections ?? []).Where(IsUsable).TakeLast(Lessons.MaximumLessons)],
                 Liked = [.. (saved.Liked ?? []).Where(IsUsable).Take(Lessons.MaximumLiked)],
+                Manner = (saved.Manner ?? Manner.Unknown).Checked(),
             };
         }
         catch (JsonException)

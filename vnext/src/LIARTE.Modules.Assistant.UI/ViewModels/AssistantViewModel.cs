@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LIARTE.Modules.Assistant.UI.ViewModels;
 
-/// <summary>Conversa da sessão. Só vai para o disco o que o usuário marcar como certo ou corrigir; nada vai para os registros técnicos.</summary>
+/// <summary>Conversa da sessão. Do que foi escrito, só vai para o disco o que o usuário marcar como certo ou corrigir; nada vai para os registros técnicos.</summary>
 public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<AssistantViewModel> logger) : ObservableObject
 {
     private const int MaximumExchanges = 50;
@@ -43,7 +43,10 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
     /// <summary>O que o usuário marcou como certo vem antes dos exemplos prontos.</summary>
     public IReadOnlyList<string> Examples => [.. assistant.Learned.Liked.Concat(Defaults).Distinct(StringComparer.OrdinalIgnoreCase).Take(Defaults.Length)];
     public IReadOnlyList<Lesson> Lessons => [.. assistant.Learned.Corrections.Reverse()];
-    public bool HasLessons => assistant.Learned.Corrections.Count > 0;
+
+    /// <summary>O nome e o tom de quem conversa, que também podem ser esquecidos.</summary>
+    public IReadOnlyList<Trait> Traits => assistant.Learned.Manner.Traits();
+    public bool HasLearned => assistant.Learned.Corrections.Count > 0 || Traits.Count > 0;
 
     private static readonly string[] Defaults =
     [
@@ -136,6 +139,9 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
     [RelayCommand]
     private void Forget(Lesson lesson) => Keep(() => assistant.Forget(lesson), null);
 
+    [RelayCommand]
+    private void ForgetTrait(Trait trait) => Keep(() => assistant.Forget(trait), null);
+
     private void Keep(Action change, ExchangeViewModel? exchange)
     {
         try
@@ -154,7 +160,8 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
     {
         OnPropertyChanged(nameof(Examples));
         OnPropertyChanged(nameof(Lessons));
-        OnPropertyChanged(nameof(HasLessons));
+        OnPropertyChanged(nameof(Traits));
+        OnPropertyChanged(nameof(HasLearned));
     }
 
     private static string Describe(Lesson lesson) => lesson.IsWholeQuestion ? $"Lido como “{lesson.Meaning}”" : $"“{lesson.Said}”: {lesson.Meaning}";
@@ -187,7 +194,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
             exchange.Answer = reply.Answer;
             exchange.Message = reply.Message;
             exchange.Unknown = reply.Unknown;
-            exchange.CanKeep = !reply.Follows;
+            exchange.CanKeep = !reply.Follows && !reply.Crossed;
             command = reply.Command;
             exchange.Learned = string.Join(" · ", reply.Used.Select(Describe));
         }
@@ -205,6 +212,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
         finally
         {
             exchange.IsWaiting = false;
+            ShowLearned();
             if (_asking == asking)
             {
                 _asking = null;

@@ -257,7 +257,7 @@ public sealed class AssistantTests
         window.KeyTextInput("tíner");
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         await TestApp.WaitUntilAsync(() => assistant.Exchanges[^1].HasLessonError, "lição recusada");
-        Assert.False(assistant.HasLessons);
+        Assert.False(assistant.HasLearned);
         assistant.Exchanges[^1].Meaning = "acetona e MEK";
         window.UpdateLayout();
         Capture(window, "ensinando-" + theme);
@@ -316,6 +316,63 @@ public sealed class AssistantTests
         }
     }
 
+    /// <summary>A Lia conversa sem cartão nem botões, lembra o nome entre aberturas e esquece quando pedirem.</summary>
+    [AvaloniaTheory]
+    [InlineData(1440, 900, false)]
+    [InlineData(760, 560, true)]
+    public async Task Conversar_lembrar_e_esquecer(double width, double height, bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        var theme = $"{width}x{height}-{(dark ? "escuro" : "claro")}";
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        host.Shell.OpenCommand.Execute("assistant");
+        var assistant = host.Shell.Assistant;
+        Assert.False(assistant.HasLearned);
+
+        await AskAsync("bom dia, Lia! Meu nome é Marina");
+        Assert.StartsWith("Bom dia, Marina!", assistant.Exchanges[^1].Message, StringComparison.Ordinal);
+        Assert.False(assistant.Exchanges[^1].HasAnswer || assistant.Exchanges[^1].CanTeach);
+        Assert.True(assistant.HasLearned);
+        await AskAsync("oi, quanto importamos de acetona em 2025?");
+        Assert.True(assistant.Exchanges[^1].HasAnswer && assistant.Exchanges[^1].HasMessage && assistant.Exchanges[^1].CanKeep);
+        await AskAsync("obrigado!");
+        await AskAsync("e da Índia?");
+        Assert.True(assistant.Exchanges[^1].HasAnswer);
+        await AskAsync("que merda");
+        Assert.True(assistant.Exchanges[^1].HasMessage && !assistant.Exchanges[^1].CanTeach && !assistant.Exchanges[^1].CanKeep);
+        await AskAsync("preciso de ajuda");
+        Capture(window, "conversa-" + theme);
+
+        (host, window) = await profile.OpenAsync(width, height);
+        host.Shell.OpenCommand.Execute("assistant");
+        assistant = host.Shell.Assistant;
+        await AskAsync("qual é o meu nome?");
+        Assert.Equal("Você me disse que é Marina.", assistant.Exchanges[^1].Message);
+        Click(window, "O que a Lia aprendeu");
+        var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == "O que a Lia aprendeu").Flyout!;
+        var content = (Control)flyout.Content!;
+        var popup = TopLevel.GetTopLevel(content)!;
+        popup.UpdateLayout();
+        popup.UpdateLayout();
+        Capture(popup, "lembrancas-" + theme);
+        var forget = content.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == "Esquecer Seu nome");
+        var center = forget.TranslatePoint(new Point(forget.Bounds.Width / 2, forget.Bounds.Height / 2), popup)!.Value;
+        popup.MouseDown(center, MouseButton.Left);
+        popup.MouseUp(center, MouseButton.Left);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.False(assistant.HasLearned);
+
+        async Task AskAsync(string question)
+        {
+            assistant.Text = question;
+            assistant.AskCommand.Execute(null);
+            await TestApp.WaitUntilAsync(() => !assistant.IsBusy && assistant.Exchanges.Count > 0 && assistant.Exchanges[^1].Question == question, question);
+            window.UpdateLayout();
+        }
+    }
+
     [Fact]
     public void Aprendizado_ilegivel_nao_impede_o_uso_e_deixa_copia()
     {
@@ -329,6 +386,10 @@ public sealed class AssistantTests
             Assert.Equal("acetona", new Services.LessonStore(file).Load().Corrections.Single().Meaning);
             File.WriteAllText(file, "{\"Corrections\":[null,{\"Said\":\"\",\"Meaning\":\"x\"}],\"Liked\":null}");
             Assert.Empty(store.Load().Corrections);
+            File.WriteAllText(file, "{\"Manner\":{\"Name\":\"<x>\",\"Casual\":-1}}");
+            Assert.Equal(Modules.Assistant.Domain.Manner.Unknown, store.Load().Manner);
+            store.Save(new Modules.Assistant.Domain.Lessons { Manner = new() { Name = "Ana", Formal = 4, Greeted = new DateOnly(2026, 12, 27) } });
+            Assert.Equal(new Modules.Assistant.Domain.Manner { Name = "Ana", Formal = 4, Greeted = new DateOnly(2026, 12, 27) }, new Services.LessonStore(file).Load().Manner);
             File.WriteAllText(file, "não é json");
             Assert.Empty(store.Load().Corrections);
             Assert.Equal("não é json", File.ReadAllText(file + ".ilegivel"));
@@ -346,6 +407,10 @@ public sealed class AssistantTests
         public Task<string> TeachAsync(Modules.Assistant.Domain.Lesson lesson, Modules.Assistant.Domain.ImportQuestion? previous, CancellationToken cancellationToken) => Task.FromResult("");
 
         public void Forget(Modules.Assistant.Domain.Lesson lesson)
+        {
+        }
+
+        public void Forget(Modules.Assistant.Domain.Trait trait)
         {
         }
 

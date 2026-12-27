@@ -66,6 +66,9 @@ public sealed record Reply(Answer? Answer, string Message = "")
     /// <summary>A leitura usou a pergunta anterior e não vale fora desta conversa.</summary>
     public bool Follows { get; init; }
 
+    /// <summary>A pergunta veio com um palavrão: foi respondida, mas não entra nas sugestões.</summary>
+    public bool Crossed { get; init; }
+
     /// <summary>Lições que mudaram a leitura desta pergunta.</summary>
     public IReadOnlyList<Lesson> Used { get; init; } = [];
 }
