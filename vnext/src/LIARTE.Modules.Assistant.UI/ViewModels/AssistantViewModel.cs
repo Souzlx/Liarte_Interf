@@ -232,6 +232,13 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
             case AssistantCommand.OpenAnswer:
                 if ((exchange.Answer?.Question ?? exchange.Previous) is { } question)
                 {
+                    if (question.Except.Count > 0)
+                    {
+                        // A tela abriria com a combinação dentro da conta, e o número não bateria com a resposta.
+                        exchange.Message = "A tela de Importações não tem esse filtro.";
+                        break;
+                    }
+
                     OpenRequested?.Invoke(question);
                 }
 

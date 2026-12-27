@@ -219,7 +219,8 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("não importamos nada da Bélgica?", "Só sei excluir origem, produto, UF ou local, como “sem a China”.")]
     [InlineData("valor da acetona sem o frete", "Só sei excluir origem, produto, UF ou local, como “sem a China”.")]
     [InlineData("importações dos demais países", "Só sei excluir origem, produto, UF ou local, como “sem a China”.")]
-    [InlineData("importações sem acetona da China", "Não sei excluir uma combinação. Exclua a origem ou o produto.")]
+    [InlineData("maiores registros sem a acetona da China", "Não listo registros com essa exclusão. Exclua a origem ou o produto.")]
+    [InlineData("importações por município sem a acetona da China", "Por município, a fonte só separa o grupo SH4. Diga os produtos que devem entrar.")]
     [InlineData("importações da China sem a China", "Não sobra nada depois dessa exclusão.")]
     [InlineData("exclua os registros da China", "Eu só consulto. Nada é alterado por aqui.")]
     [InlineData("participação da Índia sem a China", "Só calculo a participação no total.")]
@@ -234,7 +235,10 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("média por trimestre em 2025", "Só calculo a média por mês.")]
     [InlineData("importações do quarto trimestre de 2026", "A base não tem out/26 – dez/26: cobre jan/23 – set/26.")]
     [InlineData("setembro contra o trimestre anterior", "Compare períodos do mesmo tamanho.")]
-    [InlineData("quais países importaram por trimestre", "Listo por uma coisa de cada vez.")]
+    [InlineData("importações por país, por porto e por produto", "Cruzo duas listas por vez.")]
+    [InlineData("variação por país mês a mês", "Com duas listas, mostro valores de um período, não variações.")]
+    [InlineData("valor e peso por país", "Listo um número de cada vez: valor, peso ou preço.")]
+    [InlineData("qual o principal porto e o principal país da acetona?", "Pergunte uma lista de cada vez, ou cruze as duas, como “país por porto”.")]
     [InlineData("por que o preço da acetona subiu?", "A base mostra os números, não os motivos.")]
     [InlineData("qual a previsão de preço da acetona", "Não reconheci “previsão”.")]
     [InlineData("valor da acetona em reais", "A base está em dólares e não tem câmbio.")]
@@ -458,11 +462,11 @@ public sealed class QuestionTests(ImportBaseFixture data)
     {
         static string Period(MonthRange period) => period.Count == 1 ? period.Start.ToString() : $"{period.Start}..{period.End}";
         var selection = question.Selection;
-        var head = $"{question.Kind} {question.Measure}{(question.By is null ? "" : $" por {question.By}")}"
+        var head = $"{question.Kind} {question.Measure}{(question.By is null ? "" : $" por {question.By}")}{(question.Across is null ? "" : $" x {question.Across}")}{(question.Turn == Turn.Any ? "" : $" {question.Turn}")}"
             + (question.Rows == 5 ? "" : $" top {question.Rows}") + (question.Ascending ? " crescente" : "") + (question.Chronological ? " cronológico" : "") + (selection.Base == ImportBase.Municipal ? " municipal" : "");
         var filters = string.Join(' ', new[] { (Dimension.Product, selection.Codes), (Dimension.Country, selection.Countries), (Dimension.State, selection.States), (Dimension.Place, selection.Places) }
             .Where(filter => filter.Item2.Count > 0).Select(filter => question.Cuts.TryGetValue(filter.Item1, out var cut)
-                ? string.Join(' ', new[] { string.Join(',', cut.Of), cut.Without.Count == 0 ? "" : "sem " + string.Join(',', cut.Without) }.Where(part => part.Length > 0)) : string.Join(',', filter.Item2)));
+                ? string.Join(' ', new[] { string.Join(',', cut.Of), cut.Without.Count == 0 ? "" : "sem " + string.Join(',', cut.Without) }.Where(part => part.Length > 0)) : string.Join(',', filter.Item2)).Concat(question.Except.Select(exclusion => $"sem {exclusion.Label}")));
         return string.Join(" | ", new[] { head, filters, Period(selection.Period) + (question.Baseline is null ? "" : $" contra {Period(question.Baseline)}") }.Where(part => part.Length > 0));
     }
 }

@@ -1,6 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LIARTE.Modules.Assistant.UI.ViewModels" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
-             xmlns:domain="using:LIARTE.Modules.Assistant.Domain"
+             xmlns:domain="using:LIARTE.Modules.Assistant.Domain" xmlns:v="using:LIARTE.Modules.Assistant.UI.Views"
              x:Class="LIARTE.Modules.Assistant.UI.Views.AssistantView" x:DataType="vm:AssistantViewModel">
   <UserControl.KeyBindings>
     <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
@@ -73,12 +73,16 @@
                       <TextBlock Classes="strong" FontSize="27" LetterSpacing="-0.5" FontFeatures="+tnum" TextWrapping="Wrap" Text="{Binding Headline.Value, FallbackValue=''}" />
                       <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Headline.Detail, FallbackValue=''}" IsVisible="{Binding Headline.Detail.Length, FallbackValue=False}" />
                     </StackPanel>
-                    <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" CommandParameter="{Binding}"
+                    <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" IsVisible="{Binding CanOpen}" CommandParameter="{Binding}"
                             Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).OpenCommand}"
                             ToolTip.Tip="Abrir em Importações" AutomationProperties.Name="Abrir em Importações">
                       <PathIcon Data="{StaticResource ImportsIcon}" />
                     </Button>
                   </Grid>
+
+                  <c:ColumnChart Height="230" Points="{Binding Points}" Title="{Binding Headline.Title, FallbackValue=''}" IsVisible="{Binding HasChart}"
+                                 BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource HighlightBrush}" TextBrush="{DynamicResource InkBrush}"
+                                 MutedBrush="{DynamicResource MutedBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
 
                   <ItemsControl ItemsSource="{Binding Lines}" IsVisible="{Binding HasLines}">
                     <ItemsControl.ItemTemplate>
@@ -93,9 +97,9 @@
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
 
-                  <c:ColumnChart Height="230" Points="{Binding Points}" Title="{Binding Headline.Title, FallbackValue=''}" IsVisible="{Binding HasChart}"
-                                 BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource HighlightBrush}" TextBrush="{DynamicResource InkBrush}"
-                                 MutedBrush="{DynamicResource MutedBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
+                  <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasTable}">
+                    <v:AnswerTableGrid Table="{Binding Answer.Table, FallbackValue={x:Null}}" />
+                  </ScrollViewer>
 
                   <ItemsControl ItemsSource="{Binding Figures}" IsVisible="{Binding HasFigures}">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="36" LineSpacing="12" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>

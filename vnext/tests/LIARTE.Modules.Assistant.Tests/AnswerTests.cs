@@ -103,6 +103,67 @@ public sealed class AnswerTests(ImportBaseFixture data)
         Assert.Equal(ExactNumbers.CompactMoney(months.Max()), answer.Figures.Single(figure => figure.Title.StartsWith("Maior", StringComparison.Ordinal)).Value);
     }
 
+    /// <summary>Um mês sem importações é zero; o que a base não cobre, ou não está completo, não vira número.</summary>
+    [Fact]
+    public async Task Variacao_compara_com_o_periodo_logo_antes_e_deixa_incompletos_de_fora()
+    {
+        var year = await AskAsync("variação anual da acetona");
+        BigInteger[] totals = [.. new[] { 2023, 2024, 2025 }.Select(number => Sum(General("29141100", number), Cif))];
+        Assert.Equal(["2025", "2024", "2023"], year.Rows.Select(row => row.Label));
+        Assert.Equal(ExactNumbers.Signed(ExactRatio.Create((totals[2] - totals[1]) * 100, totals[1]), 1) + " %", year.Headline.Value);
+        Assert.Equal(("—", "—"), (year.Rows[2].Value, year.Rows[2].Detail));
+        Assert.Equal("jan/26 – set/26 ficou de fora: ano incompleto. A base não tem o período anterior a 2023.", year.Notice);
+
+        // Janeiro de 2025 se compara com dezembro de 2024, que está fora do período pedido.
+        var months = await AskAsync("variação mensal da acetona em 2025");
+        var january = Sum(General("29141100", 2025).Where(fact => fact.Month.Number == 1), Cif);
+        var december = Sum(General("29141100", 2024).Where(fact => fact.Month.Number == 12), Cif);
+        Assert.Equal(12, months.Rows.Count);
+        Assert.Equal(12, months.Series.Count);
+        Assert.Equal(ExactNumbers.Signed(ExactRatio.Create((january - december) * 100, december), 1) + " %", months.Rows[^1].Detail);
+
+        var falls = await AskAsync("em quais meses a importação de acetona caiu em 2025");
+        Assert.Equal(months.Rows.Where(row => row.Value.StartsWith('-')), falls.Rows);
+        Assert.Equal($"{falls.Rows.Count} de 12", falls.Headline.Value);
+    }
+
+    [Fact]
+    public async Task Tabela_fecha_com_o_total_e_o_pior_mes_pode_ser_um_sem_importacoes()
+    {
+        var table = (await AskAsync("importações por país e por porto em 2025")).Table!;
+        var total = await AskAsync("quanto importamos em 2025");
+        Assert.Equal("US$", table.Corner);
+        Assert.Equal(total.Headline.Exact, table.Rows[^1].Cells[^1].Exact);
+        Assert.True(table.Rows[^1].IsTotal);
+        Assert.All(table.Rows, row => Assert.Equal(table.Columns.Count, row.Cells.Count));
+
+        // Em março de 2025 não veio acetona.
+        Assert.DoesNotContain(General("29141100", 2025), fact => fact.Month.Number == 3);
+        var worst = (await AskAsync("qual o pior mês de cada produto em 2025")).Table!;
+        Assert.All(worst.Rows, row => Assert.True(row.Cells[1].Text == "0" || data.Facts.Where(fact => fact.Base == ImportBase.General && fact.Month.Year == 2025 && row.Label.EndsWith(fact.Code, StringComparison.Ordinal)).Select(fact => fact.Month).Distinct().Count() == 12));
+        Assert.Contains(worst.Rows, row => row.Cells[1].Text == "0");
+    }
+
+    /// <summary>Total sem a combinação mais a combinação é o total de tudo, e a origem que sai por inteiro não é contada.</summary>
+    [Fact]
+    public async Task Combinacao_excluida_sai_uma_vez_so()
+    {
+        var rest = await AskAsync("quanto importamos em 2025 sem a acetona da China");
+        var facts = data.Facts.Where(fact => fact.Base == ImportBase.General && fact.Month.Year == 2025).ToArray();
+        var gone = facts.Where(fact => fact.Code == "29141100" && fact.Country == "China").ToArray();
+        Assert.NotEmpty(gone);
+        Assert.Equal(ExactNumbers.Money(Sum(facts, Cif) - Sum(gone, Cif)), rest.Headline.Exact);
+        Assert.Contains("sem Acetona (China)", rest.Scope);
+        Assert.False(rest.CanOpen);
+
+        // As duas exclusões têm a acetona da China para São Paulo em comum.
+        var both = await AskAsync("quanto importamos em 2025 sem a acetona da China e sem a acetona de São Paulo");
+        Assert.Equal(ExactNumbers.Money(Sum(facts.Where(fact => fact.Code != "29141100" || (fact.Country != "China" && SourceLabels.State(fact.State) != "SP")), Cif)), both.Headline.Exact);
+
+        var countries = await AskAsync("quantos países venderam acetona em 2025 sem a acetona da China");
+        Assert.Equal($"{General("29141100", 2025).Select(fact => SourceLabels.Country(fact.Country)).Distinct().Count() - 1}", countries.Headline.Value);
+    }
+
     [Fact]
     public async Task Registros_e_base_municipal()
     {

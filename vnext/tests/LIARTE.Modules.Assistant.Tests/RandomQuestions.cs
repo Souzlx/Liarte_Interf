@@ -103,7 +103,7 @@ public sealed class RandomQuestions(int seed)
 
     private RandomQuestion Create()
     {
-        var (form, text, question) = _random.Next(25) switch
+        var (form, text, question) = _random.Next(33) switch
         {
             0 or 1 or 2 => Total(),
             3 => Price(),
@@ -122,6 +122,10 @@ public sealed class RandomQuestions(int seed)
             17 => Cheapest(),
             18 or 19 or 20 => Talk(),
             21 or 22 or 23 => Parts(),
+            25 or 26 or 27 => Crossed(),
+            28 => Led(),
+            29 or 30 => Stepped(),
+            31 or 32 => WithoutBoth(),
             _ => Against(),
         };
         text = Pick(Openings) + text + (Chance(70) ? "?" : "") + (Chance(8) ? Pick(Endings) : "");
@@ -186,6 +190,154 @@ public sealed class RandomQuestions(int seed)
         }
 
         return text;
+    }
+
+    private static readonly (Dimension Dimension, string One)[] Times = [(Dimension.Year, "ano"), (Dimension.Month, "mês"), (Dimension.Quarter, "trimestre"), (Dimension.Semester, "semestre")];
+
+    /// <summary>Duas listas diferentes e um recorte que não se repete em nenhuma delas.</summary>
+    private ((Dimension Dimension, string One, string Many, bool Feminine) First, (Dimension Dimension, string One, string Many, bool Feminine) Second, Filters Filters) Two()
+    {
+        var first = Pick(Lists);
+        var second = Pick(Lists.Where(list => list.Dimension != first.Dimension).ToArray());
+        Filters filters;
+        do
+        {
+            filters = Filter(first.Dimension, cuts: false);
+        }
+        while (second.Dimension switch { Dimension.Country => filters.Selection.Countries, Dimension.Product => filters.Selection.Codes, Dimension.State => filters.Selection.States, _ => filters.Selection.Places } is { Count: > 0 });
+        return (first, second, filters);
+    }
+
+    /// <summary>Período dito, com pelo menos uma parte inteira; sem dizer, o ano usa a base toda.</summary>
+    private (MonthRange Range, string Said) Whole(Dimension by)
+    {
+        var size = by switch { Dimension.Quarter => 3, Dimension.Semester => 6, Dimension.Year => 12, _ => 1 };
+        while (true)
+        {
+            var (range, said) = Period(3);
+            if (by is Dimension.Year or Dimension.Month && said.Length == 0)
+            {
+                return (by == Dimension.Year ? Coverage : range, said);
+            }
+
+            if (said.Length > 0 && range.Months.Any(month => (month.Number - 1) % size == 0 && month.Index + size - 1 <= range.End.Index))
+            {
+                return (range, said);
+            }
+        }
+    }
+
+    private (string Form, string Text, ImportQuestion Question) Crossed()
+    {
+        var (first, second, filters) = Two();
+        var (measure, noun) = Pick((Measure.Value, "importações"), (Measure.Value, "valor importado"), (Measure.Weight, "peso"), (Measure.Records, "número de importações"), (Measure.Price, "preço médio"));
+        var question = new ImportQuestion { Kind = QuestionKind.Cross, Measure = measure, By = first.Dimension, Across = second.Dimension, Rows = 10, Selection = filters.Selection };
+        if (Chance(45))
+        {
+            var time = Pick(Times);
+            filters = Filter(first.Dimension, cuts: false);
+            var dated = Pick("{0} por {1} e por {2} {W}", "{0} por {2} e por {1} {W}", "{0} por {1} e {2} {W}", "{0} de cada {1} por {2} {W}", "{0} por {1} em cada {2} {W}");
+            return Fill(Say(dated, noun, first.One, time.One), filters, Whole(time.Dimension), question with { Across = time.Dimension, Selection = filters.Selection });
+        }
+
+        var form = Pick("{0} por {1} e por {2} {W}", "{0} por {1} e {2} {W}", "{0} por {1} x {2} {W}", "cruze {1} com {2} {W}", "{3} e {4} {W}", "{3} por {2} {W}");
+        if (form[0] != '{' || form[1] != '0')
+        {
+            question = question with { Measure = Measure.Value };
+        }
+
+        return Fill(Say(form, noun, first.One, second.One, first.Many, second.Many), filters, Period(), question);
+    }
+
+    private static string Say(string form, params string[] words)
+    {
+        for (var index = 0; index < words.Length; index++)
+        {
+            form = form.Replace("{" + index + "}", words[index], StringComparison.Ordinal);
+        }
+
+        return form;
+    }
+
+    private (string Form, string Text, ImportQuestion Question) Led()
+    {
+        var (first, second, filters) = Two();
+        var the = first.Feminine ? "a" : "o";
+        var rows = _random.Next(2, 6);
+        var (measure, many, least, form) = Pick(
+            (Measure.Value, 1, false, "qual {0} principal {1} de cada {2} {W}"), (Measure.Value, 1, false, "qual {0} maior {1} de cada {2} {W}"), (Measure.Weight, 1, false, "qual {0} maior {1} de cada {2} em peso {W}"),
+            (Measure.Value, 3, false, "quais {0}s principais {3} de cada {2} {W}"), (Measure.Value, rows, false, "{0}s {4} maiores {3} por {2} {W}"), (Measure.Value, rows, false, "top {4} {3} por {2} {W}"),
+            (Measure.Price, 1, true, "qual {1} tem o menor preço em cada {2} {W}"), (Measure.Price, 1, false, "qual {1} tem o maior preço em cada {2} {W}"));
+        return Fill(Say(form, the, first.One, second.One, first.Many, rows.ToString(System.Globalization.CultureInfo.InvariantCulture)), filters, Period(),
+            new ImportQuestion { Kind = QuestionKind.Leaders, Measure = measure, By = first.Dimension, Across = second.Dimension, Rows = many, Ascending = least, Selection = filters.Selection });
+    }
+
+    private (string Form, string Text, ImportQuestion Question) Stepped()
+    {
+        var time = Pick(Times);
+        var filters = Filter(product: 80);
+        var (measure, noun, plural) = Pick((Measure.Value, "as importações", true), (Measure.Value, "a importação", false), (Measure.Weight, "o peso", false), (Measure.Price, "o preço", false), (Measure.Records, "o número de importações", false));
+        var falls = Chance(50);
+        var question = new ImportQuestion { Kind = QuestionKind.Steps, Measure = measure, By = time.Dimension, Selection = filters.Selection };
+        if (Chance(50))
+        {
+            var each = time.Dimension switch { Dimension.Month => Pick("mensal", "mês a mês", "por mês", "a cada mês", "de um mês para o outro"), Dimension.Quarter => Pick("trimestral", "por trimestre", "a cada trimestre"), Dimension.Semester => Pick("semestral", "por semestre"), _ => Pick("anual", "por ano", "a cada ano") };
+            return Fill(Say(Pick("variação {0} d{1} {W}", "crescimento {0} d{1} {W}", "variação d{1} {0} {W}"), each, noun), filters, Whole(time.Dimension), question with { Rows = 20, Chronological = true });
+        }
+
+        if (Chance(50))
+        {
+            var verb = falls ? plural ? "caíram" : "caiu" : plural ? "subiram" : "subiu";
+            var many = time.Dimension switch { Dimension.Month => "meses", _ => time.One + "s" };
+            return Fill(Say(Pick("em quais {0} {1} {2} {W}", "em que {0} {1} {2} {W}"), many, noun, verb), filters, Whole(time.Dimension), question with { Rows = 20, Chronological = true, Turn = falls ? Turn.Fall : Turn.Rise });
+        }
+
+        return Fill(Say(Pick("em qual {0} {1} mais {2} {W}", "em que {0} {1} mais {2} {W}"), time.One, noun, falls ? plural ? "caíram" : "caiu" : plural ? "subiram" : "subiu"), filters, Whole(time.Dimension), question with { Turn = falls ? Turn.Fall : Turn.Rise });
+    }
+
+    private static readonly Dictionary<string, string> InState = new()
+    {
+        ["SP"] = "de São Paulo",
+        ["SC"] = "de Santa Catarina",
+        ["PR"] = "do Paraná",
+        ["RJ"] = "do Rio de Janeiro",
+        ["RS"] = "do Rio Grande do Sul",
+        ["BA"] = "da Bahia",
+        ["PE"] = "de Pernambuco",
+    };
+
+    /// <summary>Uma exclusão que não toca o recorte novo, ou que o cobre inteiro, deixa de valer.</summary>
+    private static ImportQuestion Kept(ImportQuestion question) => question with
+    {
+        Except = [.. question.Except.Where(gone =>
+        {
+            bool Apart(IReadOnlyList<string> own, IReadOnlyList<string> chosen) => own.Count > 0 && chosen.Count > 0 && !own.Any(chosen.Contains);
+            bool Inside(IReadOnlyList<string> own, IReadOnlyList<string> chosen) => own.Count == 0 || (chosen.Count > 0 && chosen.All(own.Contains));
+            var selection = question.Selection;
+            return !Apart(gone.Codes, selection.Codes) && !Apart(gone.Countries, selection.Countries) && !Apart(gone.States, selection.States)
+                && !(Inside(gone.Codes, selection.Codes) && Inside(gone.Countries, selection.Countries) && Inside(gone.States, selection.States));
+        })],
+    };
+
+    /// <summary>"Sem a acetona da China": sai só a combinação, em qualquer tipo de conta.</summary>
+    private (string Form, string Text, ImportQuestion Question) WithoutBoth()
+    {
+        var product = Pick(Products);
+        var country = Pick(Countries);
+        var state = Chance(25) ? Pick(States) : default;
+        var name = ImportCatalog.ProductName(product.Code, product.Code);
+        var gone = state.Code is null
+            ? new Exclusion([product.Code], [country.Name], [], [], $"{name} ({country.Name})")
+            : new Exclusion([product.Code], [], [state.Code], [], $"{name} ({state.Code})");
+        var said = Say(Pick(Excepts), Pick(product.Names) + " " + (state.Code is null ? Pick("", "", "que veio ", "vinda ") + Pick(country.Of) : InState[state.Code]));
+        var filters = Chance(40) && state.Code is null ? new Filters(new Selection { Period = Coverage, States = ["SP"] }, "", ["para São Paulo"]) : new Filters(new Selection { Period = Coverage }, "", []);
+        var question = new ImportQuestion { Kind = QuestionKind.Total, Except = [gone], Selection = filters.Selection };
+        var (form, asked) = Pick(
+            ("quanto importamos {W}", question), ("qual o peso importado {W}", question with { Measure = Measure.Weight }), ("importações por país {W}", question with { Kind = QuestionKind.Ranking, By = Dimension.Country }),
+            ("importações por produto {W}", question with { Kind = QuestionKind.Ranking, By = Dimension.Product }), ("quantos países venderam {W}", question with { Kind = QuestionKind.Count, By = Dimension.Country }),
+            ("importações por mês {W}", question with { Kind = QuestionKind.Evolution }), ("importações por produto e por país {W}", question with { Kind = QuestionKind.Cross, By = Dimension.Product, Across = Dimension.Country, Rows = 10 }),
+            ("variação mensal das importações {W}", question with { Kind = QuestionKind.Steps, By = Dimension.Month, Rows = 20, Chronological = true }));
+        return Fill(form + ", " + said, filters, Period(3), asked) with { Form = "sem a combinação: " + form };
     }
 
     private (string Form, string Text, ImportQuestion Question) Latest()
@@ -593,7 +745,7 @@ public sealed class RandomQuestions(int seed)
     }
 
     private static RandomQuestion Next(string form, string said, ImportQuestion question, string kind) =>
-        new(string.Format(System.Globalization.CultureInfo.InvariantCulture, form, said), question, $"continuação ({kind}): {form}", Follows: true);
+        new(string.Format(System.Globalization.CultureInfo.InvariantCulture, form, said), Kept(question), $"continuação ({kind}): {form}", Follows: true);
 
     private static Dictionary<Dimension, Cut> Uncut(ImportQuestion question, Dimension dimension) => question.Cuts.Where(pair => pair.Key != dimension).ToDictionary();
 
