@@ -24,6 +24,15 @@ O assistente não treina um modelo: guarda o que o usuário ensina e aplica nas 
 
 O aprendizado é pessoal nesta fase. Quando o LIARTE tiver um servidor com base única, decide-se se as lições passam a ser compartilhadas; `ILessonStore` é o ponto de troca.
 
+### Comandos
+
+O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader` lê o pedido antes da pergunta e devolve um item de uma lista fechada (`AssistantCommand`); quem executa é a janela.
+
+- Só vale quando todas as palavras são conhecidas. "Não mude para o modo escuro" não muda nada.
+- "Abra as importações da China em 2025" responde e abre o mesmo recorte em Importações. Se o recorte não for entendido, nada é aberto.
+- Atualizar a base e exportar continuam nas telas próprias; o Assistente diz onde. Nenhum comando altera dados.
+- O tema é a única preferência que um comando muda, porque aparece na hora e se desfaz do mesmo jeito.
+
 ### Limites conhecidos
 
 - As regras cobrem as formas comuns de perguntar. Frases fora delas recebem "Não reconheci".
@@ -66,7 +75,7 @@ flowchart LR
 - Cada operação tem nome, parâmetros tipados, limites e resultado definidos em C#. O modelo só preenche parâmetros.
 - Os parâmetros passam pela mesma validação da interface. Um NCM inexistente ou um período sem cobertura é recusado do mesmo jeito.
 - Não há operação que receba SQL, caminho de arquivo, endereço ou código.
-- Todas são de leitura. Atualizar a base, restaurar cópias e mudar preferências ficam fora da lista, assim como qualquer escrita em ERP, Comex Stat, Tiino ou bases corporativas.
+- Todas são de leitura. Atualizar a base, restaurar cópias e mudar preferências, exceto o tema, ficam fora da lista, assim como qualquer escrita em ERP, Comex Stat, Tiino ou bases corporativas.
 - Há limite de operações por pergunta, de linhas por resultado e de tempo. O usuário pode cancelar.
 
 ### Números e proveniência

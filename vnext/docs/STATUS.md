@@ -1,6 +1,6 @@
 # Estado atual
 
-As Fases 01 a 04 estão na `main` desde 26/12/2026. O Assistente está em revisão na branch `feat/vnext-assistente`. Nenhuma versão foi publicada.
+As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026. Os comandos do Assistente estão em revisão na branch `feat/vnext-assistente-comandos`. Nenhuma versão foi publicada.
 
 ## Pronto e verificado
 
@@ -15,7 +15,7 @@ As Fases 01 a 04 estão na `main` desde 26/12/2026. O Assistente está em revis�
 
 - Estoque com Resumo, Posições, Produtos, Comparar e Alertas, a partir de uma base `.liarte` aberta pelo usuário; filtros, busca, limites de alerta ajustáveis e Excel. A data da posição fica sempre visível e vira aviso depois de 31 dias.
 - As dez bases de Estoque anteriores ficam guardadas e voltam com um clique.
-- Assistente que responde perguntas em português sobre Importações, com a base local. Entende por regras, sem modelo de linguagem; o que não reconhece, ele diz e pode ser ensinado. O aprendizado fica no computador.
+- Assistente que responde perguntas em português sobre Importações, com a base local. Entende por regras, sem modelo de linguagem; o que não reconhece, ele diz e pode ser ensinado. Também abre telas, muda o tema e limpa a conversa. O aprendizado fica no computador.
 
 Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
