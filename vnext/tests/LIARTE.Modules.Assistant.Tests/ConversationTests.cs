@@ -86,7 +86,7 @@ public sealed partial class ConversationTests(ImportBaseFixture data)
         {
             foreach (var tone in Enum.GetValues<Tone>())
             {
-                foreach (var name in new[] { "", "Lucas" })
+                foreach (var name in new[] { "", "Marina" })
                 {
                     var manner = Manner.Unknown with { Name = name };
                     var last = "";
@@ -173,7 +173,7 @@ public sealed partial class ConversationTests(ImportBaseFixture data)
     }
 
     [Theory]
-    [InlineData("me chamo lucas", "Lucas")]
+    [InlineData("me chamo marina", "Marina")]
     [InlineData("Oi, meu nome é ANA PAULA!", "Ana Paula")]
     [InlineData("sou o João da Silva, bom dia", "João da Silva")]
     [InlineData("pode me chamar de Zé, por favor", "Zé")]

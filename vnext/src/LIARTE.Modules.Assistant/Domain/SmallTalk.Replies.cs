@@ -107,7 +107,7 @@ public static partial class SmallTalk
                 _ => Pick(Lines.GetValueOrDefault((topic, tone)) ?? Lines[(topic, Tone.Neutral)], known.Turn),
             };
 
-            // O nome aparece uma vez só: "Olá, Lucas! Prazer!".
+            // O nome aparece uma vez só: "Olá, Marina! Prazer!".
             said.Add(text.Replace("{0}", call, StringComparison.Ordinal));
             call = text.Contains("{0}", StringComparison.Ordinal) ? "" : call;
         }

@@ -108,7 +108,7 @@ public static partial class SmallTalk
     private static readonly HashSet<string> CasualWords = Set("opa eai eae salve blz beleza vlw valeu flw falou vc vcs ce td tb tbm mto mt pfv pf q eh ta tah to tou obg obgd brigado brigada brigadao show massa legal bacana mano qto qtos qtas ne bora suave joia bjs abs hj n");
     private static readonly HashSet<string> FormalWords = Set("gentileza gostaria poderia poderias prezada prezado senhora senhor saudacoes cordialmente agradeco agradecido agradecida grato grata atenciosamente solicito informe");
 
-    /// <summary>Como as pessoas se apresentam. "Sou o Lucas" só vale com maiúscula: "sou o comprador" não é um nome.</summary>
+    /// <summary>Como as pessoas se apresentam. "Sou o Marina" só vale com maiúscula: "sou o comprador" não é um nome.</summary>
     private static readonly (string[] Words, bool NeedsCapital)[] Introductions =
     [
         (["meu", "nome", "e"], false), (["o", "meu", "nome", "e"], false), (["eu", "me", "chamo"], false), (["me", "chamo"], false), (["pode", "me", "chamar", "de"], false), (["me", "chame", "de"], false), (["me", "chama", "de"], false),
@@ -244,7 +244,7 @@ public static partial class SmallTalk
                 end++;
             }
 
-            // "Lucas de": a partícula precisa de um sobrenome depois.
+            // "Marina de": a partícula precisa de um sobrenome depois.
             while (name.Count > 0 && IsParticle(name[^1]))
             {
                 name.RemoveAt(name.Count - 1);
