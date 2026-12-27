@@ -1,7 +1,7 @@
 {
   "repository": "Souzlx/Liarte_Interf",
   "settings": {
-    "description": "Aplicativo desktop para análise de estoque, giro de produtos e importações Comex Stat, com interface Qt e exportações Excel, PDF e Power BI.",
+    "description": "Aplicativo Windows para analisar importações do Comex Stat e estoque. LIARTE 5 em Python e Qt; LIARTE 6 em C#, .NET 10 e Avalonia, com assistente em português.",
     "homepage": "https://github.com/Souzlx/Liarte_Interf/releases",
     "has_wiki": false,
     "has_projects": false,
@@ -12,14 +12,18 @@
     "allow_rebase_merge": false
   },
   "topics": [
-    "python",
-    "pyside6",
-    "qt-quick",
     "windows",
-    "inventory-management",
+    "desktop-app",
+    "comex-stat",
     "data-analysis",
     "business-intelligence",
-    "comex-stat"
+    "inventory-management",
+    "csharp",
+    "dotnet",
+    "avalonia",
+    "python",
+    "pyside6",
+    "qt-quick"
   ],
   "labels": [
     {
@@ -83,9 +87,14 @@
       "description": "Comex Stat, mercado e consultas de importações."
     },
     {
+      "name": "area: assistente",
+      "color": "0b7285",
+      "description": "Perguntas e comandos do Assistente."
+    },
+    {
       "name": "area: interface",
       "color": "5319e7",
-      "description": "Interface Qt, filtros, gráficos e acessibilidade."
+      "description": "Telas, filtros, gráficos e acessibilidade."
     },
     {
       "name": "area: distribuicao",
@@ -101,6 +110,11 @@
       "name": "maintenance",
       "color": "fef2c0",
       "description": "Organização, ferramentas e manutenção do repositório."
+    },
+    {
+      "name": "liarte 6",
+      "color": "1c7ed6",
+      "description": "Nova geração em C#, na pasta vnext/."
     }
   ],
   "branch_protection": {

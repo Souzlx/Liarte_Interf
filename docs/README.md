@@ -1,5 +1,7 @@
 # Documentação da LIARTE
 
+Esta pasta trata do **LIARTE 5**, em Python. O **LIARTE 6** tem documentação própria: [apresentação](../vnext/README.md), [estado atual](../vnext/docs/STATUS.md) e [arquitetura](../vnext/docs/ARCHITECTURE.md).
+
 Comece pelo caminho correspondente à sua tarefa. A versão estável atual é **5.3.1**, com Setup, ZIP portátil e checksums. A RC2 e a 5.3.0 permanecem disponíveis como entregas históricas. O [estado do projeto](STATUS.md) registra a referência atual, e as [releases no GitHub](https://github.com/Souzlx/Liarte_Interf/releases) oferecem os pacotes compilados.
 
 [Voltar ao repositório](../README.md) · [Obter suporte](../SUPPORT.md) · [Contribuir](../CONTRIBUTING.md)

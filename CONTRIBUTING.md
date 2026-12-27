@@ -1,5 +1,7 @@
 # Contribuir com a LIARTE
 
+Este guia trata do LIARTE 5, em Python. Para o LIARTE 6, em `vnext/`, siga o [guia próprio](vnext/docs/CONTRIBUTING.md).
+
 Comece pelo [README](README.md), pela [documentação](docs/README.md) e pelas [condições de distribuição](docs/LICENCAS.md). Para dúvidas de instalação ou uso, consulte [Suporte](SUPPORT.md).
 
 ## Preparar o desenvolvimento

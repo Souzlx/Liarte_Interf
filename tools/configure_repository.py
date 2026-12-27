@@ -143,7 +143,7 @@ class GitHub:
         try:
             result = subprocess.run(
                 arguments, input=json.dumps(payload, ensure_ascii=False) if payload is not None else None,
-                text=True, capture_output=True, shell=False, timeout=30, check=False,
+                text=True, encoding="utf-8", capture_output=True, shell=False, timeout=30, check=False,
             )
         except FileNotFoundError as exc:
             raise ApiError("GitHub CLI não encontrado. Instale gh e use sua autenticação existente.") from exc

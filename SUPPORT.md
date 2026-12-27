@@ -6,6 +6,7 @@ Use os guias abaixo para instalar, atualizar e consultar a LIARTE. Para descreve
 | --- | --- |
 | Baixar o aplicativo | [Releases e arquivos compilados](https://github.com/Souzlx/Liarte_Interf/releases) |
 | Instalar ou atualizar a versão estável | [Instalação e atualização — 5.3.1](docs/INSTALACAO_531.md) |
+| Instalar ou conhecer o LIARTE 6, em prévia | [Apresentação do LIARTE 6](vnext/README.md) |
 | Entender a interface e os filtros | [Interface por tarefa](docs/GUIA_INTERFACE_MODULAR.md) |
 | Consultar giro, rankings e ordenações | [Desempenho dos produtos](docs/DESEMPENHO_PRODUTOS.md) |
 | Entender alertas e variações mensais | [Alertas](docs/ALERTAS_ESTOQUE.md) e [comparador mensal](docs/COMPARADOR_MENSAL_ESTOQUE.md) |
@@ -23,7 +24,7 @@ Use os guias abaixo para instalar, atualizar e consultar a LIARTE. Para descreve
 Abra o formulário [Relatar um problema](https://github.com/Souzlx/Liarte_Interf/issues/new?template=bug_report.yml). Basta descrever o que aconteceu; as demais informações podem ser acrescentadas quando disponíveis:
 
 - O que você tentava fazer e qual resultado esperava.
-- Versão exibida em **Ajuda** e uso por Setup, ZIP portátil ou fontes.
+- Versão exibida em **Ajuda** (em **Preferências**, no LIARTE 6) e uso por Setup, ZIP portátil ou fontes.
 - Passos para reproduzir e mensagem exata do erro.
 - Versão do Windows; escala da tela quando a falha for visual. Para execução dos fontes, informe a versão do Python se souber.
 - Captura ou exemplo sintético que ajude a mostrar o comportamento.

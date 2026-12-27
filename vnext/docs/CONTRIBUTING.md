@@ -144,7 +144,8 @@ Nunca coloque o certificado, a senha ou a chave no repositório nem no CI.
 2. Gere o pacote na mesma pasta que contém a versão anterior, com `-SignParams` e o certificado.
 3. Anexe à publicação do GitHub o `Setup.exe`, os arquivos `.nupkg` e `releases.win.json`. Sem este último, a atualização não encontra a versão.
 4. Marque como prévia toda versão com sufixo, como `-beta.1`.
-5. Rode o workflow LIARTE VNext com a versão anterior e a nova. Ele instala a anterior e espera a nova chegar pelo GitHub.
+5. Atualize a versão e os links do LIARTE 6 no [README da raiz](../../README.md#baixar).
+6. Rode o workflow LIARTE VNext com a versão anterior e a nova. Ele instala a anterior e espera a nova chegar pelo GitHub.
 
 ## Dependências
 

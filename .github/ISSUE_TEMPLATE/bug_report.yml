@@ -30,8 +30,8 @@ body:
     id: version
     attributes:
       label: Versão da LIARTE
-      description: Disponível em Ajuda, se o aplicativo abrir.
-      placeholder: "Ex.: 5.3.1-rc.2"
+      description: Em Ajuda, no LIARTE 5, ou em Preferências, no LIARTE 6.
+      placeholder: "Ex.: 5.3.1 ou 6.0.0-beta.5"
   - type: textarea
     id: steps
     attributes:

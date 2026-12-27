@@ -1,43 +1,54 @@
 # LIARTE
 
 [![Testes da aplicação](https://github.com/Souzlx/Liarte_Interf/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Souzlx/Liarte_Interf/actions/workflows/tests.yml)
+[![LIARTE VNext](https://github.com/Souzlx/Liarte_Interf/actions/workflows/vnext.yml/badge.svg?branch=main)](https://github.com/Souzlx/Liarte_Interf/actions/workflows/vnext.yml)
 [![Organização do repositório](https://github.com/Souzlx/Liarte_Interf/actions/workflows/repository.yml/badge.svg?branch=main)](https://github.com/Souzlx/Liarte_Interf/actions/workflows/repository.yml)
 
-Aplicativo desktop para analisar estoque, vendas e giro de produtos a partir de uma base local e consultar o mercado de importações pelo Comex Stat. Interface nativa em Qt Quick, com filtros, gráficos interativos e exportações para Excel, PDF e projeto Power BI.
+Aplicativo para Windows que analisa as importações brasileiras, com os dados públicos do Comex Stat, e o estoque de produtos a partir de uma base local.
 
-[Documentação](docs/README.md) · [Instalação e atualização](docs/INSTALACAO_531.md) · [Suporte](SUPPORT.md) · [Contribuir](CONTRIBUTING.md)
+![Resumo das importações no LIARTE 6, com dados de demonstração](vnext/docs/evidencias/resumo-claro.png)
 
-## Downloads para Windows
+*LIARTE 6 com dados de demonstração.*
 
-| Canal | Versão | Pacotes | Notas |
+## Baixar
+
+| | Versão | Para quem | Download |
 | --- | --- | --- | --- |
-| Estável atual | **5.3.1** | [Instalador Setup](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1/LIARTE_Desktop_5.3.1_Setup.exe) · [ZIP portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1/LIARTE_Desktop_5.3.1_Windows_x64.zip) · [SHA256SUMS.txt](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1/SHA256SUMS.txt) | [Mudanças e validação](docs/RELEASE_5.3.1.md) |
-| Prévia histórica | **5.3.1-rc.2** | [Instalador Setup](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1-rc.2/LIARTE_Desktop_5.3.1-rc.2_Setup.exe) · [ZIP portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1-rc.2/LIARTE_Desktop_5.3.1-rc.2_Windows_x64.zip) | [Mudanças e validação](docs/RELEASE_5.3.1-rc.2.md) |
-| Estável anterior | **5.3.0** | [ZIP portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.0/LIARTE_Desktop_5.3.0_Windows_x64.zip) | [Notas da versão](docs/RELEASE_5.3.0.md) |
+| **LIARTE 5** | [5.3.1](https://github.com/Souzlx/Liarte_Interf/releases/tag/v5.3.1), estável | Uso diário | [Instalador](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1/LIARTE_Desktop_5.3.1_Setup.exe) · [Portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v5.3.1/LIARTE_Desktop_5.3.1_Windows_x64.zip) |
+| **LIARTE 6** | [6.0.0-beta.5](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.5), prévia | Quem quer testar a nova geração | [Instalador](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.5/LiarteApp-win-Setup.exe) · [Portátil](https://github.com/Souzlx/Liarte_Interf/releases/download/v6.0.0-beta.5/LiarteApp-win-Portable.zip) |
 
-**Os pacotes compilados incluem Python, Qt e as dependências.** Não é necessário instalar Python para usar o aplicativo. Os arquivos e `SHA256SUMS.txt` estão nas [releases](https://github.com/Souzlx/Liarte_Interf/releases); o ZIP de código-fonte do GitHub não é o portátil compilado.
+As duas podem ficar instaladas no mesmo computador, com dados separados. Não é preciso instalar Python nem .NET. O instalador do LIARTE 6 ainda não tem assinatura digital, então o Windows mostra um aviso ao abri-lo.
 
-Para instalar ou atualizar pelo Setup, feche a LIARTE, execute o instalador na mesma conta Windows da instalação anterior e confira a versão em **Ajuda**. Bases, backups e preferências ficam no perfil do usuário. Para usar o portátil, extraia **todo o ZIP em uma pasta nova**, abra `LIARTE_Desktop.exe` e mantenha `_internal` junto dele. Veja o [guia de instalação](docs/INSTALACAO_531.md).
+Versões anteriores, notas e checksums estão em [Releases](https://github.com/Souzlx/Liarte_Interf/releases). Para instalar ou atualizar o LIARTE 5, siga o [guia da 5.3.1](docs/INSTALACAO_531.md).
 
-![Panorama do estoque na interface nativa da LIARTE](docs/images/interface-estoque-panorama.png)
+## O que cada versão faz
 
-*Interface Qt real com dados sintéticos. Outras vistas e capturas estão no [guia da interface](docs/GUIA_INTERFACE_MODULAR.md).*
+| | LIARTE 5 | LIARTE 6 |
+| --- | --- | --- |
+| Importações do Comex Stat | Consulta à API a cada pedido | Base local desde 1997, atualizada pelo aplicativo |
+| Estoque | Panorama, análise mensal, produtos e alertas | Resumo, posições, produtos, comparação e alertas, com a base `.liarte` do LIARTE 5 |
+| Assistente | Não tem | Responde perguntas em português sobre Importações, sem enviar nada para fora |
+| Exportação | Excel, PDF e projeto Power BI | Excel e PDF |
+| Atualização | Instalador novo a cada versão | Automática |
 
-## O que o aplicativo oferece
+O estoque vem de uma base local; não há sincronização com o ERP. A base não informa a idade física dos lotes. Consulte os [guias de análise](docs/README.md#estoque-e-produtos) antes de comparar indicadores.
 
-- **Estoque:** panorama a custo, filtros por produto e posição, alertas configuráveis, fechamento mensal e comparação entre meses.
-- **Produtos:** rankings de vendas por unidade e período, evolução mensal e ordenações por giro, saldo, capital e cobertura.
-- **Mercado de importações:** consulta ao Comex Stat, análise por período, classificação e origem, com referências por kg no recorte comparável.
-- **Conferência e documentos:** tabelas e investigação de produtos; Excel do Estoque e Excel, PDF e projeto Power BI das Importações, com escopo e critérios identificados.
-- **Uso diário:** temas claro/escuro, navegação por teclado, layout adaptável e restauração de bases locais anteriores.
+## Documentação
 
-O estoque usa uma base local; não há sincronização automática com o ERP. Saldo atual, giro da fonte, cobertura estimada e tempo desde a última venda têm definições próprias. A base não informa a idade física dos lotes. Consulte os [guias de análise](docs/README.md#estoque-e-produtos) antes de comparar indicadores.
+| Preciso de… | LIARTE 5 | LIARTE 6 |
+| --- | --- | --- |
+| Ver o que está pronto e o que falta | [Estado](docs/STATUS.md) | [Estado](vnext/docs/STATUS.md) e [próximas fases](vnext/docs/ROADMAP.md) |
+| Entender o código | [Arquitetura](docs/ARQUITETURA.md) | [Arquitetura](vnext/docs/ARCHITECTURE.md) e [decisões](vnext/docs/adr/README.md) |
+| Contribuir | [Guia](CONTRIBUTING.md) | [Guia](vnext/docs/CONTRIBUTING.md) |
+| Conferir testes e medições | [Evidências por versão](docs/README.md#releases-e-evidências) | [Evidências](vnext/docs/EVIDENCIAS.md) e [paridade com o LIARTE 5](vnext/docs/PARIDADE.md) |
+
+O [portal de documentação](docs/README.md) reúne os guias de uso. Para pedir ajuda ou relatar um problema, veja [Suporte](SUPPORT.md).
 
 ## Desenvolver
 
-O código ativo está em `src/`. O ambiente de desenvolvimento usa CPython **3.11–3.14 padrão de 64 bits**. No Windows, o assistente `INICIAR_DESKTOP.cmd` prepara o ambiente; o [guia de desenvolvimento local](docs/DESENVOLVIMENTO_LOCAL_WINDOWS.md) detalha ferramentas e comandos.
+### LIARTE 5: Python e Qt Quick
 
-Para preparar uma `.venv` e abrir uma demonstração com perfil separado, execute no PowerShell, a partir da raiz do clone:
+CPython **3.11–3.14 de 64 bits**. No PowerShell, na raiz do clone:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -45,31 +56,33 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe iniciar.py --profile-dir .liarte-dev-profile --demo
 ```
 
-O perfil de desenvolvimento começa vazio e guarda seus próprios dados e preferências. Use dados sintéticos nesse perfil e preserve a instalação de uso diário. Veja [CONTRIBUTING.md](CONTRIBUTING.md) para o fluxo de alterações e pull requests.
-
-### Verificar e empacotar
+Para testar:
 
 ```powershell
 .\.venv\Scripts\python.exe verificar.py --headless --volume
 ```
 
-A suíte exercita domínio, documentos e interface Qt sem consultar a API real. Os workflows de [testes](.github/workflows/tests.yml), [compilação Windows](.github/workflows/windows.yml) e [instalador](.github/workflows/installer.yml) registram as validações de cada entrega. A [5.3.1 publicada](docs/EVIDENCIAS_INSTALADOR_531.json) registra 1.070 testes Linux, os quatro executáveis Windows e o ciclo do Setup, incluindo a atualização do Setup publicado da RC2. A [matriz Windows](docs/VALIDACAO_WINDOWS_531.json) e o [autoteste do instalador](docs/AUTOTESTE_INSTALADOR_531.json) detalham os resultados; as [evidências da RC2](docs/EVIDENCIAS_INSTALADOR_531_RC2.json) permanecem históricas.
+O [guia de desenvolvimento no Windows](docs/DESENVOLVIMENTO_LOCAL_WINDOWS.md) detalha as ferramentas. `CRIAR_EXECUTAVEL.cmd` gera o portátil e `CRIAR_INSTALADOR.cmd`, o instalador.
 
-A compilação de distribuição ocorre **no Windows**: `CRIAR_EXECUTAVEL.cmd` produz o portátil e `CRIAR_INSTALADOR.cmd` acrescenta o Setup com Inno Setup. As etapas de publicação estão separadas das verificações comuns; consulte o [guia da entrega](docs/INSTALACAO_531.md#validação-da-distribuição).
+### LIARTE 6: C#, .NET 10 e Avalonia
 
-## Estrutura do repositório
+```powershell
+cd vnext
+dotnet run --project src/LIARTE.Desktop -- --profile demo
+```
 
-| Caminho | Responsabilidade |
+Os testes e o empacotamento estão no [guia do LIARTE 6](vnext/docs/CONTRIBUTING.md).
+
+Use dados sintéticos nos dois. Bases da empresa, credenciais e logs não entram no repositório.
+
+## Estrutura
+
+| Caminho | Conteúdo |
 | --- | --- |
-| `src/liarte_core/` | Domínio, consultas, indicadores, leitura e exportação de estoque. |
-| `src/liarte_desktop/` | Controladores Qt, interface QML e recursos visuais. |
-| `src/liarte_engine/` | Geradores de documentos/BI e compatibilidade do motor. |
-| `tests/` | Testes e dados sintéticos de regressão. |
-| `tools/` | Preparação, validação, empacotamento e publicação. |
-| `docs/` | Guias atuais, decisões e evidências por versão. |
-| `exemplos/` e `third_party/` | Exemplos preservados, licenças e avisos de terceiros. |
-
-O [portal de documentação](docs/README.md) reúne os caminhos de leitura. A [arquitetura](docs/ARQUITETURA.md) explica as camadas; o [estado do projeto](docs/STATUS.md) identifica a entrega atual. Documentos históricos permanecem disponíveis com suas versões e evidências.
+| `src/`, `tests/`, `tools/` | LIARTE 5: código, testes e ferramentas |
+| `docs/` | Guias e evidências do LIARTE 5, com [índice histórico](docs/archive/README.md) |
+| `vnext/` | LIARTE 6: código, testes, ferramentas e documentação próprios |
+| `exemplos/`, `third_party/` | Exemplos, licenças e avisos de terceiros |
 
 ## Licenças e distribuição
 
