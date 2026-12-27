@@ -1,5 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels"
              x:Class="LIARTE.Modules.Imports.UI.Views.PurchasesView" x:DataType="vm:ImportsViewModel">
   <ScrollViewer>
     <StackPanel Spacing="16" Margin="0,0,16,0">
@@ -10,7 +10,7 @@
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:Indicator">
+          <DataTemplate x:DataType="uivm:Indicator">
             <Border Classes="card">
               <StackPanel Spacing="6" VerticalAlignment="Top">
                 <TextBlock Classes="small muted" Text="{Binding Title}" TextWrapping="Wrap" />

@@ -71,7 +71,7 @@
         <Button Classes="link" Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding ShowsRefreshing}" />
       </WrapPanel>
 
-      <ui:ExportStatus DataContext="{Binding Export}" />
+      <ui:ExportStatus DataContext="{Binding Export}" IsVisible="{Binding HasStatus}" />
 
       <TabStrip Classes="sections" SelectedIndex="{Binding Section}" IsVisible="{Binding HasResult}" AutomationProperties.Name="Visões de Importações">
         <TabStripItem Content="Resumo" />

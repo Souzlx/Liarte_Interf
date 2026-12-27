@@ -1,15 +1,17 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LIARTE.Modules.Imports.UI.ViewModels;
+using LIARTE.Modules.Inventory.UI.ViewModels;
+using LIARTE.Modules.UI.ViewModels;
 
 namespace LIARTE.Desktop.ViewModels;
 
 /// <summary>Resume a mesma consulta aberta em Importações; não calcula números próprios.</summary>
 public sealed partial class HomeViewModel : ObservableObject
 {
-    public HomeViewModel(ModuleRegistry modules, ImportsViewModel imports)
+    public HomeViewModel(ImportsViewModel imports, InventoryViewModel inventory)
     {
-        Module = modules.Modules.Single(module => module.Key == "imports");
+        Inventory = inventory;
         Imports = imports;
         imports.PropertyChanged += (_, e) =>
         {
@@ -20,10 +22,11 @@ public sealed partial class HomeViewModel : ObservableObject
         };
     }
 
-    public event Action? OpenRequested;
+    /// <summary>Módulo que o usuário quer abrir.</summary>
+    public event Action<string>? OpenRequested;
 
-    public ModuleDescriptor Module { get; }
     public ImportsViewModel Imports { get; }
+    public InventoryViewModel Inventory { get; }
     public bool HasQuery => Imports.View is not null;
     public bool HasNoData => Imports.View is null && !Imports.IsLoading;
     public string Scope => Imports.View is { } view
@@ -33,5 +36,8 @@ public sealed partial class HomeViewModel : ObservableObject
     public IReadOnlyList<Indicator> Indicators => Imports.View?.Indicators ?? [];
 
     [RelayCommand]
-    private void OpenImports() => OpenRequested?.Invoke();
+    private void OpenImports() => OpenRequested?.Invoke("imports");
+
+    [RelayCommand]
+    private void OpenInventory() => OpenRequested?.Invoke("inventory");
 }

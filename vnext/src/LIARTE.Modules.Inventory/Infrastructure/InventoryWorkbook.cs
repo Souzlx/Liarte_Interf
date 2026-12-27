@@ -71,7 +71,7 @@ internal sealed class InventoryWorkbook(InventoryData data, StockAnalysis analys
             new("Alerta", ColumnFormat.Text, 26), new("Código", ColumnFormat.Text, 16), new("Produto", ColumnFormat.Text, 44, Wraps: true), new("Filial", ColumnFormat.Text, 22),
             new("Unidade", ColumnFormat.Text, 10), new("Quantidade", ColumnFormat.Quantity, 18), new("Custo", ColumnFormat.Real, 18), new("Última venda", ColumnFormat.Date, 14),
             new("Dias sem venda", ColumnFormat.Count, 14), new("Cobertura (dias)", ColumnFormat.Decimal, 16),
-        ]), Alert("Parado", alerts.Stale).Concat(Alert("Cobertura baixa", alerts.LowCoverage)).Concat(Alert("Nunca vendido", alerts.NoSale)), cancellationToken);
+        ]), Alert("Parado", alerts.Stale).Concat(Alert("Cobertura baixa", alerts.LowCoverage)).Concat(Alert("Sem venda registrada", alerts.NoSale)), cancellationToken);
         writer.Complete($"{(data.IsSimulated ? "Dados sintéticos — " : "")}Estoque — {data.AsOf:dd/MM/yyyy}", "Posição de estoque", $"Base {data.SourceHash}", now, "LIARTE, estoque");
         _written = writer.Contents;
     }

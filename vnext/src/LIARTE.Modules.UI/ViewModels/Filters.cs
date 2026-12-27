@@ -17,6 +17,7 @@ public sealed partial class FilterOption(string value, string label) : Observabl
 public sealed partial class MultiSelectFilter(string title, Func<Task> apply) : ObservableObject
 {
     private const int VisibleLimit = 300;
+    private const int SearchableFrom = 9;
     private IReadOnlyList<FilterOption> _options = [];
 
     [ObservableProperty]
@@ -35,6 +36,18 @@ public sealed partial class MultiSelectFilter(string title, Func<Task> apply) : 
     [ObservableProperty]
     private string _hint = "";
 
+    /// <summary>Filtrar por uma lista de um item só não muda nada; quem usa pode escondê-la.</summary>
+    [ObservableProperty]
+    private bool _hasChoice;
+
+    /// <summary>Listas curtas aparecem inteiras, sem busca.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ListHeight), nameof(ListWidth))]
+    private bool _hasSearch;
+
+    public double ListHeight => HasSearch ? 400 : double.NaN;
+    public double ListWidth => HasSearch ? 340 : 240;
+
     /// <summary>Valores aplicados à consulta.</summary>
     public IReadOnlyList<string> Values { get; private set; } = [];
 
@@ -47,6 +60,7 @@ public sealed partial class MultiSelectFilter(string title, Func<Task> apply) : 
         var present = known.Select(option => option.Value).ToHashSet(StringComparer.Ordinal);
         known.AddRange(values.Where(value => !present.Contains(value)).Select(value => new FilterOption(value, value + " · sem registros no período")));
         _options = known;
+        (HasChoice, HasSearch) = (known.Count > 1, known.Count >= SearchableFrom);
         Values = values;
         Summary = values.Count switch
         {

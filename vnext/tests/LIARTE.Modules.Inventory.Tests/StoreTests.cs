@@ -87,10 +87,22 @@ public sealed class StoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Demonstracao_e_trabalho_nao_se_misturam()
+    {
+        var synthetic = Save("sintetica.liarte", Bases.Pack(Bases.Json().ToJsonString()));
+        var json = Bases.Json();
+        json["source_name"] = "outra-origem";
+        var other = Save("outra.liarte", Bases.Pack(json.ToJsonString()));
+        await Assert.ThrowsAsync<InventoryException>(() => new InventoryFileStore(_folder, simulated: false).ImportAsync(synthetic, CancellationToken.None));
+        await Assert.ThrowsAsync<InventoryException>(() => new InventoryFileStore(_folder, simulated: true).ImportAsync(other, CancellationToken.None));
+        Assert.NotNull(await new InventoryFileStore(_folder, simulated: false).ImportAsync(other, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Copia_danificada_e_informada_e_nao_apagada()
     {
         var path = Save("estoque.liarte", [1, 2, 3]);
-        await Assert.ThrowsAsync<InventoryException>(() => new InventoryFileStore(_folder, () => SyntheticInventory.Create(new DateOnly(2026, 9, 30))).LoadAsync(CancellationToken.None));
+        await Assert.ThrowsAsync<InventoryException>(() => new InventoryFileStore(_folder, initial: () => SyntheticInventory.Create(new DateOnly(2026, 9, 30))).LoadAsync(CancellationToken.None));
         Assert.True(File.Exists(path));
     }
 

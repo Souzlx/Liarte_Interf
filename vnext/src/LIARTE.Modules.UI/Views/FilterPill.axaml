@@ -4,8 +4,8 @@
   <Button x:Name="Pill" Classes="pill" Classes.active="{Binding IsActive}" MaxWidth="260" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Summary}">
     <Button.Flyout>
       <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnOpened">
-        <Grid KeyDown="OnKeyDown" RowDefinitions="Auto,Auto,*,Auto" Width="340" Height="400" RowSpacing="8">
-          <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="Buscar" AutomationProperties.Name="Buscar na lista" />
+        <Grid KeyDown="OnKeyDown" RowDefinitions="Auto,Auto,*,Auto" Width="{Binding ListWidth}" Height="{Binding ListHeight}" RowSpacing="8">
+          <TextBox x:Name="SearchBox" Text="{Binding Search}" PlaceholderText="Buscar" IsVisible="{Binding HasSearch}" AutomationProperties.Name="Buscar na lista" />
           <TextBlock Grid.Row="1" Classes="muted small" Text="{Binding Hint}" TextWrapping="Wrap"
                      IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <ScrollViewer Grid.Row="2">

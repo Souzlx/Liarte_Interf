@@ -4,6 +4,9 @@ using LIARTE.Modules.Imports.Domain;
 using LIARTE.Modules.Imports.Infrastructure;
 using LIARTE.Modules.Imports.Reports;
 using LIARTE.Modules.Imports.UI.ViewModels;
+using LIARTE.Modules.Inventory.Application;
+using LIARTE.Modules.Inventory.Infrastructure;
+using LIARTE.Modules.Inventory.UI.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -44,7 +47,10 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton(updates ?? new NoAppUpdates());
         services.AddSingleton(new UserSettingsStore(profile.SettingsFile));
         services.AddSingleton(new ModuleRegistry(
-            [new ModuleDescriptor("imports", "Importações", "Preços, volumes e origens das importações brasileiras, consultados na base local.", IsAvailable: true)]));
+        [
+            new ModuleDescriptor("imports", "Importações", "Preços, volumes e origens das importações brasileiras, consultados na base local.", IsAvailable: true),
+            new ModuleDescriptor("inventory", "Estoque", "Posição, giro, cobertura e alertas da última base aberta.", IsAvailable: true),
+        ]));
         if (profile.IsDemo)
         {
             services.AddSingleton(new SyntheticComexSource(Path.Combine(profile.DataDirectory, "fonte-simulada.json"))
@@ -83,6 +89,13 @@ public sealed class AppHost : IAsyncDisposable
             provider.GetRequiredService<ImportSynchronizer>(), provider.GetRequiredService<IImportStore>(), provider.GetRequiredService<IBackupService>(),
             provider.GetRequiredService<SyncOptions>(), provider.GetRequiredService<ILogger<SyncCoordinator>>()));
         services.AddSingleton<ImportsViewModel>();
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IInventoryStore>(_ => new InventoryFileStore(
+            profile.DataDirectory, profile.IsDemo, profile.IsDemo ? () => SyntheticInventory.Create(DateOnly.FromDateTime(DateTime.Today)) : null));
+        services.AddSingleton<IAlertPolicyStore>(_ => new AlertPolicyStore(profile.DataDirectory));
+        services.AddSingleton<IInventoryExporter>(_ => new InventoryExporter());
+        services.AddSingleton<InventoryExportViewModel>();
+        services.AddSingleton<InventoryViewModel>();
         services.AddSingleton<HomeViewModel>();
         services.AddSingleton<BackupsViewModel>();
         services.AddSingleton<PreferencesViewModel>();

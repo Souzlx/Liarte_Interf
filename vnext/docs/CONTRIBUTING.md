@@ -45,6 +45,22 @@ python tools/parity/referencia_python.py --legado CAMINHO_DO_WORKTREE --saida te
 
 Para comparar os arquivos exportados, gere o do Python com `exportacao_python.py gerar`, o do VNext rodando os testes com `LIARTE_SAIDA_PARIDADE` apontando para uma pasta, e use `exportacao_python.py comparar`.
 
+### Estoque
+
+```powershell
+python tools/parity/estoque_python.py --saida tests/fixtures/estoque
+```
+
+Para conferir uma base existente, grave o resultado fora do repositório e compare. A saída mostra só contagens:
+
+```powershell
+python tools/parity/estoque_python.py --base BASE.liarte --saida PASTA_TEMPORARIA
+```
+
+```powershell
+dotnet run --project tools/LIARTE.Tools -- conferir-estoque BASE.liarte PASTA_TEMPORARIA/esperado-estoque.json
+```
+
 ## Homologar o Comex Stat
 
 O roteiro consulta um NCM em no máximo dois anos civis, com 6 a 8 pedidos, e guarda as respostas. Ensaie antes, sem rede:

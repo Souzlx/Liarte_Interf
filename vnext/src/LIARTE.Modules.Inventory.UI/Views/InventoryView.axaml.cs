@@ -1,0 +1,34 @@
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+using LIARTE.Modules.Inventory.UI.ViewModels;
+
+namespace LIARTE.Modules.Inventory.UI.Views;
+
+public sealed partial class InventoryView : UserControl
+{
+    public InventoryView() => InitializeComponent();
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (DataContext is InventoryViewModel view)
+        {
+            view.AskSource = AskSourceAsync;
+        }
+    }
+
+    private async Task<string?> AskSourceAsync()
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+        {
+            return null;
+        }
+
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Abrir base de estoque",
+            FileTypeFilter = [new FilePickerFileType("Base de estoque") { Patterns = ["*.liarte"] }],
+        });
+        return files.Count == 0 ? null : files[0].TryGetLocalPath();
+    }
+}

@@ -6,8 +6,9 @@ namespace LIARTE.Modules.Inventory.Infrastructure;
 
 /// <summary>Guarda no perfil uma cópia idêntica do último arquivo aceito.</summary>
 /// <param name="directory">Pasta de dados do perfil.</param>
+/// <param name="simulated">Quando informado, só aceita bases sintéticas (verdadeiro) ou reais (falso).</param>
 /// <param name="initial">Base usada enquanto nenhuma foi escolhida. Só o perfil de demonstração fornece uma.</param>
-public sealed class InventoryFileStore(string directory, Func<InventoryData>? initial = null) : IInventoryStore
+public sealed class InventoryFileStore(string directory, bool? simulated = null, Func<InventoryData>? initial = null) : IInventoryStore
 {
     private readonly string _path = Path.Combine(directory, "estoque.liarte");
 
@@ -26,6 +27,11 @@ public sealed class InventoryFileStore(string directory, Func<InventoryData>? in
         // O que é validado é exatamente o que fica guardado, mesmo que o original mude no meio.
         var content = ReadFile(path);
         var data = InventoryReader.Read(content, cancellationToken);
+        if (simulated is { } expected && data.IsSimulated != expected)
+        {
+            throw new InventoryException(expected ? "A demonstração só abre bases sintéticas. Use o LIARTE normal para esta base." : "Esta base é de demonstração e não pode ser usada como estoque real.");
+        }
+
         cancellationToken.ThrowIfCancellationRequested();
         try
         {

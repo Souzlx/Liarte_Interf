@@ -10,7 +10,7 @@ public abstract partial class ExportJobViewModel : ObservableObject, IAsyncDispo
     private Task _running = Task.CompletedTask;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanExport))]
+    [NotifyPropertyChangedFor(nameof(CanExport), nameof(HasStatus))]
     [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
     private bool _isExporting;
 
@@ -21,11 +21,11 @@ public abstract partial class ExportJobViewModel : ObservableObject, IAsyncDispo
     private string _message = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasError))]
+    [NotifyPropertyChangedFor(nameof(HasError), nameof(HasStatus))]
     private string _error = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasFile), nameof(FileSummary))]
+    [NotifyPropertyChangedFor(nameof(HasFile), nameof(FileSummary), nameof(HasStatus))]
     private ExportResult? _file;
 
     /// <summary>Pergunta onde salvar; nulo quando o usuário desiste. Fornecido pela janela.</summary>
@@ -36,6 +36,7 @@ public abstract partial class ExportJobViewModel : ObservableObject, IAsyncDispo
 
     public bool HasError => Error.Length > 0;
     public bool HasFile => File is not null;
+    public bool HasStatus => IsExporting || HasFile || HasError;
     public string FileSummary => File is { } file ? Path.GetFileName(file.Path) : "";
     public bool CanExport => HasSource && !IsExporting;
 

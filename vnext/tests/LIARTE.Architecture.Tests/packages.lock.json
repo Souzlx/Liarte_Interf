@@ -360,6 +360,7 @@
           "CommunityToolkit.Mvvm": "[8.4.2, )",
           "LIARTE.Modules.Imports.Reports": "[6.0.0-beta.1, )",
           "LIARTE.Modules.Imports.UI": "[6.0.0-beta.1, )",
+          "LIARTE.Modules.Inventory.UI": "[6.0.0-beta.1, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.16, )",
           "Microsoft.Extensions.Logging": "[10.0.16, )",
           "Velopack": "[1.2.161, )"
@@ -395,6 +396,24 @@
           "LIARTE.Design": "[6.0.0-beta.1, )",
           "LIARTE.Modules.Imports": "[6.0.0-beta.1, )",
           "LIARTE.Modules.UI": "[6.0.0-beta.1, )"
+        }
+      },
+      "liarte.modules.inventory": {
+        "type": "Project",
+        "dependencies": {
+          "LIARTE.Core": "[6.0.0-beta.1, )",
+          "LIARTE.Documents": "[6.0.0-beta.1, )"
+        }
+      },
+      "liarte.modules.inventory.ui": {
+        "type": "Project",
+        "dependencies": {
+          "Avalonia": "[12.2.2, )",
+          "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "LIARTE.Design": "[6.0.0-beta.1, )",
+          "LIARTE.Modules.Inventory": "[6.0.0-beta.1, )",
+          "LIARTE.Modules.UI": "[6.0.0-beta.1, )",
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.16, )"
         }
       },
       "liarte.modules.ui": {

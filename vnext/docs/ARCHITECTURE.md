@@ -6,17 +6,21 @@ O LIARTE VNext é um aplicativo Windows que consulta uma base local. A internet 
 
 | Projeto | Responsabilidade | Pode usar |
 | --- | --- | --- |
-| `LIARTE.Core` | Perfil, cadastro de módulos, busca sem acentos, gravação atômica | Só o .NET |
+| `LIARTE.Core` | Perfil, cadastro de módulos, meses, números exatos, busca sem acentos, gravação atômica | Só o .NET |
 | `LIARTE.Modules.Imports` | Regras, contratos, sincronização e SQLite de Importações | `Core`, Microsoft.Data.Sqlite |
+| `LIARTE.Modules.Inventory` | Regras, leitura da base e Excel de Estoque | `Core` e `Documents` |
+| `LIARTE.Documents` | Gravador de Excel e publicação segura de arquivos | `Core` |
 | `LIARTE.Design` | Cores, estilos, marca, painéis e gráfico | Avalonia |
-| `LIARTE.Modules.Imports.UI` | Telas e ViewModels de Importações | `Design` e o módulo |
-| `LIARTE.Modules.Imports.Reports` | Arquivos Excel e PDF | O módulo e SkiaSharp |
+| `LIARTE.Modules.UI` | Filtros, período e andamento de exportação, comuns aos módulos | `Core` e `Design` |
+| `LIARTE.Modules.Inventory.UI` | Telas e ViewModels de Estoque | `Modules.UI` e o módulo |
+| `LIARTE.Modules.Imports.UI` | Telas e ViewModels de Importações | `Modules.UI` e o módulo |
+| `LIARTE.Modules.Imports.Reports` | Arquivos Excel e PDF | O módulo, `Documents` e SkiaSharp |
 | `LIARTE.Desktop` | Janela, Home, Preferências e composição | Todos |
-| `LIARTE.Tools` | Massa de volume, medições e homologação | Módulo e `Reports` |
+| `LIARTE.Tools` | Massa de volume, medições e homologação | Módulos e `Reports` |
 
 Dentro do módulo há três camadas: `Domain` (regras puras), `Application` (contratos e coordenação) e `Infrastructure` (SQLite, HTTP e fonte simulada). Os testes de arquitetura reprovam dependências no sentido errado.
 
-Um módulo novo, como Estoque, entra com o mesmo par `Modules.X` e `Modules.X.UI` e uma linha no `AppHost`.
+Um módulo novo entra com o par `Modules.X` e `Modules.X.UI` e seu registro no `AppHost`. Um módulo nunca conhece o outro.
 
 ## Da fonte à tela
 
@@ -45,11 +49,20 @@ Cada consulta abre uma conexão, fixa uma revisão dentro de uma transação de 
 
 O filtro usa parâmetros; nenhum texto do usuário entra no SQL. O cancelamento chama `sqlite3_interrupt`, porque o provedor ADO.NET ignora `Cancel`. As últimas oito análises ficam em memória, identificadas pela revisão e pelo recorte.
 
+## Estoque
+
+O módulo trabalha sobre uma base completa em memória, recebida por `IInventoryStore`. Hoje ela vem de um arquivo `.liarte`; trocar por BI, ERP ou SQL significa implementar essa interface, sem mudar regras nem telas.
+
+Um arquivo aberto é lido uma vez, validado por inteiro e só então copiado para o perfil. Qualquer registro inválido recusa a base e mantém a anterior. O original nunca é alterado. O perfil de trabalho recusa bases sintéticas, e o de demonstração, as reais.
+
+A análise é uma função pura: mesma base e mesmo recorte, mesmo resultado. A tela, os alertas e o Excel usam o mesmo objeto. A busca da tabela só esconde linhas; não muda totais nem classes.
+
 ## Exatidão
 
 - Dinheiro é guardado em centavos e peso em quilos, como inteiros de 64 bits por registro. Um registro acima disso é recusado, nunca truncado.
 - Totais usam inteiros sem limite. Preços por kg são frações exatas, arredondadas apenas ao virar texto.
 - A ordenação por preço usa uma chave binária de 24 bytes que preserva a ordem das frações.
+- No Estoque, quantidades são milionésimos da unidade e custos são centavos de real. Unidades diferentes nunca são somadas.
 - Frete e seguro são nulos na base municipal, porque a fonte não os publica.
 
 ## Concorrência e falhas

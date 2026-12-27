@@ -1,5 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:imports="using:LIARTE.Modules.Imports.UI.ViewModels"
+             xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels"
              x:Class="LIARTE.Desktop.Views.HomeView" x:DataType="vm:HomeViewModel">
   <ScrollViewer>
     <StackPanel Margin="28,28,28,28" Spacing="20" MaxWidth="1240">
@@ -27,7 +27,7 @@
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="imports:Indicator">
+            <DataTemplate x:DataType="uivm:Indicator">
               <StackPanel Spacing="4" MinWidth="96">
                 <TextBlock Classes="small muted" Text="{Binding Title}" />
                 <TextBlock Classes="figure" FontSize="20" Text="{Binding Value}" />
@@ -36,6 +36,18 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
+      </Border>
+
+      <Border Classes="card" Padding="32,24">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="strong" Text="Estoque" AutomationProperties.HeadingLevel="2" />
+            <TextBlock Classes="figure" FontSize="28" Text="{Binding Inventory.View.Hero.Value, FallbackValue=''}" ToolTip.Tip="{Binding Inventory.View.Hero.Exact, FallbackValue={x:Null}}" IsVisible="{Binding Inventory.HasResult}" />
+            <TextBlock Classes="small muted" Classes.warning="{Binding Inventory.IsOld}" Text="{Binding Inventory.PositionDate}" IsVisible="{Binding Inventory.HasResult}" />
+            <TextBlock Classes="muted" Text="Sem base" IsVisible="{Binding Inventory.ShowsMissing}" />
+          </StackPanel>
+          <Button Grid.Column="1" VerticalAlignment="Center" Content="Abrir" AutomationProperties.Name="Abrir Estoque" Command="{Binding OpenInventoryCommand}" />
+        </Grid>
       </Border>
     </StackPanel>
   </ScrollViewer>
