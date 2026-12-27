@@ -24,7 +24,7 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("importação de resina epóxi desde julho de 2025", "Total Value | 39073022 | 2025-07..2026-09")]
     [InlineData("valor importado do Pará em 2025", "Total Value | PA | 2025-01..2025-12")]
     [InlineData("valor importado para a Bahia em 2025", "Total Value | BA | 2025-01..2025-12")]
-    [InlineData("quanto custou a acetona no segundo trimestre de 2025", "Total Value | 29141100 | 2025-04..2025-06")]
+    [InlineData("quanto custou a acetona no segundo trimestre de 2025", "Total Price | 29141100 | 2025-04..2025-06")]
     [InlineData("QUANTO IMPORTAMOS DE ACETONA DA CHINA EM 2025", "Total Value | 29141100 China | 2025-01..2025-12")]
     [InlineData("qual o valor do produto acetona", "Total Value | 29141100 | 2025-10..2026-09")]
     [InlineData("importações de jan/25 a jun/25", "Total Value | 2025-01..2025-06")]
@@ -88,7 +88,7 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("qual a resina mais cara", "Ranking Price por Product | 39073022,39111029 | 2025-10..2026-09")]
     [InlineData("em que ano importamos mais acetona", "Ranking Value por Year | 29141100 | 2023-01..2026-09")]
     [InlineData("evolução das importações da China por ano", "Ranking Value por Year top 20 cronológico | China | 2023-01..2026-09")]
-    [InlineData("qual o menor preço de acetona da história", "Ranking Price por Country crescente | 29141100 | 2023-01..2026-09")]
+    [InlineData("qual o menor preço de acetona da história", "Ranking Price por Month crescente | 29141100 | 2023-01..2026-09")]
     [InlineData("China x Índia em acetona", "Ranking Value por Country top 20 | 29141100 China,Índia | 2025-10..2026-09")]
     [InlineData("qual porto mais movimentou acetona", "Ranking Value por Place | 29141100 | 2025-10..2026-09")]
     [InlineData("qual país vendeu menos acetona em 2025?", "Ranking Value por Country crescente | 29141100 | 2025-01..2025-12")]
@@ -102,6 +102,48 @@ public sealed class QuestionTests(ImportBaseFixture data)
         var interpretation = data.Questions.Read(question, null, ImportBaseFixture.Today);
         Assert.Equal("", interpretation.Message);
         Assert.Equal(expected, Describe(interpretation.Question!));
+    }
+
+    /// <summary>Cada pergunta passa pelo caminho inteiro, com a conta. Uma leitura que mude aparece aqui, para ser revista.</summary>
+    [Fact]
+    public async Task Perguntas_simuladas_continuam_lidas_do_mesmo_jeito()
+    {
+        using var stream = typeof(QuestionTests).Assembly.GetManifestResourceStream("perguntas-simuladas.txt")!;
+        using var file = new StreamReader(stream);
+        List<string> wrong = [];
+        ImportQuestion? previous = null;
+        var count = 0;
+        while (await file.ReadLineAsync(TestContext.Current.CancellationToken) is { } line)
+        {
+            if (line.StartsWith('#') || line.Split(" => ") is not [var said, var expected])
+            {
+                continue;
+            }
+
+            var follows = said.StartsWith("> ", StringComparison.Ordinal);
+            var reply = await data.Assistant.AskAsync(follows ? said[2..] : said, follows ? previous : null, TestContext.Current.CancellationToken);
+            var read = reply.Answer is { } answer ? Describe(answer.Question) : "!! " + reply.Message;
+            previous = reply.Answer?.Question ?? previous;
+            count++;
+            if (read != expected || (reply.Answer is not null && reply.Follows != follows))
+            {
+                wrong.Add($"{said}\n  esperado: {expected}\n  lido:     {read}");
+            }
+        }
+
+        Assert.True(count > 400, $"{count} perguntas");
+        Assert.True(wrong.Count == 0, string.Join('\n', wrong));
+    }
+
+    [Fact]
+    public async Task Fornecedor_e_respondido_por_pais_com_aviso()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var sellers = (await data.Assistant.AskAsync("qual o principal fornecedor de acetona em 2025?", null, token)).Answer!;
+        var countries = (await data.Assistant.AskAsync("qual o principal país de acetona em 2025?", null, token)).Answer!;
+        Assert.Equal(countries.Rows, sellers.Rows);
+        Assert.Equal("O Comex Stat mostra o país, não a empresa que vendeu.", sellers.Notice);
+        Assert.Equal("", countries.Notice);
     }
 
     /// <summary>O que não é entendido, não existe na fonte ou não está coberto nunca vira número.</summary>

@@ -31,6 +31,10 @@ public sealed partial class ExchangeViewModel(string question, ImportQuestion? p
     [NotifyPropertyChangedFor(nameof(HasLearned))]
     private string _learned = "";
 
+    /// <summary>Uma continuação, como "e da Índia?", só vale nesta conversa: guardá-la responderia errado em outra.</summary>
+    [ObservableProperty]
+    private bool _canKeep = true;
+
     [ObservableProperty]
     private bool _isLiked;
 
@@ -48,8 +52,6 @@ public sealed partial class ExchangeViewModel(string question, ImportQuestion? p
     public string Question { get; } = question;
     public ImportQuestion? Previous { get; } = previous;
 
-    /// <summary>Uma continuação, como "e da Índia?", só vale nesta conversa: guardá-la responderia errado em outra.</summary>
-    public bool CanKeep { get; } = !QuestionReader.IsFollowUp(question);
     public bool HasLearned => Learned.Length > 0;
     public bool HasLessonError => LessonError.Length > 0;
     public bool CanTeach => Unknown.Length > 0 && !IsTeaching;

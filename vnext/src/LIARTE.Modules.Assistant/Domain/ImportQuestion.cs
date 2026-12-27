@@ -71,6 +71,9 @@ public sealed record ImportQuestion
     /// <summary>A pergunta fala em "nós", mas a base é do Brasil inteiro.</summary>
     public bool AsksAboutCompany { get; init; }
 
+    /// <summary>A pergunta fala em fornecedores, mas a fonte só conhece países.</summary>
+    public bool AsksAboutSellers { get; init; }
+
     public ImportQuestion Validated()
     {
         if (!Enum.IsDefined(Kind) || !Enum.IsDefined(Measure) || (By is { } by && !Enum.IsDefined(by)) || Rows is < 1 or > MaximumRows)

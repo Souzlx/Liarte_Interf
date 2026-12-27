@@ -38,6 +38,9 @@ public sealed record Reply(Answer? Answer, string Message = "")
     /// <summary>Trecho não reconhecido, que o usuário pode ensinar.</summary>
     public string Unknown { get; init; } = "";
 
+    /// <summary>A leitura usou a pergunta anterior e não vale fora desta conversa.</summary>
+    public bool Follows { get; init; }
+
     /// <summary>Lições que mudaram a leitura desta pergunta.</summary>
     public IReadOnlyList<Lesson> Used { get; init; } = [];
 }

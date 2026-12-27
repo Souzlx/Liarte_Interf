@@ -58,7 +58,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var (taught, used) = text.Length > QuestionReader.MaximumLength ? (text, []) : Learned.Apply(text);
         var interpretation = questions.Read(taught, previous, Today);
         return interpretation.Question is { } question
-            ? new Reply(await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false)) { Used = used }
+            ? new Reply(await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false)) { Used = used, Follows = interpretation.Follows }
             : new Reply(null, interpretation.Message) { Used = used, Unknown = interpretation.Unknown };
     }
 

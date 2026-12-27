@@ -183,6 +183,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
             exchange.Answer = reply.Answer;
             exchange.Message = reply.Message;
             exchange.Unknown = reply.Unknown;
+            exchange.CanKeep = !reply.Follows;
             exchange.Learned = string.Join(" · ", reply.Used.Select(Describe));
         }
         catch (OperationCanceledException)

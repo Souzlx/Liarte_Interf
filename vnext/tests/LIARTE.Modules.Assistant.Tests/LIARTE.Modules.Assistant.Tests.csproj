@@ -13,4 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/LIARTE.Modules.Assistant/LIARTE.Modules.Assistant.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="perguntas-simuladas.txt" LogicalName="perguntas-simuladas.txt" />
+  </ItemGroup>
 </Project>

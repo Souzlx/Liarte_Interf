@@ -89,6 +89,8 @@ internal static class Words
         ["ncms"] = Dimension.Product,
         ["item"] = Dimension.Product,
         ["itens"] = Dimension.Product,
+        ["mercadoria"] = Dimension.Product,
+        ["mercadorias"] = Dimension.Product,
         ["insumo"] = Dimension.Product,
         ["insumos"] = Dimension.Product,
         ["estado"] = Dimension.State,
@@ -133,6 +135,29 @@ internal static class Words
         (["paises", "baixos"], "Holanda"), (["formosa"], "Taiwan"), (["inglaterra"], "Reino Unido"),
     ];
 
+    /// <summary>Jeito de escrever em conversa.</summary>
+    public static readonly Dictionary<string, string> Abbreviations = new(StringComparer.Ordinal)
+    {
+        ["qto"] = "quanto",
+        ["qnto"] = "quanto",
+        ["qt"] = "quanto",
+        ["qtos"] = "quantos",
+        ["qtas"] = "quantas",
+        ["qnts"] = "quantos",
+        ["q"] = "que",
+        ["ql"] = "qual",
+        ["vc"] = "voce",
+        ["tb"] = "tambem",
+        ["pq"] = "porque",
+        ["hj"] = "hoje",
+        ["tri"] = "trimestre",
+        ["ton"] = "tonelada",
+        ["tons"] = "toneladas",
+    };
+
+    /// <summary>Continuam a conversa; sozinhas, não pedem nada.</summary>
+    public static readonly HashSet<string> Continuations = ["e", "mas", "agora", "so", "somente", "apenas", "tambem", "entao"];
+
     public static readonly HashSet<string> Municipal = ["municipio", "municipios", "cidade", "cidades", "municipal"];
     public static readonly HashSet<string> Links = ["d", "de", "do", "da", "dos", "das", "em", "e", "n", "nao"];
     public static readonly HashSet<string> Articles = ["o", "a", "os", "as", "ao", "aos", "do", "da", "dos", "das", "no", "na", "nos", "nas", "de", "em"];
@@ -151,31 +176,55 @@ internal static class Words
         ["compare", "comparar", "comparacao", "comparado", "comparada", "comparando", "comparativo", "versus", "vs", "contra", "diferenca", "diferencas", "relacao"];
 
     public static readonly HashSet<string> Growth =
-        ["variacao", "variacoes", "variou", "variaram", "cresceu", "cresceram", "crescimento", "aumentou", "aumentaram", "aumento", "subiu", "subiram", "alta", "mudou", "mudaram", "ganhou", "ganharam"];
+        ["variacao", "variacoes", "variou", "variaram", "cresceu", "cresceram", "crescimento", "aumentou", "aumentaram", "aumento", "subiu", "subiram", "alta", "mudou", "mudaram", "ganhou", "ganharam", "subindo", "aumentando", "crescendo", "variando", "mudando", "crescer", "aumentar", "subir", "encareceu", "encareceram"];
 
     public static readonly HashSet<string> Decline =
-        ["caiu", "cairam", "queda", "quedas", "reduziu", "reduziram", "reducao", "diminuiu", "diminuiram", "diminuicao", "perdeu", "perderam", "recuou", "recuaram"];
+        ["caiu", "cairam", "queda", "quedas", "reduziu", "reduziram", "reducao", "diminuiu", "diminuiram", "diminuicao", "perdeu", "perderam", "recuou", "recuaram", "caindo", "diminuindo", "reduzindo", "recuando", "cair", "diminuir", "barateou", "baratearam"];
 
     public static readonly HashSet<string> Evolution =
-        ["evolucao", "evoluiu", "evoluiram", "historico", "serie", "tendencia", "mensal", "mensais", "mensalmente", "grafico", "comportamento"];
+        ["evolucao", "evoluiu", "evoluiram", "evoluindo", "historico", "historicos", "historica", "historicas", "serie", "tendencia", "mensal", "mensais", "mensalmente", "grafico", "comportamento"];
 
-    public static readonly HashSet<string> Share = ["participacao", "participacoes", "percentual", "porcentagem", "fatia", "share", "representa", "representam", "representou", "%", "cento"];
+    public static readonly HashSet<string> Share = ["proporcao", "participacao", "participacoes", "percentual", "porcentagem", "fatia", "share", "representa", "representam", "representou", "%", "cento", "depende", "dependemos", "dependente", "dependentes", "dependencia"];
 
-    public static readonly HashSet<string> Least = ["menor", "menores", "menos", "minimo", "minima", "barato", "barata", "baratos", "baratas", "baixo", "baixa", "baixos"];
-    public static readonly HashSet<string> Most = ["maior", "maiores", "mais", "maximo", "maxima", "caro", "cara", "caros", "caras", "alto", "altos", "principal", "principais", "top", "ranking", "pior", "piores"];
+    public static readonly HashSet<string> Least = ["menor", "menores", "menos", "minimo", "minima", "barato", "barata", "baratos", "baratas", "baixo", "baixa", "baixos", "fraco", "fracos"];
+    public static readonly HashSet<string> Most = ["maior", "maiores", "mais", "maximo", "maxima", "caro", "cara", "caros", "caras", "alto", "altos", "principal", "principais", "top", "ranking", "pior", "piores", "pico", "campeao", "campea", "campeoes", "forte", "fortes"];
     public static readonly HashSet<string> Best = ["melhor", "melhores"];
     public static readonly HashSet<string> Listing = ["qual", "quais", "que", "por", "cada", "quem", "liste", "listar", "lista", "quantos", "quantas", "onde"];
 
-    public static readonly HashSet<string> Price = ["preco", "precos", "cotacao", "cotacoes", "caro", "cara", "caros", "caras", "barato", "barata", "baratos", "baratas"];
-    public static readonly HashSet<string> Weight = ["peso", "pesos", "quilo", "quilos", "kg", "quilograma", "quilogramas", "tonelada", "toneladas", "volume", "volumes", "quantidade", "quantidades"];
-    public static readonly HashSet<string> Value = ["valor", "valores", "cif", "dolar", "dolares", "usd", "gasto", "gastos", "gastou", "gastaram", "custo", "custos", "custou", "custaram"];
+    public static readonly HashSet<string> Price = ["preco", "precos", "cotacao", "cotacoes", "caro", "cara", "caros", "caras", "barato", "barata", "baratos", "baratas", "encareceu", "encareceram", "barateou", "baratearam"];
+    public static readonly HashSet<string> Expensive = ["caro", "cara", "caros", "caras"];
+    public static readonly HashSet<string> Cheap = ["barato", "barata", "baratos", "baratas"];
+
+    /// <summary>"Quanto custa a acetona" pede o preço; "quanto custaram as importações" pede o valor.</summary>
+    public static readonly HashSet<string> Cost = ["custo", "custos", "custa", "custam", "custou", "custaram", "custando", "custar", "vale", "valem", "valendo"];
+    public static readonly HashSet<string> Weight = ["peso", "pesos", "quilo", "quilos", "kg", "quilograma", "quilogramas", "tonelada", "toneladas", "volume", "volumes", "quantidade", "quantidades", "pesada", "pesadas", "pesado", "pesados"];
+    public static readonly HashSet<string> Value = ["valor", "valores", "cif", "dolar", "dolares", "usd", "gasto", "gastos", "gastou", "gastaram"];
     public static readonly HashSet<string> Records = ["importacao", "importacoes", "compra", "compras", "registro", "registros", "operacao", "operacoes", "carga", "cargas", "lote", "lotes"];
 
     /// <summary>O usuário fala da própria empresa; a fonte é nacional.</summary>
-    public static readonly HashSet<string> Company = ["importamos", "compramos", "gastamos", "pagamos", "trouxemos", "recebemos", "gente", "nosso", "nossa", "nossos", "nossas"];
+    public static readonly HashSet<string> Company = ["importamos", "compramos", "trazemos", "dependemos", "gastamos", "pagamos", "trouxemos", "recebemos", "gente", "nosso", "nossa", "nossos", "nossas"];
 
     public static readonly HashSet<string> OtherSubjects = ["estoque", "estoques", "saldo", "saldos", "giro", "armazem", "armazens", "credito", "creditos", "cliente", "clientes", "inadimplencia", "titulo", "titulos"];
-    public static readonly HashSet<string> Firms = ["empresa", "empresas", "importador", "importadores", "importadora", "importadoras", "exportador", "exportadores", "fornecedor", "fornecedores", "fabricante", "fabricantes", "marca", "marcas", "concorrente", "concorrentes"];
+    public static readonly HashSet<string> Firms = ["empresa", "empresas", "importador", "importadores", "importadora", "importadoras", "comprador", "compradores", "fabricante", "fabricantes", "marca", "marcas", "concorrente", "concorrentes"];
+
+    /// <summary>A fonte só conhece o país de quem vendeu; a resposta diz isso.</summary>
+    public static readonly HashSet<string> Sellers = ["exportador", "exportadores", "fornecedor", "fornecedores", "vendedor", "vendedores"];
+
+    public static readonly HashSet<string> Sales = ["vendemos", "vendido", "vendida", "vendidos", "vendidas", "faturamento", "faturamos"];
+    public static readonly HashSet<string> Sells = ["vendeu", "vende", "vendem", "venderam", "venda", "vendas"];
+
+    /// <summary>"As importações mais realizadas" são as que mais se repetem.</summary>
+    public static readonly HashSet<string> Frequent = ["realizada", "realizadas", "realizado", "realizados", "feita", "feitas", "frequente", "frequentes", "comum", "comuns", "recorrente", "recorrentes"];
+
+    public static readonly HashSet<string> Standing = ["posicao", "colocacao", "lugar", "lidera", "lideram", "liderou", "lider", "lideres"];
+
+    /// <summary>Conhecidas só para não serem confundidas com outra palavra: "abrir" não é "abril".</summary>
+    public static readonly HashSet<string> Commands = ["abrir", "abra", "abre", "mudar", "mude", "ativar", "ative", "fechar"];
+
+    /// <summary>No plural, ou "origem", já pedem uma lista: "origens da acetona".</summary>
+    public static readonly HashSet<string> ListedDimensions =
+        ["paises", "origem", "origens", "procedencia", "procedencias", "produtos", "mercadorias", "estados", "ufs", "portos", "aeroportos", "urfs", "alfandegas", "municipios", "cidades"];
+
     /// <summary>Retirar uma parte do total ainda não é possível; ignorar a palavra inverteria a resposta.</summary>
     public static readonly HashSet<string> Exclusions = ["sem", "exceto", "excluindo", "tirando", "descontando", "salvo", "nao", "outros", "outras", "demais", "alem"];
 
@@ -187,7 +236,7 @@ internal static class Words
 
     public static readonly HashSet<string> Average = ["medio", "media", "medios", "medias"];
     public static readonly HashSet<string> Show = ["liste", "listar", "lista", "mostre", "mostra", "mostrar", "veja", "ver", "traga", "quais"];
-    public static readonly HashSet<string> Exports = ["exportacao", "exportacoes", "exportamos", "vendemos"];
+    public static readonly HashSet<string> Exports = ["exportacao", "exportacoes", "exportamos"];
     public static readonly HashSet<string> Writes = ["apague", "apagar", "exclua", "excluir", "altere", "alterar", "atualize", "atualizar", "delete", "remova", "remover", "envie", "enviar", "grave", "gravar", "cadastre", "cadastrar"];
 
     /// <summary>Não mudam o que está sendo pedido.</summary>
@@ -204,12 +253,16 @@ internal static class Words
         "brasil", "brasileiro", "brasileira", "brasileiros", "brasileiras", "mercado", "comex", "stat", "dados", "informacao", "informacoes", "numero", "numeros", "resultado", "resultados", "resumo", "analise", "relatorio", "situacao",
         "produto", "produtos", "ncm", "ncms", "codigo", "sh4", "posicao", "pais", "paises", "origem", "origens", "estado", "estados", "uf", "porto", "aeroporto", "urf", "mes", "meses", "ano", "anos", "periodo", "vez", "vezes", "data",
         "medio", "media", "medios", "medias", "unitario", "unitarios", "pago", "paga", "pagos", "pagou", "pagaram", "cobrado", "nivel", "longo", "tempo", "passar", "lista", "listar", "liste", "ranking", "top", "cento", "us", "r", "materia", "materias", "prima", "primas", "quimico", "quimicos", "tipo", "tipos", "todo", "toda", "todos", "todas", "inteiro", "inteira", "base", "mundo", "exterior", "minha", "meu", "ta", "to", "movimentou", "movimentaram", "recebeu", "receberam", "recebe", "recebem", "gente", "bem", "sabe", "fazer", "faz", "consegue", "ajuda", "ajudar",
+        "chega", "chegam", "chegar", "chegando", "entrando", "importando", "comprando", "vindos", "vai", "vao", "traz", "trazem", "trazer", "mandou", "mandaram", "manda", "mandam", "passou", "passaram", "passa", "passam",
+        "desembarca", "desembarcam", "desembarcou", "desembarcaram", "esteve", "estiveram", "sai", "saem", "saiu", "saindo", "ficaram", "ficam", "continua", "continuam", "existe", "existem", "existiu", "venda", "vendas", "somos",
+        "faca", "exclusivamente", "unicamente", "temos", "disso", "nisso", "ele", "ela", "eles", "elas", "dele", "dela", "deles", "delas", "perguntar", "posso", "market", "acumulado", "acumulados", "acumulada", "acumuladas", "muito", "muita", "muitos", "muitas", "bastante", "parte",
     ];
 
     public static readonly HashSet<string> Known =
     [
         .. Months.Keys, .. Numbers.Keys, .. Ordinals.Keys, .. Units.Keys, .. Dimensions.Keys, .. Products.Keys, .. Countries.SelectMany(item => item.Said),
         .. Municipal, .. Links, .. Articles, .. Compare, .. Growth, .. Decline, .. Evolution, .. Share, .. Least, .. Most, .. Best, .. Listing, .. Price, .. Weight, .. Value, .. Records,
-        .. Company, .. OtherSubjects, .. Exclusions, .. Causes, .. Average, .. Show, .. Firms, .. Exports, .. Writes, .. Neutral, "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
+        .. Company, .. OtherSubjects, .. Exclusions, .. Causes, .. Average, .. Show, .. Firms, .. Exports, .. Writes, .. Neutral,
+        .. Cost, .. Sellers, .. Sales, .. Sells, .. Frequent, .. Standing, .. Commands, .. ListedDimensions, .. Abbreviations.Keys, "retrasado", "proximo", "proxima", "proximos", "cambio", "significa", "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
     ];
 }
