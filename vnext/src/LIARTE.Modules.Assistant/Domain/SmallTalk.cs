@@ -101,8 +101,28 @@ public static partial class SmallTalk
     /// <summary>Abreviações de quem digita com pressa.</summary>
     private static readonly Dictionary<string, string> Short = new(StringComparer.Ordinal)
     {
-        ["vc"] = "voce", ["ce"] = "voce", ["tu"] = "voce", ["vcs"] = "voce", ["td"] = "tudo", ["ta"] = "esta", ["tah"] = "esta", ["to"] = "estou", ["tou"] = "estou", ["eh"] = "e", ["q"] = "que", ["n"] = "nao", ["num"] = "nao",
-        ["mt"] = "muito", ["mto"] = "muito", ["mta"] = "muito", ["tb"] = "tambem", ["tbm"] = "tambem", ["bdia"] = "bomdia", ["hj"] = "hoje", ["pf"] = "favor", ["pfv"] = "favor",
+        ["vc"] = "voce",
+        ["ce"] = "voce",
+        ["tu"] = "voce",
+        ["vcs"] = "voce",
+        ["td"] = "tudo",
+        ["ta"] = "esta",
+        ["tah"] = "esta",
+        ["to"] = "estou",
+        ["tou"] = "estou",
+        ["eh"] = "e",
+        ["q"] = "que",
+        ["n"] = "nao",
+        ["num"] = "nao",
+        ["mt"] = "muito",
+        ["mto"] = "muito",
+        ["mta"] = "muito",
+        ["tb"] = "tambem",
+        ["tbm"] = "tambem",
+        ["bdia"] = "bomdia",
+        ["hj"] = "hoje",
+        ["pf"] = "favor",
+        ["pfv"] = "favor",
     };
 
     private static readonly HashSet<string> CasualWords = Set("opa eai eae salve blz beleza vlw valeu flw falou vc vcs ce td tb tbm mto mt pfv pf q eh ta tah to tou obg obgd brigado brigada brigadao show massa legal bacana mano qto qtos qtas ne bora suave joia bjs abs hj n");

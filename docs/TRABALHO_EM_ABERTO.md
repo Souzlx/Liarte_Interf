@@ -30,4 +30,6 @@ Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprova�
 
 ## LIARTE 6
 
+`feat/vnext-lia-conversa`: conversa, personalidade e limites da Lia, e o registro da aprovação da diferença 29. Está só no computador de desenvolvimento, sem pull request.
+
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).

@@ -11,7 +11,7 @@ A tela Assistente responde perguntas em português com os dados públicos do Com
 - "Sem a China", "da Europa" e "para o Nordeste" viram a lista exata de países ou UFs que entram na conta, a partir dos nomes da base. O recorte mostra o que foi dito, não a lista.
 - Os nomes de países, UFs, portos e municípios vêm da base e mudam com ela. O código guarda só o que a base não diz: outros nomes do mesmo país (`CountryNames`) e a que região cada um pertence (`Regions`).
 - Cada resposta usa uma única revisão, mostra o recorte que considerou e abre o mesmo recorte em Importações.
-- As perguntas não são gravadas em disco nem nos registros técnicos, exceto as que o usuário marca como certas ou corrige.
+- As perguntas não são gravadas em disco nem nos registros técnicos, exceto as que o usuário marca como certas ou corrige. O jeito de falar é guardado como contagem, sem o texto.
 - Identidade e permissões não foram necessárias, porque os dados são públicos. Estoque e Crédito continuam fora até existirem.
 
 ### Aprendizado com o uso
@@ -25,6 +25,17 @@ O assistente não treina um modelo: guarda o que o usuário ensina e aplica nas 
 - Fica em `assistente-aprendizado.json`, na pasta de dados do perfil, só neste computador. Uma continuação, como "e da Índia?", não é guardada, porque depende da conversa.
 
 O aprendizado é pessoal nesta fase. Quando o LIARTE tiver um servidor com base única, decide-se se as lições passam a ser compartilhadas; `ILessonStore` é o ponto de troca.
+
+### Conversa, personalidade e limites
+
+`SmallTalk` lê cumprimentos, agradecimentos, despedidas e perguntas sobre a própria Lia. São listas fechadas de frases, sem modelo e sem rede.
+
+- Só vale quando a mensagem inteira é conversa. "Bom dia, quanto importamos da China?" é uma pergunta: o cumprimento volta acima da resposta, e o número é o mesmo de sem ele.
+- As frases estão escritas em `SmallTalk.Replies.cs`, em três tons: neutro, informal e formal. Alternam a cada resposta, não citam números da base e não fingem que a Lia é uma pessoa.
+- O tom vem das palavras da mensagem. Sem sinal nela, vale o de costume, que só é conhecido depois de três sinais e muda se a pessoa mudar. A leitura das perguntas e as contas nunca dependem do tom.
+- `Manner` guarda o nome, se a pessoa disser, duas contagens de tom, o dia do último cumprimento e quantas respostas já foram dadas. Não guarda o que foi escrito nem ofensas. Fica no arquivo das lições e pode ser apagado em "Aprendido" ou com "esqueça meu nome".
+- `Courtesy` reconhece palavrões e ofensas. A Lia pede respeito sem devolver, não os repete, não os aprende e não os aceita como nome. Uma pergunta com palavrão é respondida sem ele e não entra nas sugestões. A lista só tem palavras sem outro sentido no comércio.
+- Convites e provocações pessoais recebem uma mudança de assunto. Quem diz que pensa em morrer recebe o telefone do CVV, 188, em vez de "não reconheci".
 
 ### Comandos
 

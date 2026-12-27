@@ -73,6 +73,8 @@ Responde perguntas sobre Importações com os dados que já estão no computador
 | Uma região | "Quanto veio da Europa para o Nordeste?" |
 | A continuação da conversa | "E da Índia?" |
 
+**Conversa.** A Lia responde a cumprimentos, agradecimentos e perguntas como "quem é você?" e "o que você sabe fazer?". Acompanha o seu jeito de falar e, se você disser "me chamo Ana", passa a usar o seu nome. Em **Aprendido** dá para ver e apagar essas duas lembranças; "esqueça meu nome" também funciona. Palavrões e provocações recebem uma resposta educada.
+
 Ela também obedece a "abra o estoque", "mude para o modo escuro" e "limpe a conversa".
 
 **Confira o recorte.** Abaixo de cada resposta aparecem produto, origem e período considerados. O botão com o gráfico abre o mesmo recorte em Importações. Ele não aparece quando uma combinação foi excluída, porque aquela tela não tem esse filtro.
