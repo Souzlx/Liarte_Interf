@@ -1,7 +1,6 @@
 using System.Reflection;
 using Microsoft.Extensions.Logging;
 using Velopack;
-using Velopack.Exceptions;
 using Velopack.Sources;
 
 namespace LIARTE.Desktop.Services;
@@ -16,6 +15,29 @@ public interface IAppUpdates
     Task CheckAsync(CancellationToken cancellationToken);
 
     void ApplyAndRestart();
+}
+
+/// <summary>Procura uma versão nova ao abrir e a cada duas horas, para quem deixa a janela aberta.</summary>
+public sealed class UpdateWatch(IAppUpdates updates, TimeProvider time)
+{
+    /// <summary>O GitHub aceita 60 consultas por hora de cada endereço de internet, que um escritório inteiro divide.</summary>
+    public static readonly TimeSpan Interval = TimeSpan.FromHours(2);
+
+    /// <summary>Termina quando há uma versão pronta para instalar, e a devolve.</summary>
+    public async Task<string> WaitAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(Interval, time);
+        while (true)
+        {
+            await Task.Run(() => updates.CheckAsync(cancellationToken), cancellationToken);
+            if (updates.Ready is { } version)
+            {
+                return version;
+            }
+
+            await timer.WaitForNextTickAsync(cancellationToken);
+        }
+    }
 }
 
 /// <summary>Execução pelo código-fonte ou em testes: não há instalação para atualizar.</summary>
@@ -70,10 +92,14 @@ public sealed class VelopackAppUpdates : IAppUpdates
                 await _manager.DownloadUpdatesAsync(update, cancelToken: cancellationToken).ConfigureAwait(false);
                 _logger.LogInformation("Versão {Version} baixada.", update.TargetFullRelease.Version);
             }
+            else
+            {
+                _logger.LogInformation("Nenhuma versão mais nova que a {Version}.", AppVersion.Current);
+            }
         }
-        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidOperationException or OperationCanceledException
-            or ChecksumFailedException or AcquireLockFailedException or System.Text.Json.JsonException or UnauthorizedAccessException)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
+            // Qualquer falha fica no registro. Uma que escapasse encerraria as próximas verificações.
             _logger.LogWarning(exception, "Não foi possível verificar uma nova versão.");
         }
     }

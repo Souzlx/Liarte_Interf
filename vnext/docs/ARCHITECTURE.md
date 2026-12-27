@@ -101,7 +101,7 @@ A tela pede um arquivo com a revisão e os filtros que está mostrando. O export
 
 O instalador coloca o aplicativo em `%LOCALAPPDATA%\LiarteApp`, sem administrador. A remoção apaga essa pasta inteira; por isso os dados ficam fora dela.
 
-Ao abrir, e depois uma vez por dia, o aplicativo procura uma versão nova nas publicações do GitHub. Versões de teste só recebem versões de teste ou estáveis; a estável só recebe estáveis. O pacote é baixado em segundo plano, conferido e instalado por comando ou na abertura seguinte. A troca espera o encerramento normal, com a base já fechada.
+Ao abrir, e depois a cada duas horas, o aplicativo procura uma versão nova nas publicações do GitHub. Versões de teste só recebem versões de teste ou estáveis; a estável só recebe estáveis. O pacote é baixado em segundo plano, conferido e instalado por comando ou na abertura seguinte. A troca espera o encerramento normal, com a base já fechada.
 
 Cada perfil aceita uma única janela. Abrir de novo traz a existente para a frente, e assim uma atualização nunca interrompe uma janela em uso.
 

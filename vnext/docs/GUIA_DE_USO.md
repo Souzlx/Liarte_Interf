@@ -83,7 +83,7 @@ Ela não explica causas, não faz previsões e ainda não responde sobre Estoque
 ## Atualizações e cópias
 
 - **Dados:** com o aplicativo aberto, ele verifica a cada cinco minutos se o Comex Stat publicou algo novo. Em **Preferências**, **Verificar atualizações** faz isso na hora e **Baixar tudo de novo** refaz a base.
-- **Aplicativo:** uma versão nova é baixada em segundo plano e instalada na próxima abertura.
+- **Aplicativo:** ele procura uma versão nova ao abrir e a cada duas horas, baixa em segundo plano e a instala na próxima abertura.
 - **Cópias de segurança:** uma é criada depois de cada atualização dos dados, e as cinco mais recentes ficam em **Preferências**. **Restaurar** guarda a base substituída, sem apagá-la.
 
 ## Onde ficam os arquivos
