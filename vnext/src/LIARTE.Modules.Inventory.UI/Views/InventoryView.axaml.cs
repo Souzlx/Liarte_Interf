@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using LIARTE.Modules.Inventory.UI.ViewModels;
 
@@ -16,6 +17,8 @@ public sealed partial class InventoryView : UserControl
             view.AskSource = AskSourceAsync;
         }
     }
+
+    private void OnBaseChosen(object? sender, RoutedEventArgs e) => Bases.CloseAfterClick();
 
     private async Task<string?> AskSourceAsync()
     {

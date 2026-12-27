@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using LIARTE.Modules.Inventory.Application;
 using LIARTE.Modules.Inventory.Domain;
 using LIARTE.Modules.Inventory.Infrastructure;
 
@@ -21,7 +22,13 @@ internal static class InventoryTrial
             var alerts = StockAlerts.Evaluate(analysis, AlertPolicy.Default);
             Console.WriteLine($"Análise de 12 meses: {watch.ElapsedMilliseconds} ms");
             watch.Restart();
-            var file = await new InventoryExporter().ExportAsync(data, analysis, alerts, Path.Combine(folder, "conferencia.xlsx"), null, CancellationToken.None);
+            var history = new StockHistory(data, analysis, data.Coverage, CancellationToken.None);
+            var performance = history.Performance(analysis.Selection.Period.End, 3, CancellationToken.None);
+            var latest = history.LatestComplete ?? history.Period.End;
+            Comparison[] comparisons = [history.Compare(latest.Add(-1), latest, new Measure(MeasureKind.Cost)), .. history.Units.SelectMany(unit => new[] { MeasureKind.Quantity, MeasureKind.Sales }.Select(kind => history.Compare(latest.Add(-1), latest, new Measure(kind, unit))))];
+            Console.WriteLine($"Histórico de {history.Period.Count} meses, produtos e comparação: {watch.ElapsedMilliseconds} ms");
+            watch.Restart();
+            var file = await new InventoryExporter().ExportAsync(new StockReport(data, analysis, alerts, performance, comparisons), Path.Combine(folder, "conferencia.xlsx"), null, CancellationToken.None);
             Console.WriteLine($"Excel gravado e conferido: {watch.ElapsedMilliseconds} ms, {file.Rows} posições");
             using var expected = JsonDocument.Parse(await File.ReadAllBytesAsync(expectedPath));
             var (compared, differences) = InventoryParity.Compare(data, expected.RootElement);

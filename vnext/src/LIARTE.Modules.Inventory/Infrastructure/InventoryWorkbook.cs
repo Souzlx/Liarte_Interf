@@ -11,11 +11,11 @@ public sealed class InventoryExporter(TimeProvider? time = null) : IInventoryExp
     private readonly TimeProvider _time = time ?? TimeProvider.System;
 
     public async Task<ExportResult> ExportAsync(
-        InventoryData data, StockAnalysis analysis, StockAlerts alerts, string destination, IProgress<ExportProgress>? progress, CancellationToken cancellationToken)
+        StockReport report, string destination, IProgress<ExportProgress>? progress, CancellationToken cancellationToken)
     {
         var (path, digest, _) = await DocumentFile.PublishAsync(destination, ".xlsx", temporary => Task.Run(() =>
         {
-            var workbook = new InventoryWorkbook(data, analysis, alerts);
+            var workbook = new InventoryWorkbook(report);
             progress?.Report(new ExportProgress(0.1, "Gravando a planilha"));
             using (var stream = DocumentFile.Create(temporary))
             {
@@ -27,15 +27,18 @@ public sealed class InventoryExporter(TimeProvider? time = null) : IInventoryExp
             workbook.Verify(temporary, cancellationToken);
             return true;
         }, cancellationToken), cancellationToken).ConfigureAwait(false);
-        return new ExportResult(path, digest, analysis.Rows.Count, analysis.Rows.Count, null);
+        return new ExportResult(path, digest, report.Analysis.Rows.Count, report.Analysis.Rows.Count, null);
     }
 }
 
-internal sealed class InventoryWorkbook(InventoryData data, StockAnalysis analysis, StockAlerts alerts)
+internal sealed class InventoryWorkbook(StockReport report)
 {
+    private readonly InventoryData data = report.Data;
+    private readonly StockAnalysis analysis = report.Analysis;
+    private readonly StockAlerts alerts = report.Alerts;
     private readonly List<SheetLayout> _layouts = [];
-    private readonly Dictionary<string, string> _branches = data.Branches.ToDictionary(place => place.Code, place => place.Name, StringComparer.Ordinal);
-    private readonly Dictionary<string, string> _warehouses = data.Warehouses.ToDictionary(place => place.Code, place => place.Name, StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _branches = report.Data.Branches.ToDictionary(place => place.Code, place => place.Name, StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _warehouses = report.Data.Warehouses.ToDictionary(place => place.Code, place => place.Name, StringComparer.Ordinal);
     private IReadOnlyList<SheetContent> _written = [];
 
     public void Write(Stream destination, DateTimeOffset now, CancellationToken cancellationToken)
@@ -66,6 +69,29 @@ internal sealed class InventoryWorkbook(InventoryData data, StockAnalysis analys
                 Cell.Text(month.Month.Label), Cell.Text(month.Unit), month.Quantity is { } quantity ? Cell.Quantity(quantity) : Cell.Empty,
                 Cell.Text(month.Quantity is null ? "Sem dados" : month.IsPartial ? "Mês incompleto" : ""),
             }), cancellationToken);
+        var performance = report.Performance;
+        Sheet(writer, new SheetLayout("Produtos", "18B7B1",
+        [
+            new("Código", ColumnFormat.Text, 16), new("Produto", ColumnFormat.Text, 44, Wraps: true), new("Grupo", ColumnFormat.Text, 22), new("Unidade", ColumnFormat.Text, 10),
+            new($"Vendas {performance.Target.ShortLabel}", ColumnFormat.Quantity, 24), new($"Vendas {performance.Previous.ShortLabel}", ColumnFormat.Quantity, 24), new("Variação", ColumnFormat.Percent, 12),
+            new($"Saldo em {performance.Target.End.ShortLabel}", ColumnFormat.Quantity, 20), new("Custo do saldo", ColumnFormat.Real, 18), new("Cobertura (dias)", ColumnFormat.Decimal, 16),
+            new("Giro mensal", ColumnFormat.Decimal, 13), new("Meses com venda", ColumnFormat.Count, 16),
+        ]), performance.Rows.Where(row => !row.IsIdle).Select(row => new[]
+        {
+            Cell.Text(row.Product.Code), Cell.Text(row.Product.Name), Cell.Text(row.Product.Group), Cell.Text(row.Unit), Quantity(row.Sold), Quantity(row.Previous), Percent(row.Percentage),
+            Quantity(row.Stock), Money(row.Cost), Cell.Ratio(row.Coverage), Cell.Ratio(row.Turnover), row.PositiveMonths is { } months ? Cell.Whole(months) : Cell.Empty,
+        }), cancellationToken);
+        if (report.Comparisons is [var first, ..])
+        {
+            Column[] Columns(ColumnFormat format) =>
+            [
+                new("Medida", ColumnFormat.Text, 20), new("Unidade", ColumnFormat.Text, 10), new("Código", ColumnFormat.Text, 16), new("Produto", ColumnFormat.Text, 44, Wraps: true),
+                new(first.Start.ShortLabel, format, 20), new(first.End.ShortLabel + (first.Start == first.End ? " " : ""), format, 20), new("Diferença", format, 20),
+            ];
+            Sheet(writer, new SheetLayout("Comparação a custo", "1F4E78", Columns(ColumnFormat.Real)), Differences(MeasureKind.Cost), cancellationToken);
+            Sheet(writer, new SheetLayout("Comparação em quantidade", "1F4E78", Columns(ColumnFormat.Quantity)), Differences(MeasureKind.Quantity).Concat(Differences(MeasureKind.Sales)), cancellationToken);
+        }
+
         Sheet(writer, new SheetLayout("Alertas", "C45B12",
         [
             new("Alerta", ColumnFormat.Text, 26), new("Código", ColumnFormat.Text, 16), new("Produto", ColumnFormat.Text, 44, Wraps: true), new("Filial", ColumnFormat.Text, 22),
@@ -115,6 +141,18 @@ internal sealed class InventoryWorkbook(InventoryData data, StockAnalysis analys
         Cell.Ratio(row.Coverage), Cell.Ratio(row.Turnover), row.MonthlyMean is { } mean ? Cell.Quantity(mean.RoundScaled(0)) : Cell.Empty, Cell.Ratio(row.Variation),
     ];
 
+    private IEnumerable<Cell[]> Differences(MeasureKind kind) => report.Comparisons.Where(item => item.Measure.Kind == kind).SelectMany(item => item.Products.Select(row => new[]
+    {
+        Cell.Text(kind == MeasureKind.Sales ? "Vendas" : "Estoque"), Cell.Text(item.Measure.Unit), Cell.Text(row.Key), Cell.Text(row.Name),
+        kind == MeasureKind.Cost ? Money(row.Before) : Quantity(row.Before), kind == MeasureKind.Cost ? Money(row.After) : Quantity(row.After), kind == MeasureKind.Cost ? Money(row.Change) : Quantity(row.Change),
+    }));
+
+    private static Cell Quantity(BigInteger? value) => value is { } quantity ? Cell.Quantity(quantity) : Cell.Empty;
+
+    private static Cell Money(BigInteger? value) => value is { } cents ? Cell.Money(cents) : Cell.Empty;
+
+    private static Cell Percent(ExactRatio? value) => value is { } percentage ? Cell.Ratio(ExactRatio.Create(percentage.Numerator, percentage.Denominator * 100)) : Cell.Empty;
+
     private IEnumerable<Cell[]> Alert(string name, IReadOnlyList<StockAlert> items) => items.Select(item => new[]
     {
         Cell.Text(name), Cell.Text(item.Product.Code), Cell.Text(item.Product.Name), Cell.Text(_branches.GetValueOrDefault(item.Branch, item.Branch)), Cell.Text(item.Unit),
@@ -145,6 +183,12 @@ internal sealed class InventoryWorkbook(InventoryData data, StockAnalysis analys
         yield return ("Custo sem venda há mais de 90 dias", ExactNumbers.Real(analysis.StaleCost));
         yield return ("Alerta de estoque parado", $"Última venda há mais de {alerts.Policy.StaleDays} dias");
         yield return ("Alerta de cobertura", alerts.HasCoverage ? $"Menos de {alerts.Policy.CoverageDays} dias" : "Indisponível neste recorte");
+        yield return ("Vendas por produto", $"{report.Performance.Target.ShortLabel} em relação a {report.Performance.Previous.ShortLabel}" + (report.Performance.Issue is { } gap ? $". {StockText.Of(gap)}" : ""));
+        foreach (var item in report.Comparisons.Where(item => item.Issue is not null))
+        {
+            yield return ($"Comparação indisponível: {(item.Measure.Kind == MeasureKind.Sales ? "vendas" : "estoque")} {item.Measure.Unit}".TrimEnd(), StockText.Of(item.Issue!));
+        }
+
         var selection = analysis.Selection;
         foreach (var (name, values) in new (string, IEnumerable<string>)[]
         {

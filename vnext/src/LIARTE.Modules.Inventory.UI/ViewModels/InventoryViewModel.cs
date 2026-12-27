@@ -8,6 +8,13 @@ using Microsoft.Extensions.Logging;
 
 namespace LIARTE.Modules.Inventory.UI.ViewModels;
 
+/// <summary>Uma base anterior na lista.</summary>
+public sealed record CopyRow(InventoryCopy Copy, TimeZoneInfo Zone)
+{
+    public string Label => Copy.AsOf.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+    public string Replaced => "Trocada em " + TimeZoneInfo.ConvertTime(Copy.ReplacedAt, Zone).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+}
+
 public sealed partial class InventoryViewModel : ObservableObject
 {
     /// <summary>Depois disso a data da posição aparece como aviso: decidir com estoque de outro mês é um risco.</summary>
@@ -23,7 +30,7 @@ public sealed partial class InventoryViewModel : ObservableObject
     private bool _switchingSeries;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasResult), nameof(ShowsContent), nameof(ShowsMissing), nameof(ShowsEmpty), nameof(PositionDate), nameof(IsOld), nameof(HasFilters))]
+    [NotifyPropertyChangedFor(nameof(HasResult), nameof(HasPlainOpen), nameof(ShowsContent), nameof(ShowsMissing), nameof(ShowsEmpty), nameof(PositionDate), nameof(IsOld), nameof(HasFilters))]
     private InventoryPresentation? _view;
 
     [ObservableProperty]
@@ -35,8 +42,12 @@ public sealed partial class InventoryViewModel : ObservableObject
     private string _error = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsSummary), nameof(ShowsPositions), nameof(ShowsAlerts))]
+    [NotifyPropertyChangedFor(nameof(ShowsSummary), nameof(ShowsPositions), nameof(ShowsProducts), nameof(ShowsComparison), nameof(ShowsAlerts), nameof(ShowsPeriod))]
     private int _section;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCopies), nameof(HasPlainOpen))]
+    private IReadOnlyList<CopyRow> _copies = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ChartPoints), nameof(ChartLatest), nameof(ShowsAverage), nameof(HistoryWarning))]
@@ -49,7 +60,7 @@ public sealed partial class InventoryViewModel : ObservableObject
     private IReadOnlyList<PositionRow> _positions = [];
 
     [ObservableProperty]
-    private IReadOnlyList<PositionHeader> _headers = [];
+    private IReadOnlyList<SortHeader> _headers = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AlertRows), nameof(AlertTotal), nameof(ShowsStale), nameof(ShowsCoverage), nameof(NoAlerts))]
@@ -83,6 +94,8 @@ public sealed partial class InventoryViewModel : ObservableObject
     public Func<Task<string?>>? AskSource { get; set; }
 
     public InventoryExportViewModel Export { get; }
+    public ProductsViewModel Performance { get; } = new();
+    public ComparisonViewModel Comparison { get; } = new();
     public PeriodFilter Period { get; }
     public MultiSelectFilter Products { get; }
     public MultiSelectFilter Groups { get; }
@@ -102,7 +115,14 @@ public sealed partial class InventoryViewModel : ObservableObject
     public bool ShowsMissing => View is null && !IsLoading;
     public bool ShowsSummary => Section == 0;
     public bool ShowsPositions => Section == 1;
-    public bool ShowsAlerts => Section == 2;
+    public bool ShowsProducts => Section == 2;
+    public bool ShowsComparison => Section == 3;
+    public bool ShowsAlerts => Section == 4;
+
+    /// <summary>A comparação tem os seus próprios meses.</summary>
+    public bool ShowsPeriod => !ShowsComparison;
+    public bool HasCopies => Copies.Count > 0;
+    public bool HasPlainOpen => HasResult && !HasCopies;
 
     private int Age => View is { } view ? DateOnly.FromDateTime(_time.GetLocalNow().Date).DayNumber - view.Data.AsOf.DayNumber : 0;
     public bool IsOld => Age > OldAfterDays;
@@ -147,23 +167,49 @@ public sealed partial class InventoryViewModel : ObservableObject
         set => ChangePolicy(value, days => new AlertPolicy(_policy.StaleDays, days));
     }
 
-    public Task InitializeAsync() => WorkAsync(async cancellationToken =>
+    public async Task InitializeAsync()
     {
-        _data = await _store.LoadAsync(cancellationToken);
-        return _data is null ? null : StockSelection.Default(_data);
-    });
+        await WorkAsync(async cancellationToken =>
+        {
+            _data = await _store.LoadAsync(cancellationToken);
+            return _data is null ? null : StockSelection.Default(_data);
+        });
+        await ShowCopiesAsync();
+    }
 
     [RelayCommand]
     private async Task OpenBaseAsync()
     {
         if (AskSource is { } ask && await ask() is { } path)
         {
-            await WorkAsync(async cancellationToken =>
-            {
-                var data = await _store.ImportAsync(path, cancellationToken);
-                _data = data;
-                return StockSelection.Default(data);
-            });
+            await ReplaceAsync(cancellationToken => _store.ImportAsync(path, cancellationToken));
+        }
+    }
+
+    [RelayCommand]
+    private Task RestoreAsync(CopyRow copy) => ReplaceAsync(cancellationToken => _store.RestoreAsync(copy.Copy, cancellationToken));
+
+    private async Task ReplaceAsync(Func<CancellationToken, Task<InventoryData>> replace)
+    {
+        await WorkAsync(async cancellationToken =>
+        {
+            var data = await replace(cancellationToken);
+            _data = data;
+            return StockSelection.Default(data);
+        });
+        await ShowCopiesAsync();
+    }
+
+    private async Task ShowCopiesAsync()
+    {
+        try
+        {
+            Copies = [.. (await _store.CopiesAsync(CancellationToken.None)).Select(copy => new CopyRow(copy, _time.LocalTimeZone))];
+        }
+        catch (Exception exception) when (exception is InventoryException or IOException or UnauthorizedAccessException)
+        {
+            _logger.LogWarning(exception, "As bases anteriores não puderam ser listadas.");
+            Copies = [];
         }
     }
 
@@ -214,15 +260,18 @@ public sealed partial class InventoryViewModel : ObservableObject
             var selection = await prepare(work.Token);
             if (selection is not null && _data is { } data)
             {
-                var policy = _policy;
-                var (view, alerts) = await Task.Run(() =>
+                var (policy, window) = (_policy, Performance.Window);
+                var (view, alerts, history, performance) = await Task.Run(() =>
                 {
                     var analysis = InventoryAnalyzer.Analyze(data, selection, work.Token);
-                    return (new InventoryPresentation(data, analysis), StockAlerts.Evaluate(analysis, policy));
+                    var history = new StockHistory(data, analysis, data.Coverage, work.Token);
+                    return (new InventoryPresentation(data, analysis), StockAlerts.Evaluate(analysis, policy), history, history.Performance(selection.Period.End, window, work.Token));
                 }, work.Token);
                 if (_work == work)
                 {
                     Error = "";
+                    Performance.Use(view, history, performance);
+                    Comparison.Use(view, history);
                     Show(view, policy == _policy ? alerts : StockAlerts.Evaluate(view.Analysis, _policy));
                 }
             }
@@ -264,7 +313,7 @@ public sealed partial class InventoryViewModel : ObservableObject
         Alerts = alerts;
         ShowPositions();
         UpdateFilters(view);
-        Export.Use(view, alerts);
+        Export.Use(() => new StockReport(view.Data, view.Analysis, Alerts!, Performance.Report!, Comparison.All()));
     }
 
     private void UpdateFilters(InventoryPresentation view)
@@ -291,14 +340,12 @@ public sealed partial class InventoryViewModel : ObservableObject
     private void ShowPositions()
     {
         Positions = View?.Positions(Search, _sort, _descending) ?? [];
-        Headers = [.. new (PositionColumn Column, string Title, bool IsNumeric)[]
-        {
+        Headers = SortHeader.Create(_sort, _descending, SortCommand,
+        [
             (PositionColumn.Product, "Produto", false), (PositionColumn.Code, "Código", false), (PositionColumn.Branch, "Filial", false), (PositionColumn.Warehouse, "Armazém", false),
             (PositionColumn.Quantity, "Quantidade", true), (PositionColumn.Cost, "Custo", true), (PositionColumn.Class, "ABC", false), (PositionColumn.LastSale, "Última venda", true),
             (PositionColumn.Coverage, "Cobertura", true), (PositionColumn.Turnover, "Giro", true), (PositionColumn.Variation, "Variação", true),
-        }.Select(item => new PositionHeader(
-            item.Column, item.Title + (item.Column == _sort ? _descending ? " ↓" : " ↑" : ""), item.IsNumeric,
-            $"Ordenar por {item.Title.ToLowerInvariant()}{(item.Column == _sort ? _descending ? ", decrescente" : ", crescente" : "")}", SortCommand))];
+        ]);
     }
 
     private void ChangePolicy(decimal? value, Func<int, AlertPolicy> create)
@@ -315,7 +362,6 @@ public sealed partial class InventoryViewModel : ObservableObject
         if (View is { } view)
         {
             Alerts = StockAlerts.Evaluate(view.Analysis, policy);
-            Export.Use(view, Alerts);
         }
     }
 }

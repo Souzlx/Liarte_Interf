@@ -9,14 +9,14 @@ namespace LIARTE.Modules.Inventory.UI.ViewModels;
 /// <summary>Excel do resultado que está na tela.</summary>
 public sealed partial class InventoryExportViewModel(IInventoryExporter exporter, ILogger<InventoryExportViewModel> logger) : ExportJobViewModel
 {
-    private InventoryPresentation? _view;
-    private StockAlerts? _alerts;
+    private Func<StockReport>? _source;
 
-    protected override bool HasSource => _view is not null;
+    protected override bool HasSource => _source is not null;
 
-    public void Use(InventoryPresentation view, StockAlerts alerts)
+    /// <param name="source">Monta o relatório na hora de exportar, com as escolhas que estiverem na tela.</param>
+    public void Use(Func<StockReport> source)
     {
-        (_view, _alerts) = (view, alerts);
+        _source = source;
         OnPropertyChanged(nameof(CanExport));
         NotifyExportCommands();
     }
@@ -37,13 +37,15 @@ public sealed partial class InventoryExportViewModel(IInventoryExporter exporter
     [RelayCommand(CanExecute = nameof(CanExport))]
     private Task ExportAsync()
     {
-        if (_view is not { } view || _alerts is not { } alerts)
+        if (_source is not { } source)
         {
             return Task.CompletedTask;
         }
 
-        var name = string.Create(CultureInfo.InvariantCulture, $"{(view.Data.IsSimulated ? "DEMONSTRACAO_" : "")}ESTOQUE_{view.Data.AsOf:yyyy-MM-dd}.xlsx");
+        var report = source();
+
+        var name = string.Create(CultureInfo.InvariantCulture, $"{(report.Data.IsSimulated ? "DEMONSTRACAO_" : "")}ESTOQUE_{report.Data.AsOf:yyyy-MM-dd}.xlsx");
         return RunAsync(ExportFormat.Excel, name, (destination, progress, cancellationToken) =>
-            exporter.ExportAsync(view.Data, view.Analysis, alerts, destination, progress, cancellationToken));
+            exporter.ExportAsync(report, destination, progress, cancellationToken));
     }
 }

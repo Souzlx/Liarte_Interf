@@ -37,6 +37,17 @@ public sealed class InventoryTests : IDisposable
         Assert.True(host.Shell.Inventory.HasError);
         Assert.Equal("R$ 12,34", host.Shell.Inventory.View!.Hero.Exact);
 
+        // A base trocada fica disponível e volta com um clique.
+        var newer = Path.Combine(_folder, "nova.liarte");
+        Write(newer, "origem-nova", 5678);
+        await Open(host.Shell.Inventory, newer);
+        Assert.Equal("R$ 56,78", host.Shell.Inventory.View!.Hero.Exact);
+        var copy = Assert.Single(host.Shell.Inventory.Copies);
+        Assert.Equal("30/09/2026", copy.Label);
+        await host.Shell.Inventory.RestoreCommand.ExecuteAsync(copy);
+        Assert.Equal("R$ 12,34", host.Shell.Inventory.View!.Hero.Exact);
+        Assert.Single(host.Shell.Inventory.Copies);
+
         File.Delete(path);
         (host, _) = await profile.OpenAsync();
         Assert.Equal("R$ 12,34", host.Shell.Inventory.View!.Hero.Exact);
@@ -108,6 +119,44 @@ public sealed class InventoryTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Produtos_e_comparacao_seguem_os_filtros_e_guardam_as_escolhas()
+    {
+        var view = await Create(new DateTimeOffset(2026, 10, 5, 12, 0, 0, TimeSpan.Zero));
+        var products = view.Performance;
+        Assert.Equal("Vendas jul/26 – set/26 ↓", products.Headers[2].Title);
+        Assert.NotEmpty(products.Rows);
+        Assert.All(products.Rows, row => Assert.EndsWith(" kg", row.Sold, StringComparison.Ordinal));
+        products.OpenCommand.Execute(products.Rows[0]);
+        Assert.Equal(12, products.ChartPoints.Count);
+        var opened = products.Detail!.Code;
+        products.Windows.Selected = products.Windows.Options[2];
+        Assert.Equal(opened, products.Detail!.Code);
+        Assert.Equal("Vendas abr/26 – set/26 ↓", products.Headers[2].Title);
+
+        var comparison = view.Comparison;
+        Assert.Equal(("ago/26", "set/26"), (comparison.BeforeTitle, comparison.AfterTitle));
+        comparison.Start.Selected = comparison.Start.Options.Single(option => option.Label == "jan/26");
+        comparison.Measures.Selected = comparison.Measures.Options.Single(option => option.Label == "Vendas (kg)");
+        Assert.Equal("jan/26", comparison.BeforeTitle);
+        Assert.Equal(comparison.Result!.Change, comparison.Result.Products.Aggregate(System.Numerics.BigInteger.Zero, (sum, row) => sum + row.Change));
+        comparison.Grouping = 1;
+        Assert.Contains(comparison.Rows, row => row.Name == "Filial A");
+
+        // Um filtro que tira o produto da consulta fecha o detalhe, e as escolhas de janela, medida e mês continuam.
+        await Apply(view, view.Units, "UN");
+        Assert.False(products.HasDetail);
+        Assert.Equal(6, products.Window);
+        Assert.Equal("jan/26", comparison.BeforeTitle);
+        Assert.All(comparison.Measures.Options.Skip(1), option => Assert.Contains("(un)", option.Label, StringComparison.Ordinal));
+
+        await view.ClearFiltersCommand.ExecuteAsync(null);
+        await Apply(view, view.Warehouses, view.View!.Data.Warehouses[0].Code);
+        Assert.Equal("As vendas não têm armazém", products.Issue);
+        comparison.Measures.Selected = comparison.Measures.Options.Last();
+        Assert.Equal("As vendas não têm armazém", comparison.Issue);
+    }
+
+    [AvaloniaFact]
     public async Task O_ultimo_pedido_vence_mesmo_que_o_anterior_demore()
     {
         var store = new SlowStore();
@@ -145,12 +194,12 @@ public sealed class InventoryTests : IDisposable
     private InventoryViewModel Create(IInventoryStore store, TimeProvider time) => new(
         store, new AlertPolicyStore(_folder), new InventoryExportViewModel(new InventoryExporter(), NullLogger<InventoryExportViewModel>.Instance), time, NullLogger<InventoryViewModel>.Instance);
 
-    private static void Write(string path, string source)
+    private static void Write(string path, string source, int cost = 1234)
     {
         using var stream = new GZipStream(File.Create(path), CompressionLevel.Fastest);
         stream.Write(Encoding.UTF8.GetBytes($$"""
             {"format":"liarte.inventory/1","as_of":"2026-09-30","source_name":"{{source}}","source_hash":"{{new string('b', 64)}}",
-             "products":[["P1","Produto","G","T","KG"]],"balances":[["P1","01","10","KG",1000000,1234]],"closings":[],"sales":[],"branches":[],"warehouses":[],"notes":[]}
+             "products":[["P1","Produto","G","T","KG"]],"balances":[["P1","01","10","KG",1000000,{{cost}}]],"closings":[],"sales":[],"branches":[],"warehouses":[],"notes":[]}
             """));
     }
 
@@ -167,6 +216,10 @@ public sealed class InventoryTests : IDisposable
         public InventoryData Loaded { get; } = SyntheticInventory.Create(new DateOnly(2026, 9, 30));
 
         public Task<InventoryData?> LoadAsync(CancellationToken cancellationToken) => Task.FromResult<InventoryData?>(Loaded);
+
+        public Task<IReadOnlyList<InventoryCopy>> CopiesAsync(CancellationToken cancellationToken) => Task.FromResult<IReadOnlyList<InventoryCopy>>([]);
+
+        public Task<InventoryData> RestoreAsync(InventoryCopy copy, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public async Task<InventoryData> ImportAsync(string path, CancellationToken cancellationToken)
         {

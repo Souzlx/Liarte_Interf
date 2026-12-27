@@ -139,7 +139,7 @@ public static class InventoryAnalyzer
         return new ClosingSummary(months[index], change);
     }
 
-    private static ExactRatio? Median(ExactRatio[] ordered)
+    internal static ExactRatio? Median(ExactRatio[] ordered)
     {
         if (ordered.Length == 0)
         {
@@ -194,6 +194,8 @@ public static class InventoryAnalyzer
         }
 
         public bool Contains(string product) => _products.Contains(product);
+
+        public bool ContainsSale(string product, string branch, string unit) => _products.Contains(product) && _branches?.Contains(branch) != false && _units?.Contains(unit) != false;
 
         public bool Contains(string product, string branch, string warehouse, string unit) =>
             _products.Contains(product) && _branches?.Contains(branch) != false && _warehouses?.Contains(warehouse) != false && _units?.Contains(unit) != false;

@@ -38,6 +38,9 @@ internal static class Bases
         return Read(json);
     }
 
+    public static StockHistory History(InventoryData data, Func<StockSelection, StockSelection>? change = null) =>
+        new(data, Analyze(data, change: change), data.Coverage, CancellationToken.None);
+
     public static StockAnalysis Analyze(InventoryData data, string start = "2026-01", string end = "2026-09", Func<StockSelection, StockSelection>? change = null)
     {
         var selection = new StockSelection(new MonthRange(Month.Parse(start), Month.Parse(end)));

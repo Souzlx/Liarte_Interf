@@ -10,7 +10,27 @@
         <TextBlock Classes="display" Text="Estoque" ToolTip.Tip="{Binding View.Provenance, FallbackValue={x:Null}}" AutomationProperties.HeadingLevel="1" />
         <TextBlock Grid.Column="1" Classes="muted" Classes.warning="{Binding IsOld}" VerticalAlignment="Bottom" Margin="0,0,0,5" Text="{Binding PositionDate}"
                    ToolTip.Tip="Data da posição" TextTrimming="CharacterEllipsis" />
-        <Button Grid.Column="2" VerticalAlignment="Center" Content="Abrir base" Command="{Binding OpenBaseCommand}" IsVisible="{Binding HasResult}" />
+        <Button Grid.Column="2" VerticalAlignment="Center" Content="Abrir base" Command="{Binding OpenBaseCommand}" IsVisible="{Binding HasPlainOpen}" />
+        <Button Grid.Column="2" VerticalAlignment="Center" x:Name="Bases" Content="Trocar base" IsVisible="{Binding HasCopies}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Width="250" Spacing="4">
+                <Button Classes="option" Content="Abrir arquivo" Command="{Binding OpenBaseCommand}" Click="OnBaseChosen" />
+                <Border Classes="rule" Margin="0,4" />
+                <ScrollViewer MaxHeight="300">
+                  <ItemsControl ItemsSource="{Binding Copies}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:CopyRow">
+                        <Button Classes="option" Command="{Binding $parent[v:InventoryView].((vm:InventoryViewModel)DataContext).RestoreCommand}" CommandParameter="{Binding}" Click="OnBaseChosen"
+                                Content="{Binding Label}" ToolTip.Tip="{Binding Replaced}" AutomationProperties.Name="{Binding Label, StringFormat='Voltar à base de {0}'}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
         <Button Grid.Column="3" VerticalAlignment="Center" Content="Exportar" Command="{Binding Export.ExportCommand}" IsVisible="{Binding HasResult}" ToolTip.Tip="Excel com os filtros atuais" />
       </Grid>
 
@@ -22,7 +42,7 @@
       </Border>
 
       <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasResult}">
-        <ui:PeriodPill DataContext="{Binding Period}" />
+        <Panel IsVisible="{Binding ShowsPeriod}"><ui:PeriodPill DataContext="{Binding Period}" /></Panel>
         <ui:FilterPill DataContext="{Binding Products}" IsVisible="{Binding HasChoice}" />
         <ui:FilterPill DataContext="{Binding Groups}" IsVisible="{Binding HasChoice}" />
         <ui:FilterPill DataContext="{Binding Kinds}" IsVisible="{Binding HasChoice}" />
@@ -40,6 +60,8 @@
       <TabStrip Classes="sections" SelectedIndex="{Binding Section}" IsVisible="{Binding HasResult}" AutomationProperties.Name="Visões de Estoque">
         <TabStripItem Content="Resumo" />
         <TabStripItem Content="Posições" />
+        <TabStripItem Content="Produtos" />
+        <TabStripItem Content="Comparar" />
         <TabStripItem Content="Alertas" />
       </TabStrip>
     </StackPanel>
@@ -56,6 +78,8 @@
       <Panel IsVisible="{Binding ShowsContent}">
         <v:OverviewView IsVisible="{Binding ShowsSummary}" />
         <v:PositionsView IsVisible="{Binding ShowsPositions}" />
+        <v:ProductsView DataContext="{Binding Performance}" IsVisible="{Binding $parent[v:InventoryView].((vm:InventoryViewModel)DataContext).ShowsProducts}" />
+        <v:ComparisonView DataContext="{Binding Comparison}" IsVisible="{Binding $parent[v:InventoryView].((vm:InventoryViewModel)DataContext).ShowsComparison}" />
         <v:AlertsView IsVisible="{Binding ShowsAlerts}" />
       </Panel>
     </Panel>

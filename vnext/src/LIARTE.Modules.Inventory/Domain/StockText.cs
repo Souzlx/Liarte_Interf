@@ -13,6 +13,17 @@ public static class StockText
         _ => "Sem venda registrada",
     };
 
+    public static string Of(HistoryIssue issue) => issue.Gap switch
+    {
+        HistoryGap.Warehouse => "As vendas não têm armazém",
+        HistoryGap.Partial => $"{Names(issue.Months)}: mês incompleto",
+        _ => $"Sem dados em {Names(issue.Months)}",
+    };
+
+    public static string Unit(string unit) => unit switch { "L" => "L", "M2" => "m²", "M3" => "m³", _ => unit.ToLowerInvariant() };
+
+    private static string Names(IReadOnlyList<Month> months) => string.Join(" e ", months.Select(month => month.ShortLabel));
+
     public static string Of(BalanceSign value) => value switch
     {
         BalanceSign.Positive => "Com saldo",

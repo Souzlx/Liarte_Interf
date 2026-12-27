@@ -28,7 +28,10 @@ from liarte_core.inventory import (  # noqa: E402
     SCALE, Balance, Closing, InventoryData, Product, Sale, StockSelection, analyze_inventory, month_range,
 )
 from liarte_core.inventory_alerts import AlertPolicy, analyze_stock_alerts  # noqa: E402
+from liarte_core.inventory_compare import compare_inventory_months  # noqa: E402
 from liarte_core.inventory_io import read_snapshot, write_snapshot  # noqa: E402
+from liarte_core.inventory_monthly import analyze_monthly_inventory  # noqa: E402
+from liarte_core.inventory_performance import analyze_product_performance, product_performance_detail  # noqa: E402
 
 AS_OF = date(2026, 9, 17)
 ACTIVITIES = {"Até 30 dias": "Within30Days", "31–90 dias": "Within90Days", "Mais de 90 dias": "Over90Days", "Sem venda": "NoSale"}
@@ -109,6 +112,48 @@ def alert(item):
     return [item.code, item.branch, item.unit, str(item.quantity), str(item.cost), item.last_sale and item.last_sale.isoformat(), item.days_since_sale, item.coverage]
 
 
+TRENDS = {"insufficient": "Unknown", "negative": "Negative", "no_positive": "NoSales", "resumed": "Resumed", "up": "Up", "down": "Down", "stable": "Stable"}
+
+
+def text(value):
+    return None if value is None else str(value)
+
+
+def comparison(measure, unit, item):
+    parts = [] if not item["available"] else [
+        text(item["matchedChange"]), item["matchedCount"], text(item["addedValue"]), item["addedCount"], text(-item["missingValue"]), item["missingCount"]]
+    groups = [[[g["key"], text(g["before"]), text(g["after"]), text(g["change"])] for g in item[name]] for name in ("products", "branches")]
+    return {"measure": measure, "unit": unit, "values": [text(item["before"]), text(item["after"]), text(item["change"]), item["percentage"]],
+            "parts": parts, "products": groups[0], "branches": groups[1]}
+
+
+def history(data, selected, result):
+    """Pares de meses vizinhos, distantes, iguais, invertidos e parciais; janelas de 1, 3 e 6 meses."""
+    months = analyze_monthly_inventory(data, selected, result)
+    periods = [m["period"] for m in months]
+    pairs = {(periods[a], periods[b]) for a, b in ((-3, -2), (-2, -1), (0, -2), (-2, 0), (-2, -2), (len(periods) // 2 - 1, len(periods) // 2)) if len(periods) >= max(abs(a), abs(b), 1)}
+    comparisons = []
+    for base, target in sorted(pairs):
+        item = compare_inventory_months(months, base, target)
+        views = [comparison("Cost", "", item["stock"])]
+        for unit in item["units"]:
+            views += [comparison("Quantity", unit, item["quantityByUnit"][unit]), comparison("Sales", unit, item["salesByUnit"][unit])]
+        comparisons.append({"base": base, "target": target, "views": views})
+    performance = []
+    for window in (1, 3, 6):
+        report = analyze_product_performance(months, selected, window=window)
+        performance.append({"window": window, "periods": [report["basePeriods"][0], report["targetPeriods"][0], report["targetPeriod"]], "available": report["available"], "rows": [
+            [r["code"], r["unit"], text(r["previous"]), text(r["sold"]), text(r["change"]), r["percentage"], TRENDS[r["status"]], text(r["stockQuantity"]), text(r["stockCost"]),
+             r["turnover"], r["turnoverCount"], r["coverage"], r["positiveMonths"], text(r["matchedStockChange"]), r["matchedCount"], r["addedCount"], r["missingCount"]]
+            for r in report["rows"]]})
+        series = [] if window != 3 or not report["rows"] else [
+            [code, unit, [[p["period"], text(p["sales"]), text(p["quantity"]), text(p["cost"]), p["salesPartial"], p["stockPartial"]]
+                          for p in product_performance_detail(months, selected, code, unit, window=3, report=report)["series"]]]
+            for code, unit in dict.fromkeys((r["code"], r["unit"]) for r in (report["rows"][0], report["rows"][-1]))]
+        performance[-1]["series"] = series
+    return {"units": sorted({u for m in months for u in m["stockQuantity"]}), "comparisons": comparisons, "performance": performance}
+
+
 def expected(data: InventoryData, selected: StockSelection) -> dict:
     result = analyze_inventory(data, selected)
     policies = [AlertPolicy(), AlertPolicy(stale_days=10, coverage_days=400)]
@@ -139,6 +184,7 @@ def expected(data: InventoryData, selected: StockSelection) -> dict:
              "low": [alert(i) for i in a.low_coverage], "noSale": [alert(i) for i in a.no_sale]}
             for a in alerts
         ],
+        "history": history(data, selected, result),
     }
 
 

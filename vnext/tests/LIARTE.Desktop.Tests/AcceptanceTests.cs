@@ -359,7 +359,14 @@ public sealed class AcceptanceTests
             ("registros", () => Section(host, 2)),
             ("estoque", () => Inventory(host, 0)),
             ("posicoes", () => Inventory(host, 1)),
-            ("alertas", () => Inventory(host, 2)),
+            ("produtos", () => Inventory(host, 2)),
+            ("produto", () =>
+            {
+                Inventory(host, 2);
+                host.Shell.Inventory.Performance.OpenCommand.Execute(host.Shell.Inventory.Performance.Rows[0]);
+            }),
+            ("comparar", () => Inventory(host, 3)),
+            ("alertas", () => Inventory(host, 4)),
             ("preferencias", () => host.Shell.OpenPreferencesCommand.Execute(null)),
         ];
         foreach (var (name, open) in screens)
@@ -380,7 +387,7 @@ public sealed class AcceptanceTests
             });
             Assert.All(window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Classes.Contains("figure")), figure =>
                 Assert.False(figure.TextLayout.TextLines.Any(line => line.HasCollapsed || line.HasOverflowed), $"{name}: número cortado '{figure.Text}'"));
-            if (name is "registros" or "posicoes")
+            if (name is "registros" or "posicoes" or "produtos")
             {
                 // Regressão: colunas proporcionais já foram medidas com largura zero no cabeçalho.
                 Assert.All(window.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("header")), header =>

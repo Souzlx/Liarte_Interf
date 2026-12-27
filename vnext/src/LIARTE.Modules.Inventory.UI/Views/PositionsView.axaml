@@ -19,7 +19,7 @@
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:PositionHeader">
+                  <DataTemplate x:DataType="uivm:SortHeader">
                     <Button Classes="header" Classes.numeric="{Binding IsNumeric}" Content="{Binding Title}" Command="{Binding Command}"
                             CommandParameter="{Binding Column}" AutomationProperties.Name="{Binding Name}" />
                   </DataTemplate>

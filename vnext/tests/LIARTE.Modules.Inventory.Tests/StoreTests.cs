@@ -37,6 +37,7 @@ public sealed class StoreTests : IDisposable
         { "outro formato", """{"format":"liarte.inventory/2"}""" },
         { "campo desconhecido", """{"extra":1}""" },
         { "nota inválida", """{"notes":[1]}""" },
+        { "data antiga demais", """{"as_of":"1997-02-01"}""" },
         { "data inválida", """{"as_of":"2026-02-30"}""" },
     };
 
@@ -106,6 +107,85 @@ public sealed class StoreTests : IDisposable
         Assert.True(File.Exists(path));
     }
 
+    [Fact]
+    public async Task Base_trocada_pode_voltar_e_nenhuma_se_perde()
+    {
+        var time = new Clock();
+        var store = new InventoryFileStore(_folder, time: time);
+        Assert.Empty(await store.CopiesAsync(CancellationToken.None));
+        await store.ImportAsync(Base("2026-07-31"), CancellationToken.None);
+        await store.ImportAsync(Base("2026-07-31"), CancellationToken.None);
+        Assert.Empty(await store.CopiesAsync(CancellationToken.None)); // Abrir o mesmo arquivo de novo não cria cópia.
+
+        await store.ImportAsync(Base("2026-08-31"), CancellationToken.None);
+        await store.ImportAsync(Base("2026-09-30"), CancellationToken.None);
+        var copies = await store.CopiesAsync(CancellationToken.None);
+        Assert.Equal(["2026-08-31", "2026-07-31"], Dates(copies));
+
+        Assert.Equal(new DateOnly(2026, 7, 31), (await store.RestoreAsync(copies[1], CancellationToken.None)).AsOf);
+        Assert.Equal(new DateOnly(2026, 7, 31), (await store.LoadAsync(CancellationToken.None))!.AsOf);
+        Assert.Equal(["2026-09-30", "2026-08-31"], Dates(await store.CopiesAsync(CancellationToken.None)));
+
+        // Ir e voltar não multiplica as cópias.
+        await store.RestoreAsync((await store.CopiesAsync(CancellationToken.None))[0], CancellationToken.None);
+        await store.RestoreAsync((await store.CopiesAsync(CancellationToken.None))[0], CancellationToken.None);
+        Assert.Equal(["2026-09-30", "2026-08-31"], Dates(await store.CopiesAsync(CancellationToken.None)));
+    }
+
+    [Fact]
+    public async Task Copia_alterada_removida_ou_inventada_nao_troca_a_base()
+    {
+        var store = new InventoryFileStore(_folder, time: new Clock());
+        await store.ImportAsync(Base("2026-08-31"), CancellationToken.None);
+        await store.ImportAsync(Base("2026-09-30"), CancellationToken.None);
+        var copy = Assert.Single(await store.CopiesAsync(CancellationToken.None));
+        var path = Path.Combine(_folder, "estoque-anteriores", copy.Id);
+        File.WriteAllBytes(path, File.ReadAllBytes(Base("2026-06-30")));
+        await Assert.ThrowsAsync<InventoryException>(() => store.RestoreAsync(copy, CancellationToken.None));
+        File.Delete(path);
+        await Assert.ThrowsAsync<InventoryException>(() => store.RestoreAsync(copy, CancellationToken.None));
+        await Assert.ThrowsAsync<InventoryException>(() => store.RestoreAsync(copy with { Id = Path.Combine("..", "base-2026-08-31.liarte") }, CancellationToken.None));
+        Assert.Equal(new DateOnly(2026, 9, 30), (await store.LoadAsync(CancellationToken.None))!.AsOf);
+    }
+
+    [Fact]
+    public async Task So_as_dez_mais_recentes_ficam_e_arquivos_alheios_nao_sao_tocados()
+    {
+        var store = new InventoryFileStore(_folder, time: new Clock());
+        await store.ImportAsync(Base("2025-01-31"), CancellationToken.None);
+        var folder = Directory.CreateDirectory(Path.Combine(_folder, "estoque-anteriores")).FullName;
+        File.WriteAllText(Path.Combine(folder, "anotacoes.liarte"), "do usuário");
+        for (var month = 1; month <= 12; month++)
+        {
+            await store.ImportAsync(Base($"2026-{month:00}-15"), CancellationToken.None);
+        }
+
+        var copies = await store.CopiesAsync(CancellationToken.None);
+        Assert.Equal(InventoryFileStore.MaximumCopies, copies.Count);
+        Assert.Equal("2026-11-15", Dates(copies)[0]);
+        Assert.True(File.Exists(Path.Combine(folder, "anotacoes.liarte")));
+    }
+
+    [Fact]
+    public async Task Base_atual_ilegivel_e_guardada_antes_da_troca()
+    {
+        Save("estoque.liarte", [1, 2, 3]);
+        var store = new InventoryFileStore(_folder);
+        await store.ImportAsync(Base("2026-09-30"), CancellationToken.None);
+        Assert.Empty(await store.CopiesAsync(CancellationToken.None));
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(Assert.Single(Directory.GetFiles(Path.Combine(_folder, "estoque-anteriores"), "ilegivel_*"))));
+    }
+
+    [Fact]
+    public async Task Sem_poder_guardar_a_atual_a_troca_nao_acontece()
+    {
+        var store = new InventoryFileStore(_folder, time: new Clock());
+        await store.ImportAsync(Base("2026-08-31"), CancellationToken.None);
+        Save("estoque-anteriores", [0]); // Um arquivo no lugar da pasta impede a cópia.
+        await Assert.ThrowsAsync<InventoryException>(() => store.ImportAsync(Base("2026-09-30"), CancellationToken.None));
+        Assert.Equal(new DateOnly(2026, 8, 31), (await store.LoadAsync(CancellationToken.None))!.AsOf);
+    }
+
     [Theory]
     [InlineData("0.1", 1, 10)]
     [InlineData("-2.50", -5, 2)]
@@ -142,6 +222,18 @@ public sealed class StoreTests : IDisposable
         Assert.NotEmpty(alerts.Stale);
         Assert.NotEmpty(alerts.LowCoverage);
         Assert.NotEmpty(alerts.NoSale);
+    }
+
+    private string Base(string asOf) => Save($"base-{asOf}.liarte", Bases.Pack(Bases.Json(asOf).ToJsonString()));
+
+    private static string[] Dates(IEnumerable<Application.InventoryCopy> copies) => [.. copies.Select(copy => copy.AsOf.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))];
+
+    /// <summary>Cada leitura avança um minuto, para que a ordem das trocas não dependa da velocidade do computador.</summary>
+    private sealed class Clock : TimeProvider
+    {
+        private DateTimeOffset _now = new(2026, 10, 1, 12, 0, 0, TimeSpan.Zero);
+
+        public override DateTimeOffset GetUtcNow() => _now = _now.AddMinutes(1);
     }
 
     private string Save(string name, byte[] content)

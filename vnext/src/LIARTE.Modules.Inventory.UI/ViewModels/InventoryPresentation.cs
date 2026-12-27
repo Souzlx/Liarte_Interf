@@ -1,5 +1,4 @@
 using System.Globalization;
-using CommunityToolkit.Mvvm.Input;
 using LIARTE.Design.Controls;
 using LIARTE.Modules.Inventory.Domain;
 
@@ -19,8 +18,6 @@ public enum PositionColumn
     Turnover,
     Variation,
 }
-
-public sealed record PositionHeader(PositionColumn Column, string Title, bool IsNumeric, string Name, IRelayCommand<PositionColumn> Command);
 
 public sealed record PositionRow(
     string Product, string Code, string Branch, string Warehouse, string Quantity, string Cost, string Class, string LastSale, string Coverage, string Turnover, string Variation, bool IsNegative);
@@ -66,7 +63,7 @@ public sealed class InventoryPresentation
             var share = ExactRatio.Create(item.Cost * 100, positive);
             return new ShareRow(StockText.Of(item.Recency), ExactNumbers.CompactReal(item.Cost), share is null ? "—" : Percent(share), share?.ToPlotValue() ?? 0, ExactNumbers.Real(item.Cost));
         })];
-        Series = [new SeriesOption("Estoque a custo", null), .. analysis.Quantities.Select(item => new SeriesOption($"Vendas ({item.Unit})", item.Unit))];
+        Series = [new SeriesOption("Estoque a custo", null), .. analysis.Quantities.Select(item => new SeriesOption($"Vendas ({StockText.Unit(item.Unit)})", item.Unit))];
     }
 
     public InventoryData Data { get; }
@@ -181,18 +178,16 @@ public sealed class InventoryPresentation
     public string Warehouse(string code) => _warehouses.GetValueOrDefault(code, code);
 
     /// <summary>Uma quantidade menor que uma unidade não pode aparecer como zero.</summary>
-    private static string Quantity(System.Numerics.BigInteger millionths, string unit, int decimals)
+    internal static string Quantity(System.Numerics.BigInteger millionths, string unit, int decimals)
     {
         var value = ExactRatio.Create(millionths, InventoryData.Scale)!.Value;
-        return $"{ExactNumbers.Format(value, !millionths.IsZero && value.RoundScaled(decimals).IsZero ? 3 : decimals)} {UnitName(unit)}";
+        return $"{ExactNumbers.Format(value, !millionths.IsZero && value.RoundScaled(decimals).IsZero ? 3 : decimals)} {StockText.Unit(unit)}";
     }
 
     private static string Percent(ExactRatio? value) => ExactNumbers.Format(value, 1) + "%";
 
-    private static string UnitName(string unit) => unit switch { "L" => "L", "M2" => "m²", "M3" => "m³", _ => unit.ToLowerInvariant() };
-
     /// <summary>Acima de alguns anos o número exato não ajuda a decidir; ele continua no Excel.</summary>
-    private static string Days(ExactRatio? value) => value is not { } days ? "—"
+    internal static string Days(ExactRatio? value) => value is not { } days ? "—"
         : days.RoundScaled(0) > LongestCoverage ? $"> {LongestCoverage} dias" : ExactNumbers.Format(value, 0) + " dias";
 
     private static string Day(DateOnly? value) => value?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? "—";

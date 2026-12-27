@@ -77,6 +77,11 @@ internal sealed class InventoryReader(CancellationToken cancellationToken)
         }
 
         var asOf = Date(root.GetProperty("as_of"));
+        if (asOf.Year < 2000)
+        {
+            throw new InventoryException("A data da posição é inválida.");
+        }
+
         _ = new Month(asOf.Year, asOf.Month);
         var sourceName = Text(root.GetProperty("source_name"));
         var hash = Text(root.GetProperty("source_hash"));

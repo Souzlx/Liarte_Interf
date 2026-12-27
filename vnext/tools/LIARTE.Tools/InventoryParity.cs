@@ -75,6 +75,45 @@ public static class InventoryParity
                     [item.Product.Code, item.Branch, item.Unit, item.Quantity, item.Cost, Date(item.LastSale), item.DaysSinceSale, item.Coverage]);
             }
         }
+
+        History(check, new StockHistory(data, analysis, analysis.Selection.Period, CancellationToken.None), analysis.Selection.Period.End, scenario.GetProperty("history"));
+    }
+
+    private static void History(Check check, StockHistory history, Month end, JsonElement expected)
+    {
+        check.Rows("unidades do histórico", expected.GetProperty("units"), history.Units, unit => [unit]);
+        foreach (var pair in expected.GetProperty("comparisons").EnumerateArray())
+        {
+            var (start, target) = (Month.Parse(pair.GetProperty("base").GetString()!), Month.Parse(pair.GetProperty("target").GetString()!));
+            foreach (var view in pair.GetProperty("views").EnumerateArray())
+            {
+                var measure = new Measure(Enum.Parse<MeasureKind>(view.GetProperty("measure").GetString()!), view.GetProperty("unit").GetString()!);
+                var actual = history.Compare(start, target, measure);
+                var name = $"comparação {measure.Kind}";
+                check.Rows(name, view.GetProperty("values"), new object?[] { actual.Before, actual.After, actual.Change, actual.Percentage }, value => [value]);
+                check.Rows(name + " partes", view.GetProperty("parts"), actual.Issue is not null ? [] : new object?[]
+                    { actual.Matched.Change, actual.Matched.Count, actual.Added.Change, actual.Added.Count, actual.Missing.Change, actual.Missing.Count }, value => [value]);
+                check.Rows(name + " produtos", view.GetProperty("products"), actual.Products, row => [row.Key, row.Before, row.After, row.Change]);
+                check.Rows(name + " filiais", view.GetProperty("branches"), actual.Branches, row => [row.Key, row.Before, row.After, row.Change]);
+            }
+        }
+
+        foreach (var item in expected.GetProperty("performance").EnumerateArray())
+        {
+            var report = history.Performance(end, item.GetProperty("window").GetInt32(), CancellationToken.None);
+            check.Rows("janelas", item.GetProperty("periods"), new[] { report.Previous.Start, report.Target.Start, report.Target.End }, month => [month.ToString()]);
+            check.Value("janelas comparáveis", item.GetProperty("available"), report.Issue is null);
+            check.Rows("desempenho", item.GetProperty("rows"), report.Rows, row =>
+            [
+                row.Product.Code, row.Unit, row.Previous, row.Sold, row.Change, row.Percentage, row.Trend.ToString(), row.Stock, row.Cost, row.Turnover, row.TurnoverPositions, row.Coverage,
+                row.PositiveMonths, row.Pairs?.Change, row.Pairs?.Matched ?? 0, row.Pairs?.Added, row.Pairs?.Missing,
+            ]);
+            foreach (var series in item.GetProperty("series").EnumerateArray())
+            {
+                check.Rows("série do produto", series[2], history.Product(series[0].GetString()!, series[1].GetString()!), month =>
+                    [month.Month.ToString(), month.Sales, month.Quantity, month.Cost, month.SalesPartial, month.StockPartial]);
+            }
+        }
     }
 
     private static string? Date(DateOnly? value) => value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);

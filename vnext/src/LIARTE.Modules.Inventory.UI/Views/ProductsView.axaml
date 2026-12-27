@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Inventory.UI.ViewModels" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Inventory.UI.Views.ProductsView" x:DataType="vm:ProductsViewModel">
+  <Panel Margin="0,0,16,0">
+    <Border Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding !HasDetail}">
+      <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" ItemSpacing="12" LineSpacing="8" Margin="16,12">
+          <TextBox Text="{Binding Search}" Width="300" MaxLength="200" PlaceholderText="Produto, código ou grupo" AutomationProperties.Name="Buscar produtos" />
+          <ComboBox ItemsSource="{Binding Windows.Options}" SelectedItem="{Binding Windows.Selected}" MinWidth="110" AutomationProperties.Name="Meses comparados">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:WindowOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox ItemsSource="{Binding Units.Options}" SelectedItem="{Binding Units.Selected}" MinWidth="80" IsVisible="{Binding Units.HasChoice}" AutomationProperties.Name="Unidade">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:UnitOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Classes="small warning" VerticalAlignment="Center" Text="{Binding Issue}" IsVisible="{Binding Issue.Length}" />
+        </WrapPanel>
+        <Panel>
+          <ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <DockPanel MinWidth="1040">
+              <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1">
+                <ItemsControl ItemsSource="{Binding Headers}">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:ColumnsPanel Widths="2*,96,178,170,92,120,96,72" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="uivm:SortHeader">
+                      <Button Classes="header" Classes.numeric="{Binding IsNumeric}" Content="{Binding Title}" Command="{Binding Command}"
+                              CommandParameter="{Binding Column}" AutomationProperties.Name="{Binding Name}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+              <ListBox x:Name="Table" Classes="rows" ItemsSource="{Binding Rows}" Tapped="OnRowTapped" KeyDown="OnRowKeyDown" AutomationProperties.Name="Desempenho por produto">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ProductRow">
+                    <c:ColumnsPanel Widths="2*,96,178,170,92,120,96,72" ToolTip.Tip="{Binding Name}" Background="Transparent" Cursor="Hand">
+                      <TextBlock Classes="cell strong" Text="{Binding Name}" />
+                      <TextBlock Classes="cell" Text="{Binding Code}" />
+                      <TextBlock Classes="cell number strong" Text="{Binding Sold}" />
+                      <TextBlock Classes="cell number" Text="{Binding Previous}" />
+                      <TextBlock Classes="cell number" Classes.danger="{Binding IsDecrease}" Text="{Binding Change}" />
+                      <TextBlock Classes="cell number" Text="{Binding Stock}" />
+                      <TextBlock Classes="cell number" Text="{Binding Coverage}" />
+                      <TextBlock Classes="cell number" Text="{Binding Turnover}" />
+                    </c:ColumnsPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </ScrollViewer>
+          <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="Nenhum produto encontrado" IsVisible="{Binding !Rows.Count}" />
+        </Panel>
+      </DockPanel>
+    </Border>
+
+    <ScrollViewer IsVisible="{Binding HasDetail}">
+      <Border Classes="card">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Button x:Name="Back" Content="Voltar" Command="{Binding CloseCommand}" HotKey="Escape" />
+            <TextBlock Grid.Column="1" Classes="title" VerticalAlignment="Center" Text="{Binding Detail.Name, FallbackValue=''}" ToolTip.Tip="{Binding Detail.Code, FallbackValue={x:Null}}"
+                       TextTrimming="CharacterEllipsis" AutomationProperties.HeadingLevel="2" />
+            <ComboBox Grid.Column="2" ItemsSource="{Binding Series.Options}" SelectedItem="{Binding Series.Selected}" MinWidth="150" AutomationProperties.Name="Série do produto">
+              <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:ProductSeries"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Indicators}" Margin="-12,0,0,0">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="20" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="uivm:Indicator">
+                <StackPanel Spacing="4" Margin="12,4" MinWidth="96" Background="Transparent" ToolTip.Tip="{Binding Exact}">
+                  <TextBlock Classes="small muted" Text="{Binding Title}" />
+                  <TextBlock Classes="figure" FontSize="20" Text="{Binding Value}" />
+                  <TextBlock Classes="small muted" Text="{Binding Detail}" IsVisible="{Binding Detail.Length}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <c:ColumnChart MinHeight="300" Points="{Binding ChartPoints}" Title="{Binding Series.Value.Label, FallbackValue=''}"
+                         BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource AccentBrush}" TextBrush="{DynamicResource InkBrush}"
+                         MutedBrush="{DynamicResource MutedBrush}" ReferenceBrush="{DynamicResource PrimaryBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+  </Panel>
+</UserControl>
