@@ -34,8 +34,10 @@ icacls $folder /grant "${user}:(OI)(CI)M" /Q | Out-Null
 `$env:TEMP = `$env:TMP = "`$env:LOCALAPPDATA\Temp"
 # Quem nunca entrou no Windows ainda não tem estas pastas.
 New-Item -ItemType Directory -Force `$env:TEMP, "`$env:USERPROFILE\Desktop", "`$env:APPDATA\Microsoft\Windows\Start Menu\Programs" | Out-Null
-try { & '$folder/ensaiar_instalador.ps1' -First '$folder/atual' -Next '$folder/seguinte' -NextVersion '$NextVersion' -UsuarioComum; exit 0 }
-catch { Write-Host `$_; exit 1 }
+# Um processo novo, porque o Windows guarda as pastas conhecidas de quando o processo começou.
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new()
+& (Get-Process -Id `$PID).Path -NoProfile -ExecutionPolicy Bypass -File '$folder/ensaiar_instalador.ps1' -First '$folder/atual' -Next '$folder/seguinte' -NextVersion '$NextVersion' -UsuarioComum
+exit `$LASTEXITCODE
 "@ | Set-Content (Join-Path $folder 'usuario.ps1')
 
 $log = Join-Path $folder 'saida.txt'
