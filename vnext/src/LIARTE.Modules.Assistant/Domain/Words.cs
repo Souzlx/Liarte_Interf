@@ -89,6 +89,8 @@ internal static class Words
         ["ncms"] = Dimension.Product,
         ["item"] = Dimension.Product,
         ["itens"] = Dimension.Product,
+        ["codigo"] = Dimension.Product,
+        ["codigos"] = Dimension.Product,
         ["mercadoria"] = Dimension.Product,
         ["mercadorias"] = Dimension.Product,
         ["insumo"] = Dimension.Product,
@@ -250,7 +252,7 @@ internal static class Words
         "favor", "obrigado", "obrigada", "oi", "ola", "bom", "boa", "dia", "tarde", "noite", "liarte", "assistente", "tudo", "total", "totais", "totalizou", "soma", "geral", "ali", "la", "aqui", "ja", "ainda", "so", "somente", "apenas", "tambem", "entao", "mas", "agora", "hoje", "atual", "atualmente", "atuais", "recente", "recentes",
         "importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compras", "comprou", "compraram", "comprar", "comprado", "comprados", "entrou", "entraram", "entra", "entram", "entrada", "entradas", "chegou", "chegaram", "chegada", "trouxe", "trouxeram",
         "exportou", "exporta", "exportam", "exportaram", "vendeu", "vende", "vendem", "venderam", "fornece", "fornecem", "forneceu", "forneceram", "enviou", "enviaram", "origina",
-        "brasil", "brasileiro", "brasileira", "brasileiros", "brasileiras", "mercado", "comex", "stat", "dados", "informacao", "informacoes", "numero", "numeros", "resultado", "resultados", "resumo", "analise", "relatorio", "situacao",
+        "brasil", "brasileiro", "brasileira", "brasileiros", "brasileiras", "mercado", "comex", "stat", "dados", "informacao", "informacoes", "numeros", "resultado", "resultados", "resumo", "analise", "relatorio", "situacao",
         "produto", "produtos", "ncm", "ncms", "codigo", "sh4", "posicao", "pais", "paises", "origem", "origens", "estado", "estados", "uf", "porto", "aeroporto", "urf", "mes", "meses", "ano", "anos", "periodo", "vez", "vezes", "data",
         "medio", "media", "medios", "medias", "unitario", "unitarios", "pago", "paga", "pagos", "pagou", "pagaram", "cobrado", "nivel", "longo", "tempo", "passar", "lista", "listar", "liste", "ranking", "top", "cento", "us", "r", "materia", "materias", "prima", "primas", "quimico", "quimicos", "tipo", "tipos", "todo", "toda", "todos", "todas", "inteiro", "inteira", "base", "mundo", "exterior", "minha", "meu", "ta", "to", "movimentou", "movimentaram", "recebeu", "receberam", "recebe", "recebem", "gente", "bem", "sabe", "fazer", "faz", "consegue", "ajuda", "ajudar",
         "chega", "chegam", "chegar", "chegando", "entrando", "importando", "comprando", "vindos", "vai", "vao", "traz", "trazem", "trazer", "mandou", "mandaram", "manda", "mandam", "passou", "passaram", "passa", "passam",
@@ -263,6 +265,6 @@ internal static class Words
         .. Months.Keys, .. Numbers.Keys, .. Ordinals.Keys, .. Units.Keys, .. Dimensions.Keys, .. Products.Keys, .. Countries.SelectMany(item => item.Said),
         .. Municipal, .. Links, .. Articles, .. Compare, .. Growth, .. Decline, .. Evolution, .. Share, .. Least, .. Most, .. Best, .. Listing, .. Price, .. Weight, .. Value, .. Records,
         .. Company, .. OtherSubjects, .. Exclusions, .. Causes, .. Average, .. Show, .. Firms, .. Exports, .. Writes, .. Neutral,
-        .. Cost, .. Sellers, .. Sales, .. Sells, .. Frequent, .. Standing, .. Commands, .. ListedDimensions, .. Abbreviations.Keys, "retrasado", "proximo", "proxima", "proximos", "cambio", "significa", "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
+        .. Cost, .. Sellers, .. Sales, .. Sells, .. Frequent, .. Standing, .. Commands, .. ListedDimensions, .. Abbreviations.Keys, "numero", "retrasado", "proximo", "proxima", "proximos", "cambio", "significa", "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
     ];
 }

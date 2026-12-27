@@ -135,6 +135,17 @@ public sealed class QuestionTests(ImportBaseFixture data)
         Assert.True(wrong.Count == 0, string.Join('\n', wrong));
     }
 
+    /// <summary>Uma linha do Comex Stat junta as cargas do mês; contar linhas sem dizer isso enganaria.</summary>
+    [Theory]
+    [InlineData("qual foi o país de onde veio o maior número de importações?", true)]
+    [InlineData("quanto foi a maior compra de acetona no ano de 2025?", true)]
+    [InlineData("qual o principal país de acetona em 2025?", false)]
+    public async Task Contar_registros_avisa_que_nao_sao_embarques(string question, bool warns)
+    {
+        var answer = (await data.Assistant.AskAsync(question, null, TestContext.Current.CancellationToken)).Answer!;
+        Assert.Equal(warns ? "A fonte soma cada mês por produto, país, UF e local; não separa embarques." : "", answer.Notice);
+    }
+
     [Fact]
     public async Task Fornecedor_e_respondido_por_pais_com_aviso()
     {

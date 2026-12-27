@@ -128,6 +128,7 @@ public sealed partial class QuestionReader
         private readonly List<string> _places = [];
         private readonly bool _isMunicipal;
         private Reference _reference;
+        private bool _counts;
 
         public Reading(QuestionReader owner, string text, DateOnly today)
         {
@@ -213,17 +214,22 @@ public sealed partial class QuestionReader
             var rows = ReadRows();
             // "nos acetatos" não é "nós"; só o acento distingue.
             var company = Take(Words.Company) || Tokens.Exists(token => token.Raw is "nós" or "Nós" or "NÓS");
-            var counts = by is not null && Any("quantos", "quantas");
+            var counts = by is not null && _counts;
             var average = Take(Words.Average) && by is null or Dimension.Month && measure is not (Measure.Price or Measure.FobPrice or Measure.FreightPrice) && !orders && !compares && !grows && !shares;
             var latest = by is null && !orders && ((Any("ultima", "ultimas") && Any(Words.Records)) || Any("quando") || Contains("ultima", "vez"));
+            latest |= by is null && Any(Words.Records) && (Contains("mais", "recentes") || Contains("mais", "recente"));
             // "qual importação chegou em Santos" pede os registros; "qual a importação de estireno" pede o total.
             var asksRecord = Contains("qual", "importacao") || Contains("quais", "importacoes") || (Any(Words.Show) && Any("importacoes", "compras", "registros", "operacoes", "cargas", "lotes"));
-            var records = by is null && Any(Words.Records) && !compares && !grows && !average && !Any("total", "soma", "quanto", "quantas", "quantos") && (asksRecord || (orders && measure is null or Measure.Price));
-            if (measure is null && by is null && Any("quantos", "quantas") && Any(Words.Records))
+            // "Quanto foi a maior compra" e "o valor da maior importação" são de um registro, não de um total.
+            var extremeRecord = Tokens.Zip(Tokens.Skip(1)).Any(pair => pair.First.Key is "maior" or "menor" or "maiores" or "menores" && Words.Records.Contains(pair.Second.Key));
+            if (Tokens.Zip(Tokens.Skip(1)).Any(pair => pair.First.Key is "maior" or "menor" && pair.Second.Key is "compra" or "carga" or "lote" or "operacao" or "registro"))
             {
-                measure = Measure.Records;
+                // "De onde veio a maior compra" pede a origem daquela compra, não a maior origem.
+                by = by is Dimension.Month or Dimension.Year ? by : null;
             }
 
+            var records = by is null && Any(Words.Records) && !compares && !grows && !average
+                && (extremeRecord || (!Any("total", "soma", "quanto", "quantas", "quantos") && (asksRecord || (orders && measure is null or Measure.Price))));
             var asks = Take(Words.Subject) | Take(Words.Records);
             RefuseExclusions(best || by is not null || records || !Any("menos"));
             RefuseUnknown();
@@ -1270,6 +1276,11 @@ public sealed partial class QuestionReader
 
         private Measure? ReadMeasure()
         {
+            if (ReadCounting() is { } counted)
+            {
+                return counted;
+            }
+
             var each = Contains("por", "kg") || Contains("por", "quilo") || Contains("o", "quilo") || Contains("o", "kg") || Tokens.Exists(token => token.Joined('/') && token.Key is "kg" or "quilo");
             for (var index = 0; index + 1 < Tokens.Count; index++)
             {
@@ -1304,9 +1315,82 @@ public sealed partial class QuestionReader
                 : null;
         }
 
+        /// <summary>
+        /// "Número de importações" conta registros e "número de países" conta países. "Quantidade de acetona" é peso.
+        /// </summary>
+        private Measure? ReadCounting()
+        {
+            // "Mais importações em número", "mais registros".
+            if (Contains("em", "numero") || Tokens.Zip(Tokens.Skip(1)).Any(pair => pair.First.Key is "mais" or "menos" && pair.Second.Key is "registro" or "registros"))
+            {
+                Take("numero");
+                return Measure.Records;
+            }
+
+            for (var index = 0; index < Tokens.Count; index++)
+            {
+                var asked = Tokens[index].Key is "quantos" or "quantas";
+                if (!asked && Tokens[index].Key is not ("numero" or "quantidade"))
+                {
+                    continue;
+                }
+
+                var next = index + 1;
+                while (!asked && next < Tokens.Count && Tokens[next].Key is "de" or "total" or "medio" or "media")
+                {
+                    next++;
+                }
+
+                if (next >= Tokens.Count || (!asked && Tokens[next - 1].Key != "de"))
+                {
+                    continue;
+                }
+
+                // "Quantidade de importação", no singular, ainda é peso.
+                var word = Tokens[next].Key;
+                if ((Words.Records.Contains(word) || word == "vezes") && (Tokens[index].Key != "quantidade" || word[^1] == 's'))
+                {
+                    Use(index, index + 1);
+                    return Measure.Records;
+                }
+
+                if (asked || Words.ListedDimensions.Contains(word) || word is "meses" or "anos")
+                {
+                    _counts = !Words.Weight.Contains(word);
+                    if (!asked)
+                    {
+                        Use(index, index + 1);
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>"No ano de 2025", "no mês de março" e "do NCM 29141100" dizem o recorte; não pedem uma lista por ano, mês ou produto.</summary>
+        private bool NamesValue(int index)
+        {
+            var next = index + 1 < Tokens.Count && Tokens[index + 1].Key is "de" ? index + 2 : index + 1;
+            return next < Tokens.Count && _used[next] && Tokens[index].Key switch
+            {
+                "ano" => Tokens[next].Year > 0,
+                "mes" => Words.Months.ContainsKey(Tokens[next].Key),
+                "ncm" or "codigo" or "numero" => Tokens[next].IsNumber,
+                _ => false,
+            };
+        }
+
         private Dimension? ReadDimension(bool orders)
         {
             RefuseTwoLists();
+            for (var index = Tokens.Count - 1; index >= 0; index--)
+            {
+                if (!_used[index] && NamesValue(index))
+                {
+                    Use(index, index + 1);
+                }
+            }
+
             if (_sellers || Contains("de", "quem"))
             {
                 Take("quem");
@@ -1316,6 +1400,11 @@ public sealed partial class QuestionReader
             if (Contains("quem") && Any("exportou", "exporta", "exportam", "exportaram", "vendeu", "vende", "vendem", "venderam", "fornece", "fornecem", "forneceu", "forneceram"))
             {
                 return Dimension.Country;
+            }
+
+            if (orders && (Contains("qual", "periodo") || Contains("que", "periodo") || Contains("qual", "o", "periodo") || Contains("que", "data") || Contains("qual", "data")))
+            {
+                return Dimension.Month;
             }
 
             if (Take("onde"))
