@@ -48,6 +48,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             Page = Imports;
             _ = Imports!.OpenAsync(question.Selection, showsRecords: question.Kind == QuestionKind.Records);
         };
+        Assistant.CommandRequested += Execute;
         Imports.UpdateRequested += () => _ = _coordinator.RequestAsync(force: true);
         preferences.Backups.Restored += () =>
         {
@@ -136,6 +137,38 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         Preferences.Refresh();
         Page = Preferences;
+    }
+
+    /// <summary>A lista fechada do que o Assistente pode acionar. Nada aqui altera dados.</summary>
+    private void Execute(AssistantCommand command)
+    {
+        switch (command)
+        {
+            case AssistantCommand.OpenHome:
+                OpenHome();
+                break;
+            case AssistantCommand.OpenImports:
+                Open("imports");
+                break;
+            case AssistantCommand.OpenInventory:
+                Open("inventory");
+                break;
+            case AssistantCommand.OpenAssistant:
+                Open("assistant");
+                break;
+            case AssistantCommand.OpenPreferences:
+                OpenPreferences();
+                break;
+            case AssistantCommand.UseLightTheme:
+                Preferences.Theme = (int)ThemePreference.Light;
+                break;
+            case AssistantCommand.UseDarkTheme:
+                Preferences.Theme = (int)ThemePreference.Dark;
+                break;
+            case AssistantCommand.UseSystemTheme:
+                Preferences.Theme = (int)ThemePreference.System;
+                break;
+        }
     }
 
     private void OnSynchronizationChanged()

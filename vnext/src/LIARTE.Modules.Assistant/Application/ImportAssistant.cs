@@ -46,6 +46,17 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
 
     public async Task<Reply> AskAsync(string text, ImportQuestion? previous, CancellationToken cancellationToken)
     {
+        // O limite vale para o que foi digitado; uma lição pode alongar o texto.
+        var (taught, used) = text.Length > QuestionReader.MaximumLength ? (text, []) : Learned.Apply(text);
+        var command = text.Length > QuestionReader.MaximumLength ? null : CommandReader.Read(taught);
+        if (command is { Question: "" })
+        {
+            // Comandos não dependem da base: abrir Preferências é o caminho para baixá-la.
+            return command.Command == AssistantCommand.OpenAnswer && previous is null
+                ? new Reply(null, "Faça uma pergunta antes.")
+                : new Reply(null, command.Message) { Command = command.Command, Used = used };
+        }
+
         var revision = await reader.GetActiveRevisionAsync(cancellationToken).ConfigureAwait(false);
         if (revision is null)
         {
@@ -53,18 +64,22 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         }
 
         var questions = await PrepareAsync(revision, cancellationToken).ConfigureAwait(false);
-
-        // O limite vale para o que foi digitado; uma lição pode alongar o texto.
-        var (taught, used) = text.Length > QuestionReader.MaximumLength ? (text, []) : Learned.Apply(text);
+        taught = command?.Question ?? taught;
         var interpretation = questions.Read(taught, previous, Today);
         return interpretation.Question is { } question
-            ? new Reply(await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false)) { Used = used, Follows = interpretation.Follows }
+            ? new Reply(await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false)) { Command = command?.Command ?? AssistantCommand.None, Used = used, Follows = interpretation.Follows }
             : new Reply(null, interpretation.Message) { Used = used, Unknown = interpretation.Unknown };
     }
 
     public async Task<string> TeachAsync(Lesson lesson, ImportQuestion? previous, CancellationToken cancellationToken)
     {
         lesson = lesson with { Said = lesson.Said.Trim(), Meaning = lesson.Meaning.Trim() };
+        if (CommandReader.Read(lesson.Meaning) is { Question: "", Command: not AssistantCommand.None })
+        {
+            Save(Learned.With(lesson));
+            return "";
+        }
+
         var revision = await reader.GetActiveRevisionAsync(cancellationToken).ConfigureAwait(false);
         if (revision is null)
         {

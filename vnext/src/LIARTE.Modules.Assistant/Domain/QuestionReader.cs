@@ -20,7 +20,7 @@ public sealed partial class QuestionReader
 {
     public const int MaximumLength = 300;
     private const int DefaultMonths = 12;
-    private const string Help = "Pergunte sobre preço, valor, peso, origem ou destino das importações.";
+    private const string Help = "Pergunte sobre preço, valor, peso, origem ou destino das importações. Também abro telas e mudo o tema.";
 
     private readonly MonthRange _coverage;
     private readonly ImportCatalog _catalog;

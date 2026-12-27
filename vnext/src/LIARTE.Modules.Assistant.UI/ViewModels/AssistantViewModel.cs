@@ -30,6 +30,9 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
     /// <summary>Leva o recorte da resposta para a tela de Importações.</summary>
     public event Action<ImportQuestion>? OpenRequested;
 
+    /// <summary>Pede à janela para abrir uma tela ou mudar o tema.</summary>
+    public event Action<AssistantCommand>? CommandRequested;
+
     /// <summary>A última pergunta ou a sua resposta acabou de aparecer.</summary>
     public event Action? Advanced;
 
@@ -176,6 +179,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
         exchange.IsWaiting = true;
         exchange.Message = exchange.Unknown = exchange.Learned = "";
         Advanced?.Invoke();
+        var command = AssistantCommand.None;
         using var asking = _asking = new CancellationTokenSource();
         try
         {
@@ -184,6 +188,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
             exchange.Message = reply.Message;
             exchange.Unknown = reply.Unknown;
             exchange.CanKeep = !reply.Follows;
+            command = reply.Command;
             exchange.Learned = string.Join(" · ", reply.Used.Select(Describe));
         }
         catch (OperationCanceledException)
@@ -206,6 +211,34 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
                 IsBusy = false;
                 Advanced?.Invoke();
             }
+        }
+
+        // Uma conversa limpa durante a espera não abre mais nada.
+        if (Exchanges.Contains(exchange))
+        {
+            Execute(command, exchange);
+        }
+    }
+
+    private void Execute(AssistantCommand command, ExchangeViewModel exchange)
+    {
+        switch (command)
+        {
+            case AssistantCommand.None:
+                break;
+            case AssistantCommand.ClearConversation:
+                Clear();
+                break;
+            case AssistantCommand.OpenAnswer:
+                if ((exchange.Answer?.Question ?? exchange.Previous) is { } question)
+                {
+                    OpenRequested?.Invoke(question);
+                }
+
+                break;
+            default:
+                CommandRequested?.Invoke(command);
+                break;
         }
     }
 }

@@ -45,7 +45,7 @@ public sealed class LessonTests(ImportBaseFixture data)
     [Theory]
     [InlineData("tíner", "Não reconheci “tíner”.")]
     [InlineData("tudo sem a China", "Ainda não sei excluir uma parte. Diga só o que deve entrar.")]
-    [InlineData("estoque", "Por enquanto, só respondo sobre Importações.")]
+    [InlineData("estoque de acetona", "Por enquanto, só respondo sobre Importações.")]
     [InlineData("  ", "Faça uma pergunta sobre Importações.")]
     public async Task Significado_incompreensivel_nao_e_guardado(string meaning, string reason)
     {

@@ -32,9 +32,12 @@ public sealed record Answer
     public string Notice { get; init; } = "";
 }
 
-/// <summary>Uma resposta com números ou o motivo de não haver uma.</summary>
+/// <summary>Uma resposta com números, um comando reconhecido ou o motivo de não haver nenhum dos dois.</summary>
 public sealed record Reply(Answer? Answer, string Message = "")
 {
+    /// <summary>O que a tela deve fazer depois de mostrar a resposta.</summary>
+    public AssistantCommand Command { get; init; }
+
     /// <summary>Trecho não reconhecido, que o usuário pode ensinar.</summary>
     public string Unknown { get; init; } = "";
 
