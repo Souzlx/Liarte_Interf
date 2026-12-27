@@ -2,6 +2,14 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## Próxima versão
+
+- **Consultas salvas:** a estrela ao lado dos filtros guarda o recorte com um nome. Um clique abre de novo, e o período pode acompanhar os meses novos ou ficar fixo.
+- **Tamanho da interface** em Preferências: 100, 110, 125 ou 150 %, também por Ctrl mais e Ctrl menos.
+- **Ir para**, em Ctrl K: encontra consultas salvas, ações e telas pelo nome.
+- Atalhos para salvar, exportar e atualizar. F1 mostra a lista completa.
+- O último mês do gráfico passou de verde para laranja, que se distingue do azul também com daltonismo.
+
 ## 6.0.0-beta.7, 27/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.7)

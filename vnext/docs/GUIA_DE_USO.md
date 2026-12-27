@@ -17,6 +17,19 @@ Não é preciso ser administrador. O LIARTE 5 continua funcionando ao lado, com 
 - **Resumo** mostra os totais, o gráfico mensal e as maiores origens; **Ver todas** abre a lista completa. Abaixo, compara com o mesmo período do ano anterior e mostra a concentração e o preço de cada origem. **Compras** compara o preço por kg de cada país. **Registros** lista cada linha publicada.
 - **Exportar** gera o Excel do período completo, o Excel com os filtros atuais ou o PDF.
 
+### Consultas salvas
+
+![Consulta salva aberta, com dados de demonstração](evidencias/consulta-salva.png)
+
+A estrela no fim dos filtros guarda o recorte com um nome. As consultas aparecem abaixo do título, e a que está na tela fica destacada.
+
+- **Sempre os últimos 12 meses** acompanha a chegada de meses novos. **Fixo** mantém os meses escolhidos.
+- Para renomear ou excluir, abra a consulta e use a estrela de novo.
+- Para trocar os filtros de uma consulta, salve com o mesmo nome; o botão vira **Substituir**.
+- Cabem 20. Elas ficam só neste computador.
+
+### Comparação
+
 ![Comparação com o ano anterior](evidencias/comparacao.png)
 
 Passe o mouse sobre os gráficos, ou use as setas do teclado, para ler cada mês. Quando a base não cobre todo o período anterior, a comparação não aparece.
@@ -73,12 +86,26 @@ Ele não explica causas, não faz previsões e ainda não responde sobre Estoque
 | Pasta em `%LOCALAPPDATA%` | Conteúdo | Ao desinstalar |
 | --- | --- | --- |
 | `LiarteApp` | Aplicativo | É removida |
-| `LIARTE-VNext\padrao\dados` | Bases, cópias, alertas e aprendizado do Assistente | Permanece |
+| `LIARTE-VNext\padrao\dados` | Bases, cópias, consultas salvas, alertas e aprendizado do Assistente | Permanece |
 | `LIARTE-VNext\padrao\logs` | Registros técnicos de sete dias, sem valores nem filtros | Permanece |
 
 ## Atalhos
 
-`Ctrl+1` Início, `Ctrl+2` Importações, `Ctrl+3` Estoque, `Ctrl+4` Assistente, `Ctrl+5` Preferências.
+![Ir para, com dados de demonstração](evidencias/ir-para.png)
+
+| Tecla | O que faz |
+| --- | --- |
+| `Ctrl+K` | **Ir para:** digite parte do nome de uma consulta salva, ação ou tela e tecle `Enter` |
+| `Ctrl+S` | Salva a consulta |
+| `Ctrl+E` | Exporta o que está na tela |
+| `F5` | Refaz a consulta de Importações na base local |
+| `Ctrl+1` a `Ctrl+5` | Início, Importações, Estoque, Assistente e Preferências |
+| `Ctrl` com `+`, `-` ou `0` | Aumenta, diminui ou volta a 100 % o tamanho da interface |
+| `F11` | Tela cheia |
+| `Esc` | Fecha o que está aberto por cima ou sai da tela cheia |
+| `F1` | Lista de atalhos |
+
+O tamanho da interface também fica em **Preferências**: 100, 110, 125 ou 150 %.
 
 `F11` abre a tela cheia, como o primeiro botão no alto à direita. `Esc` volta ao tamanho de antes; com o mouse, leve o ponteiro até o topo da tela.
 
