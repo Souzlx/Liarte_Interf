@@ -25,8 +25,17 @@ public sealed record Aggregate(
 /// <param name="RollingPriceValid">Os três meses têm registros e peso, permitindo comparar o preço.</param>
 public sealed record MonthAnalysis(Month Month, Aggregate Total, Aggregate? Rolling, bool RollingPriceValid);
 
-/// <param name="PricedMonths">Meses do período com peso positivo para a origem.</param>
-public sealed record OriginAnalysis(string Country, Aggregate Total, Aggregate Latest, Aggregate? Previous, int PricedMonths);
+/// <param name="Country">Nome da origem.</param>
+/// <param name="Total">Soma do período.</param>
+/// <param name="Months">Uma soma por mês do período, na ordem do calendário.</param>
+public sealed record OriginAnalysis(string Country, Aggregate Total, IReadOnlyList<Aggregate> Months)
+{
+    public Aggregate Latest => Months[^1];
+    public Aggregate? Previous => Months.Count >= 2 ? Months[^2] : null;
+
+    /// <summary>Meses do período com peso positivo para a origem.</summary>
+    public int PricedMonths => Months.Count(month => month.Kg > 0);
+}
 
 /// <summary>Uma parcela agregada pelo armazenamento. O mesmo mês e país podem aparecer em mais de uma parcela.</summary>
 public sealed record AnalysisCell(Month Month, string Country, Aggregate Total);
@@ -44,6 +53,9 @@ public sealed record MarketAnalysis(
     ExactRatio? TopThreeShare,
     string ProductLabel)
 {
+    /// <summary>Do maior para o menor valor; empates mantêm a ordem por peso.</summary>
+    public IReadOnlyList<OriginAnalysis> OriginsByValue { get; } = [.. Origins.OrderByDescending(origin => origin.Total.ValueCents)];
+
     public static MarketAnalysis Build(MonthRange period, ImportBase importBase, IEnumerable<AnalysisCell> cells, IEnumerable<CodeLabel> labels)
     {
         var empty = Aggregate.Empty(importBase);
@@ -79,9 +91,7 @@ public sealed record MarketAnalysis(
                 window is not null && window.All(item => item.Records > 0 && item.Kg > 0));
         }).ToArray();
         var ordered = origins
-            .Select(pair => new OriginAnalysis(
-                pair.Key, pair.Value.Aggregate(empty, (sum, item) => sum + item), pair.Value[^1],
-                pair.Value.Length >= 2 ? pair.Value[^2] : null, pair.Value.Count(item => item.Kg > 0)))
+            .Select(pair => new OriginAnalysis(pair.Key, pair.Value.Aggregate(empty, (sum, item) => sum + item), pair.Value))
             .OrderByDescending(origin => origin.Total.Kg)
             .ThenByDescending(origin => origin.Total.ValueCents)
             .ThenBy(origin => origin.Country, StringComparer.Ordinal)
