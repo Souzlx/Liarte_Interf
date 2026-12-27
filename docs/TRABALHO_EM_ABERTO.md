@@ -24,19 +24,7 @@ Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm
 
 ## Branches já integrados
 
-Todo o conteúdo destes está na `main`. Podem ser removidos sem perda, com aprovação do responsável.
-
-| Branch | PR |
-| --- | --- |
-| `feat/vnext-foundation` | [17](https://github.com/Souzlx/Liarte_Interf/pull/17) |
-| `feat/vnext-importacoes` | [18](https://github.com/Souzlx/Liarte_Interf/pull/18) |
-| `fix/testes-com-data` | [19](https://github.com/Souzlx/Liarte_Interf/pull/19) |
-| `feat/vnext-instalador` | [20](https://github.com/Souzlx/Liarte_Interf/pull/20) |
-| `feat/vnext-estoque` | [21](https://github.com/Souzlx/Liarte_Interf/pull/21) |
-| `feat/vnext-assistente` | [22](https://github.com/Souzlx/Liarte_Interf/pull/22) |
-| `feat/vnext-assistente-comandos` | [23](https://github.com/Souzlx/Liarte_Interf/pull/23) |
-| `feat/vnext-assistente-recortes` | [24](https://github.com/Souzlx/Liarte_Interf/pull/24) |
-| `docs/organizacao-github` | [25](https://github.com/Souzlx/Liarte_Interf/pull/25) |
+Os branches dos PRs 17 a 26 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
 
 ## LIARTE 6
 
