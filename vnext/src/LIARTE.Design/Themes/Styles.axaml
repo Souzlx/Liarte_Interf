@@ -164,6 +164,32 @@
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
       <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
     </Style>
+    <Style Selector="^.star">
+      <Setter Property="Padding" Value="9,6" />
+      <Style Selector="^ Path"><Setter Property="Stroke" Value="{DynamicResource MutedBrush}" /></Style>
+      <Style Selector="^.active Path">
+        <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+      </Style>
+    </Style>
+    <!-- Consulta salva: ativa enquanto a tela mostra o mesmo recorte. -->
+    <Style Selector="^.saved">
+      <Setter Property="Background" Value="{DynamicResource PaperBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Style Selector="^ PathIcon"><Setter Property="Foreground" Value="{DynamicResource FieldStrokeBrush}" /></Style>
+      <Style Selector="^.active">
+        <Setter Property="Background" Value="{DynamicResource HeroBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HeroBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource OnNavyBrush}" />
+      </Style>
+      <Style Selector="^.active PathIcon"><Setter Property="Foreground" Value="#FFC670" /></Style>
+      <Style Selector="^.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource NavActiveBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource OnNavyBrush}" />
+      </Style>
+    </Style>
     <Style Selector="^.option">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -204,6 +230,39 @@
       <Style Selector="^.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="BorderBrush" Value="{StaticResource IrisBrush}" />
       </Style>
+    </Style>
+  </Style>
+
+  <Style Selector="Border.key">
+    <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="MinWidth" Value="28" />
+  </Style>
+  <Style Selector="Border.dialog">
+    <Setter Property="Background" Value="{DynamicResource PaperBrush}" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="BoxShadow" Value="0 20 56 0 #59101923" />
+  </Style>
+
+  <!-- Escolha única entre poucas opções, lado a lado. -->
+  <Style Selector="ListBox.segments">
+    <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></Setter>
+  </Style>
+  <Style Selector="ListBox.segments > ListBoxItem">
+    <Setter Property="Padding" Value="16,6" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="Foreground" Value="White" />
     </Style>
   </Style>
 

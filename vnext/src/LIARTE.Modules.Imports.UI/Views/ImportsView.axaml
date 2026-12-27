@@ -3,7 +3,6 @@
              xmlns:domain="using:LIARTE.Modules.Imports.Domain"
              x:Class="LIARTE.Modules.Imports.UI.Views.ImportsView" x:DataType="vm:ImportsViewModel">
   <UserControl.KeyBindings>
-    <KeyBinding Gesture="F5" Command="{Binding RetryCommand}" />
     <KeyBinding Gesture="Escape" Command="{Binding CancelCommand}" />
   </UserControl.KeyBindings>
   <DockPanel>
@@ -12,7 +11,7 @@
     <StackPanel DockPanel.Dock="Top" Margin="28,22,28,0" Spacing="16">
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
         <TextBlock Classes="display" Text="Importações" ToolTip.Tip="{Binding View.Provenance, FallbackValue={x:Null}}" AutomationProperties.HeadingLevel="1" />
-        <Button x:Name="ExportButton" Grid.Column="1" VerticalAlignment="Center" Content="Exportar" IsVisible="{Binding HasResult}" IsEnabled="{Binding Export.CanExport}">
+        <Button x:Name="ExportButton" Grid.Column="1" VerticalAlignment="Center" Content="Exportar" ToolTip.Tip="Exportar (Ctrl+E)" IsVisible="{Binding HasResult}" IsEnabled="{Binding Export.CanExport}">
           <Button.Flyout>
             <Flyout Placement="BottomEdgeAlignedRight">
               <StackPanel Width="230" Spacing="2">
@@ -39,6 +38,25 @@
           </StackPanel>
         </DockPanel>
       </Border>
+
+      <ScrollViewer MaxHeight="78" IsVisible="{Binding Saved.HasItems}">
+        <ItemsControl ItemsSource="{Binding Saved.Items}" AutomationProperties.Name="Consultas salvas">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SavedQueryItem">
+              <Button Classes="saved" Classes.active="{Binding IsActive}" MaxWidth="260" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name, StringFormat='Consulta salva {0}'}"
+                      ToolTip.Tip="{Binding Name}" Command="{Binding $parent[ItemsControl].((vm:ImportsViewModel)DataContext).Saved.OpenCommand}">
+                <DockPanel>
+                  <PathIcon DockPanel.Dock="Left" Data="{StaticResource StarIcon}" Width="13" Height="13" Margin="0,0,8,0" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
 
       <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasResult}">
         <ui:PeriodPill DataContext="{Binding Period}" />
@@ -67,6 +85,27 @@
         <ui:FilterPill DataContext="{Binding Countries}" />
         <ui:FilterPill DataContext="{Binding States}" />
         <ui:FilterPill DataContext="{Binding Places}" />
+        <Button x:Name="SaveButton" Classes="pill star" Classes.active="{Binding Saved.IsSaved}" AutomationProperties.Name="{Binding Saved.EditorTitle}" ToolTip.Tip="{Binding Saved.EditorTitle, StringFormat='{}{0} (Ctrl+S)'}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft" Opened="OnSaveOpened">
+              <StackPanel DataContext="{Binding Saved}" x:DataType="vm:SavedQueriesViewModel" Width="280" Spacing="10" KeyDown="OnSaveKeyDown">
+                <TextBlock Classes="title" Text="{Binding EditorTitle}" AutomationProperties.HeadingLevel="2" />
+                <TextBox x:Name="SavedName" Text="{Binding Name}" MaxLength="{x:Static domain:SavedQuery.MaximumName}" PlaceholderText="Nome" AutomationProperties.Name="Nome da consulta" />
+                <StackPanel IsVisible="{Binding CanRoll}">
+                  <RadioButton GroupName="SavedPeriod" Content="{Binding RollingLabel}" IsChecked="{Binding IsRolling}" />
+                  <RadioButton GroupName="SavedPeriod" Content="{Binding FixedLabel}" IsChecked="{Binding !IsRolling}" />
+                </StackPanel>
+                <TextBlock Classes="danger small" Text="{Binding Error}" TextWrapping="Wrap" IsVisible="{Binding Error.Length}" AutomationProperties.LiveSetting="Polite" />
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                  <Button Classes="link" Content="Excluir" Command="{Binding DeleteCommand}" IsVisible="{Binding IsSaved}" />
+                  <Button Grid.Column="2" Content="Cancelar" Click="OnSaveCancelled" />
+                  <Button Grid.Column="3" Classes="primary" Content="{Binding SaveLabel}" Command="{Binding SaveCommand}" />
+                </Grid>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+          <Path Data="{StaticResource StarIcon}" Width="16" Height="16" Stretch="Uniform" StrokeThickness="1.4" />
+        </Button>
         <Button Classes="link" Content="Limpar filtros" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
         <Button Classes="link" Content="Cancelar" Command="{Binding CancelCommand}" IsVisible="{Binding ShowsRefreshing}" />
       </WrapPanel>

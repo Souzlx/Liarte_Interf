@@ -86,6 +86,8 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton<ExportViewModel>();
         services.AddSingleton<IQuerySessionStore>(provider => new JsonQuerySessionStore(
             Path.Combine(profile.DataDirectory, "ultima-consulta.json"), provider.GetRequiredService<ImportCatalog>()));
+        services.AddSingleton<ISavedQueryStore>(_ => new JsonSavedQueryStore(Path.Combine(profile.DataDirectory, "consultas-salvas.json")));
+        services.AddSingleton<SavedQueriesViewModel>();
         services.AddSingleton(provider => new ImportSynchronizer(
             provider.GetRequiredService<IImportStore>(), provider.GetRequiredService<IComexSource>(), provider.GetRequiredService<SyncOptions>()));
         services.AddSingleton(provider => new SyncCoordinator(
