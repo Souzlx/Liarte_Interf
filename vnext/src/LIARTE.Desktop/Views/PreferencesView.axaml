@@ -10,10 +10,22 @@
       <TextBlock Classes="display" Text="Preferências" AutomationProperties.HeadingLevel="1" />
 
       <Border Classes="card">
-        <DockPanel>
-          <ComboBox DockPanel.Dock="Right" MinWidth="190" ItemsSource="{Binding Themes}" SelectedIndex="{Binding Theme}" AutomationProperties.Name="Tema" />
-          <TextBlock Classes="title" Text="Tema" AutomationProperties.HeadingLevel="2" />
-        </DockPanel>
+        <StackPanel Spacing="14">
+          <DockPanel>
+            <ComboBox DockPanel.Dock="Right" MinWidth="190" ItemsSource="{Binding Themes}" SelectedIndex="{Binding Theme}" AutomationProperties.Name="Tema" />
+            <TextBlock Classes="title" Text="Tema" AutomationProperties.HeadingLevel="2" />
+          </DockPanel>
+          <Border Classes="rule" />
+          <WrapPanel ItemSpacing="16" LineSpacing="8">
+            <TextBlock Classes="title" MinWidth="200" Text="Tamanho da interface" AutomationProperties.HeadingLevel="2" />
+            <ListBox Classes="segments" ItemsSource="{Binding Scales}" SelectedIndex="{Binding ScaleIndex}" SelectionMode="AlwaysSelected" AutomationProperties.Name="Tamanho da interface" />
+          </WrapPanel>
+          <Border Classes="rule" />
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Ver atalhos" ToolTip.Tip="Atalhos do teclado (F1)" Command="{Binding ShowShortcutsCommand}" />
+            <TextBlock Classes="title" Text="Atalhos do teclado" AutomationProperties.HeadingLevel="2" />
+          </DockPanel>
+        </StackPanel>
       </Border>
 
       <Border Classes="card">

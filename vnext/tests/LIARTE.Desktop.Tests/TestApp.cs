@@ -51,7 +51,8 @@ public sealed class TestProfile(string name = "demo", HttpMessageHandler? transp
         var profile = AppProfile.Resolve(name, Folder);
         profile.Prepare();
         _host = AppHost.Create(profile, stageLatency: TimeSpan.Zero, transport: transport ?? new NoNetworkHandler(), updates: updates);
-        var window = new MainWindow { DataContext = _host.Shell, Width = width, Height = height };
+        // Uma tela baixa com a interface ampliada mostra menos conteúdo que a janela mínima a 100 %.
+        var window = new MainWindow { DataContext = _host.Shell, Width = width, Height = height, MinHeight = Math.Min(590, height) };
         _window = window;
         window.Show();
         await TestApp.WaitUntilAsync(() => !_host.Shell.Imports.IsLoading && !_host.Shell.Inventory.IsLoading && !_host.Synchronization.IsRunning, "abertura");

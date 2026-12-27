@@ -487,6 +487,7 @@ public sealed class AcceptanceTests
     [InlineData(960, 640, false)]
     [InlineData(960, 600, false)]  // 1440 × 900 com escala de 150%
     [InlineData(1093, 614, true)]  // 1366 × 768 com escala de 125%
+    [InlineData(910, 485, false)]  // 1366 × 768 com a interface em 150%
     [InlineData(760, 560, true)]
     public async Task Telas_cabem_na_janela_e_tem_nomes_acessiveis(double width, double height, bool dark)
     {
@@ -546,19 +547,19 @@ public sealed class AcceptanceTests
         }
     }
 
-    private static void Section(AppHost host, int section)
+    internal static void Section(AppHost host, int section)
     {
         host.Shell.OpenCommand.Execute("imports");
         host.Shell.Imports.Section = section;
     }
 
-    private static void Inventory(AppHost host, int section)
+    internal static void Inventory(AppHost host, int section)
     {
         host.Shell.OpenCommand.Execute("inventory");
         host.Shell.Inventory.Section = section;
     }
 
-    private static void Click(MainWindow window, string name)
+    internal static void Click(MainWindow window, string name)
     {
         window.UpdateLayout();
         var button = window.GetVisualDescendants().OfType<Button>().First(item =>
@@ -566,7 +567,7 @@ public sealed class AcceptanceTests
         Press(window, button);
     }
 
-    private static void Press(TopLevel window, Button button)
+    internal static void Press(TopLevel window, Button button)
     {
         button.BringIntoView();
         window.UpdateLayout();
@@ -578,7 +579,7 @@ public sealed class AcceptanceTests
     }
 
     /// <summary>Gera imagens somente quando LIARTE_CAPTURAS aponta para uma pasta.</summary>
-    private static void Capture(TopLevel window, string name)
+    internal static void Capture(TopLevel window, string name)
     {
         var frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);

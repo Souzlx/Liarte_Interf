@@ -1,0 +1,39 @@
+<v:Overlay xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+           xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:v="using:LIARTE.Desktop.Views"
+           x:Class="LIARTE.Desktop.Views.ShortcutsView" x:DataType="vm:ShellViewModel">
+  <v:Overlay.Resources>
+    <DataTemplate x:Key="Group" x:DataType="vm:ShortcutGroup">
+      <StackPanel Margin="0,0,0,20">
+        <TextBlock Classes="strong" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4" Text="{Binding Title}" AutomationProperties.HeadingLevel="2" />
+        <ItemsControl ItemsSource="{Binding Shortcuts}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:Shortcut">
+              <Border BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,0,0,1" MinHeight="38">
+                <DockPanel>
+                  <v:KeyCaps DockPanel.Dock="Right" VerticalAlignment="Center" Keys="{Binding Keys}" />
+                  <TextBlock Text="{Binding Title}" />
+                </DockPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </DataTemplate>
+  </v:Overlay.Resources>
+  <Border Background="#8C101923" PointerPressed="OnBackdropPressed" Padding="20,56,20,20">
+    <Border Classes="dialog" MaxWidth="760" VerticalAlignment="Top" AutomationProperties.Name="Atalhos do teclado">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="28,20,28,14">
+          <Button x:Name="CloseButton" DockPanel.Dock="Right" Content="Fechar" Command="{Binding CloseShortcutsCommand}" />
+          <TextBlock Classes="title" Text="Atalhos do teclado" AutomationProperties.HeadingLevel="1" />
+        </DockPanel>
+        <ScrollViewer>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="36" Margin="28,0,28,8">
+            <ItemsControl ItemsSource="{x:Static vm:Shortcuts.Actions}" ItemTemplate="{StaticResource Group}" />
+            <ItemsControl Grid.Column="1" ItemsSource="{x:Static vm:Shortcuts.Screens}" ItemTemplate="{StaticResource Group}" />
+          </Grid>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Border>
+</v:Overlay>

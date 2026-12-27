@@ -10,6 +10,18 @@
     <KeyBinding Gesture="Ctrl+D3" Command="{Binding OpenCommand}" CommandParameter="inventory" />
     <KeyBinding Gesture="Ctrl+D4" Command="{Binding OpenCommand}" CommandParameter="assistant" />
     <KeyBinding Gesture="Ctrl+D5" Command="{Binding OpenPreferencesCommand}" />
+    <KeyBinding Gesture="F1" Command="{Binding OpenShortcutsCommand}" />
+    <KeyBinding Gesture="F5" Command="{Binding RefreshCommand}" />
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding OpenPaletteCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveQueryCommand}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding ExportCommand}" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding Preferences.EnlargeCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+OemPlus" Command="{Binding Preferences.EnlargeCommand}" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding Preferences.EnlargeCommand}" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding Preferences.ReduceCommand}" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding Preferences.ReduceCommand}" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding Preferences.ResetScaleCommand}" />
+    <KeyBinding Gesture="Ctrl+NumPad0" Command="{Binding Preferences.ResetScaleCommand}" />
   </Window.KeyBindings>
   <Window.Styles>
     <Style Selector="Border#Sidebar"><Setter Property="Width" Value="220" /></Style>
@@ -22,68 +34,74 @@
     <Style Selector="Window.compact Border#Sidebar Image#Symbol"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="Border#Sidebar PathIcon"><Setter Property="Width" Value="17" /><Setter Property="Height" Value="17" /></Style>
   </Window.Styles>
-  <DockPanel>
-    <Border x:Name="Sidebar" DockPanel.Dock="Left" Background="{DynamicResource NavBrush}">
-      <DockPanel Margin="10,24,10,20">
-        <StackPanel DockPanel.Dock="Top">
-          <!-- A área da marca também arrasta a janela. -->
-          <Border Background="Transparent" Margin="-10,-24,-10,0" Padding="10,24,10,0" WindowDecorationProperties.ElementRole="TitleBar">
-            <Panel>
-              <c:BrandLogo Source="{x:Static v:Brand.Logo}" Height="44" HorizontalAlignment="Left" Margin="8,0,0,24" />
-              <Image x:Name="Symbol" Source="{x:Static v:Brand.Symbol}" Width="36" Height="36" Margin="0,0,0,16" />
-            </Panel>
-          </Border>
-          <Button Classes="nav" Classes.selected="{Binding IsHome}" Command="{Binding OpenHomeCommand}" AutomationProperties.Name="Início" ToolTip.Tip="Início (Ctrl+1)">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <PathIcon Data="{StaticResource HomeIcon}" />
-              <TextBlock Text="Início" />
+  <LayoutTransformControl x:Name="Zoom">
+    <Panel>
+      <DockPanel>
+        <Border x:Name="Sidebar" DockPanel.Dock="Left" Background="{DynamicResource NavBrush}">
+          <DockPanel Margin="10,24,10,20">
+            <StackPanel DockPanel.Dock="Top">
+              <!-- A área da marca também arrasta a janela. -->
+              <Border Background="Transparent" Margin="-10,-24,-10,0" Padding="10,24,10,0" WindowDecorationProperties.ElementRole="TitleBar">
+                <Panel>
+                  <c:BrandLogo Source="{x:Static v:Brand.Logo}" Height="44" HorizontalAlignment="Left" Margin="8,0,0,24" />
+                  <Image x:Name="Symbol" Source="{x:Static v:Brand.Symbol}" Width="36" Height="36" Margin="0,0,0,16" />
+                </Panel>
+              </Border>
+              <Button Classes="nav" Classes.selected="{Binding IsHome}" Command="{Binding OpenHomeCommand}" AutomationProperties.Name="Início" ToolTip.Tip="Início (Ctrl+1)">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <PathIcon Data="{StaticResource HomeIcon}" />
+                  <TextBlock Text="Início" />
+                </StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.selected="{Binding IsImports}" Command="{Binding OpenCommand}" CommandParameter="imports" Margin="0,4,0,0"
+                      AutomationProperties.Name="Importações" ToolTip.Tip="Importações (Ctrl+2)">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <PathIcon Data="{StaticResource ImportsIcon}" />
+                  <TextBlock Text="Importações" />
+                </StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.selected="{Binding IsInventory}" Command="{Binding OpenCommand}" CommandParameter="inventory" Margin="0,4,0,0"
+                      AutomationProperties.Name="Estoque" ToolTip.Tip="Estoque (Ctrl+3)">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <PathIcon Data="{StaticResource InventoryIcon}" />
+                  <TextBlock Text="Estoque" />
+                </StackPanel>
+              </Button>
+              <Button Classes="nav" Classes.selected="{Binding IsAssistant}" Command="{Binding OpenCommand}" CommandParameter="assistant" Margin="0,4,0,0"
+                      AutomationProperties.Name="Assistente" ToolTip.Tip="Assistente (Ctrl+4)">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <PathIcon Data="{StaticResource AssistantIcon}" />
+                  <TextBlock Text="Assistente" />
+                </StackPanel>
+              </Button>
             </StackPanel>
-          </Button>
-          <Button Classes="nav" Classes.selected="{Binding IsImports}" Command="{Binding OpenCommand}" CommandParameter="imports" Margin="0,4,0,0"
-                  AutomationProperties.Name="Importações" ToolTip.Tip="Importações (Ctrl+2)">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <PathIcon Data="{StaticResource ImportsIcon}" />
-              <TextBlock Text="Importações" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Classes.selected="{Binding IsInventory}" Command="{Binding OpenCommand}" CommandParameter="inventory" Margin="0,4,0,0"
-                  AutomationProperties.Name="Estoque" ToolTip.Tip="Estoque (Ctrl+3)">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <PathIcon Data="{StaticResource InventoryIcon}" />
-              <TextBlock Text="Estoque" />
-            </StackPanel>
-          </Button>
-          <Button Classes="nav" Classes.selected="{Binding IsAssistant}" Command="{Binding OpenCommand}" CommandParameter="assistant" Margin="0,4,0,0"
-                  AutomationProperties.Name="Assistente" ToolTip.Tip="Assistente (Ctrl+4)">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-              <PathIcon Data="{StaticResource AssistantIcon}" />
-              <TextBlock Text="Assistente" />
-            </StackPanel>
-          </Button>
-        </StackPanel>
-        <!-- Também aparece no trilho estreito: dados de demonstração nunca podem passar por reais. -->
-        <Border DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,10,0,0" Padding="7,3" CornerRadius="4" Background="#FFC670" IsVisible="{Binding IsDemo}"
-                ToolTip.Tip="Os dados deste perfil são sintéticos" AutomationProperties.Name="Demonstração, dados sintéticos">
-          <TextBlock x:Name="DemoMark" FontSize="10" FontWeight="Bold" Foreground="#10243C" Text="DEMO" />
+            <!-- Também aparece no trilho estreito: dados de demonstração nunca podem passar por reais. -->
+            <Border DockPanel.Dock="Bottom" HorizontalAlignment="Center" Margin="0,10,0,0" Padding="7,3" CornerRadius="4" Background="#FFC670" IsVisible="{Binding IsDemo}"
+                    ToolTip.Tip="Os dados deste perfil são sintéticos" AutomationProperties.Name="Demonstração, dados sintéticos">
+              <TextBlock x:Name="DemoMark" FontSize="10" FontWeight="Bold" Foreground="#10243C" Text="DEMO" />
+            </Border>
+            <Button DockPanel.Dock="Bottom" Classes="nav" Classes.selected="{Binding IsPreferences}" Command="{Binding OpenPreferencesCommand}"
+                    AutomationProperties.Name="Preferências" ToolTip.Tip="Preferências (Ctrl+5)">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <PathIcon Data="{StaticResource SettingsIcon}" />
+                <TextBlock Text="Preferências" />
+              </StackPanel>
+            </Button>
+            <Button DockPanel.Dock="Bottom" Classes="nav" Margin="0,0,0,4" Command="{Binding InstallUpdateCommand}" IsVisible="{Binding HasUpdate}"
+                    AutomationProperties.Name="Reiniciar para atualizar" ToolTip.Tip="{Binding ReadyVersion, StringFormat='Instalar a versão {0}'}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <PathIcon Data="{StaticResource UpdateIcon}" />
+                <TextBlock Text="Reiniciar e atualizar" />
+              </StackPanel>
+            </Button>
+            <Panel />
+          </DockPanel>
         </Border>
-        <Button DockPanel.Dock="Bottom" Classes="nav" Classes.selected="{Binding IsPreferences}" Command="{Binding OpenPreferencesCommand}"
-                AutomationProperties.Name="Preferências" ToolTip.Tip="Preferências (Ctrl+5)">
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <PathIcon Data="{StaticResource SettingsIcon}" />
-            <TextBlock Text="Preferências" />
-          </StackPanel>
-        </Button>
-        <Button DockPanel.Dock="Bottom" Classes="nav" Margin="0,0,0,4" Command="{Binding InstallUpdateCommand}" IsVisible="{Binding HasUpdate}"
-                AutomationProperties.Name="Reiniciar para atualizar" ToolTip.Tip="{Binding ReadyVersion, StringFormat='Instalar a versão {0}'}">
-          <StackPanel Orientation="Horizontal" Spacing="12">
-            <PathIcon Data="{StaticResource UpdateIcon}" />
-            <TextBlock Text="Reiniciar e atualizar" />
-          </StackPanel>
-        </Button>
-        <Panel />
+        <!-- O aplicativo ocupa a janela até o topo; a margem, definida no código, deixa livres os botões da janela. -->
+        <ContentControl x:Name="Host" Content="{Binding Page}" />
       </DockPanel>
-    </Border>
-    <!-- O aplicativo ocupa a janela até o topo; a margem deixa livres os botões da janela. -->
-    <ContentControl Content="{Binding Page}" Margin="{Binding $parent[Window].WindowDecorationMargin}" />
-  </DockPanel>
+      <v:PaletteView DataContext="{Binding Palette}" IsVisible="{Binding IsOpen}" />
+      <v:ShortcutsView IsVisible="{Binding ShowsShortcuts}" />
+    </Panel>
+  </LayoutTransformControl>
 </Window>
