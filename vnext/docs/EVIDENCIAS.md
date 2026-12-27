@@ -8,7 +8,7 @@ Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windo
 | --- | --- | --- |
 | `LIARTE.Modules.Imports.Tests` | 260 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
 | `LIARTE.Modules.Inventory.Tests` | 74 aprovados | Regras, arquivos e paridade do Estoque |
-| `LIARTE.Modules.Assistant.Tests` | 149 aprovados | Leitura de mais de 120 perguntas, recusas, continuações e respostas conferidas por soma independente |
+| `LIARTE.Modules.Assistant.Tests` | 151 aprovados | Leitura de mais de 700 perguntas, recusas, continuações e respostas conferidas por soma independente |
 | `LIARTE.Desktop.Tests` | 47 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
 | `LIARTE.Architecture.Tests` | 17 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, ponto único de acesso à rede |
 
@@ -184,6 +184,8 @@ A base local foi usada só no computador de desenvolvimento. Nenhum dado dela es
 **Perguntas novas.** Duas levas, com cerca de 130 perguntas que não serviram de base para as regras, revelaram leituras erradas: "sem a China" trazia a China, "Rio de Janeiro" virava o mês e "quantas importações" devolvia valor. Foram corrigidas e viraram testes.
 
 **Nomes reais.** Com uma cópia da base pública homologada, cada um dos 120 países, 109 unidades da Receita, 1.562 municípios e 35 produtos foi perguntado pelo nome. Isso revelou "qual porto" lido como Porto Rico e "Campinas" somada a outras cidades, também corrigidos. Restam os homônimos e os poucos casos descritos no [ADR 10](adr/0010-assistente-ia.md#limites-conhecidos).
+
+**Simulação.** Foram escritas 583 perguntas do dia a dia, em quatro levas, cada uma feita depois de corrigir a anterior. As leituras foram revistas uma a uma. Entre os erros corrigidos: "quanto custa uma tonelada" devolvia peso, "até junho" pegava 2023, "setembro com setembro do ano passado" comparava um mês com um ano e "por dia" devolvia o total. Hoje, 513 são respondidas e 70 são recusadas com o motivo. Todas estão em `perguntas-simuladas.txt` e rodam a cada teste, com a conta. As perguntas foram escritas por quem fez as regras, então não substituem o uso real.
 
 **Aprendizado.** Uma palavra ensinada dá o mesmo número que a pergunta escrita por extenso, continua valendo depois de reabrir e deixa de valer ao ser esquecida. Significados que o assistente não entende são recusados. O fluxo foi feito pela tela, com mouse e teclado, em dois tamanhos e nos dois temas.
 

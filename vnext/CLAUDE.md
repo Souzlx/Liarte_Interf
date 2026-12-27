@@ -28,7 +28,7 @@ As cinco suítes são independentes e podem rodar ao mesmo tempo depois de um ú
 - Consultas da interface leem só a base local. A rede pertence à sincronização.
 - Valores são inteiros (centavos, quilos e, no Estoque, milionésimos da unidade). Razões usam `ExactRatio`. `double` só aparece na geometria dos gráficos.
 - Falta de cobertura não é zero. Peso zero não gera preço. As bases geral (NCM) e municipal (SH4) nunca são somadas.
-- O Assistente nunca ignora uma palavra desconhecida nem escreve um número que não saiu de `ImportOperations`. Toda leitura errada encontrada vira um caso em `QuestionTests`. Uma lição do usuário só troca palavras antes da leitura; nunca guarda números.
+- O Assistente nunca ignora uma palavra desconhecida nem escreve um número que não saiu de `ImportOperations`. Toda leitura errada encontrada vira um caso em `QuestionTests` ou em `perguntas-simuladas.txt`; revise a leitura antes de mudar o esperado. Uma lição do usuário só troca palavras antes da leitura; nunca guarda números.
 - Uma revisão só fica visível depois de completa, conferida e ativada em uma única transação.
 - A interface não tem subtítulos nem frases explicativas: só números, ações e avisos que mudam uma decisão. Explicação ocasional vai para a dica.
 - Migrações do SQLite são acrescentadas em `Schema.cs`; as existentes não são editadas depois de publicadas.

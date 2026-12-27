@@ -22,10 +22,14 @@ O assistente não treina um modelo: guarda o que o usuário ensina e aplica nas 
 - A resposta mostra a lição que usou, e "Aprendido" lista e esquece cada uma.
 - Fica em `assistente-aprendizado.json`, na pasta de dados do perfil, só neste computador. Uma continuação, como "e da Índia?", não é guardada, porque depende da conversa.
 
+O aprendizado é pessoal nesta fase. Quando o LIARTE tiver um servidor com base única, decide-se se as lições passam a ser compartilhadas; `ILessonStore` é o ponto de troca.
+
 ### Limites conhecidos
 
 - As regras cobrem as formas comuns de perguntar. Frases fora delas recebem "Não reconheci".
 - Não excluem uma parte ("exceto China"), não explicam causas e não fazem previsões.
+- Não cruzam duas listas ("por porto e por país"), não agrupam por trimestre e não comparam participações entre períodos. Nesses casos, dizem isso.
+- "Fornecedor" é respondido por país, com aviso, porque a fonte não identifica empresas. Perguntas sobre vendas são recusadas.
 - Cidades com o mesmo nome em estados diferentes entram juntas, e o recorte mostra as duas. Dizer a UF separa. Poucos nomes que são também palavras da pergunta, como Porto Seguro e Três de Maio, não são lidos direito.
 
 ## Contexto
