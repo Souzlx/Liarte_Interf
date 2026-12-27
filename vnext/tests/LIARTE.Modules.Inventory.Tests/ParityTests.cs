@@ -28,5 +28,5 @@ public sealed class ParityTests
 
     private static JsonDocument Expected() => JsonDocument.Parse(File.ReadAllBytes(Bases.Fixture("esperado-estoque.json")));
 
-    private static InventoryData Data() => InventoryReader.Read(File.ReadAllBytes(Bases.Fixture("sintetica-estoque.liarte")), CancellationToken.None);
+    private static InventoryData Data() => InventoryReader.Read(File.ReadAllBytes(Bases.Fixture("sintetica-estoque.json.gz")), CancellationToken.None);
 }

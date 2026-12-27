@@ -154,7 +154,8 @@ def main() -> None:
     if arguments.base:
         data = read_snapshot(arguments.base)
     else:
-        path = output / "sintetica-estoque.liarte"
+        # Sem a extensão .liarte: o repositório a ignora, para que uma base real nunca seja versionada.
+        path = output / "sintetica-estoque.json.gz"
         write_snapshot(synthetic(), path)
         data = read_snapshot(path)
         with gzip.open(path) as stream:
