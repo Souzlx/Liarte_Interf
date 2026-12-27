@@ -237,7 +237,8 @@ public sealed class QuestionTests(ImportBaseFixture data)
     [InlineData("setembro contra o trimestre anterior", "Compare períodos do mesmo tamanho.")]
     [InlineData("importações por país, por porto e por produto", "Cruzo duas listas por vez.")]
     [InlineData("variação por país mês a mês", "Com duas listas, mostro valores de um período, não variações.")]
-    [InlineData("valor e peso por país", "Listo um número de cada vez: valor, peso ou preço.")]
+    [InlineData("valor e peso por país e por porto", "Esta conta sai com um número de cada vez: valor, peso ou preço.")]
+    [InlineData("qual o maior país em valor e peso?", "Peça o maior ou o menor de um número de cada vez.")]
     [InlineData("qual o principal porto e o principal país da acetona?", "Pergunte uma lista de cada vez, ou cruze as duas, como “país por porto”.")]
     [InlineData("por que o preço da acetona subiu?", "A base mostra os números, não os motivos.")]
     [InlineData("qual a previsão de preço da acetona", "Não reconheci “previsão”.")]
@@ -462,7 +463,7 @@ public sealed class QuestionTests(ImportBaseFixture data)
     {
         static string Period(MonthRange period) => period.Count == 1 ? period.Start.ToString() : $"{period.Start}..{period.End}";
         var selection = question.Selection;
-        var head = $"{question.Kind} {question.Measure}{(question.By is null ? "" : $" por {question.By}")}{(question.Across is null ? "" : $" x {question.Across}")}{(question.Turn == Turn.Any ? "" : $" {question.Turn}")}"
+        var head = $"{question.Kind} {string.Join('+', question.Also.Prepend(question.Measure))}{(question.By is null ? "" : $" por {question.By}")}{(question.Across is null ? "" : $" x {question.Across}")}{(question.Turn == Turn.Any ? "" : $" {question.Turn}")}"
             + (question.Rows == 5 ? "" : $" top {question.Rows}") + (question.Ascending ? " crescente" : "") + (question.Chronological ? " cronológico" : "") + (selection.Base == ImportBase.Municipal ? " municipal" : "");
         var filters = string.Join(' ', new[] { (Dimension.Product, selection.Codes), (Dimension.Country, selection.Countries), (Dimension.State, selection.States), (Dimension.Place, selection.Places) }
             .Where(filter => filter.Item2.Count > 0).Select(filter => question.Cuts.TryGetValue(filter.Item1, out var cut)

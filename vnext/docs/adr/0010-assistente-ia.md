@@ -41,6 +41,7 @@ O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader`
 - Não explicam causas e não fazem previsões.
 - Não comparam um país com um continente nem participações entre períodos. Nesses casos, dizem isso.
 - Cruzam duas listas, não três, e só com valores de um período: não há variação, contagem, média ou participação cruzada. A tabela tem até dez linhas e cinco colunas; o restante soma em "Outros". Com meses, são até vinte linhas, e as anteriores somam em "Anteriores".
+- Vários números ("valor e peso") saem juntos em um total, em uma lista ou por período. Cruzamento, variação, participação, contagem e média aceitam um por vez. A ordem é a do primeiro número que se soma; por preço, vale a do valor. "O maior em valor e peso" é recusado, porque podem ser dois.
 - Variações por mês, trimestre, semestre ou ano comparam sempre com o período logo antes.
 - Uma combinação ("sem a acetona da China") sai de todas as contas, menos da participação e da lista de registros. A tela de Importações não tem esse filtro. Na base municipal ela é recusada, porque tiraria o grupo SH4 inteiro.
 - "Sem a acetona para São Paulo" é o que foi para São Paulo, sem a acetona. "Sem a acetona de São Paulo" tira só a acetona de lá. O recorte mostra qual das duas foi entendida.

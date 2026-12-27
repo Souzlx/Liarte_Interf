@@ -2,6 +2,15 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## 6.0.0-beta.11, 27/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.11)
+
+- A Lia mostra vários números na mesma tabela: "valor e peso por país", "valor, peso e preço por mês". Antes, "valor e frete por país" trazia só o frete.
+- "China e Índia, lado a lado" compara as duas.
+- Quando falta um nome depois de "nem", a Lia cita o nome. Pedidos de planilha indicam onde fica a exportação.
+- No Resumo, a lista curta de preço por origem traz só origens com pelo menos 1.000 kg. **Ver todas** continua mostrando todas.
+
 ## 6.0.0-beta.10, 27/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.10)

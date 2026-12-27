@@ -128,7 +128,7 @@ public sealed class AssistantTests
         await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
         host.Shell.OpenCommand.Execute("assistant");
         var assistant = host.Shell.Assistant;
-        string[] questions = ["importações por país e por porto", "preço da acetona por país mês a mês", "qual o principal país de cada porto?", "os 3 maiores portos por estado", "variação mensal da acetona em 2025", "importações por produto e por ano, sem a acetona da China"];
+        string[] questions = ["importações por país e por porto", "preço da acetona por país mês a mês", "qual o principal país de cada porto?", "os 3 maiores portos por estado", "variação mensal da acetona em 2025", "valor, peso, preço, frete e seguro por porto", "valor e peso mês a mês", "importações por produto e por ano, sem a acetona da China"];
         var index = 0;
         foreach (var question in questions)
         {

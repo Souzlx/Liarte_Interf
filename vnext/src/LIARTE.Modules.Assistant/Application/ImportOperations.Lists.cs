@@ -91,10 +91,12 @@ public sealed partial class ImportOperations
         var pairs = Pairs(question.Selection, by, across, snapshot);
         var empty = Aggregate.Empty(question.Selection.Base);
         var additive = IsAdditive(measure);
+
+        // Preço não ordena uma tabela: as maiores em valor são as que interessam.
         var weighing = additive ? measure : Measure.Value;
         var limit = ImportQuestion.IsTime(by) ? ImportQuestion.MaximumRows : question.Rows;
-        var rows = Slots(by, pairs.Select(pair => (pair.Key.By, pair.Value)), limit, rows: true);
-        var columns = Slots(across, pairs.Select(pair => (pair.Key.Across, pair.Value)), MaximumColumns - 1, rows: false);
+        var rows = Slots(question, by, pairs.Select(pair => (pair.Key.By, pair.Value)), weighing, limit, rows: true);
+        var columns = Slots(question, across, pairs.Select(pair => (pair.Key.Across, pair.Value)), weighing, MaximumColumns - 1, rows: false);
         var closing = additive ? "Total" : "Média";
         Aggregate Cell(HashSet<string>? row, HashSet<string>? column) =>
             pairs.Where(pair => (row?.Contains(pair.Key.By) ?? true) && (column?.Contains(pair.Key.Across) ?? true)).Aggregate(empty, (sum, pair) => sum + pair.Value);
@@ -102,26 +104,53 @@ public sealed partial class ImportOperations
             new(label, [.. columns.Select(column => Bare(measure, Cell(row, column.Labels))), Bare(measure, Cell(row, null))], isTotal);
         return Build(question, snapshot.Revision, analysis.Codes, Headline(question, analysis.Total)) with
         {
-            Table = new AnswerTable(Unit(measure), [.. columns.Select(column => column.Title), closing], [.. rows.Select(row => Row(row.Title, row.Labels)), Row(closing, null, isTotal: true)]),
+            Table = new AnswerTable(Unit(measure), [.. columns.Select(column => column.Title), closing], [.. rows.Select(row => Row(row.Title, row.Labels)), Row(closing, null, isTotal: true)], ClosesRows: true),
         };
+    }
 
-        IReadOnlyList<(string Title, HashSet<string> Labels)> Slots(Dimension dimension, IEnumerable<(string Label, Aggregate Total)> items, int most, bool rows)
+    /// <summary>Um item por linha e um número por coluna: "valor e peso por país".</summary>
+    private static Answer Several(ImportQuestion question, IImportSnapshot snapshot)
+    {
+        var (by, importBase) = (question.By!.Value, question.Selection.Base);
+        var (groups, total, codes) = Group(question.Selection, by, snapshot);
+        if (total.Records == 0)
         {
-            // Preço não ordena uma tabela: as maiores em valor são as que interessam.
-            var time = ImportQuestion.IsTime(dimension);
-            var labels = time ? Parts(period, dimension).Select(part => part.Label).ToArray()
-                : [.. items.GroupBy(item => item.Label, StringComparer.Ordinal).Select(group => (Label: group.Key, Total: group.Aggregate(empty, (sum, item) => sum + item.Total)))
-                    .OrderByDescending(item => Of(weighing, item.Total)!.Value).ThenBy(item => item.Label, StringComparer.Ordinal).Select(item => item.Label)];
-            labels = time && rows ? [.. labels.Reverse()] : labels;
-            var shown = labels.Length <= most + 1 ? labels.Length : most;
-            var slots = labels.Take(shown).Select(label => (label, new HashSet<string>(StringComparer.Ordinal) { label })).ToList();
-            if (shown < labels.Length)
-            {
-                slots.Add((time ? "Anteriores" : IsFeminine(dimension, question.Selection.Base) ? "Outras" : "Outros", labels.Skip(shown).ToHashSet(StringComparer.Ordinal)));
-            }
-
-            return slots;
+            return Build(question, snapshot.Revision, codes, new Figure(Name(question), "Sem importações"));
         }
+
+        // Na base municipal, o valor já é o FOB: uma coluna só.
+        var measures = question.Also.Prepend(question.Measure).DistinctBy(measure => Name(measure, importBase)).ToArray();
+        var rows = Slots(question, by, groups, measures.FirstOrDefault(IsAdditive, Measure.Value), ImportQuestion.IsTime(by) ? ImportQuestion.MaximumRows : question.Rows, rows: true);
+        AnswerTableRow Row(string label, Aggregate sum, bool isTotal = false) => new(label, [.. measures.Select(measure => Bare(measure, sum))], isTotal);
+        return Build(question, snapshot.Revision, codes, Headline(question, total)) with
+        {
+            Table = new AnswerTable(
+                Singular(by, importBase), [.. measures.Select(measure => Column(measure, importBase))],
+                [
+                    .. rows.Select(row => Row(row.Title, groups.Where(group => row.Labels.Contains(group.Label)).Aggregate(Aggregate.Empty(importBase), (sum, group) => sum + group.Total))),
+                    Row(measures.Any(IsAdditive) ? "Total" : "Média", total, isTotal: true),
+                ]),
+        };
+    }
+
+    /// <summary>As linhas ou colunas de uma tabela: as maiores, ou o tempo em ordem, e o restante somado no fim.</summary>
+    private static List<(string Title, HashSet<string> Labels)> Slots(
+        ImportQuestion question, Dimension dimension, IEnumerable<(string Label, Aggregate Total)> items, Measure weighing, int most, bool rows)
+    {
+        var empty = Aggregate.Empty(question.Selection.Base);
+        var time = ImportQuestion.IsTime(dimension);
+        var labels = time ? Parts(question.Selection.Period, dimension).Select(part => part.Label).ToArray()
+            : [.. items.GroupBy(item => item.Label, StringComparer.Ordinal).Select(group => (Label: group.Key, Total: group.Aggregate(empty, (sum, item) => sum + item.Total)))
+                .OrderByDescending(item => Of(weighing, item.Total)!.Value).ThenBy(item => item.Label, StringComparer.Ordinal).Select(item => item.Label)];
+        labels = time && rows ? [.. labels.Reverse()] : labels;
+        var shown = labels.Length <= most + 1 ? labels.Length : most;
+        var slots = labels.Take(shown).Select(label => (label, new HashSet<string>(StringComparer.Ordinal) { label })).ToList();
+        if (shown < labels.Length)
+        {
+            slots.Add((time ? "Anteriores" : IsFeminine(dimension, question.Selection.Base) ? "Outras" : "Outros", labels.Skip(shown).ToHashSet(StringComparer.Ordinal)));
+        }
+
+        return slots;
     }
 
     private static Answer Leaders(ImportQuestion question, IImportSnapshot snapshot)
@@ -212,6 +241,10 @@ public sealed partial class ImportOperations
         Measure.Price or Measure.FobPrice or Measure.FreightPrice => "US$/kg",
         _ => "US$",
     };
+
+    /// <summary>"Valor CIF (US$)", "Peso (kg)", "CIF/kg (US$)".</summary>
+    private static string Column(Measure measure, ImportBase importBase) =>
+        measure == Measure.Records ? Name(measure, importBase) : $"{Name(measure, importBase)} ({(IsAdditive(measure) ? Unit(measure) : "US$")})";
 
     private static string Singular(Dimension by, ImportBase importBase) => by switch
     {

@@ -144,6 +144,32 @@ public sealed class AnswerTests(ImportBaseFixture data)
         Assert.Contains(worst.Rows, row => row.Cells[1].Text == "0");
     }
 
+    /// <summary>Cada coluna diz a sua unidade e fecha com a resposta de um número só.</summary>
+    [Fact]
+    public async Task Varios_numeros_cabem_na_mesma_tabela()
+    {
+        var answer = await AskAsync("valor, peso, preço e frete por país em 2025");
+        var table = answer.Table!;
+        Assert.Equal("Origem", table.Corner);
+        Assert.Equal(["Valor CIF (US$)", "Peso (kg)", "CIF/kg (US$)", "Frete (US$)"], table.Columns);
+        Assert.Equal(("Total", true), (table.Rows[^1].Label, table.Rows[^1].IsTotal));
+        foreach (var (question, column) in new[] { ("valor", 0), ("peso", 1), ("preço", 2), ("frete", 3) }.Select(item => ($"{item.Item1} das importações em 2025", item.Item2)))
+        {
+            var single = (await AskAsync(question)).Headline.Value;
+            Assert.Equal(single.Replace("US$ ", "", StringComparison.Ordinal).Replace(" kg", "", StringComparison.Ordinal), table.Rows[^1].Cells[column].Text);
+        }
+
+        var months = (await AskAsync("valor e peso mês a mês em 2025")).Table!;
+        Assert.Equal(["Dezembro de 2025", "Janeiro de 2025"], new[] { months.Rows[0].Label, months.Rows[^2].Label });
+        Assert.Equal(13, months.Rows.Count);
+
+        // Na base municipal, o valor já é o FOB.
+        Assert.Equal(["Valor FOB (US$)", "Peso (kg)"], (await AskAsync("valor, valor FOB e peso por cidade em 2025")).Table!.Columns);
+
+        var figures = await AskAsync("frete e seguro da China em 2025");
+        Assert.Equal(("Frete", "Seguro"), (figures.Headline.Title, figures.Figures[0].Title));
+    }
+
     /// <summary>Total sem a combinação mais a combinação é o total de tudo, e a origem que sai por inteiro não é contada.</summary>
     [Fact]
     public async Task Combinacao_excluida_sai_uma_vez_so()

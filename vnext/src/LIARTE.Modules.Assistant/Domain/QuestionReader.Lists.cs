@@ -9,7 +9,11 @@ public sealed partial class QuestionReader
     {
         private const string NoCrossedChange = "Com duas listas, mostro valores de um período, não variações.";
 
+        /// <summary>Quantas linhas uma tabela mostra antes de somar o restante.</summary>
+        private const int TableRows = 10;
+
         private readonly List<List<Mention>> _except = [];
+        private List<Measure> _also = [];
         private Dimension? _across;
         private Turn _turn;
 
@@ -169,12 +173,220 @@ public sealed partial class QuestionReader
             return Orders(index - 1) || (index > 0 && Tokens[index - 1].Key is "qual" or "quais");
         }
 
-        /// <summary>"Valor e peso por país" pede duas listas de números.</summary>
-        private bool SaysTwoMeasures()
+        /// <summary>
+        /// "Valor, peso e preço por país": os números ditos em sequência, na ordem em que foram ditos. Vazio quando a
+        /// pergunta fala de um só. Números separados na frase são duas perguntas.
+        /// </summary>
+        private List<Measure> ReadMeasures()
         {
-            static string Of(string word) => word is "valor" or "valores" ? "valor" : word is "peso" or "pesos" or "volume" or "quantidade" ? "peso" : word is "preco" or "precos" ? "preco" : "";
-            return Enumerable.Range(1, Math.Max(0, Tokens.Count - 2)).Any(index => Tokens[index].Key == "e" && Of(Tokens[index - 1].Key) is { Length: > 0 } first && Enumerable.Range(index + 1, 2).Any(
-                next => next < Tokens.Count && Of(Tokens[next].Key) is { Length: > 0 } second && second != first && (next == index + 1 || Words.Articles.Contains(Tokens[index + 1].Key))));
+            List<(int Start, int End, Measure? Measure)> found = [];
+            for (var index = 0; index < Tokens.Count; index++)
+            {
+                if (!_used[index] && MeasureAt(index) is { } item)
+                {
+                    found.Add((index, item.End, item.Measure));
+                    index = item.End - 1;
+                }
+            }
+
+            List<(int Start, int End, Measure? Measure)> run = [];
+            foreach (var item in found)
+            {
+                if (run.Count > 0 && Joined(run[^1].End, item.Start))
+                {
+                    run.Add(Told(item));
+                }
+                else if (run.Count > 0 && run.TrueForAll(other => other.Measure != item.Measure) && FollowsAnd(item.Start))
+                {
+                    throw Scattered();
+                }
+                else if (run.Count < 2)
+                {
+                    run = [item];
+                }
+            }
+
+            var measures = run.Select(item => item.Measure).Distinct().ToArray();
+            if (measures.Length < 2)
+            {
+                return [];
+            }
+
+            if (found.Exists(item => !run.Exists(other => other.Start == item.Start) && !measures.Contains(item.Measure)))
+            {
+                throw Scattered();
+            }
+
+            if (measures.Contains(null))
+            {
+                throw new NotUnderstoodException("Pergunte um número de cada vez.");
+            }
+
+            foreach (var item in run)
+            {
+                Use(item.Start, item.End);
+                for (var index = item.Start; index < item.End; index++)
+                {
+                    // Em "valor e preço médio por mês", ninguém pediu a média mensal.
+                    Tokens[index] = Tokens[index].Key is "medio" or "medios" ? Tokens[index] with { Key = "@" } : Tokens[index];
+                }
+            }
+
+            return [.. measures.Select(measure => measure!.Value)];
+
+            static NotUnderstoodException Scattered() => new("Diga os números juntos, como “valor e peso por país”, ou pergunte um de cada vez.");
+
+            bool Joined(int from, int to)
+            {
+                var between = Tokens[from..to];
+                return between.TrueForAll(token => token.Key == "e" || Words.Articles.Contains(token.Key))
+                    && (between.Exists(token => token.Key == "e") || Tokens[from].Before.Trim() is "," or "/");
+            }
+
+            // "Preço CIF e FOB" são dois preços. Em "valor e frete por quilo", não dá para saber se o valor também é por quilo.
+            (int Start, int End, Measure? Measure) Told((int Start, int End, Measure? Measure) item)
+            {
+                var first = run[0];
+                var bare = Tokens[item.Start].Key is "cif" or "fob" or "frete" or "fretes" or "seguro" or "seguros";
+                if (!bare)
+                {
+                    return item;
+                }
+
+                var priced = Tokens[first.Start].Key is "preco" or "precos" && Tokens[first.Start..first.End].Exists(token => token.Key is "cif" or "fob" or "frete" or "fretes");
+                return priced ? item with { Measure = PerKilo(item.Measure) }
+                    : item.Measure is { } measure && ImportQuestion.IsPrice(measure) && run.Exists(other => other.Measure is { } earlier && !ImportQuestion.IsPrice(earlier) && earlier != Measure.Weight) ? item with { Measure = null }
+                    : item;
+            }
+
+            bool FollowsAnd(int start)
+            {
+                var index = start - 1;
+                while (index > 0 && (Words.Articles.Contains(Tokens[index].Key) || Tokens[index].Key is "maior" or "menor" or "maiores" or "menores"))
+                {
+                    index--;
+                }
+
+                return index > 0 && Tokens[index].Key == "e";
+            }
+        }
+
+        /// <summary>O número dito a partir de uma palavra e onde a expressão termina. Sem medida, é uma contagem.</summary>
+        private (Measure? Measure, int End)? MeasureAt(int start)
+        {
+            string At(int index) => index < Tokens.Count ? Tokens[index].Key : "";
+            var word = At(start);
+            if (word is "quantidade" or "numero" && At(start + 1) == "de")
+            {
+                var counted = At(start + 2);
+                if (Words.Records.Contains(counted) && counted[^1] == 's')
+                {
+                    return (Measure.Records, start + 3);
+                }
+
+                if (Words.Dimensions.ContainsKey(counted))
+                {
+                    return (null, start + 3);
+                }
+            }
+
+            Measure? measure = word switch
+            {
+                "valor" or "valores" or "cif" => Measure.Value,
+                "fob" => Measure.Fob,
+                "frete" or "fretes" => Measure.Freight,
+                "seguro" or "seguros" => Measure.Insurance,
+                "peso" or "pesos" or "volume" or "volumes" or "quantidade" => Measure.Weight,
+                "preco" or "precos" => Measure.Price,
+                "registros" => Measure.Records,
+                _ => null,
+            };
+            if (measure is null)
+            {
+                return null;
+            }
+
+            var end = start + 1;
+            var each = measure == Measure.Price;
+            if (word is "valor" or "valores" or "preco" or "precos")
+            {
+                // "Valor do frete", "preço FOB". Em "preço, frete", a vírgula separa dois números.
+                var next = At(end) is "do" or "de" or "dos" ? end + 1 : end;
+                var listed = next < Tokens.Count && Tokens[end..(next + 1)].Exists(token => token.Before.Trim() is "," or "/");
+                Measure? narrower = listed ? null : At(next) switch { "frete" or "fretes" => Measure.Freight, "seguro" or "seguros" => Measure.Insurance, "fob" => Measure.Fob, "cif" => Measure.Value, _ => null };
+                (measure, end) = narrower is null ? (each ? Measure.Value : measure, end) : (narrower, next + 1);
+            }
+
+            while (true)
+            {
+                if (At(end) is "total" or "totais" or "importado" or "importados" or "importada" or "importadas")
+                {
+                    end++;
+                }
+                else if (At(end) is "medio" or "medios" or "unitario" or "unitarios")
+                {
+                    (each, end) = (true, end + 1);
+                }
+                else if (At(end) is "por" or "o" or "do" or "no" or "pelo" && At(end + 1) is "kg" or "quilo")
+                {
+                    (each, end) = (true, end + 2);
+                }
+                else if (At(end) == "em" && At(end + 1) is "kg" or "quilos" or "dolar" or "dolares")
+                {
+                    end += 2;
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            return (each ? PerKilo(measure) : measure, end);
+        }
+
+        private static Measure? PerKilo(Measure? measure) => measure switch
+        {
+            Measure.Value or Measure.Price => Measure.Price,
+            Measure.Fob or Measure.FobPrice => Measure.FobPrice,
+            Measure.Freight or Measure.FreightPrice => Measure.FreightPrice,
+            _ => null,
+        };
+
+        /// <summary>O maior em valor pode não ser o maior em peso: com os dois, só a lista responde.</summary>
+        private void RefuseOneWinner(Dimension? by, bool byPrice, bool lowest)
+        {
+            var many = Any("maiores", "principais", "top", "ranking") || Tokens.Exists(token => Words.Dimensions.ContainsKey(token.Key) && !IsSingular(token.Key));
+            if (lowest || byPrice || IsTime(by) || !many)
+            {
+                throw new NotUnderstoodException("Peça o maior ou o menor de um número de cada vez.");
+            }
+        }
+
+        /// <summary>Vários números por mês são uma tabela; um só volta a ser o gráfico.</summary>
+        private static ImportQuestion Listed(ImportQuestion question, bool orders, ImportQuestion? previous = null)
+        {
+            if (question.Also.Count > 0 && !orders && (question.Kind == QuestionKind.Evolution || question is { Kind: QuestionKind.Ranking, By: Dimension.Month }))
+            {
+                return question with { Kind = QuestionKind.Ranking, By = Dimension.Month, Chronological = true, Rows = ImportQuestion.MaximumRows };
+            }
+
+            return !orders && question is { Also.Count: 0, Kind: QuestionKind.Ranking, By: Dimension.Month } && previous is { Also.Count: > 0, By: Dimension.Month }
+                ? question with { Kind = QuestionKind.Evolution, By = null, Chronological = false, Rows = 5 } : question;
+        }
+
+        /// <summary>"China e Índia, lado a lado" e "2024 e 2025 lado a lado" comparam; com uma lista, a tabela já é assim.</summary>
+        private void JoinSides()
+        {
+            for (var index = 0; index + 2 < Tokens.Count; index++)
+            {
+                if (Tokens[index].Key == "lado" && Tokens[index + 1].Key == "a" && Tokens[index + 2].Key == "lado")
+                {
+                    var compares = _countries.Count > 1 || _codes.Count > 1 || _states.Count > 1 || _places.Count > 1 || _regions.Count > 1 || Tokens.Count(token => token.Year > 0) > 1
+                        || !Tokens.Exists(token => Words.Dimensions.ContainsKey(token.Key));
+                    Tokens[index] = Tokens[index] with { Key = compares ? "comparando" : "a" };
+                    Tokens[index + 2] = Tokens[index + 2] with { Key = "a" };
+                }
+            }
         }
 
         private static bool IsSingular(string word) => word is "pais" or "mes" || word[^1] != 's';

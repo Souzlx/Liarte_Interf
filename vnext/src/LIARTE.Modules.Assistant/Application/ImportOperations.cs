@@ -35,6 +35,7 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         QuestionKind.Steps => Steps(question, snapshot),
         QuestionKind.Cross => Cross(question, snapshot),
         QuestionKind.Leaders => Leaders(question, snapshot),
+        QuestionKind.Ranking when question.Also.Count > 0 => Several(question, snapshot),
         QuestionKind.Ranking or QuestionKind.Count => Ranking(question, snapshot),
         QuestionKind.Share => Share(question, snapshot),
         QuestionKind.Comparison => question.By is null ? Comparison(question, snapshot) : Changes(question, snapshot),
@@ -378,7 +379,7 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         : selection.Places.Count > 0 ? selection.Base == ImportBase.Municipal ? "todos os municípios" : "todas as URFs"
         : "produtos acompanhados";
 
-    private static bool IsAdditive(Measure measure) => measure is not (Measure.Price or Measure.FobPrice or Measure.FreightPrice);
+    private static bool IsAdditive(Measure measure) => !ImportQuestion.IsPrice(measure);
 
     private static Figure Headline(ImportQuestion question, Aggregate total) => Figure(question.Measure, question.Selection.Base, total);
 
@@ -393,7 +394,7 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         }, measure == Measure.Price && !total.UnweighedCents.IsZero ? $"{ExactNumbers.CompactMoney(total.UnweighedCents)} sem peso" : "");
 
     private static Figure[] Others(ImportQuestion question, Aggregate total) =>
-        [.. new[] { Measure.Value, Measure.Weight, Measure.Price }.Where(measure => measure != question.Measure).Select(measure => Figure(measure, question.Selection.Base, total))];
+        [.. question.Also.Union([Measure.Value, Measure.Weight, Measure.Price]).Where(measure => measure != question.Measure).Select(measure => Figure(measure, question.Selection.Base, total))];
 
     private static ExactRatio? Of(Measure measure, Aggregate total) => measure switch
     {

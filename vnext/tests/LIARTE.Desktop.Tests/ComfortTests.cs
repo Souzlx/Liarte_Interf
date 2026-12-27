@@ -122,8 +122,10 @@ public sealed class ComfortTests
         }
 
         var large = FilterMenu(window);
-        Assert.Equal(normal.Width * 1.5, large.Width, 1.0);
-        Assert.Equal(normal.Height * 1.5, large.Height, 1.0);
+
+        // O tema abre o menu com uma animação de 98 % a 100 % do tamanho. Até onde ela chegou em cada medida depende da máquina.
+        Assert.InRange(large.Width / normal.Width, 1.5 * 0.98, 1.5 / 0.98);
+        Assert.InRange(large.Height / normal.Height, 1.5 * 0.98, 1.5 / 0.98);
 
         // As dicas também são janelas próprias.
         var tip = new Border { Width = 100, Height = 20 };

@@ -32,7 +32,8 @@ public sealed record AnswerTableRow(string Label, IReadOnlyList<AnswerCell> Cell
 /// <param name="Rows">Linhas, com o total no fim.</param>
 /// <param name="HasNames">As colunas trazem nomes, e não números.</param>
 /// <param name="IsSingle">Só a primeira coluna é um nome; as outras são os números dele.</param>
-public sealed record AnswerTable(string Corner, IReadOnlyList<string> Columns, IReadOnlyList<AnswerTableRow> Rows, bool HasNames = false, bool IsSingle = false);
+/// <param name="ClosesRows">A última coluna fecha cada linha.</param>
+public sealed record AnswerTable(string Corner, IReadOnlyList<string> Columns, IReadOnlyList<AnswerTableRow> Rows, bool HasNames = false, bool IsSingle = false, bool ClosesRows = false);
 
 /// <summary>Resposta pronta. Todo número foi calculado e escrito pelo LIARTE a partir de uma única revisão.</summary>
 public sealed record Answer

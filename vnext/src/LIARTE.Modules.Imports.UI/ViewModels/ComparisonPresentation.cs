@@ -82,7 +82,10 @@ public sealed class ComparisonPresentation
         }
 
         AllPrices = BuildPrices();
-        MainPrices = [.. AllPrices.Take(ShortPriceList)];
+
+        // Uma amostra de poucos quilos tem preço, mas não de mercado: fica só na lista completa.
+        var relevant = current.OriginsByValue.Zip(AllPrices).Where(pair => pair.First.Total.Kg >= ResultPresentation.RelevantKg).Select(pair => pair.Second).ToArray();
+        MainPrices = [.. (relevant.Length > 0 ? relevant : AllPrices).Take(ShortPriceList)];
     }
 
     public string CurrentPeriod { get; }
@@ -113,6 +116,8 @@ public sealed class ComparisonPresentation
     public string PriceName => _current.Base == ImportBase.General ? "CIF/kg" : "FOB/kg";
     public string TrendName => _current.Months.Count == 1 ? "1 mês" : $"{_current.Months.Count} meses";
     public IReadOnlyList<OriginPrice> AllPrices { get; }
+
+    /// <summary>As de maior valor com volume que permite comparar; todas, quando nenhuma tem.</summary>
     public IReadOnlyList<OriginPrice> MainPrices { get; }
     public bool HasOtherPrices => AllPrices.Count > MainPrices.Count;
 
