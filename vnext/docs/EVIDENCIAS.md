@@ -9,7 +9,7 @@ Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windo
 | `LIARTE.Modules.Imports.Tests` | 273 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
 | `LIARTE.Modules.Inventory.Tests` | 74 aprovados | Regras, arquivos e paridade do Estoque |
 | `LIARTE.Modules.Assistant.Tests` | 258 aprovados | Leitura de 697 perguntas escritas, 2.000 sorteadas e 179 comandos, recusas, continuações e respostas conferidas por soma independente |
-| `LIARTE.Desktop.Tests` | 68 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
+| `LIARTE.Desktop.Tests` | 70 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
 | `LIARTE.Architecture.Tests` | 18 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, ponto único de acesso à rede |
 
 `dotnet list package --vulnerable --include-transitive` não encontrou vulnerabilidade conhecida. As dependências distribuídas usam licenças MIT, Apache 2.0 e, no caso do ANGLE, BSD.

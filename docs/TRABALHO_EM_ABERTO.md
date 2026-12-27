@@ -24,7 +24,7 @@ Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm
 
 ## Branches já integrados
 
-Os branches dos PRs 17 a 26 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
+Os branches dos PRs 17 a 27 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
 
 ## LIARTE 6
 

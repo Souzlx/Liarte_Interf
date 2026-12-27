@@ -80,6 +80,8 @@ Ele não explica causas, não faz previsões e ainda não responde sobre Estoque
 
 `Ctrl+1` Início, `Ctrl+2` Importações, `Ctrl+3` Estoque, `Ctrl+4` Assistente, `Ctrl+5` Preferências.
 
+`F11` abre a tela cheia, como o primeiro botão no alto à direita. `Esc` volta ao tamanho de antes; com o mouse, leve o ponteiro até o topo da tela.
+
 ## Algo deu errado
 
 | Situação | O que fazer |

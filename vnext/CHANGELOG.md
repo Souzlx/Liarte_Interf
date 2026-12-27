@@ -2,6 +2,13 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## 6.0.0-beta.7, 27/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.7)
+
+- A faixa do Windows no topo saiu: o aplicativo ocupa a janela inteira, na própria cor.
+- Tela cheia, sem a barra de tarefas, pelo botão no alto à direita ou por F11. Esc volta ao tamanho de antes.
+
 ## 6.0.0-beta.6, 27/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.6)
