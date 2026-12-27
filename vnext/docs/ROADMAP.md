@@ -7,8 +7,8 @@ Cada fase começa com aprovação. As datas dependem das validações indicadas.
 | 01 | Fundação e fatia de Importações com dados simulados | Concluída; veja [STATUS.md](STATUS.md) |
 | 02 | Importações completa: homologação do Comex Stat, exportação Excel e PDF, cópias pela interface, gráficos restantes | Concluída; veja [STATUS.md](STATUS.md) |
 | 03 | Pacote assinado, instalador, atualização e convivência com a versão Python | Instalador e atualização prontos; faltam o certificado e a máquina de teste. Veja [STATUS.md](STATUS.md) |
-| 04 | Estoque | Regras e amostras aprovadas |
-| 05 | Crédito | Contrato de integração com o Tiino |
+| 04 | Estoque | Pronto e em revisão; falta definir a fonte (BI, ERP ou SQL). Veja [STATUS.md](STATUS.md) |
+| 05 | Crédito | Contrato de integração com o Tiino e regras do negócio; o Python não tem este módulo |
 | 06 | macOS e Linux | Demanda confirmada |
 | A definir | Assistente de IA somente leitura, começando por Importações | Condições do [ADR 10](adr/0010-assistente-ia.md#condições-para-começar) |
 

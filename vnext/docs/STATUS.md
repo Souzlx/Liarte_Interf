@@ -1,10 +1,10 @@
 # Estado atual
 
-Fase 03 em revisão desde 26/12/2026, na branch `feat/vnext-instalador`. Ela parte da Fase 02 (`feat/vnext-importacoes`), que parte da Fase 01 (`feat/vnext-foundation`). Nada foi mesclado na `main` e nenhuma versão foi publicada.
+As Fases 01 a 03 estão na `main` desde 26/12/2026. A Fase 04, Estoque, está em revisão na branch `feat/vnext-estoque`. Nenhuma versão foi publicada.
 
 ## Pronto e verificado
 
-- Aplicativo Avalonia para Windows x64 com Início, Importações e Preferências, em tema claro e escuro.
+- Aplicativo Avalonia para Windows x64 com Início, Importações, Estoque e Preferências, em tema claro e escuro.
 - Importações com Resumo, Compras e Registros; filtros, busca, ordenação e paginação.
 - Seis métricas no gráfico mensal, com referência de três meses e cópia dos valores.
 - Exportação para Excel (período completo ou filtros atuais) e PDF comercial, com andamento e cancelamento. O arquivo sai da mesma revisão que está na tela e é relido antes de substituir o anterior.
@@ -13,6 +13,9 @@ Fase 03 em revisão desde 26/12/2026, na branch `feat/vnext-instalador`. Ela par
 - Regras, gráfico e arquivos conferidos contra o Python. Veja [PARIDADE.md](PARIDADE.md).
 - Dados reais do Comex Stat, homologados com os 35 NCMs desde 1997. O perfil de trabalho faz a primeira carga sozinho, em cerca de 4 minutos.
 
+- Estoque com Resumo, Posições, Produtos, Comparar e Alertas, a partir de uma base `.liarte` aberta pelo usuário; filtros, busca, limites de alerta ajustáveis e Excel. A data da posição fica sempre visível e vira aviso depois de 31 dias.
+- As dez bases de Estoque anteriores ficam guardadas e voltam com um clique.
+
 Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
 - Instalador do Windows com o .NET incluído, atualização automática e uma janela por perfil. Convive com a versão em Python.
@@ -20,20 +23,26 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 ## O que falta para distribuir
 
 - **Certificado de assinatura.** Sem ele, o Windows mostra um aviso ao abrir o instalador.
-- **Autorização para publicar.** O aplicativo procura versões novas nas publicações do GitHub, e ainda não há nenhuma do LIARTE 6.
+- **Local das atualizações.** O repositório é privado desde 26/12/2026, e o aplicativo instalado não consegue ler as publicações dele. Falta escolher outro local, sem colocar credencial no aplicativo. Até lá, a busca falha em silêncio e nada mais é afetado.
+- **Autorização para publicar.** Ainda não há nenhuma versão do LIARTE 6.
 - **Teste em outro computador**, de preferência com Windows 10 e com o antivírus da empresa.
+
+## O que falta no Estoque
+
+- **Fonte definitiva.** O ponto de partida é o BI da empresa, a confirmar pelo responsável; ERP ou SQL são alternativas. Hoje o módulo abre a base `.liarte` que o LIARTE Python gera e não lê `.pbix`.
 
 ## O que não existe ainda
 
 - Importação do histórico do Python e o fluxo de Power BI.
-- Estoque, Crédito e assistente de IA. Este último tem só a [proposta de arquitetura](adr/0010-assistente-ia.md).
+- Crédito e assistente de IA. Este último tem só a [proposta de arquitetura](adr/0010-assistente-ia.md).
 - Usuários e permissões.
 
 ## Pendências de validação
 
 | Item | O que falta |
 | --- | --- |
-| Carga integral semanal | Aprovar a [diferença 15](PARIDADE.md#diferença-que-aguarda-validação) |
+| Carga integral semanal | Aprovar a [diferença 15](PARIDADE.md#diferenças-que-aguardam-validação) |
+| Regras do Estoque | Aprovar as [diferenças 16 a 25](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Pausa da fonte (HTTP 429) | Só testada com respostas simuladas; nos 72 pedidos reais, a fonte não pediu pausa |
 | Excel | O arquivo passou no esquema oficial Open XML; falta abri-lo no Microsoft Excel, que não há nesta máquina |
 | Janela de salvar e abrir arquivo | Usam os diálogos do sistema; falta repetir com uso real |

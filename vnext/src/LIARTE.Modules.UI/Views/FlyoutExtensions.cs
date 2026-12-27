@@ -1,9 +1,9 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
 
-namespace LIARTE.Modules.Imports.UI.Views;
+namespace LIARTE.Modules.UI.Views;
 
-internal static class FlyoutExtensions
+public static class FlyoutExtensions
 {
     /// <summary>
     /// Fecha o menu depois que o clique terminar. O evento Click vem antes do comando, e fechar o menu

@@ -3,7 +3,7 @@ using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace LIARTE.Modules.Imports.Domain;
+namespace LIARTE.Core;
 
 /// <summary>Razão exata. Só vira texto arredondado na apresentação; nunca passa por double.</summary>
 public readonly record struct ExactRatio : IComparable<ExactRatio>
@@ -64,12 +64,12 @@ public static partial class ExactNumbers
     private const int MaximumTextLength = 256;
 
     /// <summary>
-    /// Converte a métrica publicada em centavos (duas casas) ou quilos (zero casas), sem arredondar.
+    /// Converte a métrica publicada em centavos (duas casas), milionésimos (seis) ou quilos (nenhuma), sem arredondar.
     /// Precisão não suportada é recusada em vez de estimada.
     /// </summary>
     public static BigInteger ParsePublished(string? text, int places)
     {
-        ArgumentOutOfRangeException.ThrowIfNotEqual(places is 0 or 2, true);
+        ArgumentOutOfRangeException.ThrowIfNotEqual(places is 0 or 2 or 6, true);
         text = text?.Trim();
         if (string.IsNullOrEmpty(text) || text.Length > MaximumTextLength || PublishedNumber().Match(text) is not { Success: true } match)
         {
@@ -125,18 +125,24 @@ public static partial class ExactNumbers
 
     public static string Money(BigInteger cents) => "US$ " + Group(cents, 2);
 
+    public static string Real(BigInteger cents) => "R$ " + Group(cents, 2);
+
     /// <summary>Forma curta para destaques; o valor exato permanece disponível ao lado.</summary>
-    public static string CompactMoney(BigInteger cents)
+    public static string CompactMoney(BigInteger cents) => Compact(cents, "US$");
+
+    public static string CompactReal(BigInteger cents) => Compact(cents, "R$");
+
+    private static string Compact(BigInteger cents, string currency)
     {
         foreach (var (divisor, label) in new[] { (1_000_000_000L, "bi"), (1_000_000L, "mi"), (1_000L, "mil") })
         {
             if (BigInteger.Abs(cents) >= new BigInteger(divisor) * 100)
             {
-                return $"US$ {Format(ExactRatio.Create(cents, new BigInteger(divisor) * 100), 2)} {label}";
+                return $"{currency} {Format(ExactRatio.Create(cents, new BigInteger(divisor) * 100), 2)} {label}";
             }
         }
 
-        return Money(cents);
+        return $"{currency} {Group(cents, 2)}";
     }
 
     private static string Group(BigInteger scaled, int decimals)

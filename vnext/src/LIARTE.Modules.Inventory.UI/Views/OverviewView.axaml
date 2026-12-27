@@ -1,0 +1,98 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Inventory.UI.ViewModels" xmlns:v="using:LIARTE.Modules.Inventory.UI.Views" xmlns:ui="using:LIARTE.Modules.UI.Views"
+             xmlns:uivm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Inventory.UI.Views.OverviewView" x:DataType="vm:InventoryViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="16" Margin="0,0,16,0">
+      <c:AdaptiveRow Breakpoint="860">
+        <Border Classes="hero" c:AdaptiveRow.Weight="1.15" MinHeight="124">
+          <StackPanel VerticalAlignment="Center" Spacing="6">
+            <TextBlock Classes="small strong iris" Text="{Binding View.Hero.Title, FallbackValue=''}" />
+            <TextBlock Classes="figure onNavy" FontSize="34" Text="{Binding View.Hero.Value, FallbackValue=''}" />
+            <TextBlock Classes="small onNavyMuted number" TextAlignment="Left" Text="{Binding View.Hero.Exact, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Border>
+        <Border Classes="card" c:AdaptiveRow.Weight="2.45" Padding="8,16">
+          <ItemsControl ItemsSource="{Binding View.Indicators, FallbackValue={x:Null}}" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel ItemSpacing="20" LineSpacing="8" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="uivm:Indicator">
+                <StackPanel Spacing="6" Margin="12,4" MinWidth="96" Background="Transparent" ToolTip.Tip="{Binding Exact}">
+                  <TextBlock Classes="small muted" Text="{Binding Title}" />
+                  <TextBlock Classes="figure" FontSize="22" Text="{Binding Value}" />
+                  <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding Detail.Length}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </c:AdaptiveRow>
+
+      <c:AdaptiveRow Breakpoint="860">
+        <Border Classes="card" c:AdaptiveRow.Weight="1.9">
+          <DockPanel>
+            <ComboBox DockPanel.Dock="Top" HorizontalAlignment="Left" ItemsSource="{Binding SeriesOptions}" SelectedItem="{Binding SelectedSeries}" MinWidth="170" Margin="0,0,0,6" AutomationProperties.Name="Série do gráfico">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SeriesOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <WrapPanel DockPanel.Dock="Top" ItemSpacing="18" LineSpacing="4" Margin="0,0,0,6">
+              <TextBlock Classes="strong" Text="{Binding ChartLatest}" />
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowsAverage}">
+                <Line StartPoint="0,8" EndPoint="20,8" Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1" StrokeDashArray="4,3" Opacity="0.75" />
+                <TextBlock Classes="small muted" VerticalAlignment="Center" Text="Média mensal de 3 meses" />
+              </StackPanel>
+              <TextBlock Classes="small warning" VerticalAlignment="Center" Text="{Binding HistoryWarning}" ToolTip.Tip="{Binding View.HistoryPlaces, FallbackValue={x:Null}}" IsVisible="{Binding HistoryWarning.Length}" />
+            </WrapPanel>
+            <c:ColumnChart MinHeight="300" Points="{Binding ChartPoints}" Title="{Binding Series.Label, FallbackValue=''}"
+                           BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource AccentBrush}" TextBrush="{DynamicResource InkBrush}"
+                           MutedBrush="{DynamicResource MutedBrush}" ReferenceBrush="{DynamicResource PrimaryBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
+          </DockPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="16">
+            <TextBlock Classes="title" Text="Maiores produtos" AutomationProperties.HeadingLevel="2" />
+            <ItemsControl ItemsSource="{Binding View.Largest, FallbackValue={x:Null}}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ShareRow">
+                  <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,62" RowSpacing="6" ColumnSpacing="8" Margin="0,0,0,14" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                    <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="small muted number" Text="{Binding Value}" />
+                    <TextBlock Grid.Column="2" Classes="number strong" Text="{Binding Share}" />
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Classes="share" Value="{Binding Fraction}" AutomationProperties.Name="{Binding Name}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </c:AdaptiveRow>
+      <Border Classes="card">
+          <StackPanel Spacing="16">
+            <TextBlock Classes="title" Text="Última venda" AutomationProperties.HeadingLevel="2" />
+            <ItemsControl ItemsSource="{Binding View.Recency, FallbackValue={x:Null}}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <c:AdaptiveRow Breakpoint="860" Spacing="28" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ShareRow">
+                  <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,62" RowSpacing="6" ColumnSpacing="8" Margin="0,0,0,14" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                    <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="small muted number" Text="{Binding Value}" />
+                    <TextBlock Grid.Column="2" Classes="number strong" Text="{Binding Share}" />
+                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Classes="share" Value="{Binding Fraction}" AutomationProperties.Name="{Binding Name}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

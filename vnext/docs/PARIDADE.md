@@ -58,10 +58,29 @@ O gerador [exportacao_python.py](../tools/parity/exportacao_python.py) cria a pa
 | Séries do gráfico, referência de 3 meses e cópia | `liarte_desktop/analytics.py` `present`, `copyTrendData` | `ViewModels/Presentation.cs` | `Series_do_grafico_*`, 67 consultas | Igual |
 | Restaurar cópia pela interface | Não existe | `SqliteBackupService.cs`, Preferências | `Restaurar_*`, `Base_ilegivel_*` | Diferente (3) |
 
+## Estoque
+
+Referência: `inventory.py`, `inventory_alerts.py`, `inventory_monthly.py`, `inventory_compare.py`, `inventory_performance.py` e `inventory_io.py`, em `src/liarte_core`. A massa sintética e os resultados esperados saem de `tools/parity/estoque_python.py`; `ParityTests` compara 86 mil valores.
+
+| Regra | Situação |
+| --- | --- |
+| Curva ABC por capital positivo; quem cruza 80% ou 95% fica na classe anterior | Igual |
+| Cobertura: saldo da filial × dias observados ÷ venda líquida. Indisponível com filtro de armazém, sem venda ou com saldo negativo | Igual |
+| Dias antes da primeira venda da base não contam como venda zero | Igual |
+| Média e desvio só com meses completos; desvio com três ou mais | Igual |
+| Fechamentos com lacunas visíveis; variação só sobre o mês imediatamente anterior, completo e positivo | Igual |
+| Giro mensal: mediana dos valores informados pela fonte no último fechamento | Igual |
+| Parado, cobertura baixa e sem venda registrada: limites estritos e a mesma ordem | Igual |
+| Comparação de dois meses: posições nos dois, só no primeiro e só no segundo; indisponível com mês ausente ou parcial | Igual |
+| Desempenho: duas janelas seguidas de 1, 3 ou 6 meses, sem o mês final incompleto e sem pular lacunas | Igual |
+| Cobertura do produto: exige as mesmas filiais com saldo e venda e nenhum saldo negativo | Igual |
+| Validação da base: cadastro, repetições, datas futuras, limites e textos | Igual, com as diferenças 16 e 17 |
+
 ## Ainda não migrado
 
 - **Power BI.** O fluxo atual continua no Python. Mantê-lo, trocá-lo ou encerrá-lo depende de decisão do responsável.
-- Importação do histórico do Python, Estoque e Crédito.
+- Estoque: leitura direta de `.pbix`.
+- Importação do histórico do Python e Crédito.
 
 ## Diferenças aprovadas
 
@@ -82,6 +101,16 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026.
 13. **Excel com filtros.** Traz só a base em uso e uma aba "Critérios".
 14. **Registro da exportação.** Cada arquivo deixa um JSON com revisão, critérios e SHA-256 na pasta do perfil. Não contém registros.
 
-## Diferença que aguarda validação
+## Diferenças que aguardam validação
 
 15. **Nova carga integral sem publicação nova.** O Python a repete a cada 24 horas; o VNext, a cada 7 dias. Cada carga lê mais de 500 MB da fonte pública. Uma publicação nova continua disparando a carga na hora, e "Baixar tudo de novo" a força. O que muda é o prazo para notar uma correção que a fonte faça sem alterar a data de publicação.
+16. **Limite por registro do Estoque.** O VNext guarda 64 bits por quantidade ou custo e recusa a base com mensagem acima disso; o Python aceita até 10²³. Os totais não têm limite.
+17. **Meses do Estoque.** Fechamentos e vendas anteriores a 1997 são recusados.
+18. **Filtros do Estoque.** Aceitam mais de um valor por lista, e há filtro de saldo zerado e negativo juntos. Com um valor, o resultado é o do Python.
+19. **Busca do Estoque.** Só filtra a tabela de posições. No Python, ela refaz os totais e a curva ABC.
+20. **Indicadores do Estoque.** São frações exatas; no Python, ponto flutuante. A diferença fica abaixo de um bilionésimo.
+21. **Textos do Estoque.** Coberturas e variações acima de 999 aparecem como "> 999"; o Excel traz o número. As evidências, hipóteses e limitações em texto do Python não foram trazidas, conforme a diretriz de interface limpa.
+22. **Excel do Estoque.** Tem oito abas: Resumo, Posições, Fechamentos, Vendas, Produtos, Comparação a custo, Comparação em quantidade e Alertas.
+23. **Meses das janelas e da comparação.** Podem ser anteriores ao período do filtro. No Python, ficam limitados a ele, e a janela de seis meses não cabe em doze.
+24. **Análise mensal.** Os rankings de um mês do Python estão em Produtos (janela de um mês), Comparar, Posições e Alertas, sem tela própria.
+25. **Bases anteriores.** São dez, como no Python, em formato próprio. Uma base atual ilegível é guardada antes da troca; o Python a descarta.

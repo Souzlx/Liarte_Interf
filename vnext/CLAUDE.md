@@ -10,20 +10,22 @@ Execute a partir de `vnext/`. O SDK exigido está em `global.json`.
 dotnet restore LIARTE.VNext.slnx --locked-mode
 dotnet build LIARTE.VNext.slnx --no-restore
 dotnet test tests/LIARTE.Modules.Imports.Tests --no-build
+dotnet test tests/LIARTE.Modules.Inventory.Tests --no-build
 dotnet test tests/LIARTE.Desktop.Tests --no-build
 dotnet test tests/LIARTE.Architecture.Tests --no-build
 dotnet run --project src/LIARTE.Desktop -- --profile demo
 ```
 
-As três suítes são independentes e podem rodar ao mesmo tempo depois de um único build.
+As quatro suítes são independentes e podem rodar ao mesmo tempo depois de um único build.
 
 ## Regras de arquitetura
 
 - `Domain` não conhece nada além de `LIARTE.Core`. `Application` define contratos. `Infrastructure` contém SQLite e HTTP. `Imports.UI` e `Desktop/Views` nunca usam SQL nem HTTP. `LIARTE.Architecture.Tests` confere esses limites.
 - `Imports.Reports` gera Excel e PDF: recebe leituras prontas, sem SQL, HTTP nem Avalonia. Ponto flutuante só na geometria de `PdfReport.cs`.
+- `Modules.Inventory` só conhece uma base completa, entregue por `IInventoryStore`. Módulos não se conhecem; o que é comum fica em `Core`, `Documents` ou `Modules.UI`.
 - `Desktop/Services/AppHost.cs` é o único lugar que escolhe implementações concretas.
 - Consultas da interface leem só a base local. A rede pertence à sincronização.
-- Valores são inteiros (centavos e quilos). Razões usam `ExactRatio`. `double` só aparece na geometria dos gráficos.
+- Valores são inteiros (centavos, quilos e, no Estoque, milionésimos da unidade). Razões usam `ExactRatio`. `double` só aparece na geometria dos gráficos.
 - Falta de cobertura não é zero. Peso zero não gera preço. As bases geral (NCM) e municipal (SH4) nunca são somadas.
 - Uma revisão só fica visível depois de completa, conferida e ativada em uma única transação.
 - A interface não tem subtítulos nem frases explicativas: só números, ações e avisos que mudam uma decisão. Explicação ocasional vai para a dica.
@@ -32,14 +34,15 @@ As três suítes são independentes e podem rodar ao mesmo tempo depois de um ú
 ## Fontes de verdade
 
 1. As regras do Python no commit `29f9e036f8451b44ef57a05337922d2f82871de7` (`src/liarte_core`, `src/liarte_engine`).
-2. `tests/fixtures/paridade/`, gerado por `tools/parity/referencia_python.py` e `exportacao_python.py`. Não edite à mão: se um teste divergir, corrija o C# ou registre a mudança.
+2. `tests/fixtures/paridade/`, gerado por `tools/parity/referencia_python.py` e `exportacao_python.py`, e `tests/fixtures/estoque/`, por `estoque_python.py`. Não edite à mão: se um teste divergir, corrija o C# ou registre a mudança.
 3. `docs/PARIDADE.md` lista cada regra e cada diferença intencional. Toda mudança semântica entra ali e aguarda validação do responsável.
 
 ## Proibições
 
 - Não acessar o Comex Stat real em testes ou no desenvolvimento: use o perfil `demo`, pois o perfil de trabalho faz uma carga de 64 pedidos. Testes sempre informam um transporte simulado ao `AppHost`. `homologar --comex-real` exige autorização explícita do responsável.
 - Não executar `Setup.exe` nem `ensaiar_instalador.ps1` no computador do usuário: eles alteram atalhos e registro. O CI faz esse ensaio.
-- Não usar dados da empresa, credenciais ou bases reais em código, fixtures, logs ou documentos. O repositório é público.
+- Não copiar para `vnext/` nada de `src/liarte_core/data`; `estoque_python.py --base` recusa gravar no repositório.
+- Não usar dados da empresa, credenciais ou bases reais em código, fixtures, logs ou documentos. O repositório ficou privado em 26/12/2026, mas a regra continua: ele pode voltar a ser público e o histórico não se apaga.
 - Não apontar perfis para a instalação ou os dados do LIARTE Python.
 - Não apresentar dados sintéticos como reais; fontes simuladas usam o prefixo `sintetica-`.
 - Não fazer push, merge, release, exclusão de branch ou alteração da `main` sem autorização explícita.

@@ -10,6 +10,7 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets/**" />
     <ProjectReference Include="../LIARTE.Modules.Imports.UI/LIARTE.Modules.Imports.UI.csproj" />
+    <ProjectReference Include="../LIARTE.Modules.Inventory.UI/LIARTE.Modules.Inventory.UI.csproj" />
     <ProjectReference Include="../LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
@@ -18,6 +19,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="Velopack" />
+    <Using Include="LIARTE.Core" />
     <InternalsVisibleTo Include="LIARTE.Desktop.Tests" />
   </ItemGroup>
 </Project>

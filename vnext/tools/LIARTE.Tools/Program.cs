@@ -41,6 +41,8 @@ try
             return await Homologation.RunAsync(folder, ncm, Month.Parse(start), ComexApiSource.CreateHandler(), false, Console.Out, CancellationToken.None) ? 0 : 1;
         case ["homologar-catalogo", var folder, "--comex-real"]:
             return await Homologation.RunCatalogAsync(folder, ComexApiSource.CreateHandler(), false, Console.Out, CancellationToken.None) ? 0 : 1;
+        case ["conferir-estoque", var path, var expected]:
+            return await InventoryTrial.RunAsync(path, expected) ? 0 : 1;
         default:
             Console.Error.WriteLine("""
                 Uso:
@@ -54,11 +56,12 @@ try
                   homologar PASTA NCM MES --ensaio LINHAS.json      ensaia a homologação sem rede
                   homologar PASTA NCM MES --comex-real              consulta o Comex Stat (exige autorização)
                   homologar-catalogo PASTA --comex-real             carga integral, cerca de 64 pedidos (exige autorização)
+                  conferir-estoque BASE.liarte ESPERADO.json        compara com a referência Python, sem exibir dados
                 """);
             return 2;
     }
 }
-catch (Exception exception) when (exception is IOException or InvalidOperationException or FormatException or ImportStoreException or CoverageUnavailableException or SourceUnavailableException or ImportContractException)
+catch (Exception exception) when (exception is IOException or InvalidOperationException or FormatException or ImportStoreException or CoverageUnavailableException or SourceUnavailableException or ImportContractException or LIARTE.Modules.Inventory.Domain.InventoryException)
 {
     Console.Error.WriteLine(exception.Message);
     return 1;

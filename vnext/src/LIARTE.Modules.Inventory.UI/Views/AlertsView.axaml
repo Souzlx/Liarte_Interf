@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Inventory.UI.ViewModels" xmlns:v="using:LIARTE.Modules.Inventory.UI.Views" xmlns:ui="using:LIARTE.Modules.UI.Views"
+             xmlns:uivm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Inventory.UI.Views.AlertsView" x:DataType="vm:InventoryViewModel">
+  <Border Classes="card" Padding="0" Margin="0,0,16,0" ClipToBounds="True">
+    <DockPanel>
+      <WrapPanel DockPanel.Dock="Top" ItemSpacing="24" LineSpacing="8" Margin="16,8,16,12">
+        <TabStrip Classes="sections" SelectedIndex="{Binding AlertKind}" AutomationProperties.Name="Tipo de alerta">
+          <TabStripItem Content="{Binding StaleLabel}" />
+          <TabStripItem Content="{Binding CoverageLabel}" />
+          <TabStripItem Content="{Binding NoSaleLabel}" />
+        </TabStrip>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowsStale}">
+          <TextBlock Classes="small muted" VerticalAlignment="Center" Text="Sem venda há mais de" />
+          <NumericUpDown Value="{Binding StaleDays}" Minimum="1" Maximum="3650" Increment="5" FormatString="0" Width="120" VerticalContentAlignment="Center" AutomationProperties.Name="Dias sem venda" />
+          <TextBlock Classes="small muted" VerticalAlignment="Center" Text="dias" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowsCoverage}">
+          <TextBlock Classes="small muted" VerticalAlignment="Center" Text="Menos de" />
+          <NumericUpDown Value="{Binding CoverageDays}" Minimum="1" Maximum="3650" Increment="5" FormatString="0" Width="120" VerticalContentAlignment="Center" AutomationProperties.Name="Dias de cobertura" />
+          <TextBlock Classes="small muted" VerticalAlignment="Center" Text="dias" />
+        </StackPanel>
+        <TextBlock Classes="strong" VerticalAlignment="Center" Text="{Binding AlertTotal}" ToolTip.Tip="Custo dos produtos listados" />
+      </WrapPanel>
+      <Panel>
+        <ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <DockPanel MinWidth="980">
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1">
+              <c:ColumnsPanel Widths="2*,96,1.2*,120,130,110,100,100" Height="34">
+                <TextBlock Classes="cell small muted strong" Text="Produto" />
+                <TextBlock Classes="cell small muted strong" Text="Código" />
+                <TextBlock Classes="cell small muted strong" Text="Filial" />
+                <TextBlock Classes="cell number small muted strong" Text="Quantidade" />
+                <TextBlock Classes="cell number small muted strong" Text="Custo" />
+                <TextBlock Classes="cell number small muted strong" Text="Última venda" />
+                <TextBlock Classes="cell number small muted strong" Text="Dias parado" />
+                <TextBlock Classes="cell number small muted strong" Text="Cobertura" />
+              </c:ColumnsPanel>
+            </Border>
+            <ListBox Classes="rows" ItemsSource="{Binding AlertRows}" AutomationProperties.Name="Produtos em alerta">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:AlertRow">
+                  <c:ColumnsPanel Widths="2*,96,1.2*,120,130,110,100,100" ToolTip.Tip="{Binding Product}" Background="Transparent">
+                    <TextBlock Classes="cell strong" Text="{Binding Product}" />
+                    <TextBlock Classes="cell" Text="{Binding Code}" />
+                    <TextBlock Classes="cell" Text="{Binding Branch}" />
+                    <TextBlock Classes="cell number" Text="{Binding Quantity}" />
+                    <TextBlock Classes="cell number strong" Text="{Binding Cost}" />
+                    <TextBlock Classes="cell number" Text="{Binding LastSale}" />
+                    <TextBlock Classes="cell number" Text="{Binding Days}" />
+                    <TextBlock Classes="cell number" Text="{Binding Coverage}" />
+                  </c:ColumnsPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </ScrollViewer>
+        <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding NoAlerts}" IsVisible="{Binding NoAlerts.Length}" />
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

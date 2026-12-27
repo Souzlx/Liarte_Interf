@@ -60,8 +60,18 @@ O Inno Setup, usado na versão em Python, instala mas não atualiza. O Velopack 
 
 O aplicativo consulta as dez publicações mais recentes do repositório e ignora as da versão em Python. Se dez publicações do Python saírem depois da última do LIARTE 6, a atualização deixa de ser encontrada até a próxima. Reconsiderar se a empresa exigir instalação para todos os usuários ou distribuição por servidor interno.
 
+Com o repositório privado, as publicações exigem uma credencial, que não pode ir dentro do aplicativo. O Velopack aceita outras origens, como uma pasta de rede ou um repositório só de instaladores. A escolha é do responsável e troca uma linha em `AppUpdates.cs`.
+
 ## 15. Média do gráfico como parte das colunas
 
 A linha tracejada em segmentos parecia quebrada e sobreposta. Agora é uma curva tracejada, fina e translúcida, na cor das colunas e atrás delas, porque as colunas são a informação principal. A área entre a curva e o zero recebe uma sombra suave. Com colunas muito finas, elas clareiam e a linha transparece.
 
 A curva passa pelos valores exatos de cada mês e não os ultrapassa entre eles, o que uma suavização comum faria.
+
+## 16. Estoque sobre uma base em memória
+
+A base de Estoque é uma fotografia: cabe na memória, é trocada inteira e não tem histórico próprio. Um banco local acrescentaria migrações e cópias sem ganho; analisar 12 meses leva cerca de 0,1 s. Reconsiderar se a fonte passar a ser ERP ou SQL, com atualização por partes.
+
+## 17. PBIX fora desta entrega
+
+O modelo do Power BI usa um formato próprio, que o VNext ainda não lê. O Python lê com a biblioteca `pbixray` e gera a base `.liarte`, que o VNext abre. A forma definitiva de obter os dados depende da fonte que o responsável confirmar.

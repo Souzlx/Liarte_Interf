@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
-using LIARTE.Core;
 using LIARTE.Desktop.Services;
 using LIARTE.Desktop.Views;
 
@@ -55,7 +54,7 @@ public sealed class TestProfile(string name = "demo", HttpMessageHandler? transp
         var window = new MainWindow { DataContext = _host.Shell, Width = width, Height = height };
         _window = window;
         window.Show();
-        await TestApp.WaitUntilAsync(() => !_host.Shell.Imports.IsLoading && !_host.Synchronization.IsRunning, "abertura");
+        await TestApp.WaitUntilAsync(() => !_host.Shell.Imports.IsLoading && !_host.Shell.Inventory.IsLoading && !_host.Synchronization.IsRunning, "abertura");
         return (_host, window);
     }
 

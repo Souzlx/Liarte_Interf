@@ -12,7 +12,8 @@ public sealed partial class BoundaryTests
     public void Nucleo_e_modulo_nao_conhecem_a_interface()
     {
         Assert.DoesNotContain(References(typeof(Core.AppProfile).Assembly), IsUiOrStorage);
-        Assert.DoesNotContain(References(typeof(Modules.Imports.Domain.Month).Assembly), name => name.StartsWith("Avalonia", StringComparison.Ordinal));
+        Assert.DoesNotContain(References(typeof(Modules.Imports.Domain.ImportCatalog).Assembly), name => name.StartsWith("Avalonia", StringComparison.Ordinal));
+        Assert.DoesNotContain(References(typeof(Modules.Inventory.Domain.InventoryData).Assembly), name => name.StartsWith("Avalonia", StringComparison.Ordinal));
         Assert.DoesNotContain(References(typeof(Design.Controls.ColumnChart).Assembly), name => name.StartsWith("LIARTE", StringComparison.Ordinal) || name.StartsWith("Microsoft.Data", StringComparison.Ordinal));
     }
 
@@ -21,6 +22,12 @@ public sealed partial class BoundaryTests
     [InlineData("LIARTE.Modules.Imports/Application", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Avalonia")]
     [InlineData("LIARTE.Modules.Imports.UI", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Imports.Reports", "SELECT ")]
     [InlineData("LIARTE.Modules.Imports.Reports", "Microsoft.Data.Sqlite", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "Avalonia", "SELECT ")]
+    [InlineData("LIARTE.Modules.Inventory/Domain", "System.IO", "System.Net.Http", "HttpClient", "Inventory.Application", "Inventory.Infrastructure", "LIARTE.Documents", "Modules.Imports", "Avalonia")]
+    [InlineData("LIARTE.Modules.Inventory/Application", "System.Net.Http", "HttpClient", "Inventory.Infrastructure", "LIARTE.Documents", "Modules.Imports", "Avalonia")]
+    [InlineData("LIARTE.Modules.Inventory/Infrastructure", "System.Net.Http", "HttpClient", "Modules.Imports", "Avalonia")]
+    [InlineData("LIARTE.Modules.Inventory.UI", "System.Net.Http", "HttpClient", "Inventory.Infrastructure", "LIARTE.Documents", "Modules.Imports")]
+    [InlineData("LIARTE.Modules.Imports", "Modules.Inventory")]
+    [InlineData("LIARTE.Modules.UI", "Modules.Imports", "Modules.Inventory", "Microsoft.Data.Sqlite", "HttpClient")]
     [InlineData("LIARTE.Desktop/Views", "Microsoft.Data.Sqlite", "HttpClient", "Imports.Infrastructure")]
     public void Camada_nao_usa_o_que_pertence_a_outra(string folder, params string[] forbidden)
     {
@@ -37,7 +44,7 @@ public sealed partial class BoundaryTests
     [Fact]
     public void Valores_nunca_passam_por_ponto_flutuante()
     {
-        var uses = Files("LIARTE.Modules.Imports").Concat(Files("LIARTE.Modules.Imports.Reports").Where(file => Path.GetFileName(file) != "PdfReport.cs")).SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line)))
+        var uses = Files("LIARTE.Core").Concat(Files("LIARTE.Documents")).Concat(Files("LIARTE.Modules.Inventory")).Concat(Files("LIARTE.Modules.Imports")).Concat(Files("LIARTE.Modules.Imports.Reports").Where(file => Path.GetFileName(file) != "PdfReport.cs")).SelectMany(file => File.ReadLines(file).Select(line => (File: Path.GetFileName(file), Line: line)))
             .Where(item => FloatingPoint().IsMatch(CommentsAndStrings().Replace(item.Line, "")))
             .Select(item => $"{item.File}: {item.Line.Trim()}").ToArray();
         Assert.All(uses, use => Assert.Matches("ToPlotValue|Fraction|jitter|Aproxima", use));

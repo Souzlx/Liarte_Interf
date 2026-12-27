@@ -2,7 +2,7 @@
 
 Nova geração do LIARTE em C#, .NET 10 e Avalonia. Fica isolada nesta pasta e convive com o aplicativo em Python, que continua sendo a versão de uso.
 
-O módulo de Importações está completo: dados do Comex Stat, consulta, gráficos, Excel, PDF e cópias de segurança. O que está pronto e o que falta está em [docs/STATUS.md](docs/STATUS.md).
+O módulo de Importações está completo: dados do Comex Stat, consulta, gráficos, Excel, PDF e cópias de segurança. O de Estoque tem a primeira entrega: posição, desempenho por produto, comparação de meses, alertas e Excel. O que está pronto e o que falta está em [docs/STATUS.md](docs/STATUS.md).
 
 ## Instalar
 

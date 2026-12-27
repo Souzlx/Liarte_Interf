@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using LIARTE.Core;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
 using Microsoft.Data.Sqlite;

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../LIARTE.Core/LIARTE.Core.csproj" />
+    <ProjectReference Include="../LIARTE.Documents/LIARTE.Documents.csproj" />
+    <Using Include="LIARTE.Core" />
+    <InternalsVisibleTo Include="LIARTE.Modules.Inventory.Tests" />
+  </ItemGroup>
+</Project>

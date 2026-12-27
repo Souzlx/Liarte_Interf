@@ -5,9 +5,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
-using LIARTE.Modules.Imports.Domain;
 
-namespace LIARTE.Modules.Imports.Reports;
+namespace LIARTE.Documents;
 
 internal enum CellKind
 {
@@ -22,11 +21,29 @@ internal readonly record struct Cell(CellKind Kind, string Value, bool HasCents 
     /// <summary>O Excel guarda 15 dígitos significativos; além disso ele mudaria o valor ao abrir.</summary>
     private const int ExcelDigits = 15;
 
+    /// <summary>O Excel conta um 29/02/1900 que não existiu; a partir de março de 1900 esta origem compensa.</summary>
+    private static readonly DateOnly ExcelEpoch = new(1899, 12, 30);
+
     public static readonly Cell Empty = new(CellKind.Empty, "");
 
     public static Cell Text(string value) => value.Length == 0 ? Empty : new(CellKind.Text, value);
 
     public static Cell Whole(BigInteger value) => Exact(value, 0);
+
+    /// <summary>Milionésimos da unidade, sem arredondar.</summary>
+    public static Cell Quantity(BigInteger millionths)
+    {
+        var decimals = 6;
+        while (decimals > 0 && (millionths % 10).IsZero)
+        {
+            (millionths, decimals) = (millionths / 10, decimals - 1);
+        }
+
+        return Exact(millionths, decimals);
+    }
+
+    /// <summary>Data como o Excel a conta, para ordenar e filtrar.</summary>
+    public static Cell Date(DateOnly day) => Whole(day.DayNumber - ExcelEpoch.DayNumber);
 
     public static Cell Money(BigInteger cents) => cents % 100 == 0 ? Exact(cents / 100, 0) : Exact(cents, 2);
 
@@ -46,7 +63,7 @@ internal readonly record struct Cell(CellKind Kind, string Value, bool HasCents 
 
     private static Cell Exact(BigInteger units, int decimals) => Digits(units) <= ExcelDigits
         ? new(CellKind.Number, Decimal(units, decimals), decimals > 0)
-        : throw new Application.ExportException("Um valor tem mais de 15 dígitos e o Excel o arredondaria. O arquivo não foi gerado.");
+        : throw new ExportException("Um valor tem mais de 15 dígitos e o Excel o arredondaria. O arquivo não foi gerado.");
 
     private static string Decimal(BigInteger units, int decimals)
     {
@@ -64,6 +81,10 @@ internal enum ColumnFormat
     Weight,
     UnitPrice,
     Percent,
+    Real,
+    Quantity,
+    Decimal,
+    Date,
 }
 
 /// <param name="Title">Cabeçalho.</param>
@@ -94,15 +115,27 @@ internal sealed class SheetTally(SheetLayout layout) : IDisposable
         {
             var cell = index < cells.Count ? cells[index] : Cell.Empty;
             _line.Append((int)cell.Kind).Append(cell.Value.Length).Append(':').Append(cell.Value);
-            if (_lines > 0 && cell.Kind == CellKind.Number && layout.Columns[index].Format is ColumnFormat.Money or ColumnFormat.Weight or ColumnFormat.Count)
+            if (_lines > 0 && cell.Kind == CellKind.Number && Places(layout.Columns[index].Format) is { } places)
             {
-                _totals[index] += ExactNumbers.ParsePublished(cell.Value, layout.Columns[index].Format == ColumnFormat.Money ? 2 : 0);
+                // A conversão exata só conhece valores publicados, que nunca são negativos; o estoque pode ser.
+                var negative = cell.Value[0] == '-';
+                var value = ExactNumbers.ParsePublished(negative ? cell.Value[1..] : cell.Value, places);
+                _totals[index] += negative ? -value : value;
             }
         }
 
         _hash.AppendData(Encoding.UTF8.GetBytes(_line.Append('\n').ToString()));
         _lines++;
     }
+
+    /// <summary>Casas do inteiro somado; nulo nas colunas que não se somam.</summary>
+    private static int? Places(ColumnFormat format) => format switch
+    {
+        ColumnFormat.Money or ColumnFormat.Real => 2,
+        ColumnFormat.Weight or ColumnFormat.Count => 0,
+        ColumnFormat.Quantity => 6,
+        _ => null,
+    };
 
     public SheetContent Finish() => new(layout.Name, _lines - 1, Convert.ToHexStringLower(_hash.GetHashAndReset()), _totals);
 
@@ -120,7 +153,7 @@ internal sealed partial class XlsxWriter : IDisposable
     private const string PackageRelations = "http://schemas.openxmlformats.org/package/2006/relationships";
     private const int FirstCustomFormat = 164;
 
-    private static readonly string[] Formats = ["\"US$\" #,##0", "\"US$\" #,##0.00", "#,##0 \"kg\""];
+    private static readonly string[] Formats = ["\"US$\" #,##0", "\"US$\" #,##0.00", "#,##0 \"kg\"", "\"R$\" #,##0.00", "#,##0.000", "#,##0.0"];
     private readonly ZipArchive _archive;
     private readonly Dictionary<string, int> _strings = new(StringComparer.Ordinal);
     private readonly List<string> _orderedStrings = [];
@@ -225,12 +258,12 @@ internal sealed partial class XlsxWriter : IDisposable
         (_sheet, _layout, _tally) = (null, null, null);
     }
 
-    public void Complete(string title, string subject, string description, DateTimeOffset created)
+    public void Complete(string title, string subject, string description, DateTimeOffset created, string keywords)
     {
         WriteStrings();
         WriteStyles();
         WriteWorkbook();
-        WriteProperties(title, subject, description, created);
+        WriteProperties(title, subject, description, created, keywords);
         WritePackage();
     }
 
@@ -278,14 +311,19 @@ internal sealed partial class XlsxWriter : IDisposable
             ColumnFormat.Money => cell.HasCents ? 4 : 3,
             ColumnFormat.UnitPrice => 4,
             ColumnFormat.Weight => 5,
-            _ => 6,
+            ColumnFormat.Percent => 6,
+            ColumnFormat.Real => 7,
+            ColumnFormat.Quantity => 8,
+            ColumnFormat.Decimal => 9,
+            _ => 10,
         };
         return 2 + (format * 2) + (_row % 2 == 0 ? 1 : 0);
     }
 
     private void WriteStyles()
     {
-        (int NumberFormat, bool Wraps)[] styles = [(49, false), (49, true), (3, false), (FirstCustomFormat, false), (FirstCustomFormat + 1, false), (FirstCustomFormat + 2, false), (10, false)];
+        (int NumberFormat, bool Wraps)[] styles = [(49, false), (49, true), (3, false), (FirstCustomFormat, false), (FirstCustomFormat + 1, false), (FirstCustomFormat + 2, false), (10, false),
+            (FirstCustomFormat + 3, false), (FirstCustomFormat + 4, false), (FirstCustomFormat + 5, false), (14, false)];
         using var part = OpenPart("xl/styles.xml");
         part.WriteStartElement("styleSheet", Main);
         part.WriteStartElement("numFmts");
@@ -375,7 +413,7 @@ internal sealed partial class XlsxWriter : IDisposable
         }
     }
 
-    private void WriteProperties(string title, string subject, string description, DateTimeOffset created)
+    private void WriteProperties(string title, string subject, string description, DateTimeOffset created, string keywords)
     {
         using var part = OpenPart("docProps/core.xml");
         const string Core = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties";
@@ -386,7 +424,7 @@ internal sealed partial class XlsxWriter : IDisposable
         part.WriteElementString("dc", "title", Dublin, title);
         part.WriteElementString("dc", "subject", Dublin, subject);
         part.WriteElementString("dc", "creator", Dublin, "LIARTE");
-        part.WriteElementString("cp", "keywords", Core, "LIARTE, Comex Stat, importações, NCM");
+        part.WriteElementString("cp", "keywords", Core, keywords);
         part.WriteElementString("dc", "description", Dublin, description);
         part.WriteElementString("cp", "lastModifiedBy", Core, "LIARTE");
         part.WriteStartElement("dcterms", "created", Terms);

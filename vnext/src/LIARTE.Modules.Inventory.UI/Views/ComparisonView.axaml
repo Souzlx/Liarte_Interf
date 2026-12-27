@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Inventory.UI.ViewModels" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Inventory.UI.Views.ComparisonView" x:DataType="vm:ComparisonViewModel">
+  <Border Classes="card" Padding="0" Margin="0,0,16,0" ClipToBounds="True">
+    <DockPanel>
+      <WrapPanel DockPanel.Dock="Top" ItemSpacing="12" LineSpacing="8" Margin="16,12">
+        <ComboBox ItemsSource="{Binding Measures.Options}" SelectedItem="{Binding Measures.Selected}" MinWidth="170" AutomationProperties.Name="O que comparar">
+          <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:MeasureOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+        </ComboBox>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <ComboBox ItemsSource="{Binding Start.Options}" SelectedItem="{Binding Start.Selected}" MinWidth="104" MaxDropDownHeight="320" AutomationProperties.Name="Primeiro mês">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:MonthOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Classes="muted" VerticalAlignment="Center" Text="→" />
+          <ComboBox ItemsSource="{Binding End.Options}" SelectedItem="{Binding End.Selected}" MinWidth="104" MaxDropDownHeight="320" AutomationProperties.Name="Segundo mês">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:MonthOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <TabStrip Classes="sections" SelectedIndex="{Binding Grouping}" Margin="12,0,0,0" AutomationProperties.Name="Agrupar por">
+          <TabStripItem Content="Produtos" />
+          <TabStripItem Content="Filiais" />
+        </TabStrip>
+      </WrapPanel>
+      <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Indicators}" Margin="4,0,16,12">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="20" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="uivm:Indicator">
+            <StackPanel Spacing="4" Margin="12,4" MinWidth="96" Background="Transparent" ToolTip.Tip="{Binding Exact}">
+              <TextBlock Classes="small muted" Text="{Binding Title}" />
+              <TextBlock Classes="figure" FontSize="20" Text="{Binding Value}" />
+              <TextBlock Classes="small muted" Text="{Binding Detail}" IsVisible="{Binding Detail.Length}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Panel>
+        <ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding !Issue.Length}">
+          <DockPanel MinWidth="860">
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1">
+              <c:ColumnsPanel Widths="2*,96,150,150,150,92" Height="34">
+                <TextBlock Classes="cell small muted strong" Text="Nome" />
+                <TextBlock Classes="cell small muted strong" Text="Código" />
+                <TextBlock Classes="cell number small muted strong" Text="{Binding BeforeTitle}" />
+                <TextBlock Classes="cell number small muted strong" Text="{Binding AfterTitle}" />
+                <TextBlock Classes="cell number small muted strong" Text="Diferença" />
+                <TextBlock Classes="cell number small muted strong" Text="Variação" />
+              </c:ColumnsPanel>
+            </Border>
+            <ListBox Classes="rows" ItemsSource="{Binding Rows}" AutomationProperties.Name="Diferenças entre os meses">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:DifferenceRow">
+                  <c:ColumnsPanel Widths="2*,96,150,150,150,92" ToolTip.Tip="{Binding Name}" Background="Transparent">
+                    <TextBlock Classes="cell strong" Text="{Binding Name}" />
+                    <TextBlock Classes="cell" Text="{Binding Code}" />
+                    <TextBlock Classes="cell number" Text="{Binding Before}" />
+                    <TextBlock Classes="cell number" Text="{Binding After}" />
+                    <TextBlock Classes="cell number strong" Classes.danger="{Binding IsDecrease}" Text="{Binding Change}" />
+                    <TextBlock Classes="cell number" Text="{Binding Percentage}" />
+                  </c:ColumnsPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </ScrollViewer>
+        <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding Issue}" IsVisible="{Binding Issue.Length}" />
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

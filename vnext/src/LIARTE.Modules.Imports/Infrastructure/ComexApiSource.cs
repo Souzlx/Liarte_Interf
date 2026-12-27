@@ -6,7 +6,6 @@ using System.Numerics;
 using System.Security.Authentication;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using LIARTE.Core;
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
 

@@ -1,5 +1,4 @@
 using Avalonia;
-using LIARTE.Core;
 using LIARTE.Desktop.Services;
 using Microsoft.Extensions.Logging;
 using Velopack;

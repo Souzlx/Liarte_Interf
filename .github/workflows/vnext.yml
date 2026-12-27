@@ -40,6 +40,8 @@ jobs:
         run: dotnet test tests/LIARTE.Architecture.Tests --configuration Release --no-build
       - name: Testar dados, sincronização e paridade
         run: dotnet test tests/LIARTE.Modules.Imports.Tests --configuration Release --no-build
+      - name: Testar regras do Estoque e paridade
+        run: dotnet test tests/LIARTE.Modules.Inventory.Tests --configuration Release --no-build
       - name: Testar interface sem monitor
         run: dotnet test tests/LIARTE.Desktop.Tests --configuration Release --no-build
   instalador:

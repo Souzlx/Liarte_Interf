@@ -3,6 +3,7 @@
     <ProjectReference Include="../LIARTE.Core/LIARTE.Core.csproj" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <Using Include="LIARTE.Core" />
     <InternalsVisibleTo Include="LIARTE.Modules.Imports.Tests" />
   </ItemGroup>
   <ItemGroup>

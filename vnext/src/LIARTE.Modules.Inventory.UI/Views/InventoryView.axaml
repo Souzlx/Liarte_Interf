@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Inventory.UI.ViewModels" xmlns:v="using:LIARTE.Modules.Inventory.UI.Views" xmlns:ui="using:LIARTE.Modules.UI.Views"
+             xmlns:uivm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Inventory.UI.Views.InventoryView" x:DataType="vm:InventoryViewModel">
+  <DockPanel>
+    <ProgressBar DockPanel.Dock="Top" Classes="thin" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static ui:Converters.Opacity}}"
+                 AutomationProperties.Name="Calculando o estoque" />
+    <StackPanel DockPanel.Dock="Top" Margin="28,22,28,0" Spacing="16">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+        <TextBlock Classes="display" Text="Estoque" ToolTip.Tip="{Binding View.Provenance, FallbackValue={x:Null}}" AutomationProperties.HeadingLevel="1" />
+        <TextBlock Grid.Column="1" Classes="muted" Classes.warning="{Binding IsOld}" VerticalAlignment="Bottom" Margin="0,0,0,5" Text="{Binding PositionDate}"
+                   ToolTip.Tip="Data da posição" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="2" VerticalAlignment="Center" Content="Abrir base" Command="{Binding OpenBaseCommand}" IsVisible="{Binding HasPlainOpen}" />
+        <Button Grid.Column="2" VerticalAlignment="Center" x:Name="Bases" Content="Trocar base" IsVisible="{Binding HasCopies}">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight">
+              <StackPanel Width="290" Spacing="4">
+                <Button Classes="option" Content="Abrir arquivo" Command="{Binding OpenBaseCommand}" Click="OnBaseChosen" />
+                <Border Classes="rule" Margin="0,4" />
+                <ScrollViewer MaxHeight="300">
+                  <ItemsControl ItemsSource="{Binding Copies}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:CopyRow">
+                        <Button Classes="option" Command="{Binding $parent[v:InventoryView].((vm:InventoryViewModel)DataContext).RestoreCommand}" CommandParameter="{Binding}" Click="OnBaseChosen"
+                                Content="{Binding Label}" ToolTip.Tip="{Binding Replaced}" AutomationProperties.Name="{Binding Label, StringFormat='Voltar à base de {0}'}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Button Grid.Column="3" VerticalAlignment="Center" Content="Exportar" Command="{Binding Export.ExportCommand}" IsVisible="{Binding HasResult}" ToolTip.Tip="Excel com os filtros atuais" />
+      </Grid>
+
+      <Border Classes="notice error" IsVisible="{Binding HasError}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="icon" Command="{Binding DismissErrorCommand}" AutomationProperties.Name="Fechar aviso" ToolTip.Tip="Fechar"><PathIcon Data="{StaticResource CloseIcon}" /></Button>
+          <TextBlock Classes="danger" TextWrapping="Wrap" VerticalAlignment="Center" Text="{Binding Error}" AutomationProperties.LiveSetting="Assertive" />
+        </DockPanel>
+      </Border>
+
+      <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding HasResult}">
+        <Panel IsVisible="{Binding ShowsPeriod}"><ui:PeriodPill DataContext="{Binding Period}" /></Panel>
+        <ui:FilterPill DataContext="{Binding Products}" IsVisible="{Binding HasChoice}" />
+        <ui:FilterPill DataContext="{Binding Groups}" IsVisible="{Binding HasChoice}" />
+        <ui:FilterPill DataContext="{Binding Kinds}" IsVisible="{Binding HasChoice}" />
+        <ui:FilterPill DataContext="{Binding Branches}" IsVisible="{Binding HasChoice}" />
+        <ui:FilterPill DataContext="{Binding Warehouses}" IsVisible="{Binding HasChoice}" />
+        <ui:FilterPill DataContext="{Binding Units}" IsVisible="{Binding HasChoice}" />
+        <ui:FilterPill DataContext="{Binding Classes}" IsVisible="{Binding HasChoice}" />
+        <ui:FilterPill DataContext="{Binding Recencies}" IsVisible="{Binding HasChoice}" />
+        <ui:FilterPill DataContext="{Binding Signs}" IsVisible="{Binding HasChoice}" />
+        <Button Classes="link" Content="Limpar filtros" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
+      </WrapPanel>
+
+      <ui:ExportStatus DataContext="{Binding Export}" IsVisible="{Binding HasStatus}" />
+
+      <TabStrip Classes="sections" SelectedIndex="{Binding Section}" IsVisible="{Binding HasResult}" AutomationProperties.Name="Visões de Estoque">
+        <TabStripItem Content="Resumo" />
+        <TabStripItem Content="Posições" />
+        <TabStripItem Content="Produtos" />
+        <TabStripItem Content="Comparar" />
+        <TabStripItem Content="Alertas" />
+      </TabStrip>
+    </StackPanel>
+
+    <Panel Margin="28,16,12,16">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" IsVisible="{Binding ShowsMissing}">
+        <TextBlock Classes="title" TextAlignment="Center" Text="Sem base de estoque" />
+        <Button Classes="primary" HorizontalAlignment="Center" Content="Abrir base" Command="{Binding OpenBaseCommand}" />
+      </StackPanel>
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" IsVisible="{Binding ShowsEmpty}">
+        <TextBlock Classes="title" TextAlignment="Center" Text="Nenhuma posição encontrada" />
+        <Button HorizontalAlignment="Center" Content="Limpar filtros" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}" />
+      </StackPanel>
+      <Panel IsVisible="{Binding ShowsContent}">
+        <v:OverviewView IsVisible="{Binding ShowsSummary}" />
+        <v:PositionsView IsVisible="{Binding ShowsPositions}" />
+        <v:ProductsView DataContext="{Binding Performance}" IsVisible="{Binding $parent[v:InventoryView].((vm:InventoryViewModel)DataContext).ShowsProducts}" />
+        <v:ComparisonView DataContext="{Binding Comparison}" IsVisible="{Binding $parent[v:InventoryView].((vm:InventoryViewModel)DataContext).ShowsComparison}" />
+        <v:AlertsView IsVisible="{Binding ShowsAlerts}" />
+      </Panel>
+    </Panel>
+  </DockPanel>
+</UserControl>

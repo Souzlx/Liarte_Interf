@@ -7,8 +7,6 @@ using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Imports.UI.ViewModels;
 
-public sealed record Indicator(string Title, string Value, string Detail = "", string? Exact = null);
-
 public sealed record OriginShare(string Country, string Value, string Share, double Fraction);
 
 public sealed record MonthRow(string Month, string Value, string Weight, string Price, string Records);

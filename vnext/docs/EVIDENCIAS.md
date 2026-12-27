@@ -160,3 +160,17 @@ O instalador tem 68 MB. A diferença entre duas versões quase iguais ficou em 0
 No ensaio, a versão em Python é representada por arquivos de teste nas pastas dela, que continuaram intactos.
 
 **Não verificado:** instalação por um usuário sem administrador (a máquina do CI é administradora), Windows 10, antivírus corporativo, atualização vinda do GitHub e convivência com uma instalação real em Python.
+
+## Fase 04: Estoque (26/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Testes automatizados | 387 aprovados, nenhuma falha |
+| Paridade com o Python, massa sintética | 86.462 valores, nenhuma diferença |
+| Paridade com o Python, base local existente | 1.315.069 valores, nenhuma diferença |
+| Base local: ler e validar, analisar 12 meses, histórico de 94 meses, gravar e conferir o Excel | 0,8 s, 0,1 s, 0,1 s e 0,3 s |
+| Bases inválidas | 31 casos recusados, com a base anterior preservada |
+
+A base local foi usada só no computador de desenvolvimento. Nenhum dado dela está nesta pasta, nos testes ou nas imagens.
+
+**Não verificado:** valores contra o ERP ou o BI atual, planilha aberta no Microsoft Excel e os diálogos do sistema com uso real.

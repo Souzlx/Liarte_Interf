@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Inventory.UI.ViewModels" xmlns:v="using:LIARTE.Modules.Inventory.UI.Views" xmlns:ui="using:LIARTE.Modules.UI.Views"
+             xmlns:uivm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             x:Class="LIARTE.Modules.Inventory.UI.Views.PositionsView" x:DataType="vm:InventoryViewModel">
+  <Border Classes="card" Padding="0" Margin="0,0,16,0" ClipToBounds="True">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="16,12">
+        <TextBox Text="{Binding Search}" Width="340" HorizontalAlignment="Left" MaxLength="200" PlaceholderText="Produto, código ou grupo" AutomationProperties.Name="Buscar nas posições" />
+        <TextBlock Grid.Column="1" Classes="muted small" VerticalAlignment="Center" Text="{Binding Positions.Count, StringFormat='{}{0:N0} posições'}" />
+      </Grid>
+      <Panel>
+        <ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+          <DockPanel MinWidth="1120">
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1">
+              <ItemsControl ItemsSource="{Binding Headers}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <c:ColumnsPanel Widths="2*,88,1*,1.3*,108,124,48,104,88,64,80" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="uivm:SortHeader">
+                    <Button Classes="header" Classes.numeric="{Binding IsNumeric}" Content="{Binding Title}" Command="{Binding Command}"
+                            CommandParameter="{Binding Column}" AutomationProperties.Name="{Binding Name}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Border>
+            <ListBox Classes="rows" ItemsSource="{Binding Positions}" AutomationProperties.Name="Posições de estoque">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PositionRow">
+                  <c:ColumnsPanel Widths="2*,88,1*,1.3*,108,124,48,104,88,64,80" ToolTip.Tip="{Binding Product}" Background="Transparent">
+                    <TextBlock Classes="cell strong" Text="{Binding Product}" />
+                    <TextBlock Classes="cell" Text="{Binding Code}" />
+                    <TextBlock Classes="cell" Text="{Binding Branch}" />
+                    <TextBlock Classes="cell" Text="{Binding Warehouse}" />
+                    <TextBlock Classes="cell number" Text="{Binding Quantity}" Classes.danger="{Binding IsNegative}" />
+                    <TextBlock Classes="cell number strong" Text="{Binding Cost}" />
+                    <TextBlock Classes="cell" Text="{Binding Class}" />
+                    <TextBlock Classes="cell number" Text="{Binding LastSale}" />
+                    <TextBlock Classes="cell number" Text="{Binding Coverage}" />
+                    <TextBlock Classes="cell number" Text="{Binding Turnover}" />
+                    <TextBlock Classes="cell number" Text="{Binding Variation}" />
+                  </c:ColumnsPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </ScrollViewer>
+        <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" Text="Nenhuma posição encontrada" IsVisible="{Binding !Positions.Count}" />
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

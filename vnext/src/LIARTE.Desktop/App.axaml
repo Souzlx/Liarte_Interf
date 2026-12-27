@@ -1,11 +1,13 @@
 <Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:imports="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:importsViews="using:LIARTE.Modules.Imports.UI.Views"
+             xmlns:inventory="using:LIARTE.Modules.Inventory.UI.ViewModels" xmlns:inventoryViews="using:LIARTE.Modules.Inventory.UI.Views"
              xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:v="using:LIARTE.Desktop.Views"
              x:Class="LIARTE.Desktop.App" Name="LIARTE" RequestedThemeVariant="Default">
   <Application.DataTemplates>
     <DataTemplate DataType="vm:HomeViewModel"><v:HomeView /></DataTemplate>
     <DataTemplate DataType="vm:PreferencesViewModel"><v:PreferencesView /></DataTemplate>
     <DataTemplate DataType="imports:ImportsViewModel"><importsViews:ImportsView /></DataTemplate>
+    <DataTemplate DataType="inventory:InventoryViewModel"><inventoryViews:InventoryView /></DataTemplate>
   </Application.DataTemplates>
   <Application.Styles>
     <FluentTheme>
