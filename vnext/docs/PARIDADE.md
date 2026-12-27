@@ -86,7 +86,7 @@ O Assistente não existe no Python. Ele usa as mesmas regras de Importações, i
 
 ## Diferenças aprovadas
 
-O responsável aprovou as diferenças 1 a 14 em 26/12/2026.
+O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 28 em 27/12/2026.
 
 1. **Limite por registro.** O Python aceita até 256 dígitos por métrica. O VNext guarda 64 bits e recusa um registro maior com mensagem explícita. Os totais não têm limite.
 2. **Conferência das linhas.** O Python revalida o período ao carregá-lo. O VNext confere ao publicar, auditar, copiar e restaurar. Uma edição manual do arquivo entre esses momentos não é percebida pela consulta.
@@ -102,9 +102,6 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026.
 12. **Rodapé do PDF.** Informa revisão, publicação e todos os filtros, por extenso.
 13. **Excel com filtros.** Traz só a base em uso e uma aba "Critérios".
 14. **Registro da exportação.** Cada arquivo deixa um JSON com revisão, critérios e SHA-256 na pasta do perfil. Não contém registros.
-
-## Diferenças que aguardam validação
-
 15. **Nova carga integral sem publicação nova.** O Python a repete a cada 24 horas; o VNext, a cada 7 dias. Cada carga lê mais de 500 MB da fonte pública. Uma publicação nova continua disparando a carga na hora, e "Baixar tudo de novo" a força. O que muda é o prazo para notar uma correção que a fonte faça sem alterar a data de publicação.
 16. **Limite por registro do Estoque.** O VNext guarda 64 bits por quantidade ou custo e recusa a base com mensagem acima disso; o Python aceita até 10²³. Os totais não têm limite.
 17. **Meses do Estoque.** Fechamentos e vendas anteriores a 1997 são recusados.
@@ -119,3 +116,7 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026.
 26. **Regiões do Assistente.** Não existem no Python. Os continentes seguem a divisão das tabelas oficiais, em que o Oriente Médio fica fora da Ásia; a resposta escreve "Ásia sem Oriente Médio". A Turquia conta como Europa, com aviso. Rússia e Chipre contam como Europa, México como América do Norte, e o Mercosul reúne Argentina, Bolívia, Paraguai e Uruguai. Um país que a tabela não conheça aparece em um aviso, não é encaixado por aproximação.
 27. **Comparação no Resumo.** Não existe no Python. O período anterior são os mesmos meses, um ano antes; acima de 12 meses, recua quantos anos forem precisos para não repetir nenhum mês. Usa os mesmos filtros e só aparece quando a base cobre todos os meses. Se o valor anterior é zero, não há percentual. "Origens que somam 80 %" conta as maiores até alcançar 80 % do valor. O preço por origem segue o CIF/kg do Resumo e não aplica o corte de 1.000 kg de Compras
 28. **Variações, tabelas e combinações da Lia.** Não existem no Python. Cada mês, trimestre, semestre ou ano se compara com o anterior; períodos incompletos ficam de fora, com aviso, e o primeiro da base não tem comparação. Um mês sem importações conta como zero, e a alta a partir dele não tem percentual. Nas tabelas de preço, "Média" é o valor total dividido pelo peso total, não a média das células. Uma combinação excluída é descontada registro por registro.
+
+## Diferenças que aguardam validação
+
+Nenhuma no momento. A próxima recebe o número 29.

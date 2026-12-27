@@ -260,6 +260,6 @@ Não conferido: leitor de tela, mais de um monitor com escalas diferentes e o te
 
 Não conferido: as tabelas na janela real com a interface a 150 % e com leitor de tela.
 
-**Procura por versões novas (27/12/2026).** Ao atualizar um computador da beta 8 para a beta 9, dois minutos depois da publicação, a primeira abertura não achou a versão nova nem registrou erro; a segunda achou. A causa não foi confirmada. A procura seguinte só ocorreria um dia depois. Agora ela se repete a cada duas horas e deixa o resultado no registro. O intervalo e o encerramento são testados com um relógio simulado. No aplicativo portátil, a consulta ao GitHub ficou registrada, e uma fonte com conteúdo inválido gerou um aviso no registro sem fechar a janela.
+**Procura por versões novas (27/12/2026).** Ao atualizar um computador da beta 8 para a beta 9, dois minutos depois da publicação, a primeira abertura não achou a versão nova nem registrou erro; a segunda achou. O mesmo ocorreu na beta 10, e o registro do atualizador mostrou a causa: dois minutos depois da publicação, o GitHub ainda devolvia a lista sem a versão nova; menos de cinco minutos depois, já a trazia. Nas betas anteriores à 10, a procura seguinte só ocorreria um dia depois. Agora ela se repete a cada duas horas e deixa o resultado no registro. O intervalo e o encerramento são testados com um relógio simulado. No aplicativo portátil, a consulta ao GitHub ficou registrada, e uma fonte com conteúdo inválido gerou um aviso no registro sem fechar a janela.
 
 Não conferido: duas horas reais com a janela aberta.

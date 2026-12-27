@@ -44,11 +44,6 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
 | Item | O que falta |
 | --- | --- |
-| Carga integral semanal | Aprovar a [diferença 15](PARIDADE.md#diferenças-que-aguardam-validação) |
-| Regras do Estoque | Aprovar as [diferenças 16 a 25](PARIDADE.md#diferenças-que-aguardam-validação) |
-| Comparação no Resumo | Aprovar a [diferença 27](PARIDADE.md#diferenças-que-aguardam-validação) |
-| Regiões do Assistente | Aprovar a [diferença 26](PARIDADE.md#diferenças-que-aguardam-validação) |
-| Variações e tabelas da Lia | Aprovar a [diferença 28](PARIDADE.md#diferenças-que-aguardam-validação) |
 | Assistente | Usar com perguntas do dia a dia, ensinar as palavras que ele não reconhece e anotar o que não der para ensinar |
 | Pausa da fonte (HTTP 429) | Só testada com respostas simuladas; nos 72 pedidos reais, a fonte não pediu pausa |
 | Excel | O arquivo passou no esquema oficial Open XML; falta abri-lo no Microsoft Excel, que não há nesta máquina |

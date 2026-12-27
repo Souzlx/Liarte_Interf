@@ -30,4 +30,6 @@ Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprova�
 
 ## LIARTE 6
 
+`docs/vnext-diferencas-aprovadas`: registra a aprovação das diferenças 15 a 28. Está só no computador de desenvolvimento, sem pull request. Só muda documentos.
+
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).
