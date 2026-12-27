@@ -185,6 +185,36 @@ public sealed class ImportsViewModelTests
         Assert.Equal([SortColumn.Fob, SortColumn.Weight], _session.Saves.TakeLast(2).Select(selection => selection.Sort));
     }
 
+    /// <summary>Pedido do primeiro uso: "Outras 22" somava o resto sem dizer quais eram.</summary>
+    [Theory]
+    [InlineData(26, 4, "Outras 22")]
+    [InlineData(6, 4, "Outras 2")]
+    [InlineData(5, 5, null)]
+    [InlineData(3, 3, null)]
+    public async Task Resumo_lista_todas_as_origens_quando_pedido(int count, int shown, string? others)
+    {
+        // Valores 1, 2, 4… centavos: a menor origem de 26 fica bem abaixo de 0,1 % e nenhuma soma se confunde com outra.
+        _reader.Cells = [.. Enumerable.Range(0, count).Select(index => new AnalysisCell(Coverage.End, $"País {index:00}", new Aggregate(1L << index, 0, 0, 1, 1, 0)))];
+        var view = await OpenAsync();
+        Assert.Equal(shown, view.OriginShares.Count);
+        Assert.Equal(others, view.View!.OtherOrigins?.Country);
+        Assert.Equal((others is not null, others is not null), (view.HasOtherOrigins, view.ShowsOtherOrigins));
+        Assert.Equal($"País {count - 1:00}", view.OriginShares[0].Country);
+        if (others is not null)
+        {
+            Assert.Equal(ExactNumbers.CompactMoney((1L << (count - 4)) - 1), view.View.OtherOrigins!.Value);
+        }
+
+        view.ToggleOriginsCommand.Execute(null);
+        Assert.Equal(count, view.OriginShares.Count);
+        Assert.False(view.ShowsOtherOrigins);
+        Assert.Equal("País 00", view.OriginShares[^1].Country);
+        Assert.Equal(count == 26, view.OriginShares[^1].Share == "< 0,1 %");
+
+        view.ToggleOriginsCommand.Execute(null);
+        Assert.Equal(shown, view.OriginShares.Count);
+    }
+
     private async Task<ImportsViewModel> OpenAsync(Selection? saved = null)
     {
         _session.Saved = saved;
@@ -234,6 +264,7 @@ public sealed class ImportsViewModelTests
 
         public RevisionInfo? Revision { get; set; } = Active(1);
         public Exception? Failure { get; set; }
+        public IReadOnlyList<AnalysisCell> Cells { get; set; } = [];
 
         public static RevisionInfo Active(long id)
         {
@@ -255,7 +286,7 @@ public sealed class ImportsViewModelTests
             }
 
             return Failure is null
-                ? new ImportQueryResult(selection.Validated(), Revision!, MarketAnalysis.Build(selection.Period, selection.Base, [], []), new RecordPage([], 0, 1, 1))
+                ? new ImportQueryResult(selection.Validated(), Revision!, MarketAnalysis.Build(selection.Period, selection.Base, Cells, []), new RecordPage([], 0, 1, 1))
                 : throw Failure;
         }
 

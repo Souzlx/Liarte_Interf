@@ -72,6 +72,11 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
     [NotifyPropertyChangedFor(nameof(OriginRows))]
     private bool _relevantOriginsOnly;
 
+    /// <summary>O Resumo lista todas as origens em vez das maiores e a soma do resto.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OriginShares), nameof(ShowsOtherOrigins), nameof(OriginsToggleLabel))]
+    private bool _showsAllOrigins;
+
     [ObservableProperty]
     private string _search = "";
 
@@ -149,6 +154,10 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
     public double ChartHeight => IsChartExpanded ? 520 : 268;
     public string ExpandLabel => IsChartExpanded ? "Reduzir" : "Ampliar";
     public IReadOnlyList<OriginRow> OriginRows => View?.Origins(OriginOrder, RelevantOriginsOnly) ?? [];
+    public IReadOnlyList<OriginShare> OriginShares => (ShowsAllOrigins ? View?.AllOrigins : View?.MainOrigins) ?? [];
+    public bool HasOtherOrigins => View?.OtherOrigins is not null;
+    public bool ShowsOtherOrigins => HasOtherOrigins && !ShowsAllOrigins;
+    public string OriginsToggleLabel => ShowsAllOrigins ? "Ver menos" : "Ver todas";
     public string RecordWidths => View?.HasCosts != false ? "68,1.6*,82,44,1.1*,1.4*,122,98,88,122,98,74" : "72,2*,64,44,1.1*,1.8*,140,120,96";
     public IReadOnlyList<SortHeader> Headers { get; private set; } = [];
     public bool CanGoBack => View is { Result.Records.Page: > 1 };
@@ -299,6 +308,9 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
     private void ToggleValues() => ShowsValues = !ShowsValues;
 
     [RelayCommand]
+    private void ToggleOrigins() => ShowsAllOrigins = !ShowsAllOrigins;
+
+    [RelayCommand]
     private void ToggleChartSize() => IsChartExpanded = !IsChartExpanded;
 
     [RelayCommand]
@@ -343,7 +355,7 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
         OnPropertyChanged(nameof(SelectedMetric));
         OnPropertyChanged(nameof(Metrics));
         _isSwitchingMetrics = false;
-        foreach (var name in new[] { nameof(SelectedMetric), nameof(ChartPoints), nameof(ChartTitle), nameof(ChartSummary), nameof(HasChartReference), nameof(OriginRows), nameof(RecordWidths), nameof(Headers), nameof(PageLabel) })
+        foreach (var name in new[] { nameof(SelectedMetric), nameof(ChartPoints), nameof(ChartTitle), nameof(ChartSummary), nameof(HasChartReference), nameof(OriginRows), nameof(OriginShares), nameof(HasOtherOrigins), nameof(ShowsOtherOrigins), nameof(RecordWidths), nameof(Headers), nameof(PageLabel) })
         {
             OnPropertyChanged(new PropertyChangedEventArgs(name));
         }

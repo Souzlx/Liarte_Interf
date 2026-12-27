@@ -259,6 +259,43 @@ public sealed class AcceptanceTests
         await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Selection.Countries.Count == 1, "origem aplicada");
     }
 
+    /// <summary>A linha "Outras N" abre a lista completa dentro do cartão, sem empurrar o gráfico.</summary>
+    [AvaloniaTheory]
+    [InlineData(1440, 900, false)]
+    [InlineData(1093, 614, true)]
+    [InlineData(760, 560, false)]
+    public async Task Outras_origens_abrem_a_lista_completa(double width, double height, bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        var imports = host.Shell.Imports;
+        Section(host, 0);
+        window.UpdateLayout();
+        var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().Single(item => item.Name == "OriginsScroll");
+        Assert.True(scroll.Extent.Height <= scroll.Viewport.Height + 0.5, "a lista curta cabe sem rolar");
+        var others = imports.View!.OtherOrigins!.Country;
+
+        Click(window, $"Ver {others}");
+        Assert.True(imports.ShowsAllOrigins);
+        Assert.Equal(imports.View.Result.Analysis.Origins.Count, imports.OriginShares.Count);
+        Assert.True(scroll.Bounds.Height <= imports.ChartHeight + 0.5);
+        Assert.True(scroll.Extent.Height > scroll.Viewport.Height, "a lista completa rola");
+        Assert.Equal("Ver menos", (window.FocusManager!.GetFocusedElement() as Button)?.Content);
+        Capture(window, $"origens-{width}x{height}");
+        scroll.ScrollToEnd();
+        window.UpdateLayout();
+        var last = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.IsEffectivelyVisible && text.Text == imports.OriginShares[^1].Country && text.FindAncestorOfType<ScrollViewer>() == scroll);
+        Assert.InRange(last.TranslatePoint(default, scroll)!.Value.Y, 0, scroll.Bounds.Height);
+        Capture(window, $"origens-fim-{width}x{height}");
+
+        Click(window, "Ver menos");
+        Assert.False(imports.ShowsAllOrigins);
+        Assert.Equal(4, imports.OriginShares.Count);
+        Capture(window, $"origens-curta-{width}x{height}");
+    }
+
     /// <summary>Exportação, gráfico e restauração pela interface, com arquivos verdadeiros.</summary>
     [AvaloniaTheory]
     [InlineData(false)]

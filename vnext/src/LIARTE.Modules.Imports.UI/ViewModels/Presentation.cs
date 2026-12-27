@@ -54,6 +54,7 @@ public enum OriginOrder
 /// <summary>Textos e séries de um resultado aceito. Toda a apresentação nasce do mesmo objeto de análise.</summary>
 public sealed partial class ResultPresentation
 {
+    private const int ShortOriginList = 4;
     private readonly MarketAnalysis _analysis;
 
     public ResultPresentation(ImportQueryResult result)
@@ -72,7 +73,10 @@ public sealed partial class ResultPresentation
             new Indicator(general ? "NCMs" : "SH4", ExactNumbers.Format(_analysis.Codes.Count)),
             new Indicator("Origens", ExactNumbers.Format(_analysis.Origins.Count)),
         ];
-        Shares = BuildShares(4);
+        var origins = _analysis.Origins.OrderByDescending(origin => origin.Total.ValueCents).ToArray();
+        AllOrigins = [.. origins.Select(origin => Share(origin.Country, origin.Total.ValueCents))];
+        OtherOrigins = BuildOtherOrigins(origins);
+        MainOrigins = OtherOrigins is null ? AllOrigins : [.. AllOrigins.Take(ShortOriginList)];
         Months = [.. _analysis.Months.Reverse().Select(month => new MonthRow(
             month.Month.Label, ExactNumbers.Money(month.Total.ValueCents), ExactNumbers.Format(month.Total.Kg), Price(month.Total.UnitPrice), ExactNumbers.Format(month.Total.Records)))];
         Purchases = BuildPurchases();
@@ -86,7 +90,15 @@ public sealed partial class ResultPresentation
     public string PricePerKg => ValueName + "/kg";
     public Indicator Hero { get; }
     public IReadOnlyList<Indicator> Indicators { get; }
-    public IReadOnlyList<OriginShare> Shares { get; }
+
+    /// <summary>Todas as origens, do maior para o menor valor.</summary>
+    public IReadOnlyList<OriginShare> AllOrigins { get; }
+
+    /// <summary>Lista curta do Resumo.</summary>
+    public IReadOnlyList<OriginShare> MainOrigins { get; }
+
+    /// <summary>Soma das origens fora da lista curta; nulo quando todas já aparecem.</summary>
+    public OriginShare? OtherOrigins { get; }
     public IReadOnlyList<MonthRow> Months { get; }
     public IReadOnlyList<Indicator> Purchases { get; }
     public IReadOnlyList<RecordRow> Records { get; }
@@ -215,21 +227,25 @@ public sealed partial class ResultPresentation
             : [latestPrice, rolling, share];
     }
 
-    private IReadOnlyList<OriginShare> BuildShares(int limit)
+    /// <summary>Soma das origens que não cabem na lista curta. Uma única restante aparece com o próprio nome.</summary>
+    private OriginShare? BuildOtherOrigins(OriginAnalysis[] ordered)
     {
-        var ordered = _analysis.Origins.OrderByDescending(origin => origin.Total.ValueCents).ToArray();
-        var items = ordered.Take(limit).Select(origin => (origin.Country, Value: origin.Total.ValueCents)).ToList();
-        if (ordered.Length > limit)
+        if (ordered.Length <= ShortOriginList + 1)
         {
-            var others = ordered.Skip(limit).Aggregate(BigInteger.Zero, (sum, origin) => sum + origin.Total.ValueCents);
-            items.Add(($"Outras {ordered.Length - limit}", others));
+            return null;
         }
 
-        return [.. items.Select(item =>
-        {
-            var share = ExactRatio.Create(item.Value * 100, _analysis.Total.ValueCents);
-            return new OriginShare(item.Country, ExactNumbers.CompactMoney(item.Value), Number(share, 1, " %"), share?.ToPlotValue() ?? 0);
-        })];
+        var others = ordered.Skip(ShortOriginList).Aggregate(BigInteger.Zero, (sum, origin) => sum + origin.Total.ValueCents);
+        return Share($"Outras {ordered.Length - ShortOriginList}", others);
+    }
+
+    private OriginShare Share(string name, BigInteger value)
+    {
+        var share = ExactRatio.Create(value * 100, _analysis.Total.ValueCents);
+
+        // "0,0 %" ao lado de um valor pareceria erro; abaixo de meio décimo, o limite informa mais.
+        var isTiny = value > 0 && value * 2000 < _analysis.Total.ValueCents;
+        return new OriginShare(name, ExactNumbers.CompactMoney(value), isTiny ? "< 0,1 %" : Number(share, 1, " %"), share?.ToPlotValue() ?? 0);
     }
 
     private static RecordRow Row(ImportRecord record)

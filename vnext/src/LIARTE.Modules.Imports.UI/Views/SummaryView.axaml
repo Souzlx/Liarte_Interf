@@ -81,20 +81,43 @@
           </DockPanel>
         </Border>
         <Border Classes="card">
-          <StackPanel Spacing="16">
-            <TextBlock Classes="title" Text="Origens" AutomationProperties.HeadingLevel="2" />
-            <ItemsControl ItemsSource="{Binding View.Shares, FallbackValue={x:Null}}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:OriginShare">
-                  <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,62" RowSpacing="6" Margin="0,0,0,14">
-                    <TextBlock Classes="strong" Text="{Binding Country}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Classes="small muted number" Text="{Binding Value}" />
-                    <TextBlock Grid.Column="2" Classes="number strong" Text="{Binding Share}" />
-                    <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Classes="share" Value="{Binding Fraction}" AutomationProperties.Name="{Binding Country}" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" MinHeight="28">
+              <TextBlock Classes="title" VerticalAlignment="Center" Text="Origens" AutomationProperties.HeadingLevel="2" />
+              <Button x:Name="OriginsToggle" Grid.Column="1" Classes="link" Margin="0,0,-8,0" Command="{Binding ToggleOriginsCommand}" Content="{Binding OriginsToggleLabel}" IsVisible="{Binding HasOtherOrigins}" />
+            </Grid>
+            <!-- A lista rola dentro do cartão: abrir 26 origens não empurra o gráfico. A barra fica na margem. -->
+            <ScrollViewer x:Name="OriginsScroll" MaxHeight="{Binding ChartHeight}" Margin="0,0,-16,0">
+              <StackPanel Margin="0,0,16,0">
+                <ItemsControl ItemsSource="{Binding OriginShares}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OriginShare">
+                      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,62" RowSpacing="6" Margin="0,0,0,14">
+                        <TextBlock Classes="strong" Text="{Binding Country}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Classes="small muted number" Text="{Binding Value}" />
+                        <TextBlock Grid.Column="2" Classes="number strong" Text="{Binding Share}" />
+                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Classes="share" Value="{Binding Fraction}" AutomationProperties.Name="{Binding Country}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="option" Margin="-8,-6,-8,0" Padding="7,5" FontWeight="Normal" HorizontalContentAlignment="Stretch" Click="OnOtherOriginsOpened" Command="{Binding ToggleOriginsCommand}"
+                        IsVisible="{Binding ShowsOtherOrigins}" AutomationProperties.Name="{Binding View.OtherOrigins.Country, StringFormat='Ver {0}', FallbackValue='Ver todas'}">
+                  <ContentControl Content="{Binding View.OtherOrigins, FallbackValue={x:Null}}" HorizontalContentAlignment="Stretch">
+                    <ContentControl.ContentTemplate>
+                      <DataTemplate x:DataType="vm:OriginShare">
+                        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,62" RowSpacing="6">
+                          <TextBlock Classes="strong" Text="{Binding Country}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="1" Classes="small muted number" Text="{Binding Value}" />
+                          <TextBlock Grid.Column="2" Classes="number strong" Text="{Binding Share}" />
+                          <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Classes="share" Value="{Binding Fraction}" AutomationProperties.Name="{Binding Country}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                  </ContentControl>
+                </Button>
+              </StackPanel>
+            </ScrollViewer>
           </StackPanel>
         </Border>
       </c:AdaptiveRow>

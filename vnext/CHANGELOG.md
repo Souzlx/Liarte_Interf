@@ -2,6 +2,11 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## Próxima versão
+
+- No Resumo de Importações, **Ver todas** ou um clique em "Outras" abre a lista com cada origem.
+- Uma participação muito pequena aparece como "< 0,1 %", e não mais como zero.
+
 ## 6.0.0-beta.5, 27/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.5) · [PR 24](https://github.com/Souzlx/Liarte_Interf/pull/24)
