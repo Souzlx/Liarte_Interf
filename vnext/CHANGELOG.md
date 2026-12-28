@@ -2,6 +2,15 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## Próxima versão
+
+- A Lia conversa sobre muito mais assuntos do dia a dia e responde a "consegue me ajudar com o quê?", "como você chegou nesse número?", "isso é em dólar?" e "o sistema caiu".
+- A interrogação não faz mais diferença: com ou sem "?", a resposta é a mesma.
+- Quando não sabe responder, a Lia diz com o que pode ajudar e dá um exemplo.
+- "Me dá um resumo", "novidades" e "como está o mercado" mostram números. "Jan 25" é entendido como janeiro de 2025, e "nos últimos anos" mostra ano a ano.
+- "Claro", sozinho, não muda mais o tema.
+- No Início, **Mudou a origem** avisa quando a troca de país ajuda a explicar a alta ou a queda do preço de um produto.
+
 ## 6.0.0-beta.15, 28/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.15)

@@ -122,16 +122,11 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 34 em 27/12
 32. **Melhor para comprar.** "O melhor mês, país ou trimestre para comprar" é o de menor preço CIF por quilo. Antes, era o de maior valor importado.
 33. **"Em relação a 2024", sem outro período.** Compara o ano em andamento com os mesmos meses de 2024.
 34. **Preço sem frete.** A Lia só responde com o FOB se a pergunta tirar o frete e o seguro. Tirar só o frete daria FOB mais seguro, que não é publicado como preço.
-
-## Diferenças que aguardam validação
-
 35. **Palavras comuns.** A Lia deixa de lado palavras do português que só acompanham a frase, como "em específico" e "por gentileza". As que mudam o pedido, como "nenhum" e "metade", nunca são deixadas de lado: sem saber tratá-las, ela avisa.
 36. **Previsões.** "O preço vai subir?" e "quanto vamos importar?" são recusadas, porque a base só tem o que já foi importado. Antes, a Lia comparava períodos passados.
 37. **Quando comprar.** "Quando devo comprar acetona?" responde com o mês de menor preço médio, como "o melhor mês para comprar". Antes, trazia a última importação ou o mês de maior valor.
-
 38. **Palavra que não muda as importações.** Em "acetona azul", a Lia avisa que não sabe responder com "azul" e oferece a pergunta sem essa palavra. Só responde depois do clique.
 39. **"Só vem da China".** "Quais produtos só vêm da China?" é recusada, porque a Lia não separa o que tem uma única origem. Ela sugere a participação de cada país.
-
 40. **Preços que subiram e caíram.** O Início compara o CIF por kg do mês com o do mês anterior. Só entram produtos com pelo menos 50.000 kg em cada um dos dois meses e no máximo 1 % do valor sem peso publicado em cada um. O preço é o mesmo das outras telas. O LIARTE 5 não tem essa lista.
 41. **Um mês contra o anterior.** Um mês escolhido no gráfico se compara com o mês anterior ("no mês"); um período, com os mesmos meses do ano anterior ("no ano"). Sem cobertura, a comparação não aparece.
 42. **Participação.** É o valor do recorte dividido pelo de todas as importações acompanhadas no mesmo período e na mesma base. Sem filtro, é 100 %. A lista de origens mostra todas mesmo com uma delas filtrada.
@@ -139,4 +134,10 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 34 em 27/12
 44. **Nomes dos portos.** "0817800 - PORTO DE SANTOS" aparece como "Porto de Santos". O nome publicado continua na dica e nos arquivos exportados. Muda a diferença 8.
 45. **Início sem filtros.** Os avisos e o valor do Estoque consideram a base inteira, com os limites escolhidos em Alertas, mesmo que a tela de Estoque esteja filtrada.
 
-A próxima recebe o número 46.
+## Diferenças que aguardam validação
+
+46. **Mudou a origem.** Nas listas de preços do Início, o aviso aparece quando a parte de um país no peso do produto mudou pelo menos 25 pontos percentuais de um mês para o outro e essa mudança puxa o preço para o mesmo lado: ganhou peso um país mais caro que a média do mês anterior, ou perdeu peso um mais barato, em uma alta; o contrário, em uma queda. A dica mostra o país e as duas partes. O aviso foi pedido pelo responsável; o limite de 25 pontos aguarda validação.
+47. **Pedidos gerais à Lia.** "Me dá um resumo" e "como estamos?" respondem com o valor importado no ano; "novidades", com o que mudou em 12 meses; "como está o mercado?", com a variação no ano. A resposta mostra o período usado.
+48. **Leituras novas da Lia.** "Jan 25" é janeiro de 2025, porque a base não separa dias. "Nos últimos anos" mostra ano a ano; antes, os últimos 12 meses. "Quanto estão cobrando na acetona" pede o preço; antes, o valor.
+
+A próxima recebe o número 49.

@@ -16,6 +16,7 @@ O último mês das importações, comparado com o anterior, e o que pede atenç�
 
 - As setas ao lado do mês voltam e avançam. Os filtros das outras telas não mudam o Início.
 - **Preços que subiram** e **Preços que caíram** comparam o CIF por kg dos dois meses. Só entram produtos com pelo menos 50 toneladas em cada mês e no máximo 1 % do valor sem peso publicado, para um lote pequeno não parecer uma alta.
+- **Mudou a origem** aparece quando um país ganhou ou perdeu pelo menos 25 pontos do peso do produto e isso ajuda a explicar o preço. A dica mostra o país e as duas partes.
 
 ## Buscar
 

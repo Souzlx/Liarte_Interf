@@ -30,6 +30,8 @@ Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprova�
 
 ## LIARTE 6
 
-As diferenças 35 a 45 aguardam validação em [Paridade](../vnext/docs/PARIDADE.md#diferenças-que-aguardam-validação).
+`feat/vnext-aviso-origem` traz o aviso de mudança de origem no Início e a Lia que conversa mais. Ainda não foi integrado.
+
+As diferenças 46 a 48 aguardam validação em [Paridade](../vnext/docs/PARIDADE.md#diferenças-que-aguardam-validação).
 
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).
