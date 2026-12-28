@@ -2,6 +2,17 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## Próxima versão
+
+- **Início** mostra o último mês das importações, os preços que mais subiram e caíram, as maiores origens e os avisos do Estoque. Cada item abre a tela correspondente.
+- **Busca** no alto da janela, com `Ctrl+K`: produto, NCM, país, consulta salva, tela ou ação. Substitui o "Ir para".
+- **Página do produto**, com o preço mês a mês contra o ano anterior, as origens e os portos. **Acompanhar** a guarda entre as consultas salvas.
+- **Lia ao lado da tela**, com `Ctrl+L`. **Mostrar na tela** leva a resposta para Importações.
+- No Resumo, um clique em um mês do gráfico ou em uma origem filtra por ele, e outro clique desfaz. Todas as origens aparecem na lista, e os produtos ganharam uma.
+- Os filtros ficam recolhidos em **Filtros**, e os que estão em uso continuam visíveis. A média de 3 meses do gráfico passou para o menu de três pontos.
+- **Registros** e **Posições** permitem escolher as colunas.
+- Portos e aeroportos aparecem com o nome de leitura, como "Porto de Santos". O nome publicado continua na dica.
+
 ## 6.0.0-beta.14, 28/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.14)

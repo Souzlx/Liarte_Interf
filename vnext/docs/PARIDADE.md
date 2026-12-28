@@ -132,4 +132,11 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 34 em 27/12
 38. **Palavra que não muda as importações.** Em "acetona azul", a Lia avisa que não sabe responder com "azul" e oferece a pergunta sem essa palavra. Só responde depois do clique.
 39. **"Só vem da China".** "Quais produtos só vêm da China?" é recusada, porque a Lia não separa o que tem uma única origem. Ela sugere a participação de cada país.
 
-A próxima recebe o número 40.
+40. **Preços que subiram e caíram.** O Início compara o CIF por kg do mês com o do mês anterior. Só entram produtos com pelo menos 50.000 kg em cada um dos dois meses e no máximo 1 % do valor sem peso publicado em cada um. O preço é o mesmo das outras telas. O LIARTE 5 não tem essa lista.
+41. **Um mês contra o anterior.** Um mês escolhido no gráfico se compara com o mês anterior ("no mês"); um período, com os mesmos meses do ano anterior ("no ano"). Sem cobertura, a comparação não aparece.
+42. **Participação.** É o valor do recorte dividido pelo de todas as importações acompanhadas no mesmo período e na mesma base. Sem filtro, é 100 %. A lista de origens mostra todas mesmo com uma delas filtrada.
+43. **Origem mais barata.** Na página do produto, é a de menor CIF por kg entre as que têm pelo menos 1.000 kg, 1 % do peso do período e no máximo 1 % do valor sem peso.
+44. **Nomes dos portos.** "0817800 - PORTO DE SANTOS" aparece como "Porto de Santos". O nome publicado continua na dica e nos arquivos exportados. Muda a diferença 8.
+45. **Início sem filtros.** Os avisos e o valor do Estoque consideram a base inteira, com os limites escolhidos em Alertas, mesmo que a tela de Estoque esteja filtrada.
+
+A próxima recebe o número 46.
