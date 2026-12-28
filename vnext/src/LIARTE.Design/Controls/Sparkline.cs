@@ -13,9 +13,12 @@ public sealed class Sparkline : Control
         AvaloniaProperty.Register<Sparkline, IReadOnlyList<double?>?>(nameof(Values));
     public static readonly StyledProperty<IBrush?> LineBrushProperty = AvaloniaProperty.Register<Sparkline, IBrush?>(nameof(LineBrush));
 
+    /// <summary>Cor do último ponto; sem ela, a da linha.</summary>
+    public static readonly StyledProperty<IBrush?> EndBrushProperty = AvaloniaProperty.Register<Sparkline, IBrush?>(nameof(EndBrush));
+
     static Sparkline()
     {
-        AffectsRender<Sparkline>(ValuesProperty, LineBrushProperty);
+        AffectsRender<Sparkline>(ValuesProperty, LineBrushProperty, EndBrushProperty);
     }
 
     public IReadOnlyList<double?>? Values
@@ -28,6 +31,12 @@ public sealed class Sparkline : Control
     {
         get => GetValue(LineBrushProperty);
         set => SetValue(LineBrushProperty, value);
+    }
+
+    public IBrush? EndBrush
+    {
+        get => GetValue(EndBrushProperty);
+        set => SetValue(EndBrushProperty, value);
     }
 
     public override void Render(DrawingContext context)
@@ -49,7 +58,7 @@ public sealed class Sparkline : Control
         Draw(context, new Pen(LineBrush, 1.75, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), values, X, Y);
         if (values[^1] is { } latest)
         {
-            context.DrawEllipse(LineBrush, null, new Point(X(values.Count - 1), Y(latest)), Dot, Dot);
+            context.DrawEllipse(EndBrush ?? LineBrush, null, new Point(X(values.Count - 1), Y(latest)), Dot, Dot);
         }
     }
 

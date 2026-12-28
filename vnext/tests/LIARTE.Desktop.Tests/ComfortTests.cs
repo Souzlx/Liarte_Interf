@@ -114,6 +114,8 @@ public sealed class ComfortTests
         var (host, window) = await profile.OpenAsync(width, height);
         await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
         Section(host, 0);
+        host.Shell.Imports.IsFiltersOpen = true;
+        window.UpdateLayout();
         var normal = FilterMenu(window);
         foreach (var expected in new[] { 110, 125, 150, 150 })
         {
@@ -188,7 +190,8 @@ public sealed class ComfortTests
 
         var checks = new Dictionary<string, Func<Task>>
         {
-            ["Ir para"] = () => { Press(PhysicalKey.K); Assert.True(shell.Palette.IsOpen); Press(PhysicalKey.K); Assert.False(shell.Palette.IsOpen); return Task.CompletedTask; },
+            ["Buscar"] = () => { Press(PhysicalKey.K); Assert.True(shell.Palette.IsOpen); Press(PhysicalKey.K); Assert.False(shell.Palette.IsOpen); return Task.CompletedTask; },
+            ["Lia ao lado"] = () => { Press(PhysicalKey.L); Assert.True(shell.ShowsLia); Press(PhysicalKey.L); Assert.False(shell.ShowsLia); return Task.CompletedTask; },
             ["Salvar consulta"] = () => { shell.OpenHomeCommand.Execute(null); Press(PhysicalKey.S); Assert.True(SaveButton(window).Flyout!.IsOpen); SaveButton(window).Flyout!.Hide(); return Task.CompletedTask; },
             ["Exportar"] = () => { shell.OpenHomeCommand.Execute(null); Press(PhysicalKey.E); Assert.True(shell.IsImports); Assert.True(ExportButton(window).Flyout!.IsOpen); ExportButton(window).Flyout!.Hide(); return Task.CompletedTask; },
             ["Atualizar"] = async () => { var before = shell.Imports.View; Press(PhysicalKey.F5, control: false); await TestApp.WaitUntilAsync(() => !shell.Imports.IsLoading && shell.Imports.View != before, "atualização"); },
@@ -226,7 +229,7 @@ public sealed class ComfortTests
     [InlineData(1440, 900, 100, false)]
     [InlineData(1440, 900, 150, true)]
     [InlineData(760, 560, 100, true)]
-    public async Task Ir_para_encontra_e_abre_so_com_o_teclado(double width, double height, int scale, bool dark)
+    public async Task Buscar_encontra_e_abre_so_com_o_teclado(double width, double height, int scale, bool dark)
     {
         Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
         await using var profile = new TestProfile();
@@ -255,17 +258,15 @@ public sealed class ComfortTests
         Key(PhysicalKey.K, RawInputModifiers.Control);
         Assert.IsType<TextBox>(window.FocusManager!.GetFocusedElement());
         Assert.Equal("Compras da China", shell.Palette.Selected?.Title);
-        Capture(window, "ir-para-" + name);
+        Capture(window, "buscar-" + name);
         Key(PhysicalKey.ArrowUp);
-        Assert.Equal("Preferências", shell.Palette.Selected?.Title);
+        Assert.Equal("Atalhos do teclado", shell.Palette.Selected?.Title);
         var last = window.GetVisualDescendants().OfType<Button>().Single(button => button.DataContext == shell.Palette.Selected);
         Assert.InRange(last.TranslatePoint(new Point(0, last.Bounds.Height), window)!.Value.Y, 0, window.ClientSize.Height);
         Key(PhysicalKey.ArrowDown);
         Assert.Equal("Compras da China", shell.Palette.Selected?.Title);
         Type("zzz");
-        Assert.True(shell.Palette.IsEmpty);
-        Key(PhysicalKey.Enter);
-        Assert.True(shell.Palette.IsOpen);
+        Assert.Equal("Perguntar à Lia: zzz", shell.Palette.Selected?.Title);
         Key(PhysicalKey.Escape);
         Assert.False(shell.Palette.IsOpen);
 
@@ -297,7 +298,7 @@ public sealed class ComfortTests
         Assert.False(shell.Palette.IsOpen);
         Key(PhysicalKey.K, RawInputModifiers.Control);
         Type("atalhos");
-        Press(window, window.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("entry") && button.IsEffectivelyVisible));
+        Press(window, window.GetVisualDescendants().OfType<Button>().First(button => button.Classes.Contains("entry") && button.IsEffectivelyVisible));
         Assert.True(shell.ShowsShortcuts);
         window.UpdateLayout();
         Capture(window, "atalhos-" + name);

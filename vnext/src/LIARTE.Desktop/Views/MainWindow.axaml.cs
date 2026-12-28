@@ -3,10 +3,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using LIARTE.Desktop.ViewModels;
 
 namespace LIARTE.Desktop.Views;
@@ -27,7 +29,14 @@ public static class Brand
 /// <summary>Janela principal, com o menu, a tela do módulo aberto e o tamanho da interface.</summary>
 public sealed partial class MainWindow : Window
 {
-    private const double CompactWidth = 1080;
+    /// <summary>Abaixo disso o menu vira um trilho de ícones, e a tela fica com a largura.</summary>
+    private const double CompactWidth = 1380;
+
+    /// <summary>Menor janela que comporta uma tela e a Lia lado a lado.</summary>
+    private const double SideWidth = 1180;
+
+    /// <summary>Espaço dos quatro botões da janela.</summary>
+    private const double WindowButtonsWidth = 190;
     private static readonly Size Smallest = new(760, 590);
     private WindowState _beforeFullScreen = WindowState.Normal;
 
@@ -46,7 +55,16 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        TopRow.ColumnDefinitions[0].MaxWidth = 620;
         SizeChanged += (_, _) => FitContent();
+        // A busca cobre só a tela; um clique no menu ou na Lia também a fecha.
+        AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            if (_shell is { Palette.IsOpen: true } shell && (e.Source as Visual)?.FindAncestorOfType<PaletteView>(includeSelf: true) is null)
+            {
+                shell.Palette.Close();
+            }
+        }, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
         {
             if (DataContext is ShellViewModel shell)
@@ -61,10 +79,20 @@ public sealed partial class MainWindow : Window
         base.OnDataContextChanged(e);
         _shell?.Preferences.PropertyChanged -= OnPreferenceChanged;
         _shell?.FullScreenRequested -= ToggleFullScreen;
+        _shell?.PropertyChanged -= OnShellChanged;
         _shell = DataContext as ShellViewModel;
         _shell?.Preferences.PropertyChanged += OnPreferenceChanged;
         _shell?.FullScreenRequested += ToggleFullScreen;
+        _shell?.PropertyChanged += OnShellChanged;
         ApplyScale();
+    }
+
+    private void OnShellChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ShellViewModel.ShowsLia))
+        {
+            FitContent();
+        }
     }
 
     private void OnPreferenceChanged(object? sender, PropertyChangedEventArgs e)
@@ -89,8 +117,14 @@ public sealed partial class MainWindow : Window
     /// <summary>A largura que conta é a do conteúdo, e os botões da janela não crescem com ele.</summary>
     private void FitContent()
     {
-        Classes.Set("compact", ClientSize.Width / Scale < CompactWidth);
-        Host.Margin = WindowDecorationMargin * (1 / Scale);
+        var width = ClientSize.Width / Scale;
+        Classes.Set("compact", width < CompactWidth);
+        var margin = WindowDecorationMargin * (1 / Scale);
+        Body.Margin = new Thickness(margin.Left, 0, margin.Right, margin.Bottom);
+        Side.Padding = new Thickness(0, margin.Top, 0, 0);
+        _shell?.HasRoomForLia = width >= SideWidth;
+        var buttons = margin.Top > 0 && _shell?.ShowsLia != true ? WindowButtonsWidth / Scale : 0;
+        TopRow.Margin = new Thickness(28, 0, 28 + buttons, 0);
     }
 
     private void ToggleFullScreen() => WindowState = WindowState == WindowState.FullScreen ? _beforeFullScreen : WindowState.FullScreen;

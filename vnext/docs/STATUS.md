@@ -1,11 +1,12 @@
 # Estado atual
 
-As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos do Assistente desde 27/12/2026. As versões 6 são publicadas como prévia; a mais recente é a `6.0.0-beta.14`. A versão estável do LIARTE continua sendo a 5.3.1, em Python.
+As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos do Assistente desde 27/12/2026. As versões 6 são publicadas como prévia; a mais recente é a `6.0.0-beta.15`. A versão estável do LIARTE continua sendo a 5.3.1, em Python.
 
 ## Pronto e verificado
 
 - Aplicativo Avalonia para Windows x64 com Início, Importações, Estoque, Lia (a assistente) e Preferências, em tema claro e escuro.
-- Importações com Resumo, Compras e Registros; filtros, busca, ordenação e paginação.
+- Início com o último mês, os preços que mais mudaram, as maiores origens e os avisos do Estoque.
+- Importações com Resumo, Compras, Registros e a página de cada produto; filtros, busca, ordenação, paginação e escolha de colunas.
 - Comparação com o mesmo período do ano anterior, concentração das origens e preço por origem, no Resumo.
 - Seis métricas no gráfico mensal, com referência de três meses e cópia dos valores.
 - Exportação para Excel (período completo ou filtros atuais) e PDF comercial, com andamento e cancelamento. O arquivo sai da mesma revisão que está na tela e é relido antes de substituir o anterior.
@@ -22,7 +23,7 @@ Os testes e as medições estão em [EVIDENCIAS.md](EVIDENCIAS.md).
 
 - Instalador do Windows com o .NET incluído, atualização automática e uma janela por perfil. Convive com a versão em Python.
 
-- Consultas salvas em Importações, tamanho da interface de 100 a 150 %, **Ir para**, atalhos do teclado e tela cheia.
+- Consultas salvas em Importações, tamanho da interface de 100 a 150 %, busca de produtos, países e telas, Lia ao lado da tela, atalhos do teclado e tela cheia.
 
 ## O que falta para distribuir
 

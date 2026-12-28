@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:v="using:LIARTE.Desktop.Views" xmlns:c="using:LIARTE.Design.Controls"
+        xmlns:avm="using:LIARTE.Modules.Assistant.UI.ViewModels" xmlns:av="using:LIARTE.Modules.Assistant.UI.Views"
         x:Class="LIARTE.Desktop.Views.MainWindow" x:DataType="vm:ShellViewModel"
         Title="LIARTE" Icon="avares://LIARTE.Desktop/Assets/liarte.ico" Width="1440" Height="930" MinWidth="760" MinHeight="590"
         WindowStartupLocation="CenterScreen" ExtendClientAreaToDecorationsHint="True"
@@ -13,6 +14,7 @@
     <KeyBinding Gesture="F1" Command="{Binding OpenShortcutsCommand}" />
     <KeyBinding Gesture="F5" Command="{Binding RefreshCommand}" />
     <KeyBinding Gesture="Ctrl+K" Command="{Binding OpenPaletteCommand}" />
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding ToggleLiaCommand}" />
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveQueryCommand}" />
     <KeyBinding Gesture="Ctrl+E" Command="{Binding ExportCommand}" />
     <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding Preferences.EnlargeCommand}" />
@@ -24,9 +26,9 @@
     <KeyBinding Gesture="Ctrl+NumPad0" Command="{Binding Preferences.ResetScaleCommand}" />
   </Window.KeyBindings>
   <Window.Styles>
-    <Style Selector="Border#Sidebar"><Setter Property="Width" Value="220" /></Style>
+    <Style Selector="Border#Sidebar"><Setter Property="Width" Value="212" /></Style>
     <!-- Janela estreita: a navegação vira um trilho de ícones. -->
-    <Style Selector="Window.compact Border#Sidebar"><Setter Property="Width" Value="64" /></Style>
+    <Style Selector="Window.compact Border#Sidebar"><Setter Property="Width" Value="72" /></Style>
     <Style Selector="Window.compact Border#Sidebar TextBlock"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="Window.compact Border#Sidebar TextBlock#DemoMark"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="Window.compact Border#Sidebar c|BrandLogo"><Setter Property="IsVisible" Value="False" /></Style>
@@ -48,28 +50,28 @@
                 </Panel>
               </Border>
               <Button Classes="nav" Classes.selected="{Binding IsHome}" Command="{Binding OpenHomeCommand}" AutomationProperties.Name="Início" ToolTip.Tip="Início (Ctrl+1)">
-                <StackPanel Orientation="Horizontal" Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="14">
                   <PathIcon Data="{StaticResource HomeIcon}" />
                   <TextBlock Text="Início" />
                 </StackPanel>
               </Button>
-              <Button Classes="nav" Classes.selected="{Binding IsImports}" Command="{Binding OpenCommand}" CommandParameter="imports" Margin="0,4,0,0"
+              <Button Classes="nav" Classes.selected="{Binding IsImports}" Command="{Binding OpenCommand}" CommandParameter="imports" Margin="0,5,0,0"
                       AutomationProperties.Name="Importações" ToolTip.Tip="Importações (Ctrl+2)">
-                <StackPanel Orientation="Horizontal" Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="14">
                   <PathIcon Data="{StaticResource ImportsIcon}" />
                   <TextBlock Text="Importações" />
                 </StackPanel>
               </Button>
-              <Button Classes="nav" Classes.selected="{Binding IsInventory}" Command="{Binding OpenCommand}" CommandParameter="inventory" Margin="0,4,0,0"
+              <Button Classes="nav" Classes.selected="{Binding IsInventory}" Command="{Binding OpenCommand}" CommandParameter="inventory" Margin="0,5,0,0"
                       AutomationProperties.Name="Estoque" ToolTip.Tip="Estoque (Ctrl+3)">
-                <StackPanel Orientation="Horizontal" Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="14">
                   <PathIcon Data="{StaticResource InventoryIcon}" />
                   <TextBlock Text="Estoque" />
                 </StackPanel>
               </Button>
-              <Button Classes="nav" Classes.selected="{Binding IsAssistant}" Command="{Binding OpenCommand}" CommandParameter="assistant" Margin="0,4,0,0"
+              <Button Classes="nav" Classes.selected="{Binding IsAssistant}" Command="{Binding OpenCommand}" CommandParameter="assistant" Margin="0,5,0,0"
                       AutomationProperties.Name="Lia" ToolTip.Tip="Lia, assistente (Ctrl+4)">
-                <StackPanel Orientation="Horizontal" Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="14">
                   <PathIcon Data="{StaticResource AssistantIcon}" />
                   <TextBlock Text="Lia" />
                 </StackPanel>
@@ -82,14 +84,14 @@
             </Border>
             <Button DockPanel.Dock="Bottom" Classes="nav" Classes.selected="{Binding IsPreferences}" Command="{Binding OpenPreferencesCommand}"
                     AutomationProperties.Name="Preferências" ToolTip.Tip="Preferências (Ctrl+5)">
-              <StackPanel Orientation="Horizontal" Spacing="12">
+              <StackPanel Orientation="Horizontal" Spacing="14">
                 <PathIcon Data="{StaticResource SettingsIcon}" />
                 <TextBlock Text="Preferências" />
               </StackPanel>
             </Button>
             <Button DockPanel.Dock="Bottom" Classes="nav" Margin="0,0,0,4" Command="{Binding InstallUpdateCommand}" IsVisible="{Binding HasUpdate}"
                     AutomationProperties.Name="Reiniciar para atualizar" ToolTip.Tip="{Binding ReadyVersion, StringFormat='Instalar a versão {0}'}">
-              <StackPanel Orientation="Horizontal" Spacing="12">
+              <StackPanel Orientation="Horizontal" Spacing="14">
                 <PathIcon Data="{StaticResource UpdateIcon}" />
                 <TextBlock Text="Reiniciar e atualizar" />
               </StackPanel>
@@ -97,10 +99,43 @@
             <Panel />
           </DockPanel>
         </Border>
-        <!-- O aplicativo ocupa a janela até o topo; a margem, definida no código, deixa livres os botões da janela. -->
-        <ContentControl x:Name="Host" Content="{Binding Page}" />
+        <Panel x:Name="Body">
+          <DockPanel>
+            <!-- Lia ao lado da tela. -->
+            <Border x:Name="Side" DockPanel.Dock="Right" Width="372" Background="{DynamicResource NavPanelBrush}" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="1,0,0,0" IsVisible="{Binding ShowsLia}"
+                    AutomationProperties.Name="Lia ao lado">
+              <Border.KeyBindings><KeyBinding Gesture="Escape" Command="{Binding CloseLiaCommand}" /></Border.KeyBindings>
+              <Panel>
+                <ContentControl Content="{Binding SidePanel}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                  <ContentControl.ContentTemplate><DataTemplate DataType="avm:AssistantViewModel"><av:AssistantView Classes="narrow" /></DataTemplate></ContentControl.ContentTemplate>
+                </ContentControl>
+                <Button Classes="icon" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,16,14,0" Command="{Binding CloseLiaCommand}" AutomationProperties.Name="Fechar a Lia" ToolTip.Tip="Fechar (Ctrl+L)"><PathIcon Data="{StaticResource CloseIcon}" /></Button>
+              </Panel>
+            </Border>
+            <!-- A barra do alto divide a linha com os botões da janela; a margem, definida no código, os deixa livres. -->
+            <Border x:Name="TopBar" DockPanel.Dock="Top" Height="64" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
+              <Grid x:Name="TopRow" ColumnDefinitions="1000*,*,Auto">
+                <Grid.Styles><Style Selector="Grid#TopRow > Button"><Setter Property="WindowDecorationProperties.ElementRole" Value="User" /></Style></Grid.Styles>
+              <Button x:Name="LiaButton" Grid.Column="2" Height="44" Padding="18,0" Margin="16,0,0,0" CornerRadius="12" Command="{Binding ToggleLiaCommand}" IsVisible="{Binding ShowsLiaButton}" ToolTip.Tip="Lia ao lado (Ctrl+L)" AutomationProperties.Name="Abrir a Lia ao lado">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <PathIcon Data="{StaticResource AssistantIcon}" Width="16" Height="16" />
+                  <TextBlock Text="Lia" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="SearchButton" Classes="search" Height="44" MaxWidth="620" HorizontalAlignment="Stretch" Command="{Binding OpenPaletteCommand}" AutomationProperties.Name="Buscar produto, NCM, país ou tela">
+                <DockPanel>
+                  <PathIcon DockPanel.Dock="Left" Data="{StaticResource SearchIcon}" Width="15" Height="15" />
+                  <TextBlock DockPanel.Dock="Right" Classes="small muted" VerticalAlignment="Center" Text="Ctrl K" />
+                  <TextBlock Classes="muted" Margin="12,0" VerticalAlignment="Center" Text="Buscar produto, NCM, país ou tela" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Button>
+              </Grid>
+            </Border>
+            <ContentControl x:Name="Host" Content="{Binding Page}" />
+          </DockPanel>
+          <v:PaletteView DataContext="{Binding Palette}" IsVisible="{Binding IsOpen}" BoxWidth="{Binding #SearchButton.Bounds.Width}" />
+        </Panel>
       </DockPanel>
-      <v:PaletteView DataContext="{Binding Palette}" IsVisible="{Binding IsOpen}" />
       <v:ShortcutsView IsVisible="{Binding ShowsShortcuts}" />
     </Panel>
   </LayoutTransformControl>

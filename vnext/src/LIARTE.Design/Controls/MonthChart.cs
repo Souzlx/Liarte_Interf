@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
@@ -14,7 +15,8 @@ namespace LIARTE.Design.Controls;
 /// <param name="Emphasized">Destaca o ponto, como o último mês.</param>
 /// <param name="Reference">Altura da linha de referência; nulo interrompe a linha.</param>
 /// <param name="ReferenceText">Valor exato da referência já formatado.</param>
-public sealed record ChartPoint(string Label, double? Value, string Text, bool Emphasized = false, double? Reference = null, string ReferenceText = "");
+/// <param name="Short">Valor arredondado, escrito junto à marca quando cabe.</param>
+public sealed record ChartPoint(string Label, double? Value, string Text, bool Emphasized = false, double? Reference = null, string ReferenceText = "", string Short = "");
 
 /// <summary>Série mensal com leitura do valor por mouse ou pelas setas do teclado.</summary>
 public abstract class MonthChart : Control
@@ -33,11 +35,15 @@ public abstract class MonthChart : Control
     /// <summary>Cor do fundo, que impede uma linha de transparecer na marca desenhada sobre ela.</summary>
     public static readonly StyledProperty<IBrush?> SurfaceBrushProperty = AvaloniaProperty.Register<MonthChart, IBrush?>(nameof(SurfaceBrush));
 
+    /// <summary>Recebe a posição do mês escolhido por clique, Enter ou espaço. Sem ele, o gráfico só é lido.</summary>
+    public static readonly StyledProperty<ICommand?> ChooseCommandProperty = AvaloniaProperty.Register<MonthChart, ICommand?>(nameof(ChooseCommand));
+
     static MonthChart()
     {
         AffectsRender<MonthChart>(PointsProperty, TextBrushProperty, MutedBrushProperty, GridBrushProperty, SurfaceBrushProperty);
         FocusableProperty.OverrideDefaultValue<MonthChart>(true);
         PointsProperty.Changed.AddClassHandler<MonthChart>((chart, _) => chart.Activate(-1));
+        ChooseCommandProperty.Changed.AddClassHandler<MonthChart>((chart, e) => chart.Cursor = e.NewValue is null ? null : new Cursor(StandardCursorType.Hand));
         TitleProperty.Changed.AddClassHandler<MonthChart>((chart, _) => chart.Describe());
     }
 
@@ -75,6 +81,12 @@ public abstract class MonthChart : Control
     {
         get => GetValue(SurfaceBrushProperty);
         set => SetValue(SurfaceBrushProperty, value);
+    }
+
+    public ICommand? ChooseCommand
+    {
+        get => GetValue(ChooseCommandProperty);
+        set => SetValue(ChooseCommandProperty, value);
     }
 
     /// <summary>Mês em leitura; -1 quando não há nenhum.</summary>
@@ -117,6 +129,16 @@ public abstract class MonthChart : Control
         Activate(count == 0 ? -1 : Math.Clamp(IndexAt(e.GetPosition(this).X, count), 0, count - 1));
     }
 
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        if (Points is { Count: > 0 } points && ChooseCommand is not null && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            e.Handled = true;
+            Choose(Math.Clamp(IndexAt(e.GetPosition(this).X, points.Count), 0, points.Count - 1));
+        }
+    }
+
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
@@ -139,6 +161,13 @@ public abstract class MonthChart : Control
     {
         base.OnKeyDown(e);
         var count = Points?.Count ?? 0;
+        if (e.Key is Key.Enter or Key.Space && ChooseCommand is not null && Active >= 0 && Active < count)
+        {
+            e.Handled = true;
+            Choose(Active);
+            return;
+        }
+
         int? next = e.Key switch
         {
             Key.Left => Active < 0 ? count - 1 : Math.Max(0, Active - 1),
@@ -151,6 +180,14 @@ public abstract class MonthChart : Control
         {
             Activate(index);
             e.Handled = true;
+        }
+    }
+
+    private void Choose(int index)
+    {
+        if (ChooseCommand is { } command && command.CanExecute(index))
+        {
+            command.Execute(index);
         }
     }
 

@@ -130,12 +130,8 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
     /// <summary>O todo é o mesmo recorte sem a restrição de que se fala.</summary>
     private static (MarketAnalysis Part, Aggregate Total, ExactRatio? Share) Portion(Selection selection, Measure measure, IImportSnapshot snapshot)
     {
-        var whole = selection.Countries.Count > 0 ? selection with { Countries = [] }
-            : selection.States.Count > 0 ? selection with { States = [] }
-            : selection.Places.Count > 0 ? selection with { Places = [] }
-            : selection with { Codes = [] };
         var part = snapshot.Analyze(selection);
-        var total = snapshot.Analyze(whole).Total;
+        var total = snapshot.Analyze(selection.Whole).Total;
         return (part, total, Percentage(Of(measure, part.Total), Of(measure, total)));
     }
 

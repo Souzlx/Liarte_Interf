@@ -4,18 +4,19 @@
              x:Class="LIARTE.Modules.Inventory.UI.Views.PositionsView" x:DataType="vm:InventoryViewModel">
   <Border Classes="card" Padding="0" Margin="0,0,16,0" ClipToBounds="True">
     <DockPanel>
-      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="16,12">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16" Margin="16,12">
         <TextBox Text="{Binding Search}" Width="340" HorizontalAlignment="Left" MaxLength="200" PlaceholderText="Produto, código ou grupo" AutomationProperties.Name="Buscar nas posições" />
         <TextBlock Grid.Column="1" Classes="muted small" VerticalAlignment="Center" Text="{Binding Positions.Count, StringFormat='{}{0:N0} posições'}" />
+        <ui:ColumnsButton Grid.Column="2" DataContext="{Binding PositionColumns}" />
       </Grid>
       <Panel>
         <ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-          <DockPanel MinWidth="1120">
+          <DockPanel MinWidth="{Binding PositionColumns.MinimumWidth}">
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1">
               <ItemsControl ItemsSource="{Binding Headers}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
-                    <c:ColumnsPanel Widths="2*,88,1*,1.3*,108,124,48,104,88,64,80" />
+                    <c:ColumnsPanel Widths="{Binding PositionColumns.HeaderWidths}" />
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -29,7 +30,7 @@
             <ListBox Classes="rows" ItemsSource="{Binding Positions}" AutomationProperties.Name="Posições de estoque">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:PositionRow">
-                  <c:ColumnsPanel Widths="2*,88,1*,1.3*,108,124,48,104,88,64,80" ToolTip.Tip="{Binding Product}" Background="Transparent">
+                  <c:ColumnsPanel Widths="{Binding $parent[ListBox].((vm:InventoryViewModel)DataContext).PositionColumns.RowWidths}" ToolTip.Tip="{Binding Product}" Background="Transparent">
                     <TextBlock Classes="cell strong" Text="{Binding Product}" />
                     <TextBlock Classes="cell" Text="{Binding Code}" />
                     <TextBlock Classes="cell" Text="{Binding Branch}" />

@@ -46,7 +46,7 @@ public sealed class AssistantTests
         await TestApp.WaitUntilAsync(() => !host.Shell.Imports.IsLoading, "recorte aberto");
         Assert.True(host.Shell.IsImports);
         Assert.Equal(["Índia"], host.Shell.Imports.View!.Result.Selection.Countries);
-        Assert.Equal(answered.Answer!.Headline.Exact, host.Shell.Imports.View.Hero.Exact);
+        Assert.Equal(answered.Answer!.Headline.Exact, host.Shell.Imports.View.Band[0].Exact!.Split(Environment.NewLine)[0]);
 
         // A conversa continua lá ao voltar, e só some quando pedido.
         Click(window, "Lia");
@@ -233,7 +233,7 @@ public sealed class AssistantTests
         await TestApp.WaitUntilAsync(() => !host.Shell.Imports.IsLoading, "recorte aberto");
         Assert.True(host.Shell.IsImports);
         Assert.Equal(["China"], host.Shell.Imports.View!.Result.Selection.Countries);
-        Assert.Equal(assistant.Exchanges[^1].Answer!.Headline.Exact, host.Shell.Imports.View.Hero.Exact);
+        Assert.Equal(assistant.Exchanges[^1].Answer!.Headline.Exact, host.Shell.Imports.View.Band[0].Exact!.Split(Environment.NewLine)[0]);
 
         // Um comando no meio não apaga o contexto da pergunta anterior.
         host.Shell.OpenCommand.Execute("assistant");
@@ -327,6 +327,7 @@ public sealed class AssistantTests
 
         // "Não era isso" troca a leitura da pergunta inteira.
         await AskAsync("como foi a acetona?");
+        Capture(window, "corrigir-" + theme);
         Click(window, "Não era isso");
         Assert.Equal("como foi a acetona?", assistant.Exchanges[^1].Meaning);
         assistant.Exchanges[^1].Meaning = "evolução do preço da acetona";

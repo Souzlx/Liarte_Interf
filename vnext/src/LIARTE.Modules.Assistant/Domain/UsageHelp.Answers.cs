@@ -22,7 +22,7 @@ public static partial class UsageHelp
         exemplo: exemplo exemplos
         acabar: acabando acabar faltando falta ruptura acabou
         erp: erp totvs protheus sap sql datasul oracle
-        acompanhar: acompanhar monitorar
+        acompanhar: acompanhar acompanho monitorar monitoro
         lista: lista listas
         colocar: colocar coloco coloca botar ponho
         embarque: embarque embarques navio navios
@@ -78,6 +78,7 @@ public static partial class UsageHelp
         renomear: renomear renomeio renomeia nome nomes
         consulta: consulta consultas pesquisa pesquisas
         buscar: buscar busco pesquisar pesquiso achando busca buscas
+        esconder: esconder escondo esconde ocultar oculto oculta
         ordenar: ordenar ordeno ordena ordem ordenacao classificar classifico coluna colunas organizar organizo organiza, do maior pro menor, do maior para o menor, do menor pro maior, do menor para o maior, maior para menor, ordem alfabetica, em ordem
         pagina: pagina paginas linha linhas
         comparar: comparar comparo compara comparacao comparacoes comparativo
@@ -121,6 +122,7 @@ public static partial class UsageHelp
         historia: historia historico historicos
         unidade: unidade unidades
 
+        aolado: ao lado, do lado, lado a lado, junto da tela
         lia: lia assistente chat
         ensino: ensino ensina ensine ensinar ensinou ensinei ensinado significado vocabulario
         corrigir: corrigir corrijo corrige corrigi errada errou errado erra polegar joinha dedo
@@ -180,19 +182,19 @@ public static partial class UsageHelp
     [
         // Importações: escolher o que ver
         new("filtrar", AssistantCommand.OpenImports,
-            "Em Importações, os filtros ficam logo abaixo do título: período, base, produtos, origens, UF e local. Abra um deles, marque o que quer e clique em “Aplicar”.",
+            "Em Importações, clique em “Filtros”, ao lado do período, e abra a base, produtos, origens, estados ou portos e aeroportos. Marque o que quer e clique em “Aplicar”. No “Resumo”, um clique em uma origem ou em um mês do gráfico também filtra. O que está em uso aparece ao lado, e o X retira.",
             "filtro", "?~ produto", "?~ origem", "?~ importacoes", "aplicar filtro", "filtro mudar nao", "filtro produto", "filtro origem", "filtro lugar", "filtro importacoes", "filtro aplicar", "mudar produto", "mudar origem", "aplicar", "filtro nao", "buscar produto", "buscar origem"),
         new("periodo", AssistantCommand.OpenImports,
-            "Em Importações, abra o primeiro filtro, o do período. Use “Último mês”, “12 meses”, “Ano atual” ou “Tudo”, ou escolha o mês inicial e o final, e clique em “Aplicar”.",
+            "Em Importações, clique no período, ao lado das abas. Use “Último mês”, “12 meses”, “Ano atual” ou “Tudo”, ou escolha o mês inicial e o final, e clique em “Aplicar”.",
             "mudar periodo", "?~ periodo", "filtro periodo", "buscar periodo", "periodo aplicar"),
         new("limpar-filtros", AssistantCommand.OpenImports,
-            "Clique em “Limpar filtros”, ao lado dos filtros. Ele tira produtos, origens, UF e local; o período e a base continuam os mesmos.",
+            "Clique em “Limpar filtros”, ao lado dos filtros. Ele tira o mês escolhido, produtos, origens, estados e portos; o período e a base continuam os mesmos. Para tirar um só, clique no X ao lado do nome.",
             "zero filtro", "restaurar filtro", "limpar todas filtro", "?~ limpar", "limpar filtro!", "apagar filtro", "limpar produto", "limpar origem"),
         new("bases", AssistantCommand.OpenImports,
-            "A base geral traz NCM, URF e valor CIF. A municipal traz SH4, município e valor FOB. São publicações separadas e nunca são somadas. Para trocar, use o filtro ao lado do período.",
+            "A base geral traz NCM, URF e valor CIF. A municipal traz SH4, município e valor FOB. São publicações separadas e nunca são somadas. Para trocar, clique em “Filtros”: a base é o último deles.",
             "geral mudar municipal base", "geral municipal base", "geral municipal", "municipio nao base geral", "municipio base geral", "base diferenca", "base diferenca geral municipal", "base usar", "qual base", "qual base usar", "base mudar tabela", "base mudar numeros", "porque base mudar", "base geral", "base municipal", "geral municipal", "mudar base", "base geral municipal", "base municipal oque", "importacoes municipal", "filtro municipal"),
         new("municipio", AssistantCommand.OpenImports,
-            "Troque a base para “Municipal”, no filtro ao lado do período. O último filtro passa a listar municípios. Essa base usa SH4 e valor FOB, sem frete nem seguro.",
+            "Clique em “Filtros” e troque a base para “Municipal”. O filtro de portos passa a listar municípios. Essa base usa SH4 e valor FOB, sem frete nem seguro.",
             "municipal lugar", "~ importacoes municipio", "filtro municipio", "~ municipio"),
         new("sem-resultado", AssistantCommand.OpenImports,
             "“Nenhuma importação encontrada” quer dizer que não há registro com aquela combinação. Clique em “Limpar filtros” ou aumente o período.",
@@ -203,38 +205,50 @@ public static partial class UsageHelp
             "Importações mostra os dados públicos do Comex Stat em três partes: “Resumo”, com totais, gráfico e comparação; “Compras”, com o preço de cada origem; e “Registros”, com cada linha publicada.",
             "importacoes oque", "importacoes menu", "importacoes usar", "importacoes ajuda", "resumo compras registros", "importacoes menu oque"),
         new("resumo", AssistantCommand.OpenImports,
-            "“Resumo” mostra os totais, o gráfico mensal e as maiores origens. Mais abaixo, compara com o mesmo período do ano anterior.",
+            "“Resumo” mostra os totais, o gráfico mensal, as origens e os produtos. Mais abaixo, compara com o mesmo período do ano anterior.",
             "resumo oque", "~ resumo", "resumo menu", "resumo ajuda"),
         new("compras", AssistantCommand.OpenImports,
             "“Compras” compara o preço por quilo de cada origem. A lista pode ser ordenada por “Maior peso”, “Menor preço por kg” ou “Maior valor”, e “A partir de 1.000 kg” esconde as compras muito pequenas.",
             "compras oque", "compras menu", "~ preco origem comparar", "~ preco origem", "compras ordenar", "compras usar", "compras ajuda"),
         new("registros", AssistantCommand.OpenImports,
-            "“Registros” lista cada linha publicada pelo Comex Stat. Uma linha soma o mês por produto, país, UF e local; não é um embarque.",
+            "“Registros” lista cada linha publicada pelo Comex Stat. Uma linha soma o mês por produto, origem, estado e porto; não é um embarque.",
             "registros pagina oque", "registros embarque!!", "embarque", "registros oque", "~ registros", "registros menu", "registros ajuda"),
         new("buscar-registros", AssistantCommand.OpenImports,
-            "Em “Registros”, digite produto, NCM, origem, UF, local ou mês no campo de busca e clique em “Buscar”.",
+            "Em “Registros”, digite produto, NCM, origem, estado, porto ou mês no campo de busca e clique em “Buscar”.",
             "~ buscar importacoes", "onde importacoes", "buscar", "existe buscar", "buscar registros", "consulta registros", "buscar pagina"),
         new("ordenar", AssistantCommand.OpenImports,
             "Clique no título da coluna. Outro clique inverte a ordem. Vale em “Registros” e nas listas de Estoque.",
             "ordenar", "ordenar tabela", "ordenar registros", "ordenar estoque", "ordenar preco", "mudar ordenar"),
+        new("colunas", AssistantCommand.OpenImports,
+            "Em “Registros”, e em “Posições” de Estoque, o botão com três colunas, no alto à direita da tabela, mostra ou esconde cada uma. “Mostrar todas” traz de volta. A escolha fica guardada.",
+            "esconder ordenar!", "limpar ordenar", "apagar ordenar", "ordenar sumiu", "ordenar registros sumiu", "esconder ordenar tabela", "limpar ordenar tabela", "filtro ordenar"),
         new("paginas", AssistantCommand.OpenImports,
             "Em “Registros”, use “Anterior” e “Próxima”. Em “Linhas”, escolha 25, 50, 100 ou 200 por página.",
             "pagina!!", "pagina", "mudar pagina", "pagina registros", "quantos pagina registros", "ampliar pagina", "quantos pagina"),
         new("grafico", AssistantCommand.OpenImports,
-            "Em “Resumo”, a lista acima do gráfico troca entre valor, preço, frete, peso e variação mensal. Passe o mouse sobre um mês para ler o número.",
+            "Em “Resumo”, os botões acima do gráfico trocam entre valor, peso e preço por quilo. Os três pontos trazem o preço FOB, o frete, a variação mensal e a média de 3 meses. Um clique em um mês mostra os números só dele; outro clique volta ao período.",
             "grafico", "mudar grafico", "grafico preco", "grafico usar", "grafico resumo", "grafico importacoes"),
+        new("mes-grafico", AssistantCommand.OpenImports,
+            "Em “Resumo”, clique no mês no gráfico: os números, as origens e os produtos passam a ser só dele, comparados ao mês anterior. Outro clique volta ao período.",
+            "filtro grafico", "periodo grafico", "grafico filtro periodo"),
         new("ampliar-grafico", AssistantCommand.OpenImports,
-            "Em “Resumo”, o último botão acima do gráfico é “Ampliar”; outro clique volta ao tamanho de antes.",
+            "Em “Resumo”, abra os três pontos acima do gráfico e clique em “Ampliar”. “Reduzir” volta ao tamanho de antes.",
             "diminuir grafico!", "enxergar grafico!", "ampliar grafico", "diminuir grafico", "grafico letra"),
         new("valores-grafico", AssistantCommand.OpenImports,
-            "Em “Resumo”, o botão “Ver valores”, acima do gráfico, troca o desenho pela tabela mês a mês.",
+            "Em “Resumo”, abra os três pontos acima do gráfico e clique em “Ver valores”: o desenho dá lugar à tabela mês a mês.",
             "grafico tabela", "~ tabela periodo", "grafico numeros"),
         new("copiar-grafico", AssistantCommand.OpenImports,
-            "Em “Resumo”, clique em “Copiar”, acima do gráfico. Os valores mensais vão para a área de transferência, prontos para colar no Excel. Para levar a imagem, use a captura de tela do Windows: Windows + Shift + S.",
+            "Em “Resumo”, abra os três pontos acima do gráfico e clique em “Copiar”. Os valores mensais vão para a área de transferência, prontos para colar no Excel. Para levar a imagem, use a captura de tela do Windows: Windows + Shift + S.",
             "copiar grafico", "copiar tabela", "copiar numeros", "salvar grafico", "exportar grafico", "enviar grafico", "baixar grafico", "copiar tabela excel", "copiar numeros excel", "copiar grafico enviar"),
         new("todas-origens", AssistantCommand.OpenImports,
-            "Em “Resumo”, clique em “Ver todas”, ao lado de Origens. A lista completa abre ali mesmo, e “Ver menos” a recolhe.",
+            "Em “Resumo”, a lista Origens já traz todas, da maior para a menor: role para ver o resto. Um clique em uma delas filtra por ela, e outro clique desfaz.",
             "~ todas origem", "~ demais origem", "~ todas origem importacoes"),
+        new("pagina-produto", AssistantCommand.OpenImports,
+            "Clique em um produto no Início ou em “Resumo”, ou procure por ele com Ctrl+K. A página dele traz o preço mês a mês, a comparação com o ano anterior, as origens e os portos. A seta ao lado do nome volta.",
+            "pagina produto", "abrir produto", "tela produto", "produto preco tela", "abrir produto importacoes"),
+        new("acompanhar-produto", AssistantCommand.OpenImports,
+            "Abra a página do produto, com um clique no nome dele ou pela busca, e clique em “Acompanhar”. Ele fica entre as consultas salvas; outro clique o retira.",
+            "acompanhar produto tela", "~ acompanhar preco", "acompanhar preco produto", "salvar produto preco", "estrela produto"),
         new("comparar", AssistantCommand.OpenImports,
             "“Resumo” compara o período escolhido com os mesmos meses do ano anterior. Para outros períodos, pergunte aqui: “importações de 2025 contra 2024”.",
             "?comparar", "~ comparar", "~ comparar periodo", "~ comparar anterior", "~ comparar importacoes", "~ comparar periodo anterior", "~ comparar importacoes periodo", "comparar resumo", "~ comparar origem"),
@@ -251,7 +265,7 @@ public static partial class UsageHelp
             "Em Importações, clique em “Exportar” e em “PDF com os filtros atuais”. Ele sai da base geral, com os registros acima de 1.000 kg e sem aeroportos.",
             "pdf!!", "exportar pdf!!", "baixar pdf!!", "salvar pdf!!", "arquivo pdf!", "exportar arquivo pdf!", "exportar importacoes pdf!"),
         new("pdf-desligado", AssistantCommand.OpenImports,
-            "O PDF só existe na base geral. Se “PDF com os filtros atuais” estiver apagado, troque a base para “Geral”, ao lado do período.",
+            "O PDF só existe na base geral. Se “PDF com os filtros atuais” estiver apagado, clique em “Filtros” e troque a base para “Geral”.",
             "pdf desligado!!", "pdf desligado porque!!", "pdf menu desligado!!", "exportar pdf desligado!!", "pdf nao", "pdf porque", "pdf erro", "pdf municipal", "pdf base municipal", "exportar pdf nao", "exportar pdf municipal", "exportar pdf porque nao", "pdf nao pode", "exportar pdf nao pode"),
         new("arquivo-exportado", AssistantCommand.None,
             "Quem escolhe a pasta é você, na hora de exportar. Quando termina, aparecem “Abrir” e “Mostrar na pasta”.",
@@ -263,12 +277,12 @@ public static partial class UsageHelp
             "O LIARTE não envia mensagens. Em Importações, use “Exportar” para gerar o Excel ou o PDF, e anexe o arquivo ao e-mail ou à conversa.",
             "colega enviar!", "enviar", "enviar arquivo", "enviar importacoes", "enviar pdf", "enviar colega", "enviar consulta", "enviar tabela", "enviar excel colega", "enviar dados colega", "enviar arquivo colega"),
         new("exportar-resposta", AssistantCommand.None,
-            "Clique no botão com o gráfico, ao lado da resposta: o mesmo recorte abre em Importações. Lá, use “Exportar”.",
+            "Clique no botão com o gráfico, ao lado da resposta, ou em “Mostrar na tela”: o mesmo recorte abre em Importações. Lá, use “Exportar”.",
             "exportar pergunta", "exportar lia", "exportar conversa", "excel pergunta", "salvar pergunta", "baixar pergunta", "exportar pergunta excel", "exportar lia pergunta", "salvar pergunta excel", "baixar pergunta excel"),
 
         // Consultas salvas
         new("salvar-consulta", AssistantCommand.OpenImports,
-            "Em Importações, monte os filtros e clique na estrela, no fim deles, ou use Ctrl+S. Dê um nome e clique em “Salvar”. A consulta aparece abaixo do título e abre com um clique.",
+            "Em Importações, monte os filtros e clique na estrela, no alto à direita, ou use Ctrl+S. Dê um nome e clique em “Salvar”. A consulta aparece abaixo do título e abre com um clique.",
             "salvar filtro novamente", "filtro novamente", "salvar filtro todas", "salvar consulta!", "salvar filtro!", "salvar", "estrela", "salvar periodo", "salvar importacoes", "salvar estrela", "consulta oque salvar", "editar consulta", "salvar consulta onde", "salvar produto"),
         new("editar-consulta", AssistantCommand.OpenImports,
             "Abra a consulta e clique na estrela de novo: ali você muda o nome ou usa “Excluir”.",
@@ -347,7 +361,7 @@ public static partial class UsageHelp
             "Em Estoque, clique em “Exportar”, no alto à direita, ou use Ctrl+E. Sai um Excel com os filtros atuais. Estoque não gera PDF.",
             "exportar estoque!!", "excel estoque!!", "exportar excel estoque!!", "baixar estoque!", "baixar excel estoque!!", "pdf estoque!!", "exportar pdf estoque!!", "salvar estoque", "exportar alerta", "exportar posicoes", "exportar estoque arquivo!", "salvar excel estoque!!", "baixar pdf estoque!!"),
         new("filtrar-estoque", AssistantCommand.OpenInventory,
-            "Em Estoque, os filtros ficam abaixo do título: produtos, grupos, tipos, filiais, armazéns, unidades, curva ABC, última venda e saldo. Marque o que quer e clique em “Aplicar”.",
+            "Em Estoque, clique em “Filtros”, ou em “Mais filtros”, em “Posições”: há produtos, grupos, tipos, filiais, armazéns, unidades, curva ABC, última venda e saldo. Marque o que quer e clique em “Aplicar”.",
             "~ estoque filial", "estoque filial", "filtro estoque", "filtro filial", "filtro estoque produto", "filtro estoque filial", "filtro abc", "filtro parado", "filtro estoque abc", "filtro posicoes"),
         new("cobertura", AssistantCommand.OpenInventory,
             "Cobertura é quantos dias o saldo dura no ritmo das vendas do período escolhido. Com filtro de armazém ela não aparece, porque as vendas não dizem de qual armazém saíram.",
@@ -414,19 +428,26 @@ public static partial class UsageHelp
             "Tecle F11 ou use o primeiro botão no alto à direita da janela. Esc volta ao tamanho de antes; com o mouse, leve o ponteiro até o topo da tela.",
             "telacheia!!", "telacheia sumiu!!", "telacheia menu!!", "telacheia sumiu menu!!", "telacheia limpar!", "telacheia mudar!", "telacheia aplicativo!", "esc", "telacheia restaurar!"),
         new("atalhos", AssistantCommand.None,
-            "Os principais: Ctrl+K abre o “Ir para”, Ctrl+S salva a consulta, Ctrl+E exporta, F5 atualiza a tela e Ctrl+1 a Ctrl+5 trocam de tela. F1 mostra a lista completa.",
+            "Os principais: Ctrl+K busca, Ctrl+L abre a Lia ao lado da tela, Ctrl+S salva a consulta, Ctrl+E exporta, F5 atualiza a tela e Ctrl+1 a Ctrl+5 trocam de tela. F1 mostra a lista completa.",
             "atalho!", "atalho aplicativo!", "atalho usar!", "atalho menu!", "atalho todas!", "atalho qual!"),
         new("ir-para", AssistantCommand.None,
-            "Ctrl+K abre o “Ir para”: digite parte do nome de uma tela, ação ou consulta salva e tecle Enter.",
+            "A busca fica no alto da janela e abre com Ctrl+K. Digite parte do nome de um produto, NCM, país, tela, ação ou consulta salva e tecle Enter. A última linha leva o que você escreveu para mim.",
+            "buscar tela", "buscar menu", "buscar aplicativo", "buscar onde tela",
             "irpara!", "atalho irpara!", "irpara menu!", "irpara usar!", "irpara consulta"),
+        new("lia-ao-lado", AssistantCommand.None,
+            "Clique em “Lia”, no alto à direita, ou use Ctrl+L: a conversa abre ao lado da tela, e “Mostrar na tela” leva a resposta para ela. Em uma janela estreita, abro na tela inteira.",
+            "aolado lia!", "aolado conversa", "aolado pergunta", "aolado tela", "aolado lia abrir!", "aolado lia tela!"),
         new("f5", AssistantCommand.None,
             "F5 refaz a consulta de Importações com os dados que já estão no computador. Para buscar meses novos, abra Preferências e clique em “Verificar atualizações”.",
             "f5!", "atalho f5!", "f5 atualizar!"),
         new("inicio", AssistantCommand.OpenHome,
-            "Início resume Importações e Estoque. Clique em um deles para abrir a tela.",
+            "Início mostra o último mês das importações, os preços que mais subiram e caíram, as maiores origens e os avisos do estoque. Tudo abre com um clique, e as setas ao lado do mês voltam aos anteriores. Os filtros das outras telas não mudam o Início.",
             "inicio oque", "inicio menu oque", "inicio usar", "inicio aplicativo"),
+        new("precos-inicio", AssistantCommand.OpenHome,
+            "As listas comparam o preço CIF por quilo do mês com o do mês anterior. Entram produtos com pelo menos 50 toneladas em cada um dos dois meses e no máximo 1 % do valor sem peso publicado, para um lote pequeno não parecer uma alta.",
+            "inicio preco", "inicio produto", "inicio preco porque", "inicio produto sumiu", "inicio produto nao", "inicio produto nao porque"),
         new("menus", AssistantCommand.None,
-            "O menu à esquerda leva a Início, Importações, Estoque, Lia e Preferências. Com a janela estreita, só os ícones aparecem.",
+            "O menu à esquerda leva a Início, Importações, Estoque, Lia e Preferências. Com a janela estreita, só os ícones aparecem. No alto ficam a busca e o botão que me abre ao lado da tela.",
             "menu", "menu sumiu!", "menu usar", "menu aplicativo", "menu qual"),
 
         // Aplicativo

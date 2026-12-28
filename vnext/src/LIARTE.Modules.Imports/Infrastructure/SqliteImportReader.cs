@@ -26,13 +26,14 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
         var valid = selection.Validated();
         return RunAsync(connection =>
         {
-            var revision = RequireCoverage(connection, revisionId, valid.Period);
+            var revision = RequireCoverage(connection, revisionId, valid.Span);
             var scope = new FactFilter(revision.Id, valid);
             var analysis = Analyze(connection, revision, scope, valid, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             var page = ReadPage(connection, scope, valid, analysis.Total.Records, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            return new ImportQueryResult(valid, revision, analysis, page, AnalyzePrevious(connection, revision, valid, cancellationToken));
+            return new ImportQueryResult(
+                valid, revision, analysis, page, AnalyzePrevious(connection, revision, valid, cancellationToken), AnalyzeAround(connection, revision, valid, cancellationToken));
         }, cancellationToken);
     }
 
@@ -46,6 +47,20 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
 
         var previous = selection with { Period = period };
         return Analyze(connection, revision, new FactFilter(revision.Id, previous), previous, cancellationToken);
+    }
+
+    /// <summary>Quando nada foi escolhido, todas estas leituras são a do próprio recorte, que já está em memória.</summary>
+    private Surroundings AnalyzeAround(SqliteConnection connection, RevisionInfo revision, Selection selection, CancellationToken cancellationToken)
+    {
+        MarketAnalysis Read(Selection part) => Analyze(connection, revision, new FactFilter(revision.Id, part), part, cancellationToken);
+        MarketAnalysis? before = null;
+        if (selection.Period.Count == 1 && selection.Period.Start > Month.First)
+        {
+            var month = selection.Period.Shifted(-1);
+            before = IsCovered(connection, revision, month) ? Read(selection with { Period = month }) : null;
+        }
+
+        return new Surroundings(Read(selection with { Period = selection.Span }), Read(selection with { Countries = [] }), Read(selection.Whole), before);
     }
 
     public Task<T> ReadSnapshotAsync<T>(MonthRange period, long revisionId, Func<IImportSnapshot, T> read, CancellationToken cancellationToken) =>
@@ -144,9 +159,9 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
             }
         }
 
-        var (cells, products) = ReadCells(connection, scope, selection.Base);
+        var (cells, labels, products, places) = ReadCells(connection, scope, selection.Base);
         cancellationToken.ThrowIfCancellationRequested();
-        var analysis = MarketAnalysis.Build(selection.Period, selection.Base, cells, products);
+        var analysis = MarketAnalysis.Build(selection.Period, selection.Base, cells, labels, products, places);
         lock (_cacheLock)
         {
             _cache.AddFirst((key, analysis));
@@ -160,45 +175,61 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
     }
 
     /// <summary>
-    /// Soma por mês e país em uma única leitura sequencial. SUM do SQLite falha acima de 64 bits, e agrupar
+    /// Soma por mês e país, por mês e produto e por local em uma única leitura sequencial. SUM do SQLite falha acima de 64 bits, e agrupar
     /// no banco ordenaria todas as linhas em uma árvore temporária, o que custou o dobro nas medições.
     /// </summary>
-    private static (List<AnalysisCell> Cells, List<CodeLabel> Products) ReadCells(SqliteConnection connection, FactFilter scope, ImportBase importBase)
+    private static (List<AnalysisCell> Cells, List<CodeLabel> Labels, List<ProductCell> Products, List<PlaceCell> Places) ReadCells(
+        SqliteConnection connection, FactFilter scope, ImportBase importBase)
     {
-        var totals = new List<(int Month, Dictionary<long, Accumulator> Countries)>();
-        var products = new HashSet<long>();
+        var totals = new List<(int Month, Sums Countries, Sums Products)>();
+        var places = new Sums();
         using (var command = scope.Command(connection,
-            $"SELECT m.month, f.country_id, f.product_id, f.fob, f.freight, f.insurance, f.kg FROM {FactFilter.Source} WHERE {scope.Where}"))
+            $"SELECT m.month, f.country_id, f.product_id, f.fob, f.freight, f.insurance, f.kg, f.place_id FROM {FactFilter.Source} WHERE {scope.Where}"))
         using (var reader = command.ExecuteReader())
         {
             var general = importBase == ImportBase.General;
-            Accumulator? current = null;
-            long country = 0;
             while (reader.Read())
             {
                 var month = reader.GetInt32(0);
                 if (totals.Count == 0 || totals[^1].Month != month)
                 {
-                    totals.Add((month, []));
-                    current = null;
+                    totals.Add((month, new Sums(), new Sums()));
                 }
 
-                if (reader.GetInt64(1) is var id && (current is null || id != country))
-                {
-                    country = id;
-                    current = totals[^1].Countries.TryGetValue(id, out var existing) ? existing : totals[^1].Countries[id] = new Accumulator();
-                }
-
-                products.Add(reader.GetInt64(2));
-                current.Add(reader.GetInt64(3), general ? reader.GetInt64(4) : 0, general ? reader.GetInt64(5) : 0, reader.GetInt64(6));
+                var (_, countries, products) = totals[^1];
+                var (fob, freight, insurance, kg) = (reader.GetInt64(3), general ? reader.GetInt64(4) : 0, general ? reader.GetInt64(5) : 0, reader.GetInt64(6));
+                countries.Of(reader.GetInt64(1)).Add(fob, freight, insurance, kg);
+                products.Of(reader.GetInt64(2)).Add(fob, freight, insurance, kg);
+                places.Of(reader.GetInt64(7)).Add(fob, freight, insurance, kg);
             }
         }
 
-        var names = ReadNames(connection, totals.SelectMany(item => item.Countries.Keys).Concat(products).Distinct());
+        var names = ReadNames(connection, totals.SelectMany(item => item.Countries.Keys.Concat(item.Products.Keys)).Concat(places.Keys).Distinct());
         return (
             [.. totals.SelectMany(item => item.Countries.Select(pair =>
                 new AnalysisCell(Month.FromIndex(item.Month), names[pair.Key].Display, pair.Value.ToAggregate(importBase))))],
-            [.. products.Order().Select(id => new CodeLabel(names[id].Code, names[id].Display))]);
+            [.. totals.SelectMany(item => item.Products.Keys).Distinct().Order().Select(id => new CodeLabel(names[id].Code, names[id].Display))],
+            [.. totals.SelectMany(item => item.Products.Select(pair =>
+                new ProductCell(Month.FromIndex(item.Month), names[pair.Key].Code, names[pair.Key].Display, pair.Value.ToAggregate(importBase))))],
+            [.. places.Select(pair => new PlaceCell(names[pair.Key].Display, pair.Value.ToAggregate(importBase)))]);
+    }
+
+    /// <summary>Somas por dimensão. Registros vizinhos costumam repetir a dimensão, e a última fica à mão.</summary>
+    private sealed class Sums : Dictionary<long, Accumulator>
+    {
+        private long _last = -1;
+        private Accumulator? _current;
+
+        public Accumulator Of(long id)
+        {
+            if (_current is null || id != _last)
+            {
+                _last = id;
+                _current = TryGetValue(id, out var known) ? known : this[id] = new Accumulator();
+            }
+
+            return _current;
+        }
     }
 
     private static Dictionary<long, (string Code, string Display)> ReadNames(SqliteConnection connection, IEnumerable<long> ids)

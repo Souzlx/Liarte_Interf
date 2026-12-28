@@ -27,7 +27,7 @@ public sealed class AcceptanceTests
         await using var profile = new TestProfile();
         var (host, window) = await profile.OpenAsync();
         await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
-        Assert.True(host.Shell.Home.HasQuery);
+        await TestApp.WaitUntilAsync(() => host.Shell.Home.HasMonth, "mês do Início");
 
         Click(window, "Importações");
         var imports = host.Shell.Imports;
@@ -120,13 +120,13 @@ public sealed class AcceptanceTests
         await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
         host.Shell.OpenCommand.Execute("imports");
         window.UpdateLayout();
-        var selector = window.GetVisualDescendants().OfType<ComboBox>().Single(box => AutomationProperties.GetName(box) == "Métrica do gráfico");
+        var selector = window.GetVisualDescendants().OfType<ListBox>().Single(box => AutomationProperties.GetName(box) == "Métrica do gráfico");
         foreach (var (target, label) in new[] { (Modules.Imports.Domain.ImportBase.Municipal, "Valor FOB"), (Modules.Imports.Domain.ImportBase.General, "Valor CIF") })
         {
             await host.Shell.Imports.SelectBaseCommand.ExecuteAsync(target);
             await TestApp.WaitUntilAsync(() => !host.Shell.Imports.IsLoading, "troca de base");
             window.UpdateLayout();
-            Assert.Equal(label, (selector.SelectedItem as Modules.Imports.UI.ViewModels.MetricOption)?.Label);
+            Assert.Equal((label, label), ((selector.SelectedItem as ListBoxItem)?.Content, host.Shell.Imports.MetricLabel));
         }
     }
 
@@ -205,6 +205,7 @@ public sealed class AcceptanceTests
         var (host, window) = await profile.OpenAsync();
         await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
         host.Shell.OpenCommand.Execute("imports");
+        Click(window, "Filtros");
         Click(window, "Produtos");
         var pill = window.GetVisualDescendants().OfType<Button>().Single(button => AutomationProperties.GetName(button) == "Produtos");
         var content = (Control)((Flyout)pill.Flyout!).Content!;
@@ -233,6 +234,7 @@ public sealed class AcceptanceTests
         var imports = host.Shell.Imports;
         Section(host, 0);
         window.UpdateLayout();
+        Click(window, "Filtros");
         void Choose(string pill, Func<Button, bool> choice)
         {
             Click(window, pill);
@@ -259,12 +261,12 @@ public sealed class AcceptanceTests
         await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Selection.Countries.Count == 1, "origem aplicada");
     }
 
-    /// <summary>A linha "Outras N" abre a lista completa dentro do cartão, sem empurrar o gráfico.</summary>
+    /// <summary>Todas as origens cabem no cartão, rolando, e um clique em uma delas filtra e desfaz o filtro.</summary>
     [AvaloniaTheory]
     [InlineData(1440, 900, false)]
     [InlineData(1093, 614, true)]
     [InlineData(760, 560, false)]
-    public async Task Outras_origens_abrem_a_lista_completa(double width, double height, bool dark)
+    public async Task Origens_aparecem_todas_e_filtram_com_um_clique(double width, double height, bool dark)
     {
         Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
         await using var profile = new TestProfile();
@@ -273,27 +275,31 @@ public sealed class AcceptanceTests
         var imports = host.Shell.Imports;
         Section(host, 0);
         window.UpdateLayout();
+        var before = imports.View!;
         var scroll = window.GetVisualDescendants().OfType<ScrollViewer>().Single(item => item.Name == "OriginsScroll");
-        Assert.True(scroll.Extent.Height <= scroll.Viewport.Height + 0.5, "a lista curta cabe sem rolar");
-        var others = imports.View!.OtherOrigins!.Country;
-
-        Click(window, $"Ver {others}");
-        Assert.True(imports.ShowsAllOrigins);
-        Assert.Equal(imports.View.Result.Analysis.Origins.Count, imports.OriginShares.Count);
+        Assert.Equal(before.Result.Analysis.Origins.Count, before.Origins.Count);
         Assert.True(scroll.Bounds.Height <= imports.ChartHeight + 0.5);
-        Assert.True(scroll.Extent.Height > scroll.Viewport.Height, "a lista completa rola");
-        Assert.Equal("Ver menos", (window.FocusManager!.GetFocusedElement() as Button)?.Content);
-        Capture(window, $"origens-{width}x{height}");
         scroll.ScrollToEnd();
         window.UpdateLayout();
-        var last = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.IsEffectivelyVisible && text.Text == imports.OriginShares[^1].Country && text.FindAncestorOfType<ScrollViewer>() == scroll);
+        var last = scroll.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == before.Origins[^1].Country);
         Assert.InRange(last.TranslatePoint(default, scroll)!.Value.Y, 0, scroll.Bounds.Height);
-        Capture(window, $"origens-fim-{width}x{height}");
+        scroll.ScrollToHome();
 
-        Click(window, "Ver menos");
-        Assert.False(imports.ShowsAllOrigins);
-        Assert.Equal(4, imports.OriginShares.Count);
-        Capture(window, $"origens-curta-{width}x{height}");
+        Click(window, "China");
+        await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Selection.Countries.Count == 1, "filtro pela origem");
+        window.UpdateLayout();
+        Capture(window, $"origens-{width}x{height}");
+
+        // A lista continua com todas, e os números passam a ser os do país escolhido.
+        Assert.Equal(before.Origins.Select(origin => (origin.Country, origin.Value)), imports.View!.Origins.Select(origin => (origin.Country, origin.Value)));
+        Assert.Equal("China", imports.View.Origins.Single(origin => origin.IsSelected).Country);
+        Assert.Equal(before.Origins.Single(origin => origin.Country == "China").Value, imports.View.Band[0].Value);
+        Assert.Equal("China", Assert.Single(imports.Chips).Label);
+
+        Click(window, "China");
+        await TestApp.WaitUntilAsync(() => !imports.IsLoading && imports.View!.Result.Selection.Countries.Count == 0, "filtro desfeito");
+        Assert.Equal(before.Result.Analysis.Total, imports.View!.Result.Analysis.Total);
+        Assert.Empty(imports.Chips);
     }
 
     /// <summary>F11 e Esc voltam ao tamanho de antes; o botão de sair, que pede o tamanho normal, também.</summary>
@@ -385,7 +391,6 @@ public sealed class AcceptanceTests
         Assert.Equal(6, imports.OriginPrices.Count);
         Click(window, "Ver todas no preço por origem");
         Assert.Equal(imports.View.Result.Analysis.Origins.Count, imports.OriginPrices.Count);
-        Assert.Equal(4, imports.OriginShares.Count);
         Capture(window, $"comparacao-precos-{width}x{height}-{(dark ? "escuro" : "claro")}");
         Click(window, "Ver menos no preço por origem");
         Assert.Equal(6, imports.OriginPrices.Count);
@@ -421,7 +426,7 @@ public sealed class AcceptanceTests
         foreach (var (choice, extension) in new[] { ("Excel do período completo", ".xlsx"), ("Excel com os filtros atuais", ".xlsx"), ("PDF com os filtros atuais", ".pdf") })
         {
             Click(window, "Exportar");
-            var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == "Exportar").Flyout!;
+            var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "ExportButton").Flyout!;
             var content = (Control)flyout.Content!;
             var popup = TopLevel.GetTopLevel(content)!;
             Capture(popup, "exportar-" + theme);
@@ -440,9 +445,9 @@ public sealed class AcceptanceTests
 
         // Todas as métricas desenham, e a cópia leva os mesmos meses da tela.
         var chart = window.GetVisualDescendants().OfType<ColumnChart>().Single();
-        foreach (var option in imports.Metrics)
+        foreach (var option in imports.View!.Metrics)
         {
-            imports.SelectedMetric = option;
+            imports.Metric = option.Metric;
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
             Assert.Equal(imports.View!.Result.Analysis.Months.Count, chart.Points!.Count);
@@ -455,10 +460,22 @@ public sealed class AcceptanceTests
             copied = text;
             return Task.CompletedTask;
         };
-        Click(window, "Copiar");
+        ChartOption("Copiar");
         Assert.Equal(imports.ChartPoints.Count + 1, copied!.Split('\n').Length);
-        Click(window, "Ampliar");
+        ChartOption("Ampliar");
         Assert.True(chart.Bounds.Height > 400);
+
+        void ChartOption(string label)
+        {
+            Click(window, "Mais opções do gráfico");
+            var menu = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "ChartMenu").Flyout!;
+            var content = (Control)menu.Content!;
+            var popup = TopLevel.GetTopLevel(content)!;
+            Capture(popup, "opcoes-grafico-" + theme);
+            Press(popup, content.GetVisualDescendants().OfType<Button>().Single(button => button.Content as string == label));
+            menu.Hide();
+            window.UpdateLayout();
+        }
 
         // Avança uma revisão e volta para a cópia da anterior.
         var before = imports.View!.Result;
@@ -497,6 +514,34 @@ public sealed class AcceptanceTests
         await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
         host.Shell.Imports.SortCommand.Execute(Modules.Imports.Domain.SortColumn.Cif);
         await TestApp.WaitUntilAsync(() => !host.Shell.Imports.IsLoading, "ordenação");
+        await TestApp.WaitUntilAsync(() => host.Shell.Home.HasMonth && host.Shell.Home.HasNotices, "Início");
+        (string Name, Func<Task> Open)[] pages =
+        [
+            ("mes", async () =>
+            {
+                Section(host, 0);
+                host.Shell.Imports.ChooseMonthCommand.Execute(host.Shell.Imports.ChartPoints.Count - 1);
+                await TestApp.WaitUntilAsync(() => !host.Shell.Imports.IsLoading, "mês escolhido");
+            }),
+            ("produto-importado", async () =>
+            {
+                await host.Shell.Imports.OpenProductAsync(host.Shell.Imports.View!.Products[0].Code, Modules.Imports.Domain.ImportBase.General);
+                await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasProduct, "página do produto");
+            }),
+            ("lia-ao-lado", async () =>
+            {
+                host.Shell.Imports.LeaveCommand.Execute(null);
+                host.Shell.ToggleLiaCommand.Execute(null);
+                await TestApp.WaitUntilAsync(() => host.Shell.ShowsLia || host.Shell.IsAssistant, "Lia");
+            }),
+        ];
+        foreach (var (name, open) in pages)
+        {
+            await open();
+            Fits(name);
+        }
+
+        host.Shell.IsLiaOpen = false;
         (string Name, Action Open)[] screens =
         [
             ("home", () => host.Shell.OpenHomeCommand.Execute(null)),
@@ -519,6 +564,11 @@ public sealed class AcceptanceTests
         foreach (var (name, open) in screens)
         {
             open();
+            Fits(name);
+        }
+
+        void Fits(string name)
+        {
             window.UpdateLayout();
             Avalonia.Threading.Dispatcher.UIThread.RunJobs();
             Capture(window, $"{name}-{width}x{height}-{(dark ? "escuro" : "claro")}");

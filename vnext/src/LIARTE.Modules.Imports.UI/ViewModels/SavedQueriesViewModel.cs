@@ -145,6 +145,30 @@ public sealed partial class SavedQueriesViewModel(ISavedQueryStore store, ILogge
         Store(queries, query);
     }
 
+    /// <summary>O recorte já está guardado, com qualquer nome.</summary>
+    public bool Has(Selection selection, MonthRange coverage) => Items.Any(item => item.Query.Matches(selection, coverage));
+
+    /// <summary>Guarda o recorte com o nome dado, acompanhando os meses novos, ou o tira da lista. Devolve o motivo quando não consegue.</summary>
+    public string Toggle(string name, Selection selection, MonthRange coverage)
+    {
+        var kept = Items.Where(item => !item.Query.Matches(selection, coverage)).Select(item => item.Query).ToList();
+        if (kept.Count == Items.Count)
+        {
+            if (kept.Count >= SavedQuery.MaximumQueries)
+            {
+                return $"O limite é de {SavedQuery.MaximumQueries} consultas. Exclua uma para salvar outra.";
+            }
+
+            name = name.Length <= SavedQuery.MaximumName ? name : name[..SavedQuery.MaximumName];
+            kept.RemoveAll(query => query.HasName(name));
+            kept.Add(new SavedQuery(name, SavedQuery.Rolling(selection.Period, coverage), selection));
+        }
+
+        Error = "";
+        Store(kept, null);
+        return Error;
+    }
+
     [RelayCommand]
     private void Delete()
     {
@@ -191,8 +215,8 @@ public sealed partial class SavedQueriesViewModel(ISavedQueryStore store, ILogge
         string[] codes = [.. shown.Codes.Select(code => options.Codes.FirstOrDefault(option => option.Code == code)?.Name ?? code)];
         string[] parts =
         [
-            .. Part(codes, "produtos"), .. Part(shown.Countries, "origens"), .. Part(shown.States, "UFs"),
-            .. Part(shown.Places, shown.Base == ImportBase.Municipal ? "municípios" : "URFs"),
+            .. Part(codes, "produtos"), .. Part(shown.Countries, "origens"), .. Part(shown.States, "estados"),
+            .. Part([.. shown.Places.Select(PlaceName.Of)], shown.Base == ImportBase.Municipal ? "municípios" : "locais"),
         ];
         var name = parts.Length == 0 ? "Todas as importações" : string.Join(", ", parts);
         name = shown.Base == ImportBase.Municipal ? name + " · municipal" : name;

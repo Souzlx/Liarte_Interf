@@ -7,9 +7,24 @@
   </UserControl.KeyBindings>
   <UserControl.Styles>
     <Style Selector="Button.liked"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+    <Style Selector="Grid#Root"><Setter Property="Margin" Value="28,13,28,24" /></Style>
+    <Style Selector="Border.answer"><Setter Property="Padding" Value="24,22" /></Style>
+    <Style Selector="TextBlock.headline"><Setter Property="FontSize" Value="27" /></Style>
+    <Style Selector="Button.show"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="Button.open.unavailable"><Setter Property="IsVisible" Value="False" /></Style>
+    <!-- Ao lado de uma tela: mais estreita, sem as barras, e a resposta pode ser levada para a tela. -->
+    <Style Selector="v|AssistantView.narrow Grid#Root"><Setter Property="Margin" Value="18,14,18,18" /></Style>
+    <Style Selector="v|AssistantView.narrow Grid#Heading"><Setter Property="Margin" Value="2,4,36,0" /></Style>
+    <Style Selector="v|AssistantView.narrow Grid#Heading TextBlock.display"><Setter Property="FontSize" Value="20" /></Style>
+    <Style Selector="v|AssistantView.narrow Border.answer"><Setter Property="Padding" Value="16,14" /></Style>
+    <Style Selector="v|AssistantView.narrow TextBlock.headline"><Setter Property="FontSize" Value="22" /></Style>
+    <Style Selector="v|AssistantView.narrow ProgressBar.share"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|AssistantView.narrow Button.open"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="v|AssistantView.narrow Button.show"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="v|AssistantView.narrow Button.show.unavailable"><Setter Property="IsVisible" Value="False" /></Style>
   </UserControl.Styles>
-  <Grid RowDefinitions="Auto,*,Auto" Margin="28,28,28,24" RowSpacing="20">
-    <Grid ColumnDefinitions="*,Auto,Auto" MaxWidth="880">
+  <Grid x:Name="Root" RowDefinitions="Auto,*,Auto" RowSpacing="18">
+    <c:ReadingColumn Limit="1172"><Grid x:Name="Heading" ColumnDefinitions="*,Auto,Auto">
       <TextBlock Classes="display" Text="Lia" AutomationProperties.HeadingLevel="1" />
       <Button Grid.Column="1" Classes="link" Content="Aprendido" IsVisible="{Binding HasLearned}" AutomationProperties.Name="O que a Lia aprendeu">
         <Button.Flyout>
@@ -54,9 +69,9 @@
         </Button.Flyout>
       </Button>
       <Button Grid.Column="2" Classes="link" Content="Limpar" Command="{Binding ClearCommand}" IsVisible="{Binding HasExchanges}" AutomationProperties.Name="Limpar conversa" />
-    </Grid>
+    </Grid></c:ReadingColumn>
 
-    <ItemsControl Grid.Row="1" ItemsSource="{Binding Examples}" IsVisible="{Binding IsEmpty}" MaxWidth="880" VerticalAlignment="Center">
+    <ItemsControl Grid.Row="1" ItemsSource="{Binding Examples}" IsVisible="{Binding IsEmpty}" VerticalAlignment="Center">
       <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="x:String">
@@ -68,13 +83,14 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <ScrollViewer x:Name="Scroller" Grid.Row="1" IsVisible="{Binding HasExchanges}">
-      <ItemsControl x:Name="Conversation" ItemsSource="{Binding Exchanges}" MaxWidth="880" AutomationProperties.LiveSetting="Polite">
+    <!-- A barra de rolagem fica na margem, fora dos botões da resposta. -->
+    <ScrollViewer x:Name="Scroller" Grid.Row="1" Margin="0,0,-16,0" IsVisible="{Binding HasExchanges}">
+      <c:ReadingColumn Limit="1172" Margin="0,0,16,0"><ItemsControl x:Name="Conversation" ItemsSource="{Binding Exchanges}" AutomationProperties.LiveSetting="Polite">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="28" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:ExchangeViewModel">
             <StackPanel Spacing="12">
-              <Border Background="{DynamicResource SubtleBrush}" CornerRadius="14,14,4,14" Padding="16,10" HorizontalAlignment="Right" MaxWidth="560">
+              <Border Background="{DynamicResource ChoiceBrush}" CornerRadius="14,14,4,14" Padding="16,10" HorizontalAlignment="Right" MaxWidth="560">
                 <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
               </Border>
               <ProgressBar Classes="thin" IsIndeterminate="True" Width="80" HorizontalAlignment="Left" IsVisible="{Binding IsWaiting}" AutomationProperties.Name="Consultando" />
@@ -89,15 +105,15 @@
               </Button>
               <Button Classes="link" Padding="0" HorizontalAlignment="Left" IsVisible="{Binding HasScreen}" CommandParameter="{Binding}" Content="{Binding ScreenLabel}"
                       Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).OpenScreenCommand}" />
-              <Border Classes="card" Padding="24,22" IsVisible="{Binding HasAnswer}">
+              <Border Classes="card answer" IsVisible="{Binding HasAnswer}">
                 <StackPanel Spacing="18">
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                     <StackPanel Spacing="5" Background="Transparent" ToolTip.Tip="{Binding Headline.Exact, FallbackValue={x:Null}}">
                       <TextBlock Classes="small muted" Text="{Binding Headline.Title, FallbackValue=''}" />
-                      <TextBlock Classes="strong" FontSize="27" LetterSpacing="-0.5" FontFeatures="+tnum" TextWrapping="Wrap" Text="{Binding Headline.Value, FallbackValue=''}" />
+                      <TextBlock Classes="strong headline" LetterSpacing="-0.5" FontFeatures="+tnum" TextWrapping="Wrap" Text="{Binding Headline.Value, FallbackValue=''}" />
                       <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Headline.Detail, FallbackValue=''}" IsVisible="{Binding Headline.Detail.Length, FallbackValue=False}" />
                     </StackPanel>
-                    <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" IsVisible="{Binding CanOpen}" CommandParameter="{Binding}"
+                    <Button Grid.Column="1" Classes="icon open" Classes.unavailable="{Binding !CanOpen}" VerticalAlignment="Top" CommandParameter="{Binding}"
                             Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).OpenCommand}"
                             ToolTip.Tip="Abrir em Importações" AutomationProperties.Name="Abrir em Importações">
                       <PathIcon Data="{StaticResource ImportsIcon}" />
@@ -114,8 +130,8 @@
                         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="14" MinHeight="34">
                           <TextBlock Text="{Binding Label}" TextWrapping="Wrap" Margin="0,5" />
                           <ProgressBar Grid.Column="1" Classes="share" Width="96" Value="{Binding Share, Mode=OneWay}" IsVisible="{Binding HasShare}" AutomationProperties.AccessibilityView="Raw" />
-                          <TextBlock Grid.Column="2" Classes="number strong" MinWidth="104" Text="{Binding Value}" />
-                          <TextBlock Grid.Column="3" Classes="number muted" MinWidth="72" Text="{Binding Detail}" />
+                          <TextBlock Grid.Column="2" Classes="number strong" Text="{Binding Value}" />
+                          <TextBlock Grid.Column="3" Classes="number muted" MinWidth="58" Text="{Binding Detail}" />
                         </Grid>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -137,6 +153,8 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
+
+                  <Button Classes="show" Classes.unavailable="{Binding !CanOpen}" Content="Mostrar na tela" CommandParameter="{Binding}" Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).OpenCommand}" />
 
                   <Grid ColumnDefinitions="*,Auto,Auto">
                     <StackPanel Spacing="4">
@@ -171,11 +189,11 @@
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      </ItemsControl></c:ReadingColumn>
     </ScrollViewer>
 
-    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="10" MaxWidth="880">
-      <TextBox x:Name="Input" Text="{Binding Text}" MaxLength="{Binding MaximumLength}" PlaceholderText="Pergunte sobre Importações" MinHeight="46" Padding="16,10" CornerRadius="10"
+    <c:ReadingColumn Grid.Row="2" Limit="1172"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+      <TextBox x:Name="Input" Text="{Binding Text}" MaxLength="{Binding MaximumLength}" PlaceholderText="Pergunte à Lia" MinHeight="46" Padding="16,10" CornerRadius="10"
                AutomationProperties.Name="Pergunta">
         <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AskCommand}" /></TextBox.KeyBindings>
       </TextBox>
@@ -183,6 +201,6 @@
               AutomationProperties.Name="Perguntar" ToolTip.Tip="Perguntar (Enter)">
         <PathIcon Data="{StaticResource SendIcon}" Width="17" Height="17" />
       </Button>
-    </Grid>
+    </Grid></c:ReadingColumn>
   </Grid>
 </UserControl>

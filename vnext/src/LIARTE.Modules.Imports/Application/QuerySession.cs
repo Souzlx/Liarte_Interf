@@ -26,7 +26,8 @@ public sealed class JsonQuerySessionStore(string path, ImportCatalog catalog) : 
 
     private sealed record Document(
         string Catalog, string Start, string End, ImportBase Base, IReadOnlyList<string> Codes, IReadOnlyList<string> Countries,
-        IReadOnlyList<string> States, IReadOnlyList<string> Places, string Search, SortColumn Sort, bool Descending, int Page, int PageSize);
+        IReadOnlyList<string> States, IReadOnlyList<string> Places, string Search, SortColumn Sort, bool Descending, int Page, int PageSize,
+        string? TimelineStart = null, string? TimelineEnd = null);
 
     private string PreviousPath => path + ".anterior";
 
@@ -42,7 +43,8 @@ public sealed class JsonQuerySessionStore(string path, ImportCatalog catalog) : 
     {
         var payload = JsonSerializer.Serialize(new Document(
             catalog.Key, selection.Period.Start.ToString(), selection.Period.End.ToString(), selection.Base, selection.Codes, selection.Countries,
-            selection.States, selection.Places, selection.Search, selection.Sort, selection.Descending, selection.Page, selection.PageSize));
+            selection.States, selection.Places, selection.Search, selection.Sort, selection.Descending, selection.Page, selection.PageSize,
+            selection.Timeline?.Start.ToString(), selection.Timeline?.End.ToString()));
         var content = JsonSerializer.SerializeToUtf8Bytes(new Envelope(1, payload, Checksum(payload)));
         if (content.Length > Limit)
         {
@@ -76,6 +78,7 @@ public sealed class JsonQuerySessionStore(string path, ImportCatalog catalog) : 
             return new Selection
             {
                 Period = new MonthRange(Month.Parse(document.Start), Month.Parse(document.End)),
+                Timeline = document is { TimelineStart: { } start, TimelineEnd: { } end } ? new MonthRange(Month.Parse(start), Month.Parse(end)) : null,
                 Base = document.Base,
                 Codes = document.Codes,
                 Countries = document.Countries,

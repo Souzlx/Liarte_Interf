@@ -47,27 +47,30 @@ public sealed class ColumnChart : MonthChart
         }
 
         var plot = new Rect(0, CalloutHeight, Bounds.Width, Math.Max(1, Bounds.Height - AxisHeight - CalloutHeight));
-        var grid = new Pen(GridBrush);
-        for (var step = 0; step <= 3; step++)
-        {
-            var y = Math.Round(plot.Bottom - (plot.Height * step / 3)) + 0.5;
-            context.DrawLine(grid, new Point(0, y), new Point(plot.Right, y));
-        }
-
         // O zero sempre faz parte da escala: colunas cortadas exagerariam as diferenças.
         var maximum = points.Max(point => Math.Max(0, Math.Max(point.Value ?? 0, point.Reference ?? 0)));
         var minimum = points.Min(point => Math.Min(0, Math.Min(point.Value ?? 0, point.Reference ?? 0)));
         var span = maximum - minimum;
         double Y(double value) => span > 0 ? plot.Bottom - ((value - minimum) / span * plot.Height) : plot.Bottom;
+        var slot = plot.Width / points.Count;
+        var values = points.Select(point => point.Short.Length > 0 && point.Value is not null ? Format(point.Short, 12.5, TextBrush, FontWeight.SemiBold) : null).ToArray();
+        var showsValues = Active < 0 && points.All(point => point.Reference is null) && values.All(value => value is null || value.Width + 6 <= slot);
+
+        // Com o valor escrito sobre cada coluna, a grade não informa mais nada.
+        for (var step = 0; step <= (showsValues ? 0 : 3); step++)
+        {
+            var y = Math.Round(plot.Bottom - (plot.Height * step / 3)) + 0.5;
+            context.DrawLine(new Pen(GridBrush), new Point(0, y), new Point(plot.Right, y));
+        }
+
         var zero = Y(0);
         if (minimum < 0)
         {
             context.DrawLine(new Pen(MutedBrush), new Point(0, Math.Round(zero) + 0.5), new Point(plot.Right, Math.Round(zero) + 0.5));
         }
 
-        var slot = plot.Width / points.Count;
         var width = Math.Clamp(slot * 0.56, 1, 52);
-        var labels = points.Select(point => Format(point.Label, 11, MutedBrush)).ToArray();
+        var labels = points.Select(point => Format(point.Label, 12, MutedBrush)).ToArray();
         var every = Math.Max(1, (int)Math.Ceiling((labels.Max(label => label.Width) + 10) / slot));
         var lastLabel = Math.Min(((points.Count - 0.5) * slot) - (labels[^1].Width / 2), Bounds.Width - labels[^1].Width);
 
@@ -91,6 +94,8 @@ public sealed class ColumnChart : MonthChart
             }
         }
 
+        // Com um mês escolhido, os outros recuam; sem escolha, todos têm o mesmo peso.
+        var hasChoice = ChooseCommand is not null && points.Any(point => point.Emphasized);
         // Entre colunas muito finas quase não há vão: elas clareiam e deixam a linha transparecer.
         var dense = slot < DenseSlot && curves.Length > 0;
         for (var index = 0; index < points.Count; index++)
@@ -109,9 +114,14 @@ public sealed class ColumnChart : MonthChart
                     context.DrawRectangle(SurfaceBrush, null, shape);
                 }
 
-                using (context.PushOpacity(Active == index || (Active < 0 && !dense) ? 1 : 0.45))
+                using (context.PushOpacity(Active == index || (Active < 0 && !dense && (!hasChoice || point.Emphasized)) ? 1 : 0.45))
                 {
                     context.DrawRectangle(point.Emphasized ? EmphasisBrush : BarBrush, null, shape);
+                }
+
+                if (showsValues && values[index] is { } written)
+                {
+                    context.DrawText(written, new Point(center - (written.Width / 2), Math.Min(y, zero) - written.Height - 4));
                 }
             }
             else

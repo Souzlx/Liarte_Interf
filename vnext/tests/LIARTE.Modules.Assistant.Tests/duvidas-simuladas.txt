@@ -573,3 +573,20 @@ os números estão errados, como arrumo => editar-dados
 qual produto tem o menor preço em cada origem? => !
 consegue me dizer número de registros por estado? => !
 tem modo escuro? => tema
+
+# Telas da beta 15
+como escondo uma coluna? => colunas
+dá pra tirar colunas da tabela? => colunas
+quero esconder a coluna de seguro => colunas
+sumiu uma coluna => colunas
+como filtro pelo gráfico? => mes-grafico
+dá pra escolher um mês no gráfico? => mes-grafico
+como abro a página de um produto? => pagina-produto
+onde abro um produto? => pagina-produto
+como acompanho o preço de um produto? => acompanhar-produto
+como abro a lia ao lado? => lia-ao-lado
+dá pra deixar a conversa ao lado da tela? => lia-ao-lado
+como busco uma tela? => ir-para
+o que aparece no início? => inicio
+por que esse produto não aparece no início? => precos-inicio
+quais preços subiram em setembro? => !

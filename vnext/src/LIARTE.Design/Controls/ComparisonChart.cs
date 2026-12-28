@@ -18,12 +18,16 @@ public sealed class ComparisonChart : MonthChart
     /// <summary>Último mês da linha anterior, escrito ao lado dela.</summary>
     public static readonly StyledProperty<string> PreviousEndProperty = AvaloniaProperty.Register<ComparisonChart, string>(nameof(PreviousEnd), "");
 
+    /// <summary>Valor do último mês, escrito ao lado do ponto no lugar dos nomes dos meses.</summary>
+    public static readonly StyledProperty<string> EndTextProperty = AvaloniaProperty.Register<ComparisonChart, string>(nameof(EndText), "");
+    public static readonly StyledProperty<IBrush?> EndBrushProperty = AvaloniaProperty.Register<ComparisonChart, IBrush?>(nameof(EndBrush));
+
     private double _left;
     private double _slot = 1;
 
     static ComparisonChart()
     {
-        AffectsRender<ComparisonChart>(LineBrushProperty, PreviousBrushProperty, PreviousEndProperty);
+        AffectsRender<ComparisonChart>(LineBrushProperty, PreviousBrushProperty, PreviousEndProperty, EndTextProperty, EndBrushProperty);
     }
 
     public IBrush? LineBrush
@@ -42,6 +46,18 @@ public sealed class ComparisonChart : MonthChart
     {
         get => GetValue(PreviousEndProperty);
         set => SetValue(PreviousEndProperty, value);
+    }
+
+    public string EndText
+    {
+        get => GetValue(EndTextProperty);
+        set => SetValue(EndTextProperty, value);
+    }
+
+    public IBrush? EndBrush
+    {
+        get => GetValue(EndBrushProperty);
+        set => SetValue(EndBrushProperty, value);
     }
 
     /// <summary>Marcas redondas (1, 2, 2,5 ou 5 vezes uma potência de dez) que contêm todos os valores.</summary>
@@ -75,7 +91,7 @@ public sealed class ComparisonChart : MonthChart
         var ticks = Ticks(values.Length == 0 ? 0 : values.Min(), values.Length == 0 ? 0 : values.Max());
         var decimals = Enumerable.Range(0, 4).First(places => places == 3 || ticks.All(tick => Math.Abs(tick - Math.Round(tick, places)) < 1e-9));
         var marks = ticks.Select(tick => Format(tick.ToString("F" + decimals, CultureInfo.InvariantCulture).Replace('.', ','), 11, MutedBrush)).ToArray();
-        var ends = new[] { Format(points[^1].Label, 12, TextBrush, FontWeight.SemiBold), Format(PreviousEnd, 12, MutedBrush) };
+        var ends = new[] { Format(EndText.Length > 0 ? EndText : points[^1].Label, EndText.Length > 0 ? 13 : 12, TextBrush, FontWeight.SemiBold), Format(PreviousEnd, 12, MutedBrush) };
 
         _left = Math.Ceiling(marks.Max(mark => mark.Width)) + 14;
         var right = Bounds.Width - Math.Ceiling(ends.Max(end => end.Width)) - 8;
@@ -117,8 +133,17 @@ public sealed class ComparisonChart : MonthChart
             }
         }
 
+        if (EndText.Length > 0)
+        {
+            if (points[last].Value is { } end)
+            {
+                context.DrawEllipse(EndBrush ?? LineBrush, new Pen(SurfaceBrush, 2), new Point(X(last), Y(end)), 6, 6);
+                context.DrawText(ends[0], new Point(X(last) + 11, Y(end) - (ends[0].Height / 2)));
+            }
+        }
+
         // Os dois rótulos do fim se afastam quando as linhas terminam quase juntas.
-        if (points[last].Value is { } current && points[last].Reference is { } before)
+        else if (points[last].Value is { } current && points[last].Reference is { } before)
         {
             var (first, second) = (Y(current), Y(before));
             if (Math.Abs(first - second) < LabelGap)
@@ -138,12 +163,12 @@ public sealed class ComparisonChart : MonthChart
 
     protected override int IndexAt(double x, int count) => (int)Math.Floor((x - _left) / _slot);
 
-    protected override string Reading(ChartPoint point) => $"{point.Label}, {point.Text} · {point.ReferenceText}";
+    protected override string Reading(ChartPoint point) => $"{point.Label}, {point.Text}{(point.ReferenceText.Length > 0 ? " · " + point.ReferenceText : "")}";
 
     /// <summary>Os rótulos são contados a partir do mês mais recente, que sempre aparece.</summary>
     private void DrawMonths(DrawingContext context, IReadOnlyList<ChartPoint> points, Func<int, double> x, double top, double right)
     {
-        var labels = points.Select(point => Format(point.Label, 11, MutedBrush)).ToArray();
+        var labels = points.Select(point => Format(point.Label, 12, MutedBrush)).ToArray();
         var every = Math.Max(1, (int)Math.Ceiling((labels.Max(label => label.Width) + 10) / _slot));
         var limit = right + 8;
         for (var index = points.Count - 1; index >= 0; index -= every)

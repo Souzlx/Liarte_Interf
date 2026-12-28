@@ -24,6 +24,9 @@ public sealed record Selection
     public static readonly IReadOnlyList<int> PageSizes = [25, 50, 100, 200];
 
     public required MonthRange Period { get; init; }
+
+    /// <summary>Meses do gráfico quando só um deles foi escolhido em <see cref="Period"/>; nulo quando são os mesmos.</summary>
+    public MonthRange? Timeline { get; init; }
     public ImportBase Base { get; init; }
     public IReadOnlyList<string> Codes { get; init; } = [];
     public IReadOnlyList<string> Countries { get; init; } = [];
@@ -38,6 +41,15 @@ public sealed record Selection
     public bool Descending { get; init; }
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 50;
+
+    /// <summary>Período escolhido, com ou sem um mês em destaque.</summary>
+    public MonthRange Span => Timeline ?? Period;
+
+    /// <summary>O todo de uma participação: o mesmo recorte sem a restrição de que se fala.</summary>
+    public Selection Whole => Countries.Count > 0 ? this with { Countries = [] }
+        : States.Count > 0 ? this with { States = [] }
+        : Places.Count > 0 ? this with { Places = [] }
+        : this with { Codes = [] };
 
     public bool HasFilters => Codes.Count + Countries.Count + States.Count + Places.Count > 0;
 
@@ -70,7 +82,12 @@ public sealed record Selection
             throw new ArgumentException("UF inválida na seleção.");
         }
 
-        return this with { Codes = Values(Codes), Countries = Values(Countries), States = Values(States), Places = Values(Places) };
+        if (Timeline is { } timeline && !timeline.Contains(Period))
+        {
+            throw new ArgumentException("O mês escolhido está fora do período.");
+        }
+
+        return this with { Timeline = Timeline == Period ? null : Timeline, Codes = Values(Codes), Countries = Values(Countries), States = Values(States), Places = Values(Places) };
     }
 
     private static IReadOnlyList<string> Values(IReadOnlyList<string> values)

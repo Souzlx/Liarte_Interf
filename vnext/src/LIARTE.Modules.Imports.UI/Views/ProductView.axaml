@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls" xmlns:ui="using:LIARTE.Modules.UI.Views"
+             x:Class="LIARTE.Modules.Imports.UI.Views.ProductView" x:DataType="vm:ProductPresentation">
+  <ScrollViewer>
+    <StackPanel Spacing="16" Margin="0,0,16,0">
+      <ui:IndicatorBand Items="{Binding Band}" />
+      <c:AdaptiveRow Breakpoint="860">
+        <Border Classes="card" c:AdaptiveRow.Weight="1.6">
+          <DockPanel>
+            <WrapPanel DockPanel.Dock="Top" ItemSpacing="16" LineSpacing="4">
+              <TextBlock Classes="title" Text="{Binding ChartTitle}" AutomationProperties.HeadingLevel="2" />
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Border Width="18" Height="3" CornerRadius="1.5" Background="{DynamicResource PrimaryBrush}" />
+                <TextBlock Classes="small muted" Text="{Binding Period}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding PreviousPeriod}" Background="Transparent" IsVisible="{Binding HasPrevious}">
+                <Border Width="18" Height="3" CornerRadius="1.5" Background="{DynamicResource FieldStrokeBrush}" />
+                <TextBlock Classes="small muted" Text="{Binding PreviousName}" />
+              </StackPanel>
+            </WrapPanel>
+            <c:ComparisonChart Height="320" Points="{Binding Points}" Title="{Binding ChartTitle}" EndText="{Binding EndText}" EndBrush="{DynamicResource HighlightBrush}"
+                               LineBrush="{DynamicResource PrimaryBrush}" PreviousBrush="{DynamicResource FieldStrokeBrush}" TextBrush="{DynamicResource InkBrush}"
+                               MutedBrush="{DynamicResource MutedBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
+          </DockPanel>
+        </Border>
+        <Border Classes="card">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="title" Text="Origens" AutomationProperties.HeadingLevel="2" />
+            <c:ColumnsPanel DockPanel.Dock="Top" Widths="1*,100,66,82" Height="34">
+              <TextBlock Classes="small muted strong" Text="Origem" />
+              <TextBlock Classes="number small muted strong" Text="{Binding ValueName}" />
+              <TextBlock Classes="number small muted strong" Text="{Binding PriceName}" />
+              <TextBlock Classes="number small muted strong" Text="No ano" ToolTip.Tip="{Binding PreviousPeriod, StringFormat='Preço por kg comparado a {0}'}" />
+            </c:ColumnsPanel>
+            <Border DockPanel.Dock="Top" Classes="rule" />
+            <ScrollViewer MaxHeight="300" Margin="0,0,-16,0">
+              <ItemsControl ItemsSource="{Binding Origins}" Margin="0,0,16,0" AutomationProperties.Name="Origens do produto">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ProductOriginRow">
+                    <c:ColumnsPanel Widths="1*,100,66,82" Height="35" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                      <TextBlock Classes="strong" Text="{Binding Country}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="number" Text="{Binding Value}" />
+                      <TextBlock Classes="number strong" Text="{Binding Price}" />
+                      <TextBlock Classes="number" Text="{Binding Change}" />
+                    </c:ColumnsPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </c:AdaptiveRow>
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="title" Text="{Binding PlacesTitle}" AutomationProperties.HeadingLevel="2" />
+          <ItemsControl ItemsSource="{Binding Places}" AutomationProperties.Name="{Binding PlacesTitle}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><c:EvenColumns MinItemWidth="420" MaxColumns="2" Spacing="44" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PlaceRow">
+                <c:ColumnsPanel Widths="1.25*,1*,100,72" Height="36" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                  <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <ProgressBar Classes="share bare" Margin="8,0,0,0" Value="{Binding Fraction}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                  <TextBlock Classes="number muted" Text="{Binding Value}" />
+                  <TextBlock Classes="number strong" Text="{Binding Share}" />
+                </c:ColumnsPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -18,6 +18,9 @@ public sealed record CopyRow(InventoryCopy Copy, TimeZoneInfo Zone, bool IsRepea
     public string Replaced => "Trocada em " + TimeZoneInfo.ConvertTime(Copy.ReplacedAt, Zone).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 }
 
+/// <summary>A base inteira, sem os filtros da tela.</summary>
+public sealed record StockOverview(InventoryPresentation View, StockAlerts Alerts);
+
 /// <summary>Tela Estoque: base aberta, filtros, abas, limites de alerta e exportação.</summary>
 public sealed partial class InventoryViewModel : ObservableObject
 {
@@ -46,8 +49,13 @@ public sealed partial class InventoryViewModel : ObservableObject
     private string _error = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsSummary), nameof(ShowsPositions), nameof(ShowsProducts), nameof(ShowsComparison), nameof(ShowsAlerts), nameof(ShowsPeriod))]
+    [NotifyPropertyChangedFor(nameof(ShowsSummary), nameof(ShowsPositions), nameof(ShowsProducts), nameof(ShowsComparison), nameof(ShowsAlerts), nameof(ShowsPeriod), nameof(FiltersLabel), nameof(ShowsMainFilters))]
     private int _section;
+
+    /// <summary>Todos os botões de filtro estão à vista. Fechados, só aparecem os que estão em uso.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsMainFilters))]
+    private bool _isFiltersOpen;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCopies), nameof(HasPlainOpen))]
@@ -74,14 +82,20 @@ public sealed partial class InventoryViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(StaleLabel), nameof(CoverageLabel), nameof(NoSaleLabel), nameof(AlertRows), nameof(AlertTotal), nameof(NoAlerts))]
     private StockAlerts? _alerts;
 
+    /// <summary>O que o Início mostra; um filtro na tela não o altera.</summary>
+    [ObservableProperty]
+    private StockOverview? _whole;
+
     private PositionColumn _sort = PositionColumn.Cost;
     private bool _descending = true;
 
-    public InventoryViewModel(IInventoryStore store, IAlertPolicyStore policies, InventoryExportViewModel export, TimeProvider time, ILogger<InventoryViewModel> logger)
+    public InventoryViewModel(IInventoryStore store, IAlertPolicyStore policies, InventoryExportViewModel export, IColumnStore columns, TimeProvider time, ILogger<InventoryViewModel> logger)
     {
         (_store, _policies, _time, _logger) = (store, policies, time, logger);
         _policy = policies.Load();
         Export = export;
+        PositionColumns = new ColumnSet(columns, "posicoes");
+        PositionColumns.Changed += ShowPositions;
         Period = new PeriodFilter(ApplyFiltersAsync);
         Products = new MultiSelectFilter("Produtos", ApplyFiltersAsync);
         Groups = new MultiSelectFilter("Grupos", ApplyFiltersAsync);
@@ -98,6 +112,7 @@ public sealed partial class InventoryViewModel : ObservableObject
     public Func<Task<string?>>? AskSource { get; set; }
 
     public InventoryExportViewModel Export { get; }
+    public ColumnSet PositionColumns { get; }
     public ProductsViewModel Performance { get; } = new();
     public ComparisonViewModel Comparison { get; } = new();
     public PeriodFilter Period { get; }
@@ -125,6 +140,10 @@ public sealed partial class InventoryViewModel : ObservableObject
 
     /// <summary>A comparação tem os seus próprios meses.</summary>
     public bool ShowsPeriod => !ShowsComparison;
+    public string FiltersLabel => ShowsPositions ? "Mais filtros" : "Filtros";
+
+    /// <summary>Em Posições, produtos, filiais e armazéns ficam sempre à vista.</summary>
+    public bool ShowsMainFilters => IsFiltersOpen || ShowsPositions;
     public bool HasCopies => Copies.Count > 0;
     public bool HasPlainOpen => HasResult && !HasCopies;
 
@@ -221,6 +240,38 @@ public sealed partial class InventoryViewModel : ObservableObject
     [RelayCommand]
     private Task ClearFiltersAsync() => View is { } view ? RunAsync(new StockSelection(view.Analysis.Selection.Period)) : Task.CompletedTask;
 
+    /// <summary>Abre uma lista de alertas da base inteira.</summary>
+    public async Task OpenAlertsAsync(int kind)
+    {
+        (Section, AlertKind) = (4, kind);
+        if (_data is { } data && View is { } view && !IsWhole(data, view.Analysis.Selection))
+        {
+            await RunAsync(StockSelection.Default(data));
+        }
+    }
+
+    private static bool IsWhole(InventoryData data, StockSelection selection) => !selection.HasFilters && selection.Period == StockSelection.Default(data).Period;
+
+    partial void OnSectionChanged(int value) => PinFilters();
+
+    partial void OnIsFiltersOpenChanged(bool value) => PinFilters();
+
+    private void PinFilters()
+    {
+        foreach (var filter in new[] { Products, Branches, Warehouses })
+        {
+            filter.IsPinned = ShowsMainFilters;
+        }
+
+        foreach (var filter in new[] { Groups, Kinds, Units, Classes, Recencies, Signs })
+        {
+            filter.IsPinned = IsFiltersOpen;
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleFilters() => IsFiltersOpen = !IsFiltersOpen;
+
     [RelayCommand]
     private void DismissError() => Error = "";
 
@@ -316,6 +367,11 @@ public sealed partial class InventoryViewModel : ObservableObject
         }
 
         Alerts = alerts;
+        if (IsWhole(view.Data, view.Analysis.Selection))
+        {
+            Whole = new StockOverview(view, alerts);
+        }
+
         ShowPositions();
         UpdateFilters(view);
         Export.Use(() => new StockReport(view.Data, view.Analysis, Alerts!, Performance.Report!, Comparison.All()));
@@ -345,12 +401,14 @@ public sealed partial class InventoryViewModel : ObservableObject
     private void ShowPositions()
     {
         Positions = View?.Positions(Search, _sort, _descending) ?? [];
-        Headers = SortHeader.Create(_sort, _descending, SortCommand,
+        (PositionColumn Column, string Title, bool IsNumeric, string Width)[] columns =
         [
-            (PositionColumn.Product, "Produto", false), (PositionColumn.Code, "Código", false), (PositionColumn.Branch, "Filial", false), (PositionColumn.Warehouse, "Armazém", false),
-            (PositionColumn.Quantity, "Quantidade", true), (PositionColumn.Cost, "Custo", true), (PositionColumn.Class, "ABC", false), (PositionColumn.LastSale, "Última venda", true),
-            (PositionColumn.Coverage, "Cobertura", true), (PositionColumn.Turnover, "Giro", true), (PositionColumn.Variation, "Variação", true),
-        ]);
+            (PositionColumn.Product, "Produto", false, "1.9*"), (PositionColumn.Code, "Código", false, "84"), (PositionColumn.Branch, "Filial", false, "1*"), (PositionColumn.Warehouse, "Armazém", false, "1.2*"),
+            (PositionColumn.Quantity, "Quantidade", true, "104"), (PositionColumn.Cost, "Custo", true, "128"), (PositionColumn.Class, "ABC", false, "54"), (PositionColumn.LastSale, "Última venda", true, "108"),
+            (PositionColumn.Coverage, "Cobertura", true, "92"), (PositionColumn.Turnover, "Giro", true, "68"), (PositionColumn.Variation, "Variação", true, "82"),
+        ];
+        PositionColumns.Use([.. columns.Select(item => new TableColumn(item.Column.ToString(), item.Title, item.Width))]);
+        Headers = SortHeader.Create(_sort, _descending, SortCommand, columns.Where(item => PositionColumns.IsShown(item.Column.ToString())).Select(item => (item.Column, item.Title, item.IsNumeric)));
     }
 
     private void ChangePolicy(decimal? value, Func<int, AlertPolicy> create)
@@ -367,6 +425,11 @@ public sealed partial class InventoryViewModel : ObservableObject
         if (View is { } view)
         {
             Alerts = StockAlerts.Evaluate(view.Analysis, policy);
+        }
+
+        if (Whole is { } whole)
+        {
+            Whole = whole with { Alerts = StockAlerts.Evaluate(whole.View.Analysis, policy) };
         }
     }
 }

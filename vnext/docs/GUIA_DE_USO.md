@@ -8,20 +8,46 @@
 
 Não é preciso ser administrador. O LIARTE 5 continua funcionando ao lado, com os dados dele.
 
+## Início
+
+![Início, com dados de demonstração](evidencias/inicio.png)
+
+O último mês das importações, comparado com o anterior, e o que pede atenção no Estoque. Tudo abre com um clique: um número, um produto, uma origem ou um aviso.
+
+- As setas ao lado do mês voltam e avançam. Os filtros das outras telas não mudam o Início.
+- **Preços que subiram** e **Preços que caíram** comparam o CIF por kg dos dois meses. Só entram produtos com pelo menos 50 toneladas em cada mês e no máximo 1 % do valor sem peso publicado, para um lote pequeno não parecer uma alta.
+
+## Buscar
+
+![Busca aberta, com dados de demonstração](evidencias/buscar.png)
+
+No alto da janela, ou com `Ctrl+K`. Encontra produto, NCM, país, consulta salva, tela e ação. A última linha envia o que você escreveu para a Lia.
+
 ## Importações
 
-![Resumo das importações](evidencias/resumo-claro.png)
+![Resumo das importações, com dados de demonstração](evidencias/resumo-claro.png)
 
-- **Filtros:** período, base, produtos, origens, UF e URF. A escolha vale depois de **Aplicar**.
-- **Base geral** traz NCM, URF e valor CIF. **Base municipal** traz SH4, município e valor FOB. As duas nunca são somadas.
-- **Resumo** mostra os totais, o gráfico mensal e as maiores origens; **Ver todas** abre a lista completa. Abaixo, compara com o mesmo período do ano anterior e mostra a concentração e o preço das maiores origens com pelo menos 1.000 kg; **Ver todas** inclui as demais. **Compras** compara o preço por kg de cada país. **Registros** lista cada linha publicada.
+- **Período** fica ao lado das abas. **Filtros** abre produtos, origens, estados, portos e aeroportos e a base. A escolha vale depois de **Aplicar**; o que está em uso aparece ao lado, e o X retira.
+- **Clique em um mês do gráfico** para ver só ele, comparado com o mês anterior. **Clique em uma origem** para filtrar por ela. Outro clique desfaz.
+- Os três pontos do gráfico trazem outras medidas, a média de 3 meses, os valores em tabela, **Copiar** e **Ampliar**.
+- **Base geral** traz NCM, porto ou aeroporto e valor CIF. **Base municipal** traz SH4, município e valor FOB. As duas nunca são somadas.
+- **Resumo** mostra os totais, o gráfico mensal, todas as origens e os produtos. Abaixo, compara com o mesmo período do ano anterior e mostra a concentração e o preço das maiores origens com pelo menos 1.000 kg; **Ver todas** inclui as demais. **Compras** compara o preço por kg de cada país. **Registros** lista cada linha publicada; o botão com três colunas mostra ou esconde cada uma.
 - **Exportar** gera o Excel do período completo, o Excel com os filtros atuais ou o PDF.
+
+### Página do produto
+
+![Página de um produto, com dados de demonstração](evidencias/produto.png)
+
+Clique em um produto, no Início ou no Resumo, ou procure por ele. A página traz o preço mês a mês contra o ano anterior, as origens e os portos.
+
+- **Origem mais barata** só considera quem respondeu por pelo menos 1 % do peso e 1.000 kg no período.
+- **Acompanhar** guarda o produto entre as consultas salvas. **Ver registros** abre as linhas publicadas.
 
 ### Consultas salvas
 
 ![Consulta salva aberta, com dados de demonstração](evidencias/consulta-salva.png)
 
-A estrela no fim dos filtros guarda o recorte com um nome. As consultas aparecem abaixo do título, e a que está na tela fica destacada.
+A estrela, no alto à direita, guarda o recorte com um nome. As consultas aparecem abaixo do título, e a que está na tela fica destacada.
 
 - **Sempre os últimos 12 meses** acompanha a chegada de meses novos. **Fixo** mantém os meses escolhidos.
 - Para renomear ou excluir, abra a consulta e use a estrela de novo.
@@ -34,7 +60,7 @@ A estrela no fim dos filtros guarda o recorte com um nome. As consultas aparecem
 
 Passe o mouse sobre os gráficos, ou use as setas do teclado, para ler cada mês. Quando a base não cobre todo o período anterior, a comparação não aparece.
 
-A fonte soma cada mês por produto, país, UF e local. Um registro não é um embarque, e a fonte não informa o fornecedor.
+A fonte soma cada mês por produto, origem, estado e porto. Um registro não é um embarque, e a fonte não informa o fornecedor.
 
 ## Estoque
 
@@ -43,7 +69,7 @@ A fonte soma cada mês por produto, país, UF e local. Um registro não é um em
 **Abrir base** lê um arquivo `.liarte` gerado pelo LIARTE 5. O arquivo original não é alterado. A data da posição fica ao lado do título e vira aviso depois de 31 dias.
 
 - **Resumo:** custo, quantidade, giro e tempo desde a última venda.
-- **Posições:** saldo por produto, filial e armazém.
+- **Posições:** saldo por produto, filial e armazém, com as colunas que você escolher.
 - **Produtos:** vendas em 1, 3 ou 6 meses, comparadas com o período anterior. Um clique abre a história do produto.
 - **Comparar:** diferença entre dois meses.
 - **Alertas:** produtos parados ou com pouca cobertura, com limites que você escolhe.
@@ -53,6 +79,10 @@ As dez bases anteriores ficam guardadas e podem voltar.
 ## Lia, a assistente
 
 ![Conversa com a Lia, com dados de demonstração](evidencias/assistente.png)
+
+**Ao lado da tela.** O botão **Lia**, no alto à direita, ou `Ctrl+L`, abre a conversa sem sair de onde você está. **Mostrar na tela** leva o recorte da resposta para Importações. Em uma janela estreita, ela ocupa a tela inteira.
+
+![Lia ao lado de Importações, com dados de demonstração](evidencias/lia-ao-lado.png)
 
 Responde perguntas sobre Importações com os dados que já estão no computador. Nada é enviado para fora. Pode chamá-la pelo nome: "Lia, quanto importamos de acetona em 2025?"
 
@@ -105,16 +135,15 @@ Ela não explica causas, não faz previsões e ainda não responde sobre Estoque
 | Pasta em `%LOCALAPPDATA%` | Conteúdo | Ao desinstalar |
 | --- | --- | --- |
 | `LiarteApp` | Aplicativo | É removida |
-| `LIARTE-VNext\padrao\dados` | Bases, cópias, consultas salvas, alertas e aprendizado da Lia | Permanece |
+| `LIARTE-VNext\padrao\dados` | Bases, cópias, consultas salvas, alertas, colunas escolhidas e aprendizado da Lia | Permanece |
 | `LIARTE-VNext\padrao\logs` | Registros técnicos de sete dias, sem valores nem filtros | Permanece |
 
 ## Atalhos
 
-![Ir para, com dados de demonstração](evidencias/ir-para.png)
-
 | Tecla | O que faz |
 | --- | --- |
-| `Ctrl+K` | **Ir para:** digite parte do nome de uma consulta salva, ação ou tela e tecle `Enter` |
+| `Ctrl+K` | Busca produto, NCM, país, consulta salva, tela ou ação |
+| `Ctrl+L` | Abre ou fecha a Lia ao lado da tela |
 | `Ctrl+S` | Salva a consulta |
 | `Ctrl+E` | Exporta o que está na tela |
 | `F5` | Refaz a consulta de Importações na base local |

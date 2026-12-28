@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.Input;
 using LIARTE.Design.Controls;
 using LIARTE.Modules.Imports.Application;
@@ -7,8 +6,18 @@ using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Imports.UI.ViewModels;
 
-/// <summary>Participação de um país no valor, no painel Origens do Resumo.</summary>
-public sealed record OriginShare(string Country, string Value, string Share, double Fraction);
+/// <summary>País no painel Origens do Resumo; um clique filtra por ele.</summary>
+/// <param name="Country">Nome do país.</param>
+/// <param name="Value">Valor no período.</param>
+/// <param name="Share">Parte do valor de todas as origens.</param>
+/// <param name="Fraction">Comprimento da barra em relação à maior origem.</param>
+/// <param name="IsSelected">Filtro em uso.</param>
+/// <param name="IsMuted">Há outro país escolhido.</param>
+/// <param name="Tip">Valor completo.</param>
+public sealed record OriginShare(string Country, string Value, string Share, double Fraction, bool IsSelected, bool IsMuted, string Tip);
+
+/// <summary>Produto do Resumo; um clique abre a página dele.</summary>
+public sealed record ProductRow(string Code, string Name, string Value, string Weight, string Tip);
 
 /// <summary>Linha da tabela que acompanha o gráfico mensal.</summary>
 public sealed record MonthRow(string Month, string Value, string Weight, string Price, string Records);
@@ -52,40 +61,35 @@ public enum OriginOrder
 }
 
 /// <summary>Textos e séries de um resultado aceito. Toda a apresentação nasce do mesmo objeto de análise.</summary>
-public sealed partial class ResultPresentation
+public sealed class ResultPresentation
 {
-    private const int ShortOriginList = 4;
 
     /// <summary>Abaixo disso o preço por quilo de uma origem não serve de comparação.</summary>
     internal const int RelevantKg = 1000;
     internal const string MixedProducts = "Média do conjunto: mudanças na composição também movem o preço. Escolha um produto para comparar origens.";
     private readonly MarketAnalysis _analysis;
+    private readonly MarketAnalysis _timeline;
 
     public ResultPresentation(ImportQueryResult result)
     {
         Result = result;
         _analysis = result.Analysis;
+        _timeline = result.Around.Timeline;
         var total = _analysis.Total;
         var general = _analysis.Base == ImportBase.General;
         ValueName = general ? "CIF" : "FOB";
         Comparison = new ComparisonPresentation(_analysis, result.Previous);
-        Hero = new Indicator(
-            $"Valor {ValueName}", ExactNumbers.CompactMoney(total.ValueCents), Comparison.ValueChange, ExactNumbers.Money(total.ValueCents));
-        Indicators =
-        [
-            new Indicator("Peso (kg)", ExactNumbers.Format(total.Kg), Comparison.WeightChange),
-            new Indicator(PricePerKg, Price(total.UnitPrice), string.Join('\n', new[]
-            {
-                Comparison.PriceChange, total.UnweighedCents.IsZero ? "" : $"{ExactNumbers.CompactMoney(total.UnweighedCents)} sem peso",
-            }.Where(text => text.Length > 0))),
-            new Indicator(general ? "NCMs" : "SH4", ExactNumbers.Format(_analysis.Codes.Count)),
-            new Indicator("Origens", ExactNumbers.Format(_analysis.Origins.Count)),
-        ];
-        var origins = _analysis.OriginsByValue;
-        AllOrigins = [.. origins.Select(origin => Share(origin.Country, origin.Total.ValueCents))];
-        OtherOrigins = BuildOtherOrigins(origins);
-        MainOrigins = OtherOrigins is null ? AllOrigins : [.. AllOrigins.Take(ShortOriginList)];
-        Months = [.. _analysis.Months.Reverse().Select(month => new MonthRow(
+        Band = BuildBand(result, total, general);
+        var origins = result.Around.Origins;
+        var largest = origins.OriginsByValue.Select(origin => origin.Total.ValueCents).DefaultIfEmpty().Max();
+        var chosen = result.Selection.Countries;
+        Origins = [.. origins.OriginsByValue.Select(origin => new OriginShare(
+            origin.Country, ExactNumbers.CompactMoney(origin.Total.ValueCents), ShareText(origin.Total.ValueCents, origins.Total.ValueCents),
+            ExactRatio.Create(origin.Total.ValueCents * 100, largest)?.ToPlotValue() ?? 0, chosen.Contains(origin.Country, StringComparer.Ordinal),
+            chosen.Count > 0 && !chosen.Contains(origin.Country, StringComparer.Ordinal), $"{ExactNumbers.Money(origin.Total.ValueCents)} · {ExactNumbers.Format(origin.Total.Kg)} kg"))];
+        Products = [.. _analysis.Products.Zip(ProductNames(_analysis.Products), (product, name) => new ProductRow(
+            product.Code, name, ExactNumbers.CompactMoney(product.Total.ValueCents), $"{ExactNumbers.Format(product.Total.Kg)} kg", $"{product.Code} · {ExactNumbers.Money(product.Total.ValueCents)}"))];
+        Months = [.. _timeline.Months.Reverse().Select(month => new MonthRow(
             month.Month.Label, ExactNumbers.Money(month.Total.ValueCents), ExactNumbers.Format(month.Total.Kg), Price(month.Total.UnitPrice), ExactNumbers.Format(month.Total.Records)))];
         Purchases = BuildPurchases();
         Records = [.. result.Records.Rows.Select(Row)];
@@ -96,18 +100,16 @@ public sealed partial class ResultPresentation
     public ImportQueryResult Result { get; }
     public string ValueName { get; }
     public string PricePerKg => ValueName + "/kg";
-    public Indicator Hero { get; }
+
+    /// <summary>Os cinco números do alto da tela.</summary>
+    public IReadOnlyList<Indicator> Band { get; }
     public ComparisonPresentation Comparison { get; }
-    public IReadOnlyList<Indicator> Indicators { get; }
 
-    /// <summary>Todas as origens, do maior para o menor valor.</summary>
-    public IReadOnlyList<OriginShare> AllOrigins { get; }
+    /// <summary>Todas as origens, do maior para o menor valor, também quando há um país escolhido.</summary>
+    public IReadOnlyList<OriginShare> Origins { get; }
 
-    /// <summary>Lista curta do Resumo.</summary>
-    public IReadOnlyList<OriginShare> MainOrigins { get; }
-
-    /// <summary>Soma das origens fora da lista curta; nulo quando todas já aparecem.</summary>
-    public OriginShare? OtherOrigins { get; }
+    /// <summary>Do maior para o menor valor.</summary>
+    public IReadOnlyList<ProductRow> Products { get; }
     public IReadOnlyList<MonthRow> Months { get; }
     public IReadOnlyList<Indicator> Purchases { get; }
     public IReadOnlyList<RecordRow> Records { get; }
@@ -117,6 +119,41 @@ public sealed partial class ResultPresentation
     public bool HasCosts => _analysis.Base == ImportBase.General;
     public string Provenance =>
         $"{(Result.Revision.IsSimulated ? "Dados sintéticos" : "Comex Stat")} · publicação de {Result.Revision.Publication.CommonLatest.InlineLabel} · revisão {Result.Revision.Id} · conferida em {Result.Revision.CheckedAt.ToLocalTime():dd/MM/yyyy HH:mm}";
+
+    private Indicator[] BuildBand(ImportQueryResult result, Aggregate total, bool general)
+    {
+        // Um mês escolhido se compara ao mês anterior; um período, aos mesmos meses do ano anterior.
+        var before = result.Around.Before?.Total;
+        var isMonth = result.Selection.Period.Count == 1;
+        string Detail(ExactRatio? change, string yearly) => !isMonth ? yearly : change is null ? "" : Percent(change) + " no mês";
+        string Exact(string exact, string yearly) => string.Join(Environment.NewLine, new[] { exact, isMonth ? yearly : Comparison.PreviousTip }.Where(text => text.Length > 0));
+        var share = ExactRatio.Create(total.ValueCents * 100, result.Around.Whole.Total.ValueCents);
+        var unweighed = total.UnweighedCents.IsZero ? "" : $"{ExactNumbers.Money(total.UnweighedCents)} sem peso publicado";
+        return
+        [
+            new Indicator($"Valor {ValueName}", ExactNumbers.CompactMoney(total.ValueCents),
+                Detail(ExactRatio.Change((ExactRatio)total.ValueCents, before is null ? null : (ExactRatio)before.ValueCents), Comparison.ValueChange), Exact(ExactNumbers.Money(total.ValueCents), Comparison.ValueChange)),
+            new Indicator("Peso", $"{ExactNumbers.Format(total.Kg)} kg",
+                Detail(ExactRatio.Change((ExactRatio)total.Kg, before is null ? null : (ExactRatio)before.Kg), Comparison.WeightChange), Exact("", Comparison.WeightChange)),
+            new Indicator(PricePerKg, Price(total.UnitPrice), Detail(ExactRatio.Change(total.UnitPrice, before?.UnitPrice), Comparison.PriceChange), Exact(unweighed, Comparison.PriceChange)),
+            new Indicator("Participação", share is null ? "—" : ShareText(total.ValueCents, result.Around.Whole.Total.ValueCents), "", ShareTip(result.Selection)),
+            new Indicator(general ? "Produtos" : "Posições SH4", ExactNumbers.Format(_analysis.Codes.Count)),
+        ];
+    }
+
+    /// <summary>De que todo a participação faz parte.</summary>
+    private static string ShareTip(Selection selection) =>
+        selection.Countries.Count > 0 ? "No valor de todas as origens"
+        : selection.States.Count > 0 ? "No valor de todos os estados"
+        : selection.Places.Count > 0 ? "No valor de todos os locais"
+        : "No valor de todos os produtos";
+
+    /// <summary>Dois códigos podem ter o mesmo nome comercial; nesse caso o código os separa.</summary>
+    internal static IEnumerable<string> ProductNames(IReadOnlyList<ProductAnalysis> products)
+    {
+        var repeated = products.GroupBy(product => product.Name, StringComparer.Ordinal).Where(group => group.Skip(1).Any()).Select(group => group.Key).ToHashSet(StringComparer.Ordinal);
+        return products.Select(product => repeated.Contains(product.Name) ? $"{product.Name} ({product.Code})" : product.Name);
+    }
 
     private static readonly IReadOnlyList<MetricOption> GeneralMetrics =
     [
@@ -129,13 +166,34 @@ public sealed partial class ResultPresentation
 
     public IReadOnlyList<MetricOption> Metrics => HasCosts ? GeneralMetrics : MunicipalMetrics;
 
-    public IReadOnlyList<ChartPoint> Series(ChartMetric metric)
+    /// <summary>Mês em destaque; nulo quando os números são do período inteiro.</summary>
+    public Month? ChosenMonth => Result.Selection is { Timeline: not null, Period.Start: var month } ? month : null;
+
+    public IReadOnlyList<ChartPoint> Series(ChartMetric metric, bool withAverage = false)
     {
-        var values = Values(metric);
-        return [.. values.Select((item, index) => new ChartPoint(
-            item.Month.ShortLabel, item.Value?.ToPlotValue(), Text(metric, item.Value), index == values.Count - 1,
-            item.Reference?.ToPlotValue(), item.Reference is null ? "" : Text(metric, item.Reference)))];
+        var scale = ScaleOf(metric);
+        var decimals = metric switch { ChartMetric.Value or ChartMetric.Weight => scale!.Divisor <= 100 ? 0 : 1, ChartMetric.Change => 1, _ => 3 };
+        string Short(ExactRatio? value) => value is not { } known ? ""
+            : metric == ChartMetric.Change ? ExactNumbers.Signed(known, 1)
+            : scale is null ? ExactNumbers.Format(known, decimals)
+            : Scaled(ExactRatio.Create(known.Numerator * (metric == ChartMetric.Value ? 100 : 1), known.Denominator * scale.Divisor)!.Value);
+
+        // Um valor pequeno ao lado de meses grandes não pode aparecer como zero.
+        string Scaled(ExactRatio value) => decimals > 0 && value.Numerator.Sign > 0 && value.RoundScaled(decimals).IsZero ? "< 0,1" : ExactNumbers.Format(value, decimals);
+        return [.. Values(metric).Select(item => new ChartPoint(
+            item.Month.ShortLabel, item.Value?.ToPlotValue(), Text(metric, item.Value), item.Month == ChosenMonth,
+            withAverage ? item.Reference?.ToPlotValue() : null, !withAverage || item.Reference is null ? "" : Text(metric, item.Reference), Short(item.Value)))];
     }
+
+    /// <summary>Unidade dos números escritos sobre as colunas.</summary>
+    public string UnitOf(ChartMetric metric) => metric switch { ChartMetric.Change => "% sobre o mês anterior", _ => ScaleOf(metric)?.Unit ?? "US$ por kg" };
+
+    private PlotScale? ScaleOf(ChartMetric metric) => metric switch
+    {
+        ChartMetric.Value => PlotScale.OfMoney(_timeline.Months.Select(month => month.Total.ValueCents)),
+        ChartMetric.Weight => PlotScale.OfWeight(_timeline.Months.Select(month => month.Total.Kg)),
+        _ => null,
+    };
 
     public ChartSummary Summary(ChartMetric metric)
     {
@@ -198,14 +256,14 @@ public sealed partial class ResultPresentation
             ChartMetric.FobPrice => total.FobPerKg,
             _ => total.FreightPerKg,
         };
-        var months = _analysis.Months;
+        var months = _timeline.Months;
         return [.. months.Select((month, index) => metric == ChartMetric.Change
             ? (month.Month, index == 0 ? null : ExactRatio.Change((ExactRatio)month.Total.ValueCents, (ExactRatio)months[index - 1].Total.ValueCents), (ExactRatio?)null)
             : (month.Month, Select(month.Total, 1),
                 month.Rolling is { } rolling && (month.RollingPriceValid || metric is ChartMetric.Value or ChartMetric.Weight) ? Select(rolling, 3) : null))];
     }
 
-    public IReadOnlyList<OriginRow> Origins(OriginOrder order, bool relevantOnly)
+    public IReadOnlyList<OriginRow> PurchaseOrigins(OriginOrder order, bool relevantOnly)
     {
         var average = _analysis.Total.UnitPrice;
         var origins = _analysis.Origins.Where(origin => !relevantOnly || origin.Total.Kg >= RelevantKg);
@@ -236,21 +294,6 @@ public sealed partial class ResultPresentation
             : [latestPrice, rolling, share];
     }
 
-    /// <summary>Soma das origens que não cabem na lista curta. Uma única restante aparece com o próprio nome.</summary>
-    private OriginShare? BuildOtherOrigins(IReadOnlyList<OriginAnalysis> ordered)
-    {
-        if (ordered.Count <= ShortOriginList + 1)
-        {
-            return null;
-        }
-
-        var others = ordered.Skip(ShortOriginList).Aggregate(BigInteger.Zero, (sum, origin) => sum + origin.Total.ValueCents);
-        return Share($"Outras {ordered.Count - ShortOriginList}", others);
-    }
-
-    private OriginShare Share(string name, BigInteger value) => new(
-        name, ExactNumbers.CompactMoney(value), ShareText(value, _analysis.Total.ValueCents), ExactRatio.Create(value * 100, _analysis.Total.ValueCents)?.ToPlotValue() ?? 0);
-
     /// <summary>"0,0 %" ao lado de um valor pareceria erro; abaixo de meio décimo, o limite informa mais.</summary>
     internal static string ShareText(BigInteger value, BigInteger total) =>
         value > 0 && value * 2000 < total ? "< 0,1 %" : Number(ExactRatio.Create(value * 100, total), 1, " %");
@@ -259,18 +302,14 @@ public sealed partial class ResultPresentation
     {
         var fact = record.Fact;
         return new RecordRow(
-            fact.Month.ShortLabel, record.Product, fact.Code, record.StateCode, record.Country, CustomsCode().Replace(fact.Place, ""),
+            fact.Month.ShortLabel, record.Product, fact.Code, record.StateCode, record.Country, PlaceName.Of(fact.Place),
             Amount(fact.FobCents), Amount(fact.FreightCents), Amount(fact.InsuranceCents), Amount(record.ValueCents),
             ExactNumbers.Format(fact.Kg), Number(record.UnitPrice, 3), $"{fact.Code} · {fact.Description}\n{fact.Country} · {fact.State} · {fact.Place}", fact.FreightCents is not null);
     }
 
-    /// <summary>O código da URF ocupa a coluna sem ajudar a leitura; o rótulo completo fica na dica e no filtro.</summary>
-    [GeneratedRegex("^[0-9]{7} - ")]
-    private static partial Regex CustomsCode();
-
     private static string Amount(long? cents) => cents is { } value ? Number(ExactRatio.Create(value, 100), 2) : "—";
 
-    private static string Price(ExactRatio? value) => value is null ? "—" : "US$ " + ExactNumbers.Format(value, 3);
+    internal static string Price(ExactRatio? value) => value is null ? "—" : "US$ " + ExactNumbers.Format(value, 3);
 
     internal static string Number(ExactRatio? value, int decimals, string suffix = "") => value is null ? "—" : ExactNumbers.Format(value, decimals) + suffix;
 

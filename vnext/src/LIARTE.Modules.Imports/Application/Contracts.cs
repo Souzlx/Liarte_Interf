@@ -66,13 +66,25 @@ public sealed record ImportRecord(long Ordinal, TradeFact Fact, string Product, 
 /// <summary>Página de registros e o total do recorte inteiro.</summary>
 public sealed record RecordPage(IReadOnlyList<ImportRecord> Rows, long Total, int Page, int Pages);
 
+/// <summary>O que cerca o recorte na tela, lido junto com ele.</summary>
+/// <param name="Timeline">Os mesmos filtros em todos os meses do gráfico.</param>
+/// <param name="Origins">O recorte com todas as origens, para que as não escolhidas continuem à vista.</param>
+/// <param name="Whole">O todo da participação.</param>
+/// <param name="Before">Para um único mês, o mês anterior; nulo sem cobertura ou com mais de um mês.</param>
+public sealed record Surroundings(MarketAnalysis Timeline, MarketAnalysis Origins, MarketAnalysis Whole, MarketAnalysis? Before);
+
 /// <summary>Indicadores, séries, origens e página lidos da mesma revisão, na mesma transação.</summary>
 /// <param name="Selection">Recorte validado.</param>
 /// <param name="Revision">Revisão que produziu todos os números.</param>
 /// <param name="Analysis">Indicadores do período.</param>
 /// <param name="Records">Página de registros.</param>
 /// <param name="Previous">Os mesmos filtros nos mesmos meses do ano anterior; nulo quando a base não cobre esse período inteiro.</param>
-public sealed record ImportQueryResult(Selection Selection, RevisionInfo Revision, MarketAnalysis Analysis, RecordPage Records, MarketAnalysis? Previous = null);
+/// <param name="Nearby">O que cerca o recorte; nulo quando é o próprio recorte.</param>
+public sealed record ImportQueryResult(
+    Selection Selection, RevisionInfo Revision, MarketAnalysis Analysis, RecordPage Records, MarketAnalysis? Previous = null, Surroundings? Nearby = null)
+{
+    public Surroundings Around => Nearby ?? new Surroundings(Analysis, Analysis, Analysis, null);
+}
 
 /// <summary>Produto disponível no filtro: código, nome curto e descrição oficial.</summary>
 public sealed record CodeOption(string Code, string Name, string Description);

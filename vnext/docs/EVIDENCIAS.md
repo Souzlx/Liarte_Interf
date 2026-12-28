@@ -273,3 +273,9 @@ Não conferido: duas horas reais com a janela aberta.
 Com uma cópia da base real, `KnownNamesTests` achou nove nomes atropelados pelas abreviações: "CE" virava "você", "MT" virava "muito" e "Borá", um chamado. Foram corrigidos, e todos os nomes voltaram a ser reconhecidos. Rode esse teste sempre que o vocabulário mudar.
 
 **Conversa da Lia (27/12/2026).** Cerca de 100 frases de `conversas-simuladas.txt` são lidas como o esperado, e nenhuma pergunta de `perguntas-simuladas.txt`, nem de 3.000 sorteadas, é tomada por conversa. Um teste percorre todas as respostas, nos três tons, com e sem nome: nenhuma se repete em seguida, cita número da base ou usa palavra dos limites. Os exemplos que a Lia sugere são lidos por ela mesma. Conversa e lembranças foram vistas em 1440 × 900 no tema claro e em 760 × 560 no escuro, sem monitor. Na janela real do Windows 11, em 1920 × 1080, uma conversa de onze mensagens, com dados de demonstração, manteve o assunto da pergunta anterior. No caminho, "RS" era lido como risada, e não como Rio Grande do Sul; virou um caso.
+
+**Telas novas (28/12/2026).** Os números de Início, Resumo e página do produto foram recalculados em Python, com frações exatas, direto de uma cópia da base pública: 112 telas em sete meses diferentes, 448 comparações de texto e nenhuma diferença. Entraram totais, variações, participações, listas de preços, origens, produtos, portos e cada ponto dos gráficos.
+
+Na janela simulada, cada item do Início abre uma tela com o mesmo número, e cada aviso, uma lista com a mesma quantidade. As telas cabem em sete tamanhos, de 760 × 560 a 1440 × 900, sem número cortado. Na janela real do Windows 11, foram vistas em 1440 × 900 e 1366 × 768, com dados de demonstração.
+
+Não conferido: leitor de tela, Windows 10 e computadores mais simples.
