@@ -110,9 +110,14 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var questions = await PrepareAsync(revision, cancellationToken).ConfigureAwait(false);
         taught = command?.Question ?? taught;
         var interpretation = questions.Read(taught, previous, Today);
+        if (interpretation.Informs)
+        {
+            return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Informs = true };
+        }
+
         if (interpretation.Question is not { } question)
         {
-            var suggestion = canSuggest && interpretation.IsLost ? await SuggestAsync(questions, taught, cancellationToken).ConfigureAwait(false) : "";
+            var suggestion = canSuggest ? await SuggestAsync(questions, taught, interpretation, cancellationToken).ConfigureAwait(false) : "";
             return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Unknown = interpretation.Unknown, Suggestion = suggestion };
         }
 
@@ -120,9 +125,13 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         return new Reply(answer, Greet(text)) { Command = command?.Command ?? AssistantCommand.None, Used = used, Follows = interpretation.Follows };
     }
 
-    /// <summary>O modelo só é consultado se a frase tiver nomes ou assunto que as regras possam repetir por inteiro.</summary>
-    private async Task<string> SuggestAsync(QuestionReader questions, string text, CancellationToken cancellationToken) =>
-        questions.CanRewrite(text, Today) && await model.GuessAsync(text, cancellationToken).ConfigureAwait(false) is { } intent ? questions.Rewrite(text, intent, Today) : "";
+    /// <summary>
+    /// Primeiro, um nome parecido com o que foi escrito. O modelo só é consultado se a frase tiver nomes ou assunto que
+    /// as regras possam repetir por inteiro.
+    /// </summary>
+    private async Task<string> SuggestAsync(QuestionReader questions, string text, Interpretation interpretation, CancellationToken cancellationToken) =>
+        questions.Respell(text, interpretation.Unknown + interpretation.Untracked, Today) is { Length: > 0 } respelled && respelled != text ? respelled
+        : interpretation.IsLost && questions.CanRewrite(text, Today) && await model.GuessAsync(text, cancellationToken).ConfigureAwait(false) is { } intent ? questions.Rewrite(text, intent, Today) : "";
 
     /// <summary>"Bom dia, quanto importamos da China?" recebe o cumprimento de volta, acima do número.</summary>
     private string Greet(string text)
@@ -194,7 +203,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var interpretation = questions.Read(lesson.Meaning, lesson.IsWholeQuestion ? previous : null, Today);
         if (interpretation.Question is null)
         {
-            return interpretation.Message;
+            return interpretation.Informs ? "Ensine com uma pergunta que tenha números." : interpretation.Message;
         }
 
         Change(learned => learned.With(lesson));

@@ -27,7 +27,7 @@ public sealed partial class QuestionReader
         private bool _single;
 
         private static bool Lists(QuestionKind kind) =>
-            kind is QuestionKind.Ranking or QuestionKind.Count or QuestionKind.Comparison or QuestionKind.Steps or QuestionKind.Cross or QuestionKind.Leaders;
+            kind is QuestionKind.Ranking or QuestionKind.Count or QuestionKind.Comparison or QuestionKind.Turnover or QuestionKind.Steps or QuestionKind.Cross or QuestionKind.Leaders;
 
         /// <summary>"De um mês para o outro" é "a cada mês".</summary>
         private void JoinSteps()

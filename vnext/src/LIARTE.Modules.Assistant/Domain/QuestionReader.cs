@@ -12,6 +12,12 @@ namespace LIARTE.Modules.Assistant.Domain;
 /// <param name="Follows">Completou-se com a pergunta anterior.</param>
 public sealed record Interpretation(ImportQuestion? Question, string Message = "", string Unknown = "", bool Follows = false)
 {
+    /// <summary>Produto que existe e não é acompanhado. Pode ser um engano de quem escreveu.</summary>
+    public string Untracked { get; init; } = "";
+
+    /// <summary>A mensagem é a própria resposta, e não uma recusa.</summary>
+    public bool Informs { get; init; }
+
     /// <summary>Faltou entender a frase. Uma recusa com motivo, como um período fora da base, não é uma frase mal entendida.</summary>
     public bool IsLost => Question is null && (Unknown.Length > 0 || Message == QuestionReader.Help);
 }
@@ -43,6 +49,8 @@ public sealed partial class QuestionReader
 
     /// <summary>Palavras certas que não servem para corrigir outras: "Chile" não é "chinês" com uma letra trocada.</summary>
     private readonly HashSet<string> _countryWords;
+    private readonly Dictionary<string, string> _sounds;
+    private readonly Dictionary<string, string> _names;
 
     public QuestionReader(MonthRange coverage, ImportCatalog catalog, FilterOptions general, FilterOptions municipal)
     {
@@ -66,6 +74,8 @@ public sealed partial class QuestionReader
             .. Words.Known, .. _productWords, .. _countries.SelectMany(country => country.Words), .. _states.SelectMany(state => state.Words),
             .. _generalPlaces.SelectMany(place => place.Words),
         ];
+        _names = Spelled(catalog.Codes.Select(code => ImportCatalog.ProductName(code, code).ToLowerInvariant()).Concat(names).Concat(SourceLabels.StateNames.Select(pair => pair.Key)));
+        _sounds = _names.Keys.Concat(Words.Spoken).Distinct(StringComparer.Ordinal).ToDictionary(word => word, Spelling.Sound, StringComparer.Ordinal);
         _countryWords = [.. _spokenCountries.Concat(_absentCountries).SelectMany(country => country.Words)];
         _municipalWords = [.. _municipalPlaces.SelectMany(place => place.Words)];
     }
@@ -83,12 +93,17 @@ public sealed partial class QuestionReader
 
         try
         {
+            if (new Reading(this, text, today) is { Tokens.Count: > 0 } about && about.Inform() is { } fact)
+            {
+                return new Interpretation(null, fact) { Informs = true };
+            }
+
             var reading = new Reading(this, text, today);
             return reading.Tokens.Count == 0 ? new Interpretation(null, "Faça uma pergunta sobre Importações.") : new Interpretation(reading.Build(previous), Follows: reading.Follows);
         }
         catch (NotUnderstoodException exception)
         {
-            return new Interpretation(null, exception.Message, exception.Unknown);
+            return new Interpretation(null, exception.Message, exception.Unknown) { Untracked = exception.Untracked };
         }
     }
 
@@ -102,9 +117,10 @@ public sealed partial class QuestionReader
     /// <summary>Basta para comparar "acetonas" com "acetona"; os dois lados passam pela mesma regra.</summary>
     internal static string Singular(string word) => word.Length > 4 && word[^1] == 's' ? word[..^1] : word;
 
-    private sealed class NotUnderstoodException(string message, string unknown = "") : Exception(message)
+    private sealed class NotUnderstoodException(string message, string unknown = "", string untracked = "") : Exception(message)
     {
         public string Unknown => unknown;
+        public string Untracked => untracked;
     }
 
     /// <param name="Raw">Texto digitado.</param>
@@ -164,15 +180,18 @@ public sealed partial class QuestionReader
             var cleaned = FormattedNcm().Replace(text, "$1$2$3");
             cleaned = ShortQuarter().Replace(cleaned, match =>
                 $"{match.Groups[1].Value}o {(match.Groups[2].Value is "T" or "t" ? "trimestre" : "semestre")} de {(match.Groups[3].Length == 2 ? "20" : "")}{match.Groups[3].Value}");
+            cleaned = Reais().Replace(cleaned, "reais ");
+            cleaned = GluedTop().Replace(cleaned, "top $1");
             var end = 0;
             foreach (Match match in RawWord().Matches(cleaned))
             {
                 var key = SearchText.Key(match.Value);
-                Tokens.Add(new Token(match.Value, Words.Abbreviations.GetValueOrDefault(key, key), cleaned[end..match.Index]));
+                Tokens.Add(new Token(match.Value, key, cleaned[end..match.Index]));
                 end = match.Index + match.Length;
             }
 
             DropName();
+            Unfold();
             JoinSplitNames();
             FixTypos();
             JoinHolland();
@@ -209,11 +228,30 @@ public sealed partial class QuestionReader
                 (measure, _also) = (said[0], said[1..]);
             }
 
-            var compares = Take(Words.Compare);
+            RefuseMixedShare();
+            var compares = Take(Words.Compare) || Overtakes();
             var declines = Take(Words.Decline);
             var grows = Take(Words.Growth) || declines;
-            RefuseShareChange(grows);
             var evolves = Take(Words.Evolution) || Contains("mes", "a", "mes") || Contains("por", "mes") || Contains("cada", "mes");
+            _sharesMove = (grows || evolves) && Any("participacao", "participacoes", "fatia", "share");
+            if (_sharesMove)
+            {
+                // A participação mudou, não o valor.
+                (grows, declines, evolves) = (false, false, false);
+            }
+
+            ReadTurnover();
+            if (_turnover < 0 && Any("quanto", "quantas", "quantos"))
+            {
+                // "Quanto deixamos de importar" é o tamanho da queda.
+                (_turnover, grows, declines) = (0, true, true);
+            }
+
+            if (Any(Words.Growth) && Any(Words.Decline) && Any("mas", "enquanto", "porem"))
+            {
+                throw new NotUnderstoodException("Uma pergunta de cada vez: primeiro o que caiu, depois o que subiu.");
+            }
+
             var shares = (Take(Words.Share) | (Any("parte") && !_used[Tokens.FindIndex(token => token.Key == "parte")] && Take("parte"))) && !grows;
             var best = Take(Words.Best);
             // O pior preço é o mais alto; o pior mês é o que menos importou.
@@ -222,6 +260,17 @@ public sealed partial class QuestionReader
             var orders = Take(Words.Most) || least || best;
             var standing = Take(Words.Standing);
             var by = ReadLists(orders || standing);
+            if (_sharesMove && (by is not null || orders))
+            {
+                throw new NotUnderstoodException("Comparo a participação de uma origem, um produto ou uma UF de cada vez.");
+            }
+
+            if (by is null && _turnover == 0 && orders && _codes.Count != 1 && (Any("caros", "baratos") || (Any("importados", "comprados") && _codes.Count == 0)) && !Any("meses", "anos", "precos") && !Tokens.Exists(token => Words.Dimensions.ContainsKey(token.Key)))
+            {
+                // "Os 5 mais caros" são produtos; "as mais caras" são origens.
+                by = Dimension.Product;
+            }
+
             RefuseSales(by);
             if (by is null && (orders || grows) && Any("quando"))
             {
@@ -275,7 +324,7 @@ public sealed partial class QuestionReader
             // "nos acetatos" não é "nós"; só o acento distingue.
             var company = Take(Words.Company) || Tokens.Exists(token => token.Raw is "nós" or "Nós" or "NÓS");
             var counts = by is not null && _counts && !steps;
-            RefuseCrossed(grows || compares || periods.Count == 2 || _reference != Reference.None, counts, shares, measure is Measure.Price or Measure.FobPrice or Measure.FreightPrice);
+            RefuseCrossed(grows || compares || _turnover != 0 || periods.Count == 2 || _reference != Reference.None, counts, shares, measure is Measure.Price or Measure.FobPrice or Measure.FreightPrice);
             if (_across is null && by is Dimension.Quarter or Dimension.Semester && Any(Words.Average) && measure is not (Measure.Price or Measure.FobPrice or Measure.FreightPrice))
             {
                 throw new NotUnderstoodException("Só calculo a média por mês.");
@@ -290,6 +339,18 @@ public sealed partial class QuestionReader
             }
 
             latest |= by is null && Any(Words.Records) && (Contains("mais", "recentes") || Contains("mais", "recente"));
+            _isFirst = Any("primeira") && (Any(Words.Records) || Contains("primeira", "vez")) && Take("primeira");
+            latest |= _isFirst;
+            if (_isFirst && by is Dimension.Month or Dimension.Year)
+            {
+                by = null;
+            }
+
+            if (_turnover != 0 && by is null)
+            {
+                // "A China parou de vender acetona?" se responde com a última vez; "começou a vender", com a primeira.
+                (latest, _isFirst, _turnover) = (true, _turnover > 0, 0);
+            }
             // "qual importação chegou em Santos" pede os registros; "qual a importação de estireno" pede o total.
             var asksRecord = Contains("qual", "importacao") || Contains("quais", "importacoes") || (Any(Words.Show) && Any("importacoes", "compras", "registros", "operacoes", "cargas", "lotes"));
             // "Quanto foi a maior compra" e "o valor da maior importação" são de um registro, não de um total.
@@ -383,6 +444,7 @@ public sealed partial class QuestionReader
 
             var kind = _across is not null ? _leads ? QuestionKind.Leaders : QuestionKind.Cross
                 : steps ? QuestionKind.Steps
+                : _turnover != 0 ? QuestionKind.Turnover
                 : shares && by is null ? QuestionKind.Share
                 : versus ? QuestionKind.Ranking
                 : compares || grows || _reference != Reference.None || periods.Count == 2 ? QuestionKind.Comparison
@@ -409,6 +471,11 @@ public sealed partial class QuestionReader
             {
                 // "compare os países": lado a lado, não contra outro período.
                 kind = QuestionKind.Ranking;
+            }
+
+            if (versus && kind == QuestionKind.Share && compares)
+            {
+                throw new NotUnderstoodException("Comparo a participação de uma origem, um produto ou uma UF de cada vez.");
             }
 
             if (versus)
@@ -483,10 +550,10 @@ public sealed partial class QuestionReader
                 Across = _across,
                 Turn = _turn,
                 Except = Exceptions([], selection),
-                Ascending = kind is not (QuestionKind.Steps or QuestionKind.Cross) && least || (kind == QuestionKind.Comparison && declines),
-                Rows = rows ?? (lists || (steps && !orders) ? ImportQuestion.MaximumRows : _also.Count > 0 && kind == QuestionKind.Ranking ? TableRows : 5),
+                Ascending = kind == QuestionKind.Latest ? _isFirst : kind == QuestionKind.Turnover ? _turnover < 0 : kind is not (QuestionKind.Steps or QuestionKind.Cross) && least || (kind == QuestionKind.Comparison && declines),
+                Rows = rows ?? (lists || kind == QuestionKind.Turnover || (steps && !orders) ? ImportQuestion.MaximumRows : _also.Count > 0 && kind == QuestionKind.Ranking ? TableRows : 5),
                 Chronological = (kind == QuestionKind.Ranking && lists) || (kind == QuestionKind.Steps && !orders),
-                Baseline = kind == QuestionKind.Comparison ? periods.Count == 2 ? Aligned(periods[0], period) : BaselineOf(period, _reference, _referenceMonths) : null,
+                Baseline = kind is QuestionKind.Comparison or QuestionKind.Turnover || (kind == QuestionKind.Share && (_sharesMove || compares || periods.Count == 2 || _reference != Reference.None)) ? periods.Count == 2 ? Aligned(periods[0], period) : BaselineOf(period, _reference, _referenceMonths) : null,
                 AsksAboutCompany = company,
                 AsksAboutSellers = _sellers,
                 Selection = selection,
@@ -628,7 +695,9 @@ public sealed partial class QuestionReader
                 selection = selection with { Period = EndingAt(period.End, DefaultMonths) };
             }
 
-            var baseline = kind != QuestionKind.Comparison ? null
+            var compared = kind is QuestionKind.Comparison or QuestionKind.Turnover
+                || (kind == QuestionKind.Share && (_sharesMove || compares || periods.Count == 2 || _reference != Reference.None || previous is { Kind: QuestionKind.Share, Baseline: not null }));
+            var baseline = !compared ? null
                 : against is not null ? Aligned(against, period)
                 : periods.Count == 2 ? Aligned(periods[0], period)
                 : _reference != Reference.None ? BaselineOf(period, _reference, _referenceMonths)
@@ -650,7 +719,9 @@ public sealed partial class QuestionReader
                 Also = also,
                 By = Lists(kind) ? by : null,
                 Chronological = chronological || timely,
-                Ascending = !steps && kind != QuestionKind.Cross && least || (!orders && kind == previous.Kind && previous.Ascending),
+                Ascending = kind == QuestionKind.Latest ? _isFirst || (previous is { Kind: QuestionKind.Latest, Ascending: true } && !Any("ultima", "ultimas"))
+                    : kind == QuestionKind.Turnover && _turnover != 0 ? _turnover < 0
+                    : !steps && kind != QuestionKind.Cross && least || (!orders && kind == previous.Kind && previous.Ascending),
                 Rows = rows ?? (chronological || timely ? ImportQuestion.MaximumRows : previous.Kind is QuestionKind.Cross or QuestionKind.Leaders or QuestionKind.Steps && previous.Kind != kind ? 5
                     : also.Count > 0 && kind == QuestionKind.Ranking && previous.Kind != kind ? TableRows : previous.Rows),
                 Baseline = baseline,
@@ -694,18 +765,47 @@ public sealed partial class QuestionReader
         /// <summary>"mês a mês", "top 10", "em 2024?": curtas demais para serem uma pergunta nova.</summary>
         private bool IsFragment() => Tokens.Count <= (_across is not null && Tokens[0].Key == "por" ? 8 : 4) && _codes.Count == 0 && !Any(Words.Subject) && !Any(Words.Records) && !Any("qual", "quais", "quanto", "quantos", "quantas", "quem");
 
-        private void RefuseShareChange(bool grows)
+        private bool _sharesMove;
+        private bool _isFirst;
+
+        /// <summary>1 para quem começou a aparecer, -1 para quem deixou de aparecer.</summary>
+        private int _turnover;
+
+        /// <summary>"Novas origens", "países que começaram a vender", "quem parou de vender".</summary>
+        private void ReadTurnover()
         {
-            if (grows && Any("participacao", "participacoes", "fatia", "share"))
+            for (var index = 0; index + 1 < Tokens.Count && _turnover == 0; index++)
             {
-                throw new NotUnderstoodException("Ainda não comparo participações entre períodos.");
+                var (word, next) = (Tokens[index].Key, Tokens[index + 1].Key);
+                var starts = word is "comecou" or "comecaram" or "comecamos" or "passou" or "passaram" or "passamos" && next == "a";
+                var stops = word is "deixou" or "deixaram" or "deixamos" or "parou" or "pararam" or "paramos" && next == "de";
+                if ((starts || stops) && index + 2 < Tokens.Count && Tokens[index + 2].Key is "vender" or "exportar" or "fornecer" or "importar" or "comprar" or "trazer" or "mandar" or "enviar" or "vir" or "entrar" or "chegar" or "aparecer" or "receber" or "ser")
+                {
+                    _turnover = starts ? 1 : -1;
+                    Use(index, index + 3);
+                }
+                else if (word is "novo" or "novos" or "nova" or "novas" && Words.Sellers.Contains(next))
+                {
+                    _turnover = 1;
+                    Use(index, index + 1);
+                }
+                else if (word is "novo" or "novos" or "nova" or "novas" && Words.Dimensions.TryGetValue(next, out var listed) && !IsTime(listed))
+                {
+                    _turnover = 1;
+                    Use(index, index + 1);
+                }
+                else if (next is "novo" or "novos" or "nova" or "novas" && Words.Dimensions.TryGetValue(word, out listed) && !IsTime(listed))
+                {
+                    _turnover = 1;
+                    Use(index + 1, index + 2);
+                }
             }
         }
 
         /// <summary>"A China vendeu" é importação; "os produtos que mais venderam" são vendas, que a base não tem.</summary>
         private void RefuseSales(Dimension? by)
         {
-            if (Any(Words.Sales) || (Any(Words.Sells) && _countries.Count == 0 && !_sellers && by is not (Dimension.Country or Dimension.Continent) && !Any("pais", "paises", "quem", "continente", "continentes")))
+            if (Any(Words.Sales) || (Any(Words.Sells) && _countries.Count + SaidRegions(Dimension.Country) == 0 && !_sellers && by is not (Dimension.Country or Dimension.Continent) && !Any("pais", "paises", "quem", "continente", "continentes")))
             {
                 throw new NotUnderstoodException("A base tem importações, não vendas. Pergunte pelos mais importados.");
             }
@@ -740,9 +840,9 @@ public sealed partial class QuestionReader
                 throw new NotUnderstoodException("A base é mensal.");
             }
 
-            if (Contains("desde", "quando") || (Any("primeira") && Any(Words.Records)) || Contains("quanto", "tempo"))
+            if (Contains("desde", "quando") || Contains("quanto", "tempo"))
             {
-                throw new NotUnderstoodException("Ainda não sei procurar a primeira importação nem contar o tempo.");
+                throw new NotUnderstoodException("Não conto o tempo. Pergunte pela primeira ou pela última importação.");
             }
 
             if (Any(Words.Causes) || (Contains("por", "que") && !Tokens.Exists(token => Words.Dimensions.ContainsKey(token.Key))))
@@ -780,7 +880,8 @@ public sealed partial class QuestionReader
         private bool AsksForBuyer()
         {
             var who = Tokens.FindIndex(token => token.Key == "quem");
-            return who >= 0 && !(who > 0 && Tokens[who - 1].Key == "de")
+            var picksRegion = Any("ou", "x") && (Tokens.Exists(token => SearchText.Key(token.Raw) is "norte" or "nordeste" or "sudeste" or "sul" or "oeste") || Enumerable.Range(0, Tokens.Count).Count(index => _owner._states.Any(state => Matches(index, state.Words))) > 1);
+            return who >= 0 && !picksRegion && !(who > 0 && Tokens[who - 1].Key == "de")
                 && Tokens.Skip(who + 1).Take(4).Any(token => token.Key is "importou" or "importa" or "importam" or "importaram" or "comprou" or "compra" or "compram" or "compraram" or "recebe" or "recebeu" or "traz" or "trouxe");
         }
 
@@ -803,7 +904,8 @@ public sealed partial class QuestionReader
                         throw Unknown(target, target);
                     }
 
-                    throw new NotUnderstoodException("Só sei excluir origem, produto, UF ou local, como “sem a China”.");
+                    throw new NotUnderstoodException(Tokens.Skip(index).Any(token => token.Key == "frete") ? "Tirando só o frete, ainda sobra o seguro. O FOB é sem os dois: peça o valor ou o preço FOB."
+                        : "Só sei excluir origem, produto, UF ou local, como “sem a China”.");
                 }
             }
         }
@@ -818,6 +920,11 @@ public sealed partial class QuestionReader
                 if (!IsUnknown(index) || (Tokens[index].Key == "nem" && Enumerable.Range(index + 1, Tokens.Count - index - 1).Any(IsUnknown)))
                 {
                     continue;
+                }
+
+                if (Tokens[index].Key is "comeco" or "inicio" or "meio" or "meados" or "fim" or "final" && index + 2 < Tokens.Count && Tokens[index + 1].Key is "de" or "do" && (Tokens[index + 2].Year > 0 || Tokens[index + 2].Key is "ano" || Words.Months.ContainsKey(Tokens[index + 2].Key)))
+                {
+                    throw new NotUnderstoodException("Diga os meses, como “de janeiro a março de 2025”.");
                 }
 
                 // Cita a expressão inteira: "ácido acrílico", não só "acrílico".
@@ -836,6 +943,22 @@ public sealed partial class QuestionReader
             }
         }
 
+        private static string Capital(string text) => char.ToUpperInvariant(text[0]) + text[1..];
+
+        /// <summary>"A Índia passou a China?" põe as duas lado a lado, não soma.</summary>
+        private bool Overtakes() => _turnover == 0 && (_countries.Count > 1 || _codes.Count > 1 || _states.Count > 1) && (Take(Words.Overtakes) || Any("passou", "passaram"));
+
+        /// <summary>"Quanto o frete representa na acetona" mistura duas medidas; a participação é sempre de uma só.</summary>
+        private void RefuseMixedShare()
+        {
+            var part = Tokens.FindIndex(token => token.Key is "representa" or "representou" or "pesa" or "pesou");
+            var cost = Tokens.FindIndex(token => token.Key is "frete" or "seguro");
+            if (cost >= 0 && cost < part)
+            {
+                throw new NotUnderstoodException("Não calculo quanto o frete ou o seguro representa do valor. Peça os dois juntos, como “frete e valor da acetona”.");
+            }
+        }
+
         private NotUnderstoodException Unknown(int start, int end)
         {
             var text = string.Concat(Tokens[start..(end + 1)].Select((token, index) => (index == 0 ? "" : token.Before) + token.Raw));
@@ -843,6 +966,23 @@ public sealed partial class QuestionReader
             if (Absent(start) is { } absent && (_isMunicipal || !_owner._municipalPlaces.Any(place => City(place.Name) == key)))
             {
                 return NoImports(absent.Name);
+            }
+
+            if (Chemicals.Others.Contains(Tokens[end].Key) || Chemicals.Others.Contains(Tokens[end].Stem))
+            {
+                // "Hidróxido de potássio" e "ácido sulfúrico" são citados por inteiro.
+                var first = end;
+                while (first > 0 && (Tokens[first - 1].Key is "acido" or "alcool" or "oxido" or "hidroxido" || Chemicals.Others.Contains(Tokens[first - 1].Key) || _owner._productWords.Contains(Tokens[first - 1].Stem)
+                    || (first > 1 && Tokens[first - 1].Key == "de" && (Tokens[first - 2].Key is "oxido" or "hidroxido" || Chemicals.Others.Contains(Tokens[first - 2].Key) || _owner._productWords.Contains(Tokens[first - 2].Stem)))))
+                {
+                    first--;
+                }
+
+                if (first <= start)
+                {
+                    text = string.Concat(Tokens[first..(end + 1)].Select((token, index) => (index == 0 ? "" : token.Before) + token.Raw));
+                    return new NotUnderstoodException($"“{Capital(text)}” não está entre os produtos acompanhados.", untracked: first == end ? text : "");
+                }
             }
 
             var (message, unknown) = !_isMunicipal && _owner._municipalPlaces.Any(place => City(place.Name) == key)
@@ -1273,6 +1413,12 @@ public sealed partial class QuestionReader
                 {
                     if (relative.Range is { } range)
                     {
+                        if (OpensSince(index) && range.Start <= _owner._coverage.End)
+                        {
+                            // "Desde o ano passado" vai até o último mês da base.
+                            range = new MonthRange(range.Start, _owner._coverage.End);
+                        }
+
                         ranges.Add((index, range));
                     }
 
@@ -1339,6 +1485,13 @@ public sealed partial class QuestionReader
                 periods.Add(Recent(1));
             }
 
+            // "O preço em relação a 2024": o outro lado é o ano em andamento.
+            if (periods.Count == 1 && _reference == Reference.None && ranges is [var only] && only.Position > 1 && Tokens[only.Position - 1].Key is "a" or "ao" && Tokens[only.Position - 2].Key == "relacao"
+                && periods[0] is { Count: 12, Start.Number: 1 } && periods[0].End.Year < _owner._coverage.End.Year)
+            {
+                periods.Add(Clip(Year(_owner._coverage.End.Year)));
+            }
+
             // "janeiro e fevereiro" é um período só; "janeiro contra março" são dois.
             var compares = ComparesPoints() || Any("x") || (Any("ou") && (Any(Words.Most) || Any(Words.Least)) && !Any("ano", "mes", "trimestre", "semestre"));
             while (!compares && periods.Count > 1 && periods[1].Start.Index <= periods[0].End.Index + 1)
@@ -1348,6 +1501,16 @@ public sealed partial class QuestionReader
             }
 
             return periods.Count <= 2 ? periods : throw new NotUnderstoodException("Compare dois períodos por vez.");
+        }
+
+        private bool OpensSince(int index)
+        {
+            while (index > 0 && Words.Articles.Contains(Tokens[index - 1].Key))
+            {
+                index--;
+            }
+
+            return index > 0 && Tokens[index - 1].Key == "desde";
         }
 
         private bool ComparesPoints() => Any(Words.Compare) || (!SaysEachPeriod() && (Any(Words.Growth) || Any(Words.Decline)))
@@ -1787,7 +1950,7 @@ public sealed partial class QuestionReader
                         words.Add(Tokens[next].Stem);
                         end = next + 1;
                     }
-                    else if (Tokens[next].Key == "e" || Tokens[next].Before.Contains(',') || (Tokens[next].Key.Length > 1 && !Words.Links.Contains(Tokens[next].Key)))
+                    else if (Tokens[next].Key is "e" or "x" or "ou" || Tokens[next].Before.Contains(',') || (Tokens[next].Key.Length > 1 && !Words.Links.Contains(Tokens[next].Key)))
                     {
                         break;
                     }
@@ -1796,6 +1959,12 @@ public sealed partial class QuestionReader
                 if (words.All(Words.VagueProduct.Contains))
                 {
                     continue;
+                }
+
+                if (words is { Count: 1 } && words.Contains("petroleo"))
+                {
+                    // "O preço do petróleo" não é o da resina de petróleo.
+                    throw new NotUnderstoodException($"“{Capital(Tokens[index].Raw)}” não está entre os produtos acompanhados.");
                 }
 
                 var found = _owner._products.Where(product => words.IsSubsetOf(product.Words)).Select(product => product.Code).ToArray();
@@ -1831,7 +2000,8 @@ public sealed partial class QuestionReader
                 }
 
                 var isCode = token.Raw.Length == 2 && SourceLabels.IsStateCode(token.Raw.ToUpperInvariant())
-                    && (token.Raw.All(char.IsUpper) ? !_isShouting || !Words.Neutral.Contains(token.Key) : token.Key is "sp" or "rj" or "mg" or "pr" or "sc" or "rs" or "ba" or "es" or "go" or "pe");
+                    && (token.Raw.All(char.IsUpper) ? !_isShouting || !Words.Neutral.Contains(token.Key) : token.Key is "sp" or "rj" or "mg" or "pr" or "sc" or "rs" or "ba" or "es" or "go" or "pe" or "df" or "ms" or "rn" or "pb"
+                        || (token.Key is "ce" or "mt" && index > 0 && Tokens[index - 1].Key is "para" or "pra" or "pro" or "no" or "do" or "de" or "em" or "o" or "estado" or "uf"));
                 if (!_used[index] && isCode)
                 {
                     Add(_found, token.Raw.ToUpperInvariant());
@@ -2202,7 +2372,17 @@ public sealed partial class QuestionReader
                 return Dimension.Country;
             }
 
-            if (Contains("quem") && Any("exportou", "exporta", "exportam", "exportaram", "vendeu", "vende", "vendem", "venderam", "fornece", "fornecem", "forneceu", "forneceram"))
+            if (Contains("quem") && (_turnover != 0 || (_codes.Count > 0 && _countries.Count == 0 && Any("lidera", "lideram", "liderou", "lider", "lideres"))))
+            {
+                return Dimension.Country;
+            }
+
+            if (_turnover != 0 && Any("importar", "comprar", "trazer") && !Tokens.Exists(token => Words.Dimensions.ContainsKey(token.Key)) && _codes.Count == 0 && Contains("o", "que"))
+            {
+                return Dimension.Product;
+            }
+
+            if (Contains("quem") && Any("manda", "mandam", "mandou", "mandaram", "envia", "enviam", "enviou", "enviaram", "exportou", "exporta", "exportam", "exportaram", "vendeu", "vende", "vendem", "venderam", "fornece", "fornecem", "forneceu", "forneceram"))
             {
                 return Dimension.Country;
             }
@@ -2457,49 +2637,23 @@ public sealed partial class QuestionReader
             }
         }
 
-        /// <summary>Uma letra trocada, a mais ou a menos, desde que só exista uma palavra possível.</summary>
         private void FixTypos()
         {
+            var municipal = Any(Words.Municipal) ? _owner._municipalWords : [];
             for (var index = 0; index < Tokens.Count; index++)
             {
                 var token = Tokens[index];
-                if (token.Key.Length < 5 || token.Key.Any(char.IsAsciiDigit) || Words.Common.Contains(token.Key) || _owner._vocabulary.Contains(token.Key) || _owner._vocabulary.Contains(token.Stem))
+                if (_owner.Corrected(token.Key, municipal) is { } word)
                 {
-                    continue;
+                    Tokens[index] = token with { Key = word };
                 }
-
-                if (_owner._municipalWords.Contains(token.Stem) || _owner._countryWords.Contains(token.Stem))
+                else if (_owner.Glued(token.Key) is { } parts)
                 {
-                    continue;
-                }
-
-                var municipal = Any(Words.Municipal) ? _owner._municipalWords : [];
-                var near = _owner._vocabulary.Union(municipal).Where(word => word.Length >= 5 && IsOneEditAway(token.Key, word)).Select(Singular).Distinct(StringComparer.Ordinal).Take(2).ToArray();
-                if (near.Length == 1)
-                {
-                    var match = _owner._vocabulary.Union(municipal).First(word => Singular(word) == near[0] && word.Length >= 5 && IsOneEditAway(token.Key, word));
-                    Tokens[index] = token with { Key = match, Raw = token.Raw };
+                    // "Dachina" é "da China".
+                    Tokens[index] = new Token(token.Raw[..parts.Link.Length], parts.Link, token.Before);
+                    Tokens.Insert(index + 1, new Token(token.Raw[parts.Link.Length..], parts.Word, " "));
                 }
             }
-        }
-
-        private static bool IsOneEditAway(string left, string right)
-        {
-            if (Math.Abs(left.Length - right.Length) > 1)
-            {
-                return false;
-            }
-
-            var start = 0;
-            while (start < left.Length && start < right.Length && left[start] == right[start])
-            {
-                start++;
-            }
-
-            var (a, b) = (left[start..], right[start..]);
-            return a.Length == b.Length
-                ? a.Length > 0 && (a[1..] == b[1..] || (a.Length > 1 && a[0] == b[1] && a[1] == b[0] && a[2..] == b[2..]))
-                : a.Length > b.Length ? a[1..] == b : b[1..] == a;
         }
     }
 
@@ -2509,6 +2663,13 @@ public sealed partial class QuestionReader
     /// <summary>1T26, 3T2025, 2S25.</summary>
     [GeneratedRegex(@"\b([1-4])([TtSs])/?(\d{2}|\d{4})\b")]
     private static partial Regex ShortQuarter();
+
+    /// <summary>"R$", mas não o final de "BR$" ou "US$".</summary>
+    [GeneratedRegex(@"(?<!\p{L})[Rr]\$")]
+    private static partial Regex Reais();
+
+    [GeneratedRegex(@"\b[Tt][Oo][Pp](\d{1,2})\b")]
+    private static partial Regex GluedTop();
 
     [GeneratedRegex(@"[\p{L}\p{N}]+|%")]
     private static partial Regex RawWord();

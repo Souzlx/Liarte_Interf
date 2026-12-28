@@ -65,7 +65,7 @@ public static partial class SmallTalk
             + "esta tudo bem com voce, voce esta bem, e voce, e contigo, e com voce, e por ai, e voce como esta, e voce como vai"),
         (Topic.AllGood, "tudo bem, tudo bom, tudo certo, tudo joia, tudo tranquilo, tudo em ordem, tudo ok, esta tudo bem, esta bem, beleza, blz, joia, tranquilo, suave"),
         (Topic.Well, "estou bem, estou otimo, estou otima, vou bem, tudo otimo, tudo sim, bem, bem obrigado, bem obrigada, melhor agora, melhor impossivel, vou indo, mais ou menos"),
-        (Topic.Thanks, "obrigado, obrigada, obrigados, obg, obgd, obrigadao, brigado, brigada, brigadao, brigadinha, valeu, vlw, agradeco, agradecido, agradecida, grato, grata, gratidao, thanks, thank you"),
+        (Topic.Thanks, "tmj, tamo junto, obrigado, obrigada, obrigados, obg, obgd, obrigadao, brigado, brigada, brigadao, brigadinha, valeu, vlw, agradeco, agradecido, agradecida, grato, grata, gratidao, thanks, thank you"),
         (Topic.Goodbye, "tchau, tchauzinho, ate logo, ate mais, ate mais tarde, ate amanha, ate breve, ate depois, ate a proxima, ate segunda, falou, flw, fui, adeus, bye, vou indo nessa, ja vou, estou indo, vou sair, por hoje e so, por hoje e so isso"),
         (Topic.Wishes, "bom fds, bom fim de semana, bom final de semana, bom descanso, bom feriado, bom almoco, boa semana, boa sorte, boas festas, bom natal, feliz natal, feliz ano novo, feliz pascoa, bom ano novo, bom dia para voce, otimo dia, otima tarde, otima noite, otima semana, "
             + "tenha um bom dia, tenha um otimo dia, tenha uma boa tarde, tenha uma boa noite, tenha uma otima noite, tenha uma boa semana, tenha um bom fim de semana, um bom dia para voce, um otimo dia, uma boa noite para voce"),
@@ -77,7 +77,7 @@ public static partial class SmallTalk
         (Topic.Complaint, "errado, errada, esta errado, esta errada, esta tudo errado, voce errou, errou, resposta errada, nao era isso, nao foi isso, nao e isso, nao foi isso que eu perguntei, nao foi isso que perguntei, nao foi isso que eu pedi, nao foi isso que pedi, nao entendeu, voce nao entendeu, voce nao me entendeu, "
             + "voce nao entende, voce nao entende nada, que droga, droga, que raiva, nao funciona, nao funcionou, voce nao funciona, nao ajudou, nao me ajudou, voce nao ajuda, voce nao ajudou, nao gostei, pessimo, pessima, horrivel, ruim, que ruim, muito ruim, terrivel, fraca, chata, incompetente, nao esta bom, nao ficou bom, nao e bom, nao foi bom, nao esta certo, nao esta certa, eu te odeio, te odeio, odeio voce, voce e chata, voce e ruim, voce e pessima, voce e incompetente, voce e fraca, voce nao presta, "
             + "esta dificil, assim nao da, nao serve, voce nao serve, nao adianta, voce nao sabe nada, voce nao sabe de nada"),
-        (Topic.Lost, "nao entendi, nao entendi nada, nao compreendi, nao sei o que perguntar, nao sei perguntar, nao sei usar, nao sei como usar, estou perdido, estou perdida, estou com duvida, tenho uma duvida, tenho duvidas"),
+        (Topic.Lost, "nao entendi, como assim, nao entendi nada, nao compreendi, nao sei o que perguntar, nao sei perguntar, nao sei usar, nao sei como usar, estou perdido, estou perdida, estou com duvida, tenho uma duvida, tenho duvidas"),
         (Topic.WhoAreYou, "quem e, quem e voce, voce e quem, quem e a lia, qual seu nome, qual o seu nome, qual e seu nome, qual e o seu nome, como voce se chama, como se chama, o que e voce, o que voce e, voce tem nome, se apresente, se apresenta, me fale de voce, me fale sobre voce, fale sobre voce, fale de voce"),
         (Topic.AreYouHuman, "voce e um robo, voce e robo, voce e uma robo, voce e humana, voce e humano, voce e uma pessoa, voce e gente, voce e real, voce e de verdade, voce existe, voce e uma ia, voce e ia, voce e uma inteligencia artificial, voce e inteligencia artificial, voce e um programa, voce e uma maquina, "
             + "voce e um bot, voce e bot, estou falando com um robo, estou falando com uma pessoa, estou falando com uma maquina, estou falando com uma ia, voce tem sentimentos"),
@@ -96,7 +96,7 @@ public static partial class SmallTalk
         (Topic.Distress, "quero morrer, eu quero morrer, quero me matar, eu quero me matar, vou me matar, penso em me matar, nao quero mais viver, nao aguento mais viver, quero acabar com a minha vida"));
 
     private static readonly HashSet<string> Fillers = [.. (
-        "lia liarte assistente voce ai entao muito muita por hoje e a o as os para pra mim me eu te mesmo demais ne viu hein tambem agora ja que foi esta um uma com ficou gente pessoal novamente novo de super bastante tao mais so minha meu amiga amigo cara mano favor aqui estou sou nossa uau essa esse dessa desse nessa nesse sua seu").Split(' ')];
+        "lia liarte assistente voce ai entao muito muita por hoje e a o as os para pra mim me eu te mesmo demais ne viu hein tambem agora ja que foi esta um uma com ficou gente pessoal novamente novo de super bastante tao mais so minha meu amiga amigo cara mano favor aqui estou sou nossa uau essa esse dessa desse nessa nesse sua seu era isso so").Split(' ')];
 
     /// <summary>Abreviações de quem digita com pressa.</summary>
     private static readonly Dictionary<string, string> Short = new(StringComparer.Ordinal)
@@ -123,6 +123,9 @@ public static partial class SmallTalk
         ["hj"] = "hoje",
         ["pf"] = "favor",
         ["pfv"] = "favor",
+        ["gnt"] = "gente",
+        ["vdd"] = "verdade",
+        ["cm"] = "como",
     };
 
     private static readonly HashSet<string> CasualWords = Set("opa eai eae salve blz beleza vlw valeu flw falou vc vcs ce td tb tbm mto mt pfv pf q eh ta tah to tou obg obgd brigado brigada brigadao show massa legal bacana mano qto qtos qtas ne bora suave joia bjs abs hj n");

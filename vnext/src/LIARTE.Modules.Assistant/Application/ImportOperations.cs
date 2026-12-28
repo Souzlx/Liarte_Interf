@@ -37,7 +37,8 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         QuestionKind.Leaders => Leaders(question, snapshot),
         QuestionKind.Ranking when question.Also.Count > 0 => Several(question, snapshot),
         QuestionKind.Ranking or QuestionKind.Count => Ranking(question, snapshot),
-        QuestionKind.Share => Share(question, snapshot),
+        QuestionKind.Share => question.Baseline is null ? Share(question, snapshot) : ShareChange(question, snapshot),
+        QuestionKind.Turnover => Turnover(question, snapshot),
         QuestionKind.Comparison => question.By is null ? Comparison(question, snapshot) : Changes(question, snapshot),
         QuestionKind.Evolution or QuestionKind.Average => Evolution(question, snapshot),
         QuestionKind.Latest => Latest(question, snapshot),
@@ -58,16 +59,18 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
     private static Answer Latest(ImportQuestion question, IImportSnapshot snapshot)
     {
         var analysis = snapshot.Analyze(question.Selection);
-        var month = analysis.Months.LastOrDefault(item => item.Total.Records > 0);
+        var month = question.Ascending ? analysis.Months.FirstOrDefault(item => item.Total.Records > 0) : analysis.Months.LastOrDefault(item => item.Total.Records > 0);
+        var title = question.Ascending ? "Primeira importação" : "Última importação";
         if (month is null)
         {
-            return Build(question, snapshot.Revision, analysis.Codes, new Figure("Última importação", "Sem importações"));
+            return Build(question, snapshot.Revision, analysis.Codes, new Figure(title, "Sem importações"));
         }
 
         var found = question with { Selection = question.Selection with { Period = new MonthRange(month.Month, month.Month) } };
-        return Build(found, snapshot.Revision, analysis.Codes, new Figure("Última importação", month.Month.Label)) with
+        return Build(found, snapshot.Revision, analysis.Codes, new Figure(title, month.Month.Label)) with
         {
             Figures = [Headline(question, month.Total), .. Others(question, month.Total)],
+            Notice = Join(question.Ascending && month.Month == snapshot.Revision.Coverage.Start ? $"A base começa em {month.Month.InlineLabel}: pode haver importações anteriores." : "", Notices(found)),
         };
     }
 
@@ -115,19 +118,61 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
 
     private static Answer Share(ImportQuestion question, IImportSnapshot snapshot)
     {
-        // O todo é o mesmo recorte sem a restrição de que se fala.
         var selection = question.Selection;
+        var measure = IsAdditive(question.Measure) ? question.Measure : Measure.Value;
+        var (part, total, share) = Portion(selection, measure, snapshot);
+        return Build(question, snapshot.Revision, part.Codes, new Figure($"Participação, {Name(question with { Measure = measure })}", Percent(share))) with
+        {
+            Figures = [Figure(measure, selection.Base, part.Total), Figure(measure, selection.Base, total) with { Title = $"Total, {Whole(selection)}" }],
+        };
+    }
+
+    /// <summary>O todo é o mesmo recorte sem a restrição de que se fala.</summary>
+    private static (MarketAnalysis Part, Aggregate Total, ExactRatio? Share) Portion(Selection selection, Measure measure, IImportSnapshot snapshot)
+    {
         var whole = selection.Countries.Count > 0 ? selection with { Countries = [] }
             : selection.States.Count > 0 ? selection with { States = [] }
             : selection.Places.Count > 0 ? selection with { Places = [] }
             : selection with { Codes = [] };
-        var measure = IsAdditive(question.Measure) ? question.Measure : Measure.Value;
         var part = snapshot.Analyze(selection);
         var total = snapshot.Analyze(whole).Total;
-        var share = Percentage(Of(measure, part.Total), Of(measure, total));
-        return Build(question, snapshot.Revision, part.Codes, new Figure($"Participação, {Name(question with { Measure = measure })}", Percent(share))) with
+        return (part, total, Percentage(Of(measure, part.Total), Of(measure, total)));
+    }
+
+    /// <summary>A diferença entre duas participações é em pontos percentuais, não em porcentagem.</summary>
+    private static Answer ShareChange(ImportQuestion question, IImportSnapshot snapshot)
+    {
+        var measure = IsAdditive(question.Measure) ? question.Measure : Measure.Value;
+        var now = Portion(question.Selection, measure, snapshot);
+        var then = Portion(question.Selection with { Period = question.Baseline! }, measure, snapshot);
+        var title = $"Participação, {Name(question with { Measure = measure })}";
+        var points = Difference(now.Share, then.Share);
+        return Build(question, snapshot.Revision, [.. now.Part.Codes.Union(then.Part.Codes).Order(StringComparer.Ordinal)], points is null
+            ? new Figure(title, "Sem comparação", "", $"Sem importações em {(now.Share is null ? question.Selection.Period : question.Baseline!).ShortLabel}")
+            : new Figure(title, Percent(now.Share), "", $"{ExactNumbers.Signed(points, 1)} p.p.")) with
         {
-            Figures = [Figure(measure, selection.Base, part.Total), Figure(measure, selection.Base, total) with { Title = $"Total, {Whole(selection)}" }],
+            Figures =
+            [
+                new Figure(question.Selection.Period.ShortLabel, Percent(now.Share), "", Text(measure, now.Part.Total)),
+                new Figure(question.Baseline!.ShortLabel, Percent(then.Share), "", Text(measure, then.Part.Total)),
+            ],
+        };
+    }
+
+    /// <summary>Quem aparece num período e não no outro, do maior para o menor.</summary>
+    private static Answer Turnover(ImportQuestion question, IImportSnapshot snapshot)
+    {
+        var by = question.By!.Value;
+        var measure = IsAdditive(question.Measure) ? question.Measure : Measure.Value;
+        var (current, _, codes) = Group(question.Selection, by, snapshot);
+        var (before, _, previousCodes) = Group(question.Selection with { Period = question.Baseline! }, by, snapshot);
+        var (kept, gone) = question.Ascending ? (current, before) : (before, current);
+        var known = kept.Where(item => item.Total.Records > 0).Select(item => item.Label).ToHashSet(StringComparer.Ordinal);
+        var items = gone.Where(item => item.Total.Records > 0 && !known.Contains(item.Label)).OrderByDescending(item => Of(measure, item.Total)!.Value).ThenBy(item => item.Label, StringComparer.Ordinal).ToArray();
+        return Build(question, snapshot.Revision, [.. codes.Union(previousCodes).Order(StringComparer.Ordinal)],
+            new Figure($"{Plural(by, question.Selection.Base)} que {(question.Ascending ? "saíram" : "entraram")}", ExactNumbers.Format(items.Length))) with
+        {
+            Rows = [.. items.Take(question.Rows).Select(item => new AnswerRow(item.Label, Text(measure, item.Total), measure == Measure.Weight ? Text(Measure.Value, item.Total) : Text(Measure.Weight, item.Total)))],
         };
     }
 

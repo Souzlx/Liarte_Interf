@@ -24,7 +24,7 @@ public sealed partial class GuideTests(ImportBaseFixture data)
         {
             var reply = await data.Assistant.AskAsync(question, previous, token);
             previous = reply.Answer?.Question;
-            if (reply.Answer is null)
+            if (reply is { Answer: null, Informs: false })
             {
                 wrong.Add($"{question}: {reply.Message}");
             }
