@@ -120,4 +120,10 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 29 em 27/12
 
 ## Diferenças que aguardam validação
 
-Nenhuma no momento. A próxima recebe o número 30.
+30. **Participação que mudou.** "A participação da China aumentou?" compara com os mesmos meses do ano anterior e mostra a diferença em pontos percentuais. O LIARTE 5 não tem essa conta.
+31. **Quem entrou e quem saiu.** Uma origem ou um produto entrou quando tem registro no período e nenhum no de referência; saiu, no caso contrário. Sem período dito, são os últimos 12 meses contra os 12 anteriores.
+32. **Melhor para comprar.** "O melhor mês, país ou trimestre para comprar" é o de menor preço CIF por quilo. Antes, era o de maior valor importado.
+33. **"Em relação a 2024", sem outro período.** Compara o ano em andamento com os mesmos meses de 2024.
+34. **Preço sem frete.** A Lia só responde com o FOB se a pergunta tirar o frete e o seguro. Tirar só o frete daria FOB mais seguro, que não é publicado como preço.
+
+A próxima recebe o número 35.

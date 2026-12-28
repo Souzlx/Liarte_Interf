@@ -62,6 +62,7 @@ Responde perguntas sobre Importações com os dados que já estão no computador
 | Uma lista | "Quais estados mais importam MEK?" |
 | Um preço | "Preço do estireno mês a mês" |
 | Uma participação | "Qual a participação da China nos acetatos?" |
+| Uma participação que mudou | "A participação da China na acetona aumentou?" |
 | Uma comparação | "Importações do 3º trimestre contra o 2º" |
 | Duas listas cruzadas | "Importações por país e por porto" |
 | Vários números juntos | "Valor, peso e preço por país" |
@@ -70,8 +71,13 @@ Responde perguntas sobre Importações com os dados que já estão no computador
 | Quando mudou | "Em quais meses o preço do estireno caiu?" |
 | Tudo menos uma parte | "Importações em 2025 sem a China" |
 | Tudo menos uma combinação | "Importações em 2025 sem a acetona da China" |
+| Quem entrou e quem saiu | "Quais países começaram a vender acetona em 2025?" |
+| A primeira vez | "Quando foi a primeira importação de MEK?" |
+| Um termo ou a própria base | "O que é CIF?", "qual o NCM da acetona?", "até quando vão os dados?" |
 | Uma região | "Quanto veio da Europa para o Nordeste?" |
 | A continuação da conversa | "E da Índia?" |
+
+**Escreva como quiser.** Abreviações, gírias e erros de escrita são entendidos: "oq mais veio da xina ano passado", "qto custa a asetona". Quando a palavra pode ser outra coisa, a Lia sugere a forma certa, que só é respondida depois do clique, ou diz o que não reconheceu. Um produto que não é acompanhado, como metanol, nunca é trocado por um parecido.
 
 **Conversa.** A Lia responde a cumprimentos, agradecimentos e perguntas como "quem é você?" e "o que você sabe fazer?". Acompanha o seu jeito de falar e, se você disser "me chamo Ana", passa a usar o seu nome. Em **Aprendido** dá para ver e apagar essas duas lembranças; "esqueça meu nome" também funciona. Palavrões e provocações recebem uma resposta educada.
 

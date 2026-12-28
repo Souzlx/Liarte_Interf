@@ -14,6 +14,17 @@ A tela Assistente responde perguntas em português com os dados públicos do Com
 - As perguntas não são gravadas em disco nem nos registros técnicos, exceto as que o usuário marca como certas ou corrige. O jeito de falar é guardado como contagem, sem o texto.
 - Identidade e permissões não foram necessárias, porque os dados são públicos. Estoque e Crédito continuam fora até existirem.
 
+### Escrita de mensagem e erros
+
+Antes das outras regras, `Shorthand` troca abreviações e expressões pelas palavras por extenso, e `Spelling` compara o que sobrou.
+
+- Uma palavra só é corrigida quando existe uma única possível: uma letra trocada, a mais ou a menos, ou o mesmo som ("asetona", "xina"). O som vale apenas para nomes da base e termos do assunto, porque aproxima demais as palavras comuns.
+- `Chemicals` lista produtos que existem e não são acompanhados. "Ciclohexanol" está a uma letra de "ciclohexano", mas é outro produto: não é corrigido, e a Lia pergunta de volta.
+- Longe demais para corrigir, o nome mais parecido vira "Você quis dizer …?", sem usar o modelo.
+- Perguntas sobre a própria base, como "o que é CIF?" e "até quando vão os dados?", têm resposta escrita em `QuestionReader.Facts` e só valem quando a frase inteira é isso.
+
+O vocabulário veio de listas públicas de abreviações e de erros de ortografia, sem coletar mensagens de ninguém.
+
 ### Aprendizado com o uso
 
 O assistente não treina um modelo: guarda o que o usuário ensina e aplica nas perguntas seguintes.
@@ -62,7 +73,7 @@ Quando as regras não entendem uma frase, um modelo pequeno pode reconhecer que 
 
 **Primeira tentativa, abandonada:** pedir ao modelo a frase inteira. Levava de 4 a 8 segundos e, em 13 perguntas válidas, só quatro frases serviram, todas parecidas com os exemplos.
 
-**Medição de 27/12/2026,** com `frases-simuladas.txt` e um Ryzen 7 5700X, sem placa de vídeo: de 106 frases, 82 certas, 5 trocadas e 19 sem sugestão; 0,4 segundo por frase. Nas 46 da prova, escritas depois do ajuste e por isso mais próximas do uso, 33 certas, 4 trocadas e 9 sem sugestão. Uma das trocas, sobre transportadora, passou depois a ser recusada pelas regras. A primeira preparação levou 15 segundos, e abrir de novo, 2,5. Limitado a dois núcleos, a preparação levou 31 segundos e cada frase, 0,7: ali, a primeira pergunta fica sem sugestão, e as seguintes já têm. Falta medir em um computador mais simples de verdade. O LIARTE passou de 231 MB para 1,8 GB de memória com o modelo aberto.
+**Medição de 27/12/2026,** com `frases-simuladas.txt` e um Ryzen 7 5700X, sem placa de vídeo: de 106 frases, 82 certas, 5 trocadas e 19 sem sugestão; 0,4 segundo por frase. Nas 46 da prova, escritas depois do ajuste e por isso mais próximas do uso, 33 certas, 4 trocadas e 9 sem sugestão. Uma das trocas, sobre transportadora, passou depois a ser recusada pelas regras. A primeira preparação levou 15 segundos, e abrir de novo, 2,5. Limitado a dois núcleos, a preparação levou 31 segundos e cada frase, 0,7: ali, a primeira pergunta fica sem sugestão, e as seguintes já têm. Depois da ampliação do vocabulário, as mesmas 106 frases deram 83 certas, 4 trocadas e 19 sem sugestão. Falta medir em um computador mais simples de verdade. O LIARTE passou de 231 MB para 1,8 GB de memória com o modelo aberto.
 
 **No instalador:** com o modelo, o `Setup.exe` passa de 72 MB para 1,34 GB. A primeira atualização de quem já usa a versão sem modelo tem esse tamanho; entre duas versões com o mesmo modelo, 0,15 MB. O Velopack guarda o pacote completo, então o LIARTE deve ocupar cerca de 2,8 GB em disco (soma das partes, ainda não medida em uma instalação).
 

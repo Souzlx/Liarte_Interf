@@ -2,6 +2,14 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## Ainda não publicado
+
+- A Lia entende abreviações, gírias e palavras escritas errado, como "oq", "qto", "asetona" e "xina". Um produto que não é acompanhado nunca é trocado por um de nome parecido.
+- Quando não entende, sugere o que a pessoa quis dizer: um nome parecido ou, com um modelo de linguagem que roda no próprio computador, o tipo da pergunta. Só responde depois do clique.
+- Novas respostas: participação que mudou, em pontos percentuais; origens e produtos que entraram ou saíram; primeira importação; o que é CIF, FOB, NCM, SH4 e URF; o NCM de um produto; os produtos acompanhados; a fonte e o período da base.
+- "O melhor mês para comprar" passou a ser o de menor preço, e não o de maior valor importado.
+- "Desde o ano passado" vai até o último mês da base, e "em relação a 2024" compara este ano com 2024. "O preço do petróleo" não responde mais com o da resina de petróleo.
+
 ## 6.0.0-beta.12, 27/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.12)

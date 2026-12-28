@@ -6,11 +6,11 @@ Coletadas em 26/12/2026 em uma única máquina: Ryzen 7 5700X, 32 GB, SSD, Windo
 
 | Suíte | Resultado | O que cobre |
 | --- | --- | --- |
-| `LIARTE.Modules.Imports.Tests` | 273 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
+| `LIARTE.Modules.Imports.Tests` | 285 aprovados | Regras, 67 consultas e 67 conjuntos de gráficos comparados com o Python, SQLite, sincronização, cópias, exportação, contrato HTTP simulado e ensaio da homologação |
 | `LIARTE.Modules.Inventory.Tests` | 74 aprovados | Regras, arquivos e paridade do Estoque |
-| `LIARTE.Modules.Assistant.Tests` | 258 aprovados | Leitura de 697 perguntas escritas, 2.000 sorteadas e 179 comandos, recusas, continuações e respostas conferidas por soma independente |
-| `LIARTE.Desktop.Tests` | 70 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
-| `LIARTE.Architecture.Tests` | 18 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, ponto único de acesso à rede |
+| `LIARTE.Modules.Assistant.Tests` | 358 aprovados; 3 dependem do modelo ou de uma base real | Leitura de 1363 perguntas escritas, 341 escritas às pressas, 2.000 sorteadas e 199 comandos, recusas, continuações e respostas conferidas por soma independente |
+| `LIARTE.Desktop.Tests` | 93 aprovados | Fluxo de aceite com SQLite real, exportação e restauração pela interface, conversa, menus com mouse, teclado, seis combinações de tamanho e tema |
+| `LIARTE.Architecture.Tests` | 19 aprovados | Limites entre camadas, ausência de ponto flutuante nos valores, ponto único de acesso à rede |
 
 `dotnet list package --vulnerable --include-transitive` não encontrou vulnerabilidade conhecida. As dependências distribuídas usam licenças MIT, Apache 2.0 e, no caso do ANGLE, BSD.
 
@@ -265,5 +265,9 @@ Não conferido: as tabelas com leitor de tela.
 **Procura por versões novas (27/12/2026).** Ao atualizar um computador da beta 8 para a beta 9, dois minutos depois da publicação, a primeira abertura não achou a versão nova nem registrou erro; a segunda achou. O mesmo ocorreu na beta 10, e o registro do atualizador mostrou a causa: dois minutos depois da publicação, o GitHub ainda devolvia a lista sem a versão nova; menos de cinco minutos depois, já a trazia. Nas betas anteriores à 10, a procura seguinte só ocorreria um dia depois. Agora ela se repete a cada duas horas e deixa o resultado no registro. O intervalo e o encerramento são testados com um relógio simulado. No aplicativo portátil, a consulta ao GitHub ficou registrada, e uma fonte com conteúdo inválido gerou um aviso no registro sem fechar a janela.
 
 Não conferido: duas horas reais com a janela aberta.
+
+**Escrita de mensagem e erros (27/12/2026).** 341 frases com abreviações, gírias e erros, em `escrita-simulada.txt`, são lidas como a mesma frase por extenso. Outro teste troca, tira, repete ou inverte uma letra dos nomes de produtos e países, em cerca de 2.300 variações: pelo menos 85% são entendidas e nenhuma vira outro produto ou país. Vocabulário conferido também com frases novas, contadas antes de qualquer ajuste. A primeira leva teve 52 certas de 66, 13 não entendidas e uma resposta errada. A última, de 40, teve 36 certas, três não entendidas e uma com a medida errada ("tá saindo quanto" trazia o total, e não o preço). As levas foram escritas por quem fez as regras; falta medir com perguntas de quem usa.
+
+Com uma cópia da base real, `KnownNamesTests` achou nove nomes atropelados pelas abreviações: "CE" virava "você", "MT" virava "muito" e "Borá", um chamado. Foram corrigidos, e todos os nomes voltaram a ser reconhecidos. Rode esse teste sempre que o vocabulário mudar.
 
 **Conversa da Lia (27/12/2026).** Cerca de 100 frases de `conversas-simuladas.txt` são lidas como o esperado, e nenhuma pergunta de `perguntas-simuladas.txt`, nem de 3.000 sorteadas, é tomada por conversa. Um teste percorre todas as respostas, nos três tons, com e sem nome: nenhuma se repete em seguida, cita número da base ou usa palavra dos limites. Os exemplos que a Lia sugere são lidos por ela mesma. Conversa e lembranças foram vistas em 1440 × 900 no tema claro e em 760 × 560 no escuro, sem monitor. Na janela real do Windows 11, em 1920 × 1080, uma conversa de onze mensagens, com dados de demonstração, manteve o assunto da pergunta anterior. No caminho, "RS" era lido como risada, e não como Rio Grande do Sul; virou um caso.

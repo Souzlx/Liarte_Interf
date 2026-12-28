@@ -30,6 +30,6 @@ Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprova�
 
 ## LIARTE 6
 
-`feat/vnext-lia-modelo`: quando não entende uma frase, a Lia sugere o que a pessoa quis dizer, com um modelo de linguagem que roda no próprio computador. Medido com o modelo de verdade; faltam a aprovação do responsável e a decisão sobre o tamanho do instalador. Detalhes na [decisão 10](../vnext/docs/adr/0010-assistente-ia.md).
+`feat/vnext-lia-modelo`: quando não entende uma frase, a Lia sugere o que a pessoa quis dizer, com um modelo de linguagem que roda no próprio computador. O branch também amplia o vocabulário: abreviações, gírias, erros de escrita e perguntas novas. As diferenças 30 a 34 aguardam validação em [Paridade](../vnext/docs/PARIDADE.md). Medido com o modelo de verdade; faltam a aprovação do responsável e a decisão sobre o tamanho do instalador. Detalhes na [decisão 10](../vnext/docs/adr/0010-assistente-ia.md).
 
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).
