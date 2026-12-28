@@ -91,7 +91,17 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
     {
         // O limite vale para o que foi digitado; uma lição pode alongar o texto.
         var (taught, used) = text.Length > QuestionReader.MaximumLength ? (text, []) : Learned.Apply(text);
+        taught = text.Length > QuestionReader.MaximumLength ? taught : WholeRequests.Expand(taught);
         var command = text.Length > QuestionReader.MaximumLength ? null : CommandReader.Read(taught);
+
+        // "Claro", sozinho, concorda; "escuro" e "tema claro" pedem o tema.
+        command = SmallTalk.Spoken(taught) == "claro" ? null : command;
+
+        // "Terminei por hoje" e "você fala inglês" são conversa por inteiro: nenhuma palavra delas pede outra coisa.
+        if (command is null or { Question.Length: > 0 } && text.Length <= QuestionReader.MaximumLength && SmallTalk.Read(taught) is { } plain && SmallTalk.IsPlain(plain))
+        {
+            return new Reply(null, Speak(plain, text)) { Used = used };
+        }
 
         // "Como exporto?" recebe a explicação; "mude para o modo escuro" e "como abro o estoque?" são atendidos na hora.
         var help = text.Length <= QuestionReader.MaximumLength && UsageHelp.Read(taught) is { } found
@@ -107,6 +117,12 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             return Explain(help, text, used);
         }
 
+        // Uma gentileza também não depende da base.
+        if (command is null && help is null && text.Length <= QuestionReader.MaximumLength && SmallTalk.Read(taught) is { } talk)
+        {
+            return new Reply(null, Speak(talk, text)) { Used = used };
+        }
+
         // "Preciso de licença para importar acetona?" não pede quanto foi importado.
         if (command is null && help is null && text.Length <= QuestionReader.MaximumLength && Associations.Find(taught, comesFirst: true) is { } advice)
         {
@@ -119,12 +135,6 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             return command.Command == AssistantCommand.OpenAnswer && previous is null
                 ? new Reply(null, "Faça uma pergunta antes.")
                 : new Reply(null, command.Message) { Command = command.Command, Used = used };
-        }
-
-        // Uma gentileza também não depende da base.
-        if (command is null && help is null && text.Length <= QuestionReader.MaximumLength && SmallTalk.Read(taught) is { } talk)
-        {
-            return new Reply(null, Speak(talk, text)) { Used = used };
         }
 
         var revision = await reader.GetActiveRevisionAsync(cancellationToken).ConfigureAwait(false);
@@ -149,7 +159,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             }
 
             // Só depois de a leitura desistir: uma dúvida de uso nunca toma o lugar de um número.
-            if (UsageHelp.Read(taught, isLoose: true) is { } doubt && (interpretation.IsLost || doubt.IsSpecific || Hints.Contains(interpretation.Message)))
+            if ((UsageHelp.Read(taught, isDoubt: true) ?? UsageHelp.Read(taught, isLoose: true)) is { } doubt && (interpretation.IsLost || doubt.IsSpecific || Hints.Contains(interpretation.Message)))
             {
                 return Explain(doubt, text, used);
             }
@@ -182,7 +192,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
                 return new Reply(null, Speak(SmallTalk.Feel(taught, onlyFeelings: false), text)) { Used = used };
             }
 
-            var example = isCommon && interpretation.Unknown.Length > 0 && suggestion.Length == 0 ? " Posso separar por produto, país, estado, local e mês: “acetona por país em 2025”." : "";
+            var example = (isCommon || isElsewhere) && interpretation.Unknown.Length > 0 && suggestion.Length == 0 ? " Posso separar por produto, país, estado, local e mês: “acetona por país em 2025”." : "";
             return new Reply(null, $"{Greet(text)} {questions.Illustrate(related ?? interpretation.Message + example, taught, Today)}".TrimStart()) { Used = used, Unknown = isCommon || related is not null ? "" : interpretation.Unknown, Suggestion = suggestion, Informs = related is not null };
         }
 

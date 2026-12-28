@@ -43,6 +43,9 @@ public sealed record AnalysisCell(Month Month, string Country, Aggregate Total);
 /// <summary>Parcela de um produto em um mês. O mesmo código pode aparecer em mais de uma parcela.</summary>
 public sealed record ProductCell(Month Month, string Code, string Name, Aggregate Total);
 
+/// <summary>Parcela de uma origem de um produto em um mês. Só os dois últimos meses do período são usados.</summary>
+public sealed record ProductOriginCell(Month Month, string Code, string Country, Aggregate Total);
+
 /// <summary>Parcela de um porto, aeroporto ou município no período inteiro.</summary>
 public sealed record PlaceCell(string Place, Aggregate Total);
 
@@ -50,7 +53,11 @@ public sealed record PlaceCell(string Place, Aggregate Total);
 /// <param name="Name">Nome comercial.</param>
 /// <param name="Total">Soma do período.</param>
 /// <param name="Months">Uma soma por mês do período, na ordem do calendário.</param>
-public sealed record ProductAnalysis(string Code, string Name, Aggregate Total, IReadOnlyList<Aggregate> Months);
+public sealed record ProductAnalysis(string Code, string Name, Aggregate Total, IReadOnlyList<Aggregate> Months)
+{
+    /// <summary>De onde veio nos dois últimos meses do período. Vazio quando a leitura não separou as origens ou há um só mês.</summary>
+    public IReadOnlyList<OriginAnalysis> LatestOrigins { get; init; } = [];
+}
 
 /// <summary>Soma do período em um porto, aeroporto ou município, com o nome publicado.</summary>
 public sealed record PlaceAnalysis(string Place, Aggregate Total);
@@ -79,7 +86,7 @@ public sealed record MarketAnalysis(
 
     public static MarketAnalysis Build(
         MonthRange period, ImportBase importBase, IEnumerable<AnalysisCell> cells, IEnumerable<CodeLabel> labels,
-        IEnumerable<ProductCell>? productCells = null, IEnumerable<PlaceCell>? placeCells = null)
+        IEnumerable<ProductCell>? productCells = null, IEnumerable<PlaceCell>? placeCells = null, IEnumerable<ProductOriginCell>? productOriginCells = null)
     {
         var empty = Aggregate.Empty(importBase);
         var months = period.Months.ToArray();
@@ -125,15 +132,17 @@ public sealed record MarketAnalysis(
             importBase, total, analyzed, ordered, [.. products.Keys], ExactRatio.Create(topThree * 100, total.ValueCents),
             products.Count == 1 ? products.Values.First() : "")
         {
-            Products = BuildProducts(period, empty, productCells ?? []),
+            Products = BuildProducts(period, empty, productCells ?? [], productOriginCells ?? []),
             Places = [.. (placeCells ?? []).GroupBy(cell => cell.Place, StringComparer.Ordinal)
                 .Select(group => new PlaceAnalysis(group.Key, group.Aggregate(empty, (sum, cell) => sum + cell.Total)))
                 .OrderByDescending(place => place.Total.ValueCents).ThenBy(place => place.Place, StringComparer.Ordinal)],
         };
     }
 
-    private static IReadOnlyList<ProductAnalysis> BuildProducts(MonthRange period, Aggregate empty, IEnumerable<ProductCell> cells) =>
-        [.. cells.GroupBy(cell => cell.Code, StringComparer.Ordinal).Select(group =>
+    private static IReadOnlyList<ProductAnalysis> BuildProducts(MonthRange period, Aggregate empty, IEnumerable<ProductCell> cells, IEnumerable<ProductOriginCell> originCells)
+    {
+        var origins = originCells.Where(cell => period.Count > 1 && cell.Month.Index >= period.End.Index - 1).ToLookup(cell => cell.Code, StringComparer.Ordinal);
+        return [.. cells.GroupBy(cell => cell.Code, StringComparer.Ordinal).Select(group =>
         {
             var months = new Aggregate[period.Count];
             Array.Fill(months, empty);
@@ -143,6 +152,17 @@ public sealed record MarketAnalysis(
             }
 
             // O nome mais recente identifica o código, como nos filtros.
-            return new ProductAnalysis(group.Key, group.MaxBy(cell => cell.Month)!.Name, months.Aggregate(empty, (sum, item) => sum + item), months);
+            return new ProductAnalysis(group.Key, group.MaxBy(cell => cell.Month)!.Name, months.Aggregate(empty, (sum, item) => sum + item), months)
+            {
+                LatestOrigins = [.. origins[group.Key].GroupBy(cell => cell.Country, StringComparer.Ordinal).Select(LatestOrigin)],
+            };
         }).OrderByDescending(product => product.Total.ValueCents).ThenBy(product => product.Code, StringComparer.Ordinal)];
+
+        OriginAnalysis LatestOrigin(IGrouping<string, ProductOriginCell> cells)
+        {
+            Aggregate Sum(int month) => cells.Where(cell => cell.Month.Index == month).Aggregate(empty, (sum, cell) => sum + cell.Total);
+            var (previous, latest) = (Sum(period.End.Index - 1), Sum(period.End.Index));
+            return new OriginAnalysis(cells.Key, previous + latest, [previous, latest]);
+        }
+    }
 }

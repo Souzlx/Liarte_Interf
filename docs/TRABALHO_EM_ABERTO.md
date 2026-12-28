@@ -26,10 +26,10 @@ Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm
 
 Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
 
-`feat/vnext-lia-cruzamentos` foi integrado na versão 6.0.0-beta.9, `feat/vnext-verificar-versoes`, na 6.0.0-beta.10, `feat/vnext-ajustes`, na 6.0.0-beta.11, `feat/vnext-lia-conversa`, na 6.0.0-beta.12, `feat/vnext-lia-modelo`, na 6.0.0-beta.13, `feat/vnext-lia-ajuda`, na 6.0.0-beta.14, e `feat/vnext-telas-novas`, na 6.0.0-beta.15. Os sete podem ser removidos, com aprovação do responsável.
+`feat/vnext-lia-cruzamentos` foi integrado na versão 6.0.0-beta.9, `feat/vnext-verificar-versoes`, na 6.0.0-beta.10, `feat/vnext-ajustes`, na 6.0.0-beta.11, `feat/vnext-lia-conversa`, na 6.0.0-beta.12, `feat/vnext-lia-modelo`, na 6.0.0-beta.13, `feat/vnext-lia-ajuda`, na 6.0.0-beta.14, `feat/vnext-telas-novas`, na 6.0.0-beta.15, e `feat/vnext-aviso-origem`, na 6.0.0-beta.16. Os oito podem ser removidos, com aprovação do responsável.
 
 ## LIARTE 6
 
-As diferenças 35 a 45 aguardam validação em [Paridade](../vnext/docs/PARIDADE.md#diferenças-que-aguardam-validação).
+As diferenças 46 a 48 aguardam validação em [Paridade](../vnext/docs/PARIDADE.md#diferenças-que-aguardam-validação).
 
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).

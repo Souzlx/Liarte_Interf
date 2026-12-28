@@ -159,9 +159,9 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
             }
         }
 
-        var (cells, labels, products, places) = ReadCells(connection, scope, selection.Base);
+        var (cells, labels, products, places, productOrigins) = ReadCells(connection, scope, selection);
         cancellationToken.ThrowIfCancellationRequested();
-        var analysis = MarketAnalysis.Build(selection.Period, selection.Base, cells, labels, products, places);
+        var analysis = MarketAnalysis.Build(selection.Period, selection.Base, cells, labels, products, places, productOrigins);
         lock (_cacheLock)
         {
             _cache.AddFirst((key, analysis));
@@ -175,12 +175,14 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
     }
 
     /// <summary>
-    /// Soma por mês e país, por mês e produto e por local em uma única leitura sequencial. SUM do SQLite falha acima de 64 bits, e agrupar
+    /// Soma por mês e país, por mês e produto, por local e, nos dois últimos meses, por produto e país, em uma única leitura sequencial. SUM do SQLite falha acima de 64 bits, e agrupar
     /// no banco ordenaria todas as linhas em uma árvore temporária, o que custou o dobro nas medições.
     /// </summary>
-    private static (List<AnalysisCell> Cells, List<CodeLabel> Labels, List<ProductCell> Products, List<PlaceCell> Places) ReadCells(
-        SqliteConnection connection, FactFilter scope, ImportBase importBase)
+    private static (List<AnalysisCell> Cells, List<CodeLabel> Labels, List<ProductCell> Products, List<PlaceCell> Places, List<ProductOriginCell> ProductOrigins) ReadCells(
+        SqliteConnection connection, FactFilter scope, Selection selection)
     {
+        var importBase = selection.Base;
+        var latest = new Dictionary<(int Month, long Product, long Country), Accumulator>();
         var totals = new List<(int Month, Sums Countries, Sums Products)>();
         var places = new Sums();
         using (var command = scope.Command(connection,
@@ -197,10 +199,15 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
                 }
 
                 var (_, countries, products) = totals[^1];
+                var (country, product) = (reader.GetInt64(1), reader.GetInt64(2));
                 var (fob, freight, insurance, kg) = (reader.GetInt64(3), general ? reader.GetInt64(4) : 0, general ? reader.GetInt64(5) : 0, reader.GetInt64(6));
-                countries.Of(reader.GetInt64(1)).Add(fob, freight, insurance, kg);
-                products.Of(reader.GetInt64(2)).Add(fob, freight, insurance, kg);
+                countries.Of(country).Add(fob, freight, insurance, kg);
+                products.Of(product).Add(fob, freight, insurance, kg);
                 places.Of(reader.GetInt64(7)).Add(fob, freight, insurance, kg);
+                if (month >= selection.Period.End.Index - 1)
+                {
+                    (latest.TryGetValue((month, product, country), out var origin) ? origin : latest[(month, product, country)] = new Accumulator()).Add(fob, freight, insurance, kg);
+                }
             }
         }
 
@@ -211,7 +218,8 @@ public sealed class SqliteImportReader(string databasePath, ImportCatalog catalo
             [.. totals.SelectMany(item => item.Products.Keys).Distinct().Order().Select(id => new CodeLabel(names[id].Code, names[id].Display))],
             [.. totals.SelectMany(item => item.Products.Select(pair =>
                 new ProductCell(Month.FromIndex(item.Month), names[pair.Key].Code, names[pair.Key].Display, pair.Value.ToAggregate(importBase))))],
-            [.. places.Select(pair => new PlaceCell(names[pair.Key].Display, pair.Value.ToAggregate(importBase)))]);
+            [.. places.Select(pair => new PlaceCell(names[pair.Key].Display, pair.Value.ToAggregate(importBase)))],
+            [.. latest.Select(pair => new ProductOriginCell(Month.FromIndex(pair.Key.Month), names[pair.Key.Product].Code, names[pair.Key.Country].Display, pair.Value.ToAggregate(importBase)))]);
     }
 
     /// <summary>Somas por dimensão. Registros vizinhos costumam repetir a dimensão, e a última fica à mão.</summary>

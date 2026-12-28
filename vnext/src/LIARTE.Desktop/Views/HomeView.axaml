@@ -39,9 +39,12 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="ivm:PriceRow">
                   <Button Classes="row" MinHeight="54" CommandParameter="{Binding}" Command="{Binding $parent[v:HomeView].((vm:HomeViewModel)DataContext).OpenProductCommand}"
-                          AutomationProperties.Name="{Binding Name, StringFormat='Abrir {0}'}" AutomationProperties.HelpText="{Binding Change}" ToolTip.Tip="{Binding Tip}">
+                          AutomationProperties.Name="{Binding Name, StringFormat='Abrir {0}'}" AutomationProperties.HelpText="{Binding Spoken}" ToolTip.Tip="{Binding Tip}">
                     <c:ColumnsPanel Widths="1.25*,1*,96,88">
-                      <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small warning" Text="Mudou a origem" IsVisible="{Binding OriginChanged}" />
+                      </StackPanel>
                       <c:Sparkline Height="34" Margin="10,0,4,0" Values="{Binding Points}" LineBrush="{DynamicResource FieldStrokeBrush}" EndBrush="{DynamicResource HighlightBrush}" />
                       <TextBlock Classes="number muted" Text="{Binding Price}" />
                       <TextBlock Classes="number strong" FontSize="16" Text="{Binding Change}" />
@@ -60,9 +63,12 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="ivm:PriceRow">
                   <Button Classes="row" MinHeight="54" CommandParameter="{Binding}" Command="{Binding $parent[v:HomeView].((vm:HomeViewModel)DataContext).OpenProductCommand}"
-                          AutomationProperties.Name="{Binding Name, StringFormat='Abrir {0}'}" AutomationProperties.HelpText="{Binding Change}" ToolTip.Tip="{Binding Tip}">
+                          AutomationProperties.Name="{Binding Name, StringFormat='Abrir {0}'}" AutomationProperties.HelpText="{Binding Spoken}" ToolTip.Tip="{Binding Tip}">
                     <c:ColumnsPanel Widths="1.25*,1*,96,88">
-                      <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="small warning" Text="Mudou a origem" IsVisible="{Binding OriginChanged}" />
+                      </StackPanel>
                       <c:Sparkline Height="34" Margin="10,0,4,0" Values="{Binding Points}" LineBrush="{DynamicResource FieldStrokeBrush}" EndBrush="{DynamicResource PrimaryBrush}" />
                       <TextBlock Classes="number muted" Text="{Binding Price}" />
                       <TextBlock Classes="number strong" FontSize="16" Text="{Binding Change}" />

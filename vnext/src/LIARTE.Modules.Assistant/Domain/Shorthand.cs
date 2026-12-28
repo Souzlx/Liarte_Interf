@@ -213,6 +213,15 @@ internal static partial class Shorthand
         aquisicao => compra
         aquisicoes, compars => compras
         quanto deu => quanto foi
+        quanto estamos pagando no, quanto estao pagando no, quanto a gente esta pagando no, quanto a gente ta pagando no, quanto ta pagando no, quanto esta pagando no, quanto estao cobrando no, quanto tao cobrando no, quanto ta cobrando no, quanto cobram no, quanto estamos pagando pelo, quanto estao pagando pelo, quanto a gente esta pagando pelo, quanto a gente ta pagando pelo, quanto estao cobrando pelo, quanto cobram pelo => qual o preço do
+        quanto estamos pagando na, quanto estao pagando na, quanto a gente esta pagando na, quanto a gente ta pagando na, quanto ta pagando na, quanto esta pagando na, quanto estao cobrando na, quanto tao cobrando na, quanto ta cobrando na, quanto cobram na, quanto estamos pagando pela, quanto estao pagando pela, quanto a gente esta pagando pela, quanto a gente ta pagando pela, quanto estao cobrando pela, quanto cobram pela => qual o preço da
+        nos ultimos anos, ao longo dos anos, com o passar dos anos => ano a ano
+        ve ai, ve ai pra mim, veja ai, olha ai => mostre
+        tem dado de, tem os dados de => tem dados de
+        aumentos => altas
+        minas importa => minas gerais importa
+        minas compra => minas gerais compra
+        em minas => em minas gerais
         quanto pesou, quanto pesaram, quanto pesa, quanto pesam => qual o peso
         por quanto sai, por quanto saiu, por quanto esta saindo, por quanto ta saindo, por quanto estava saindo, por quanto chega, por quanto chegou, por quanto esta, por quanto ta, a quanto esta, a quanto ta, a como esta, a como ta, a quanto estava, saindo quanto, saindo a quanto, saindo por quanto, esta quanto, ta quanto, quanto esta, quanto ta => quanto custa
         quanto que esta, quanto que ta, quanto que custa, quanto e que custa, quanto e que esta, quanto e que ta => quanto custa

@@ -219,4 +219,32 @@ public sealed class ScreensTests
             Assert.True(Math.Abs(first - second) < 12, $"{header.Content}: {first} e {second}");
         }
     }
+
+    /// <summary>O aviso só aparece na linha em que a troca de origem explica o preço, e cabe na janela menor.</summary>
+    [AvaloniaTheory]
+    [InlineData(1440, 900, false)]
+    [InlineData(1093, 614, true)]
+    [InlineData(760, 560, false)]
+    public async Task Inicio_avisa_a_troca_de_origem(double width, double height, bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        host.Shell.OpenHomeCommand.Execute(null);
+        var home = host.Shell.Home;
+        await TestApp.WaitUntilAsync(() => home.HasMonth, "último mês");
+        while (!home.Month!.Rises.Concat(home.Month.Falls).Any(row => row.OriginChanged))
+        {
+            var shown = home.Month;
+            await home.PreviousMonthCommand.ExecuteAsync(null);
+            await TestApp.WaitUntilAsync(() => home.Month != shown, "mês anterior");
+        }
+
+        window.UpdateLayout();
+        AcceptanceTests.Capture(window, $"inicio-origem-{width}");
+        TextBlock[] notices = [.. window.GetVisualDescendants().OfType<TextBlock>().Where(text => text.Text == "Mudou a origem" && text.IsEffectivelyVisible)];
+        Assert.Equal(home.Month.Rises.Concat(home.Month.Falls).Count(row => row.OriginChanged), notices.Length);
+        Assert.All(notices, notice => Assert.True(notice.TranslatePoint(new Point(notice.Bounds.Width, 0), window)!.Value.X <= width));
+        Assert.All(home.Month.Rises.Concat(home.Month.Falls).Where(row => row.OriginChanged), row => Assert.Matches(@": de .+ % para .+ % do peso", row.Tip));
+    }
 }

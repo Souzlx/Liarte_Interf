@@ -1607,7 +1607,7 @@ public sealed partial class QuestionReader
                     return new Point(named, said.Year, said.Next);
                 }
 
-                return next is not null && ShortYear(next) is { } year ? new Point(named, year, index + 2) : new Point(named, null, index + 1);
+                return next is not null && (ShortYear(next) ?? SpokenYear(index + 1)) is { } year ? new Point(named, year, index + 2) : new Point(named, null, index + 1);
             }
 
             if (token.IsNumber && token.Key.Length <= 2 && token.Number is >= 1 and <= 12 && next is not null && next.Joined('/') && (next.Year > 0 || ShortYear(next) is not null))
@@ -1666,6 +1666,11 @@ public sealed partial class QuestionReader
                 _ => (_today.Year, position + 2),
             };
         }
+
+        /// <summary>"Jan 25" e "jan 25 a mar 26": depois do mês, dois números são o ano, porque a base não separa dias.</summary>
+        private int? SpokenYear(int index) =>
+            Tokens[index] is { IsNumber: true, Key.Length: 2, Number: >= 20 and <= 39 } token && (index + 1 == Tokens.Count || Tokens[index + 1].Key is "a" or "ate" or "e" or "x" or "vs" or "com" or "contra")
+                ? 2000 + token.Number : null;
 
         private static int? ShortYear(Token token) =>
             token.Key.Length == 2 && token.IsNumber && (token.Joined('/') || token.Joined('-') || token.Joined('.')) ? token.Number >= 97 ? 1900 + token.Number : 2000 + token.Number : null;

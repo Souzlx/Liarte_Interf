@@ -590,3 +590,5 @@ como busco uma tela? => ir-para
 o que aparece no início? => inicio
 por que esse produto não aparece no início? => precos-inicio
 quais preços subiram em setembro? => !
+o que é o aviso "mudou a origem"? => precos-inicio
+o que quer dizer mudou a origem => precos-inicio

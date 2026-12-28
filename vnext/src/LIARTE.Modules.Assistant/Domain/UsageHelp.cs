@@ -67,8 +67,12 @@ public static partial class UsageHelp
     /// Aceita palavras desconhecidas. Só vale depois que a leitura de perguntas desistiu, para uma dúvida de uso nunca
     /// tomar o lugar de um número.
     /// </param>
+    /// <param name="isDoubt">
+    /// A frase conta como pergunta mesmo sem dizer "como" ou "onde". Também só depois da leitura de perguntas. O sinal
+    /// de interrogação não é usado: muita gente não escreve, e a resposta precisa ser a mesma.
+    /// </param>
     /// <returns>Nulo quando o texto não é uma dúvida conhecida.</returns>
-    public static Help? Read(string text, bool isLoose = false)
+    public static Help? Read(string text, bool isLoose = false, bool isDoubt = false)
     {
         ArgumentNullException.ThrowIfNull(text);
         var words = Words(text);
@@ -105,7 +109,7 @@ public static partial class UsageHelp
             return null;
         }
 
-        var asks = ideas.Overlaps(Asking) || (unknown == 0 && (isLoose || text.Contains('?', StringComparison.Ordinal)));
+        var asks = ideas.Overlaps(Asking) || (unknown == 0 && (isLoose || isDoubt));
 
         // "Quanto entrou de navio?" pede um número, mesmo com uma palavra que também é do aplicativo.
         var counts = ideas.Contains("quantos") && !ideas.Overlaps(Doing) && !ideas.Overlaps(Explaining);
