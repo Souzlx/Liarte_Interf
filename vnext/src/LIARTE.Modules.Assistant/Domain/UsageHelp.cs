@@ -170,9 +170,15 @@ public static partial class UsageHelp
     /// <summary>"Ezportar" e "configurassao". Uma palavra certa de outro assunto, como "importar", não é corrigida.</summary>
     private static string Guess(string word)
     {
-        if (word.Length < 5 || Domain.Words.Known.Contains(word) || Domain.Words.Common.Contains(word))
+        if (word.Length < 5 || TradeTerms.All.ContainsKey(word) || Domain.Words.Known.Contains(word) || Domain.Words.Common.Contains(word))
         {
             return "";
+        }
+
+        // Uma palavra comum só vale pelo plural ou pelo singular: "pessoa" é "pessoas", mas "aperta" não é "alerta".
+        if (CommonWords.Knows(word))
+        {
+            return Array.Find(Spoken, item => item.Word == word + "s" || word == item.Word + "s").Idea ?? "";
         }
 
         var sound = Spelling.Sound(word);

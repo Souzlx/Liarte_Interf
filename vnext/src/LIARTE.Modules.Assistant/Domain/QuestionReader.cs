@@ -103,6 +103,11 @@ public sealed partial class QuestionReader
 
         try
         {
+            if (TradeTerms.Define(text) is { } meaning)
+            {
+                return new Interpretation(null, meaning) { Informs = true };
+            }
+
             if (new Reading(this, text, today) is { Tokens.Count: > 0 } about && about.Inform() is { } fact)
             {
                 return new Interpretation(null, fact) { Informs = true };
@@ -996,7 +1001,7 @@ public sealed partial class QuestionReader
 
             var (message, unknown) = !_isMunicipal && _owner._municipalPlaces.Any(place => City(place.Name) == key)
                 ? ($"Para um município, pergunte por “cidade de {text}”.", "")
-                : (Tokens[start..(end + 1)].TrueForAll(token => CommonWords.Matters(token.Key)) ? $"Não sei responder com “{text}”." : $"Não reconheci “{text}”.", text);
+                : (Tokens[start..(end + 1)].TrueForAll(token => CommonWords.Knows(token.Key)) ? $"Não sei responder com “{text}”." : $"Não reconheci “{text}”.", text);
             return new NotUnderstoodException(message, unknown);
         }
 

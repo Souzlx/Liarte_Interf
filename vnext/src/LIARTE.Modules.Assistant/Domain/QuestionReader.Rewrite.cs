@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using LIARTE.Modules.Imports.Domain;
 
 namespace LIARTE.Modules.Assistant.Domain;
@@ -19,6 +20,27 @@ public sealed partial class QuestionReader
 
         return Recognize(written, today)?.Names == said.Names && Read(written, null, today).Question is not null ? written : "";
     }
+
+    /// <summary>A frase fala de um produto, um lugar, um período ou uma medida, e não só de outro assunto.</summary>
+    public bool IsAboutImports(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return Trade().IsMatch(SearchText.Key(text)) || Split(SearchText.Key(text)).Any(word =>
+            (word.Length > 3 && !CommonWords.Knows(word) && (_productWords.Contains(word) || _productWords.Contains(Singular(word)) || _names.ContainsKey(word))) || Chemicals.Others.Contains(word));
+    }
+
+    /// <summary>O exemplo de uma resposta com o produto de que a pessoa falou: "preço da acetona" vira "preço de estireno".</summary>
+    public string Illustrate(string message, string text, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        return Recognize(text, today)?.Parts.Where(part => part.Dimension == Dimension.Product).ToArray() is [{ Name: { Length: > 1 and < 40 } name, Article: var article }] && SearchText.Key(name) != "acetona" && !char.IsAsciiDigit(name[0])
+            ? message.Replace("da acetona", (article.Length > 0 ? "d" + article : "de") + " " + name, StringComparison.Ordinal)
+                .Replace("na acetona", (article.Length > 0 ? "n" + article : "em") + " " + name, StringComparison.Ordinal).Replace("acetona", name, StringComparison.Ordinal)
+            : message;
+    }
+
+    [GeneratedRegex(@"\b(import|export|compr|vend|fornec|prec|valor|peso|quilo|kg|tonelad|frete|segur|carga|mercadoria|produto|ncm|sh4|pais|estado|uf|porto|aeroporto|origem|origens|gast|cust|pag|aduan|impost|dolar|us\$|usd|reais|regiao|municip|base|dados|numeros|consulta|filtro|tela|grafico|tabela|relatorio|liarte|19\d\d|20\d\d|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|trimestre|semestre|mensal|anual|particip|compar|varia|cresc|caiu|subiu|soma|media|total|percent)|\d+\s*%")]
+    private static partial Regex Trade();
 
     private Recognized? Recognize(string text, DateOnly today)
     {

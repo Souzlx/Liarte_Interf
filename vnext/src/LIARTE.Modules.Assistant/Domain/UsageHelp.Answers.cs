@@ -25,7 +25,7 @@ public static partial class UsageHelp
         acompanhar: acompanhar monitorar
         lista: lista listas
         colocar: colocar coloco coloca botar ponho
-        embarque: embarque embarques navio navios container conteiner containers
+        embarque: embarque embarques navio navios
         semresultado: semresultado, nenhuma importacao, nenhuma importacao encontrada, nenhum resultado, nao encontrou nada, nada encontrado, nenhum registro, nenhum registro encontrado
         diferenca: diferenca diferencas diferente diferentes
         manual: manual tutorial instrucao instrucoes guia, video, passo a passo de uso

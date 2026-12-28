@@ -353,3 +353,5 @@ quanto importamos de a cetona em 2025 => quanto importamos de acetona em 2025
 # Nomes que parecem abreviação
 ce sabe quanto custa a acetona? => você sabe quanto custa a acetona?
 a acetona ta mt mais cara em 2025? => a acetona está muito mais cara em 2025?
+precso do preço da acetona => preciso do preço da acetona
+precso saber quantos produtos importamos em 2025 => preciso saber quantos produtos importamos em 2025

@@ -14,6 +14,7 @@ public sealed partial class QuestionReader
             UnfoldSince();
             RefuseFuture();
             UnfoldExpressions();
+            DropPeople();
             DropAccompaniments();
             UnfoldElapsed();
             UnfoldAims();
@@ -204,6 +205,44 @@ public sealed partial class QuestionReader
         /// "Procure em março de 2025 em específico" é "procure em março de 2025". Só saem palavras comuns, nunca uma que a
         /// base conheça ou que não se saiba o que é.
         /// </summary>
+        private void DropPeople()
+        {
+            for (var index = 0; index < Tokens.Count; index++)
+            {
+                // "Minha avó quer saber o preço" e "quanto importamos, para o meu primo".
+                var start = index;
+                var isFor = Tokens[index].Key is "para" or "pra" or "pro";
+                var end = isFor ? index + 1 : index;
+                var owned = 0;
+                while (end < Tokens.Count && (Words.Articles.Contains(Tokens[end].Key) || Tokens[end].Key is "meu" or "minha" or "meus" or "minhas" or "nosso" or "nossa" or "seu" or "sua" or "um" or "uma"))
+                {
+                    owned += Words.Articles.Contains(Tokens[end].Key) ? 0 : 1;
+                    end++;
+                }
+
+                if (end == start + (isFor ? 1 : 0) && Tokens[start].Key != "pro" || end >= Tokens.Count || !Associations.People.Contains(Tokens[end].Key))
+                {
+                    continue;
+                }
+
+                end++;
+                var asked = 0;
+                while (!isFor && end < Tokens.Count && (Tokens[end].Key is "me" or "nos" or "ja" or "esta" or "ta" or "vive" or "sempre" || Curious.Contains(Tokens[end].Key)))
+                {
+                    asked += Curious.Contains(Tokens[end].Key) ? 1 : 0;
+                    end++;
+                }
+
+                if (isFor ? owned > 0 || Tokens[end - 1].Key is not ("cliente" or "clientes" or "familia") : asked > 0)
+                {
+                    Replace(start, end - start, []);
+                    index = -1;
+                }
+            }
+        }
+
+        private static readonly HashSet<string> Curious = ["quer", "querem", "queria", "queriam", "saber", "pediu", "pediram", "pede", "pedindo", "perguntou", "perguntaram", "pergunta", "perguntando", "precisa", "precisam", "precisava", "solicitou", "solicitaram", "mandou", "cobrou", "cobrando", "falou", "disse", "comentou", "conhecer", "ver", "entender", "gostaria", "deseja"];
+
         private void DropAccompaniments()
         {
             List<Token> kept = [.. Tokens];

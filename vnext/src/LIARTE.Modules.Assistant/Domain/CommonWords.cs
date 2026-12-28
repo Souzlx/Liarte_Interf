@@ -106,6 +106,10 @@ public static class CommonWords
         gasolina diesel petroleo querosene carvao gas aco ferro aluminio cobre ouro prata zinco niquel estanho chumbo cimento vidro madeira papel papelao celulose borracha plastico plasticos couro tecido tecidos roupa roupas calcado calcados sapato sapatos bolsas
         celular celulares telefone telefones notebook notebooks televisao televisor geladeira maquina maquinas motor motores pneu pneus bateria baterias chip chips semicondutor semicondutores painel paineis brinquedo brinquedos livro livros moveis cama mesa cadeira
         remedio remedios medicamento medicamentos vacina vacinas cosmetico cosmeticos perfume perfumes sabao shampoo adubo adubos fertilizante fertilizantes agrotoxico agrotoxicos herbicida pesticida semente sementes veiculo veiculos moto motos bicicleta bicicletas aeronave aeronaves
+        carro carros onibus trator tratores computador computadores tablet tablets fogao televisores relogio relogios oculos lampada lampadas ferramenta ferramentas parafuso parafusos arma armas cigarro cigarros
+        abacaxi abacaxis limao limoes morango morangos manga mangas mamao melancia melao pera peras pessego coco cocos abacate maracuja kiwi cereja cerejas ameixa castanha castanhas amendoim nozes cenoura alface repolho pimentao pepino abobora mandioca aipim beterraba ervilha lentilha aveia cevada cacau
+        arvore arvores flor flores girassol girassois cachorro cachorros gato gatos cavalo cavalos boi bois vaca vacas porco porcos galinha galinhas salmao bacalhau camarao camaroes atum sardinha linguica presunto iogurte sorvete pizza bolo pao paes macarrao massa refrigerante refrigerantes cachaca vodka uisque whisky bebida bebidas
+        camisa camisas camiseta camisetas calca calcas vestido vestidos casaco casacos jaqueta tenis meias bone colchao colchoes travesseiro toalha toalhas cobertor tapete sofa sofas armario armarios caneta canetas caderno cadernos lapis copo copos prato pratos panela panelas faca facas talheres
         """);
 
     private static readonly HashSet<string> Mode = [.. Set(ManyWords), .. Set(Irregular), .. Set(RequestVerbs).SelectMany(verb => Forms(verb, tellsFact: false))];
@@ -123,7 +127,7 @@ public static class CommonWords
     private static readonly int LongestPhrase = Phrases.Concat(Doubts).Max(phrase => phrase.Count(letter => letter == ' ')) + 1;
 
     /// <summary>Uma palavra certa daqui não é corrigida para o nome de um produto.</summary>
-    public static bool Knows(string word) => Mode.Contains(word) || Settings.Contains(word) || Meaningful.Contains(word) || Goods.Contains(word);
+    public static bool Knows(string word) => Mode.Contains(word) || Settings.Contains(word) || Meaningful.Contains(word) || Goods.Contains(word) || Associations.Knows(word) || OrdinaryWords.Knows(word);
 
     /// <summary>Uma palavra que só acompanha, conforme a que vem antes.</summary>
     public static bool Accompanies(string word, string previous) =>
@@ -153,7 +157,7 @@ public static class CommonWords
     }
 
     /// <summary>As formas regulares de um verbo. As do passado de outra pessoa ("dobrou") só interessam a quem conta um fato.</summary>
-    private static IEnumerable<string> Forms(string verb, bool tellsFact)
+    public static IEnumerable<string> Forms(string verb, bool tellsFact = true)
     {
         var (root, ending) = (verb[..^2], verb[^2]);
 

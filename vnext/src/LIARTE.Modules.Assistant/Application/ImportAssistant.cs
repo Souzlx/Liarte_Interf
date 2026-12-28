@@ -97,9 +97,20 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var help = text.Length <= QuestionReader.MaximumLength && UsageHelp.Read(taught) is { } found
             && (found.Explains || command is null or { Command: AssistantCommand.None } or { Question.Length: > 0 })
             && (found.IsSpecific || SmallTalk.Read(taught) is null) ? found : null;
+        if (command is null && text.Length <= QuestionReader.MaximumLength && TradeTerms.Define(taught) is { } meaning)
+        {
+            return new Reply(null, $"{Greet(text)} {meaning}".TrimStart()) { Used = used, Informs = true };
+        }
+
         if (help is { IsClear: true } || (help is not null && command is not null))
         {
             return Explain(help, text, used);
+        }
+
+        // "Preciso de licença para importar acetona?" não pede quanto foi importado.
+        if (command is null && help is null && text.Length <= QuestionReader.MaximumLength && Associations.Find(taught, comesFirst: true) is { } advice)
+        {
+            return new Reply(null, $"{Greet(text)} {advice}".TrimStart()) { Used = used, Informs = true };
         }
 
         if (command is { Question: "" })
@@ -148,8 +159,31 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
                 return new Reply(null, UsageHelp.NotCovered) { Used = used, Informs = true };
             }
 
-            var suggestion = canSuggest ? await SuggestAsync(questions, taught, interpretation, cancellationToken).ConfigureAwait(false) : "";
-            return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Unknown = interpretation.Unknown, Suggestion = suggestion };
+            // "Meu cachorro morreu" e "quem descobriu o Brasil?" são conversa, não uma pergunta mal escrita.
+            var isCommon = CommonWords.Knows(SearchText.Key(interpretation.Unknown).Split(' ')[0]);
+            var isElsewhere = interpretation.Untracked.Length == 0 && !questions.IsAboutImports(taught);
+            if (isElsewhere && SmallTalk.Feel(taught, onlyFeelings: true) is { Topics.Count: > 0 } feeling)
+            {
+                return new Reply(null, Speak(feeling, text)) { Used = used };
+            }
+
+            // "Avó" e "girassol" não mudam as importações: a pergunta volta sem elas, para um clique.
+            var without = questions.Without(taught, interpretation.Unknown, Today);
+            var term = interpretation.IsLost ? TradeTerms.Mentioned(taught) : null;
+            var suggestion = term is not null ? "" : without.Length > 0 && Associations.Knows(SearchText.Key(interpretation.Unknown)) ? without
+                : canSuggest ? await SuggestAsync(questions, taught, interpretation, cancellationToken).ConfigureAwait(false) : "";
+            suggestion = suggestion.Length > 0 || term is not null ? suggestion : without;
+
+            // Ninguém precisa ensinar o que é "prazo": a Lia diz o que a base tem de mais próximo.
+            var related = suggestion.Length == 0 && interpretation is { IsLost: true, Untracked: "" } ? term ?? Associations.Find(taught)
+                : interpretation is { Unknown: "", Untracked: "" } && suggestion.Length == 0 ? Associations.Messages.FirstOrDefault(message => message.StartsWith(interpretation.Message, StringComparison.Ordinal)) : null;
+            if (isElsewhere && related is null && suggestion.Length == 0 && text.Any(char.IsLetter) && interpretation.IsLost && (interpretation.Unknown.Length > 0 || text.Contains(' ', StringComparison.Ordinal)) && (isCommon || interpretation.Unknown.Length == 0 || text.Count(letter => letter == ' ') > 2))
+            {
+                return new Reply(null, Speak(SmallTalk.Feel(taught, onlyFeelings: false), text)) { Used = used };
+            }
+
+            var example = isCommon && interpretation.Unknown.Length > 0 && suggestion.Length == 0 ? " Posso separar por produto, país, estado, local e mês: “acetona por país em 2025”." : "";
+            return new Reply(null, $"{Greet(text)} {questions.Illustrate(related ?? interpretation.Message + example, taught, Today)}".TrimStart()) { Used = used, Unknown = isCommon || related is not null ? "" : interpretation.Unknown, Suggestion = suggestion, Informs = related is not null };
         }
 
         var answer = await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false);
