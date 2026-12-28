@@ -11,6 +11,7 @@
     <Using Include="LIARTE.Core" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/LIARTE.Modules.Assistant.Model/LIARTE.Modules.Assistant.Model.csproj" />
     <ProjectReference Include="../../src/LIARTE.Modules.Assistant/LIARTE.Modules.Assistant.csproj" />
   </ItemGroup>
   <ItemGroup>

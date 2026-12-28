@@ -86,7 +86,7 @@ O Assistente não existe no Python. Ele usa as mesmas regras de Importações, i
 
 ## Diferenças aprovadas
 
-O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 29 em 27/12/2026.
+O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 34 em 27/12/2026.
 
 1. **Limite por registro.** O Python aceita até 256 dígitos por métrica. O VNext guarda 64 bits e recusa um registro maior com mensagem explícita. Os totais não têm limite.
 2. **Conferência das linhas.** O Python revalida o período ao carregá-lo. O VNext confere ao publicar, auditar, copiar e restaurar. Uma edição manual do arquivo entre esses momentos não é percebida pela consulta.
@@ -117,7 +117,12 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 29 em 27/12
 27. **Comparação no Resumo.** Não existe no Python. O período anterior são os mesmos meses, um ano antes; acima de 12 meses, recua quantos anos forem precisos para não repetir nenhum mês. Usa os mesmos filtros e só aparece quando a base cobre todos os meses. Se o valor anterior é zero, não há percentual. "Origens que somam 80 %" conta as maiores até alcançar 80 % do valor. O preço por origem segue o CIF/kg do Resumo e não aplica o corte de 1.000 kg de Compras
 28. **Variações, tabelas e combinações da Lia.** Não existem no Python. Cada mês, trimestre, semestre ou ano se compara com o anterior; períodos incompletos ficam de fora, com aviso, e o primeiro da base não tem comparação. Um mês sem importações conta como zero, e a alta a partir dele não tem percentual. Nas tabelas de preço, "Média" é o valor total dividido pelo peso total, não a média das células. Uma combinação excluída é descontada registro por registro.
 29. **Volume mínimo no preço por origem do Resumo.** A lista curta traz as seis maiores origens com pelo menos 1.000 kg no período, o mesmo corte de Compras. Se nenhuma chega a isso, mostra as maiores. **Ver todas** continua com todas as origens, e o preço do ano anterior aparece mesmo quando veio de pouco volume. Muda a última frase da diferença 27.
+30. **Participação que mudou.** "A participação da China aumentou?" compara com os mesmos meses do ano anterior e mostra a diferença em pontos percentuais. O LIARTE 5 não tem essa conta.
+31. **Quem entrou e quem saiu.** Uma origem ou um produto entrou quando tem registro no período e nenhum no de referência; saiu, no caso contrário. Sem período dito, são os últimos 12 meses contra os 12 anteriores.
+32. **Melhor para comprar.** "O melhor mês, país ou trimestre para comprar" é o de menor preço CIF por quilo. Antes, era o de maior valor importado.
+33. **"Em relação a 2024", sem outro período.** Compara o ano em andamento com os mesmos meses de 2024.
+34. **Preço sem frete.** A Lia só responde com o FOB se a pergunta tirar o frete e o seguro. Tirar só o frete daria FOB mais seguro, que não é publicado como preço.
 
 ## Diferenças que aguardam validação
 
-Nenhuma no momento. A próxima recebe o número 30.
+Nenhuma no momento. A próxima recebe o número 35.

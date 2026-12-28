@@ -7,8 +7,10 @@
   Pasta de saída. Se já tiver a versão anterior, o pacote de diferença também é criado.
 .PARAMETER SignParams
   Argumentos do signtool. Sem eles, o instalador sai sem assinatura.
+.PARAMETER Model
+  Arquivo do modelo da Lia, o mesmo descrito em tools/modelo.json. Sem ele, a Lia responde só com as regras.
 #>
-param([string]$Version, [string]$Output = 'artifacts/instalador', [string]$SignParams)
+param([string]$Version, [string]$Output = 'artifacts/instalador', [string]$SignParams, [string]$Model)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-Location (Split-Path $PSScriptRoot)
@@ -17,6 +19,12 @@ if (-not $Version) {
     $Version = if ($props.VersionSuffix) { "$($props.VersionPrefix)-$($props.VersionSuffix)" } else { $props.VersionPrefix }
 }
 if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Versão inválida: $Version" }
+
+if ($Model) {
+    # Confere antes de compilar: um arquivo trocado só apareceria na máquina de quem instala.
+    $known = Get-Content tools/modelo.json -Raw | ConvertFrom-Json
+    if ((Get-FileHash $Model -Algorithm SHA256).Hash -ne $known.sha256) { throw "O arquivo não é o $($known.arquivo) descrito em tools/modelo.json." }
+}
 
 $publish = "artifacts/publicar/$Version"
 if (Test-Path $publish) { throw "A pasta $publish já existe. Apague-a ou use outra versão." }
@@ -38,6 +46,12 @@ $lines = foreach ($key in ($assets.targets[$target].Keys | Sort-Object)) {
     Get-ChildItem $folder -File | Where-Object Name -match '^(LICENSE|THIRD-PARTY-NOTICES)' | ForEach-Object { "$(Get-Content $_.FullName -Raw)`n" }
 }
 Set-Content (Join-Path $publish 'LICENCAS.txt') ("Componentes de terceiros do LIARTE $Version`n`n" + ($lines -join "`n"))
+
+if ($Model) {
+    New-Item -ItemType Directory (Join-Path $publish 'modelo') | Out-Null
+    Copy-Item $Model (Join-Path $publish 'modelo/lia.gguf')
+    Add-Content (Join-Path $publish 'LICENCAS.txt') "`n$($known.nome)`n  Licença: $($known.licenca)`n  $($known.autores)`n  $($known.origem)`n`n$(Get-Content tools/licenca-modelo.txt -Raw)"
+}
 
 # O identificador define a pasta de instalação, que a remoção apaga inteira. Os dados ficam em LIARTE-VNext, fora dela.
 $arguments = @('--packId', 'LiarteApp', '--packVersion', $Version, '--packDir', $publish, '--mainExe', 'LIARTE.Desktop.exe', '--runtime', 'win10.0.17763-x64', '--packTitle', 'LIARTE 6',

@@ -34,10 +34,20 @@ public interface ILessonStore
 }
 
 /// <summary>
+/// Reconhece, neste computador, o tipo de uma pergunta que as regras não entenderam. Não vê a base, não escreve texto e
+/// não calcula: a frase sugerida é montada pelas regras.
+/// </summary>
+public interface IIntentModel
+{
+    /// <returns>O tipo, ou nulo quando não há modelo ou ele não tem confiança.</returns>
+    Task<Intent?> GuessAsync(string question, CancellationToken cancellationToken);
+}
+
+/// <summary>
 /// Responde com a base local de Importações. Não acessa a rede. Guarda o que o usuário mandar guardar, uma correção ou
 /// uma pergunta marcada como certa, e o jeito de falar com ele (<see cref="Manner"/>), sem o texto das conversas.
 /// </summary>
-public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader snapshots, ImportCatalog catalog, ILessonStore store, TimeProvider time) : IAssistant
+public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader snapshots, ImportCatalog catalog, ILessonStore store, IIntentModel model, TimeProvider time) : IAssistant
 {
     private const string MissingBase = "A base de Importações ainda não foi baixada.";
     private readonly ImportOperations _operations = new(reader, snapshots);
@@ -54,7 +64,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         ArgumentNullException.ThrowIfNull(text);
         if (text.Length > QuestionReader.MaximumLength || Courtesy.Clean(text) is not { Crossed: true, Text: var clean })
         {
-            return await ReadAsync(text, previous, cancellationToken).ConfigureAwait(false);
+            return await ReadAsync(text, previous, canSuggest: true, cancellationToken).ConfigureAwait(false);
         }
 
         // O palavrão não muda o que foi pedido: a pergunta é respondida sem ele.
@@ -63,7 +73,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             return new Reply(null, Speak(new Talk([Topic.Offense]), "")) { Crossed = true };
         }
 
-        var reply = await ReadAsync(clean, previous, cancellationToken).ConfigureAwait(false);
+        var reply = await ReadAsync(clean, previous, canSuggest: false, cancellationToken).ConfigureAwait(false);
         return (reply.Answer, reply.Command, reply.Message) switch
         {
             (not null, _, _) => reply with { Message = SmallTalk.Remind(Learned.Manner), Crossed = true },
@@ -72,7 +82,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         };
     }
 
-    private async Task<Reply> ReadAsync(string text, ImportQuestion? previous, CancellationToken cancellationToken)
+    private async Task<Reply> ReadAsync(string text, ImportQuestion? previous, bool canSuggest, CancellationToken cancellationToken)
     {
         // O limite vale para o que foi digitado; uma lição pode alongar o texto.
         var (taught, used) = text.Length > QuestionReader.MaximumLength ? (text, []) : Learned.Apply(text);
@@ -100,14 +110,28 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var questions = await PrepareAsync(revision, cancellationToken).ConfigureAwait(false);
         taught = command?.Question ?? taught;
         var interpretation = questions.Read(taught, previous, Today);
+        if (interpretation.Informs)
+        {
+            return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Informs = true };
+        }
+
         if (interpretation.Question is not { } question)
         {
-            return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Unknown = interpretation.Unknown };
+            var suggestion = canSuggest ? await SuggestAsync(questions, taught, interpretation, cancellationToken).ConfigureAwait(false) : "";
+            return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Unknown = interpretation.Unknown, Suggestion = suggestion };
         }
 
         var answer = await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false);
         return new Reply(answer, Greet(text)) { Command = command?.Command ?? AssistantCommand.None, Used = used, Follows = interpretation.Follows };
     }
+
+    /// <summary>
+    /// Primeiro, um nome parecido com o que foi escrito. O modelo só é consultado se a frase tiver nomes ou assunto que
+    /// as regras possam repetir por inteiro.
+    /// </summary>
+    private async Task<string> SuggestAsync(QuestionReader questions, string text, Interpretation interpretation, CancellationToken cancellationToken) =>
+        questions.Respell(text, interpretation.Unknown + interpretation.Untracked, Today) is { Length: > 0 } respelled && respelled != text ? respelled
+        : interpretation.IsLost && questions.CanRewrite(text, Today) && await model.GuessAsync(text, cancellationToken).ConfigureAwait(false) is { } intent ? questions.Rewrite(text, intent, Today) : "";
 
     /// <summary>"Bom dia, quanto importamos da China?" recebe o cumprimento de volta, acima do número.</summary>
     private string Greet(string text)
@@ -179,7 +203,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var interpretation = questions.Read(lesson.Meaning, lesson.IsWholeQuestion ? previous : null, Today);
         if (interpretation.Question is null)
         {
-            return interpretation.Message;
+            return interpretation.Informs ? "Ensine com uma pergunta que tenha números." : interpretation.Message;
         }
 
         Change(learned => learned.With(lesson));

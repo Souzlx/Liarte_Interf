@@ -10,6 +10,7 @@
     <Project Path="src/LIARTE.Modules.Imports.Reports/LIARTE.Modules.Imports.Reports.csproj" />
     <Project Path="src/LIARTE.Modules.Imports.UI/LIARTE.Modules.Imports.UI.csproj" />
     <Project Path="src/LIARTE.Modules.Assistant/LIARTE.Modules.Assistant.csproj" />
+    <Project Path="src/LIARTE.Modules.Assistant.Model/LIARTE.Modules.Assistant.Model.csproj" />
     <Project Path="src/LIARTE.Modules.Assistant.UI/LIARTE.Modules.Assistant.UI.csproj" />
     <Project Path="src/LIARTE.Desktop/LIARTE.Desktop.csproj" />
   </Folder>

@@ -28,6 +28,7 @@ public sealed partial class BoundaryTests
     [InlineData("LIARTE.Modules.Inventory.UI", "System.Net.Http", "HttpClient", "Inventory.Infrastructure", "LIARTE.Documents", "Modules.Imports")]
     [InlineData("LIARTE.Modules.Assistant", "Microsoft.Data.Sqlite", "System.IO", "System.Net.Http", "HttpClient", "Imports.Infrastructure", "IImportStore", "SyncCoordinator", "IBackupService", "IImportExporter", "IQuerySessionStore", "Modules.Inventory", "Avalonia")]
     [InlineData("LIARTE.Modules.Assistant.UI", "Microsoft.Data.Sqlite", "System.IO", "System.Net.Http", "HttpClient", "Infrastructure", "IImportStore", "SyncCoordinator", "IBackupService", "Modules.Inventory")]
+    [InlineData("LIARTE.Modules.Assistant.Model", "Microsoft.Data.Sqlite", "System.Net", "HttpClient", "http", "Modules.Imports", "Modules.Inventory", "ImportOperations", "IImportReader", "Avalonia")]
     [InlineData("LIARTE.Modules.Imports", "Modules.Inventory", "Modules.Assistant")]
     [InlineData("LIARTE.Modules.UI", "Modules.Imports", "Modules.Inventory", "Modules.Assistant", "Microsoft.Data.Sqlite", "HttpClient")]
     [InlineData("LIARTE.Desktop/Views", "Microsoft.Data.Sqlite", "HttpClient", "Imports.Infrastructure")]
@@ -88,6 +89,8 @@ public sealed partial class BoundaryTests
     {
         Assert.Equal(["AppHost.cs"], Files("LIARTE.Desktop").Concat(Files("LIARTE.Modules.Imports.UI"))
             .Where(file => File.ReadAllText(file).Contains("ComexApiSource", StringComparison.Ordinal)).Select(Path.GetFileName));
+        Assert.Equal(["AppHost.cs"], Files("LIARTE.Desktop").Concat(Files("LIARTE.Modules.Assistant")).Concat(Files("LIARTE.Modules.Assistant.UI"))
+            .Where(file => File.ReadAllText(file).Contains("LocalIntentModel", StringComparison.Ordinal)).Select(Path.GetFileName));
         var tests = Directory.GetFiles(Path.Combine(Source, "..", "tests"), "*.cs", SearchOption.AllDirectories).Where(file => Path.GetFileName(file) != "BoundaryTests.cs");
         Assert.All(tests, file => Assert.DoesNotContain("CreateHandler()", File.ReadAllText(file)));
     }

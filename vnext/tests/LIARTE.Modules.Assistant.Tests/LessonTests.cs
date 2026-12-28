@@ -44,7 +44,7 @@ public sealed class LessonTests(ImportBaseFixture data)
     /// <summary>Uma lição não ensina o que o assistente não sabe ler, nem se apoia em outra lição.</summary>
     [Theory]
     [InlineData("tíner", "Não reconheci “tíner”.")]
-    [InlineData("tudo sem o frete", "Só sei excluir origem, produto, UF ou local, como “sem a China”.")]
+    [InlineData("tudo sem o frete", "Tirando só o frete, ainda sobra o seguro. O FOB é sem os dois: peça o valor ou o preço FOB.")]
     [InlineData("estoque de acetona", "Por enquanto, só respondo sobre Importações.")]
     [InlineData("  ", "Faça uma pergunta sobre Importações.")]
     public async Task Significado_incompreensivel_nao_e_guardado(string meaning, string reason)

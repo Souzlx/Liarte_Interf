@@ -1,0 +1,9 @@
+{
+  "nome": "Qwen3.5-2B",
+  "arquivo": "Qwen3.5-2B-Q4_K_M.gguf",
+  "bytes": 1280835840,
+  "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+  "licenca": "Apache-2.0",
+  "autores": "Modelo: Qwen, Alibaba Cloud. Versão comprimida: Unsloth.",
+  "origem": "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF"
+}

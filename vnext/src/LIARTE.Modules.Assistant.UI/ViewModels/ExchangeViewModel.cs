@@ -26,6 +26,11 @@ public sealed partial class ExchangeViewModel(string question, ImportQuestion? p
     [NotifyPropertyChangedFor(nameof(CanTeach), nameof(TeachLabel), nameof(LessonTitle), nameof(LessonHint))]
     private string _unknown = "";
 
+    /// <summary>A pergunta dita de outro jeito, à espera de confirmação.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSuggestion), nameof(SuggestionLabel))]
+    private string _suggestion = "";
+
     /// <summary>O que uma lição anterior mudou na leitura desta pergunta.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLearned))]
@@ -52,6 +57,8 @@ public sealed partial class ExchangeViewModel(string question, ImportQuestion? p
     public string Question { get; } = question;
     public ImportQuestion? Previous { get; } = previous;
 
+    public bool HasSuggestion => Suggestion.Length > 0;
+    public string SuggestionLabel => $"Você quis dizer “{Suggestion.TrimEnd('?')}”?";
     public bool HasLearned => Learned.Length > 0;
     public bool HasLessonError => LessonError.Length > 0;
     public bool CanTeach => Unknown.Length > 0 && !IsTeaching;

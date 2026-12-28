@@ -95,8 +95,11 @@ public enum QuestionKind
     /// <summary>Média mensal do período.</summary>
     Average,
 
-    /// <summary>Último mês com registros.</summary>
+    /// <summary>Último mês com registros, ou o primeiro, com <see cref="ImportQuestion.Ascending"/>.</summary>
     Latest,
+
+    /// <summary>Quem aparece num período e não no de referência; com <see cref="ImportQuestion.Ascending"/>, quem deixou de aparecer.</summary>
+    Turnover,
 
     /// <summary>Registros da base, do maior para o menor.</summary>
     Records,
@@ -138,7 +141,7 @@ public sealed record ImportQuestion
     /// <summary>Combinações fora da conta. As exclusões de uma dimensão só já saem de <see cref="Selection"/>.</summary>
     public IReadOnlyList<Exclusion> Except { get; init; } = [];
 
-    /// <summary>Período de referência de uma comparação.</summary>
+    /// <summary>Período de referência de uma comparação. Numa participação, só quando se pergunta se ela mudou.</summary>
     public MonthRange? Baseline { get; init; }
     public bool Ascending { get; init; }
     public int Rows { get; init; } = 5;
@@ -173,7 +176,7 @@ public sealed record ImportQuestion
             throw new ArgumentException("A base municipal não publica frete nem seguro.");
         }
 
-        if (Kind is QuestionKind.Ranking or QuestionKind.Count && By is null)
+        if (Kind is QuestionKind.Ranking or QuestionKind.Count or QuestionKind.Turnover && By is null)
         {
             throw new ArgumentException("Falta dizer o que listar.");
         }
@@ -195,7 +198,7 @@ public sealed record ImportQuestion
             throw new ArgumentException("Não listo registros com essa exclusão. Exclua a origem ou o produto.");
         }
 
-        if (Kind == QuestionKind.Comparison && Baseline is null)
+        if (Kind is QuestionKind.Comparison or QuestionKind.Turnover && Baseline is null)
         {
             throw new ArgumentException("Falta o período de referência.");
         }

@@ -154,26 +154,6 @@ internal static class Words
         (["paises", "baixos"], "Holanda"), (["formosa"], "Taiwan"), (["inglaterra"], "Reino Unido"),
     ];
 
-    /// <summary>Jeito de escrever em conversa.</summary>
-    public static readonly Dictionary<string, string> Abbreviations = new(StringComparer.Ordinal)
-    {
-        ["qto"] = "quanto",
-        ["qnto"] = "quanto",
-        ["qt"] = "quanto",
-        ["qtos"] = "quantos",
-        ["qtas"] = "quantas",
-        ["qnts"] = "quantos",
-        ["q"] = "que",
-        ["ql"] = "qual",
-        ["vc"] = "voce",
-        ["tb"] = "tambem",
-        ["pq"] = "porque",
-        ["hj"] = "hoje",
-        ["tri"] = "trimestre",
-        ["ton"] = "tonelada",
-        ["tons"] = "toneladas",
-    };
-
     /// <summary>Continuam a conversa; sozinhas, não pedem nada.</summary>
     public static readonly HashSet<string> Continuations = ["e", "mas", "agora", "so", "somente", "apenas", "tambem", "entao"];
 
@@ -239,10 +219,12 @@ internal static class Words
     public static readonly HashSet<string> Company = ["importamos", "compramos", "trazemos", "dependemos", "gastamos", "pagamos", "trouxemos", "recebemos", "gente", "nosso", "nossa", "nossos", "nossas"];
 
     public static readonly HashSet<string> OtherSubjects = ["estoque", "estoques", "saldo", "saldos", "giro", "armazem", "armazens", "credito", "creditos", "cliente", "clientes", "inadimplencia", "titulo", "titulos"];
-    public static readonly HashSet<string> Firms = ["empresa", "empresas", "importador", "importadores", "importadora", "importadoras", "comprador", "compradores", "fabricante", "fabricantes", "marca", "marcas", "concorrente", "concorrentes"];
+    public static readonly HashSet<string> Firms = ["empresa", "empresas", "transportadora", "transportadoras", "despachante", "despachantes", "importador", "importadores", "importadora", "importadoras", "comprador", "compradores", "fabricante", "fabricantes", "marca", "marcas", "concorrente", "concorrentes"];
 
     /// <summary>A fonte só conhece o país de quem vendeu; a resposta diz isso.</summary>
     public static readonly HashSet<string> Sellers = ["exportador", "exportadores", "fornecedor", "fornecedores", "vendedor", "vendedores"];
+
+    public static readonly HashSet<string> Overtakes = ["ultrapassou", "ultrapassaram", "superou", "superaram", "venceu", "ganha", "perde"];
 
     public static readonly HashSet<string> Sales = ["vendemos", "vendido", "vendida", "vendidos", "vendidas", "faturamento", "faturamos"];
     public static readonly HashSet<string> Sells = ["vendeu", "vende", "vendem", "venderam", "venda", "vendas"];
@@ -262,7 +244,7 @@ internal static class Words
 
     /// <summary>Retiram do total o filtro que vem depois: "sem a China". "Menos", "fora" e "não" têm regra própria.</summary>
     public static readonly HashSet<string> Without =
-        ["sem", "exceto", "excluindo", "excluido", "excluida", "excluidos", "excluidas", "tirando", "descontando", "salvo", "desconsiderando", "desconsidere", "desconsidera", "ignorando", "ignore", "ignora", "removendo", "retirando", "retire", "retira", "tire", "tira", "exclui", "exclua", "excluir", "remova", "remove", "remover"];
+        ["sem", "exceto", "excluindo", "excluido", "excluida", "excluidos", "excluidas", "tirando", "descontando", "salvo", "desconsiderando", "desconsidere", "desconsidera", "ignorando", "ignore", "ignora", "removendo", "retirando", "retire", "retira", "tire", "tira", "esquece", "esqueca", "esquecendo", "exclui", "exclua", "excluir", "remova", "remove", "remover"];
 
     /// <summary>Entre a exclusão e o nome: "sem contar os que vieram da China".</summary>
     public static readonly HashSet<string> WithoutFillers =
@@ -290,7 +272,7 @@ internal static class Words
         "com", "entre", "ate", "desde", "partir", "durante", "dentro", "sobre", "x", "que", "se", "como", "quando", "qual", "quais", "quanto", "quanta", "quantos", "quantas",
         "quem", "onde", "por", "cada", "foi", "foram", "e", "eh", "sao", "era", "eram", "esta", "estao", "estava", "ser", "tem", "teve", "tiveram", "ter", "houve", "ha", "fica", "ficou", "veio", "vieram", "vem", "vinda", "vindas", "vindo",
         "este", "esta", "esse", "essa", "neste", "nesta", "nesse", "nessa", "deste", "desta", "desse", "dessa", "isso", "isto", "aquele", "aquela", "ultimo", "ultima", "ultimos", "ultimas",
-        "me", "eu", "voce", "te", "mim", "diga", "diz", "dizer", "mostre", "mostra", "mostrar", "informe", "informar", "fale", "falar", "conte", "veja", "ver", "traga", "quero", "queria", "gostaria", "preciso", "pode", "poderia", "saber", "consulte", "consultar", "consulta", "busque", "calcule",
+        "me", "eu", "voce", "voces", "te", "mim", "diga", "diz", "dizer", "mostre", "mostra", "mostrar", "informe", "informar", "fale", "falar", "conte", "veja", "ver", "traga", "quero", "queria", "gostaria", "preciso", "pode", "poderia", "saber", "consulte", "consultar", "consulta", "busque", "calcule",
         "favor", "obrigado", "obrigada", "oi", "ola", "bom", "boa", "dia", "tarde", "noite", "liarte", "assistente", "lia", "tabela", "tudo", "total", "totais", "totalizou", "soma", "geral", "ali", "la", "aqui", "ja", "ainda", "so", "somente", "apenas", "tambem", "entao", "mas", "agora", "hoje", "atual", "atualmente", "atuais", "recente", "recentes",
         "importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compras", "comprou", "compraram", "comprar", "comprado", "comprados", "entrou", "entraram", "entra", "entram", "entrada", "entradas", "chegou", "chegaram", "chegada", "trouxe", "trouxeram",
         "exportou", "exporta", "exportam", "exportaram", "vendeu", "vende", "vendem", "venderam", "fornece", "fornecem", "forneceu", "forneceram", "enviou", "enviaram", "origina",
@@ -303,14 +285,31 @@ internal static class Words
         "faca", "exclusivamente", "unicamente", "temos", "disso", "nisso", "ele", "ela", "eles", "elas", "dele", "dela", "deles", "delas", "perguntar", "posso", "market", "acumulado", "acumulados", "acumulada", "acumuladas", "muito", "muita", "muitos", "muitas", "bastante", "parte",
     ];
 
+    /// <summary>Termos do assunto que muita gente escreve como fala: "evolussão", "pezo".</summary>
+    public static readonly HashSet<string> Spoken =
+    [
+        "preco", "precos", "peso", "pesos", "valor", "valores", "paises", "produto", "produtos", "origem", "origens", "quantidade", "quilos", "toneladas", "importacao", "importacoes", "importamos", "compramos", "gastamos", "evolucao", "variacao",
+        "participacao", "cotacao", "comparacao", "compare", "fornecedor", "fornecedores", "principais", "preciso", "trimestre", "semestre", "ultimos", "passado", "quanto", "quais", "onde", "mes", "meses", "fornece", "fornecem", "grafico", "percentual", "media", "estados", "portos",
+        "janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro", "oleo", "sul", "ano", "anos", "vem",
+    ];
+
     /// <summary>
     /// Palavras certas que ficam a uma letra de outra do vocabulário: "preto" não é "preço" e "tanto" não é "Santos".
     /// Não são corrigidas; se não disserem nada, a pergunta é recusada.
     /// </summary>
     public static readonly HashSet<string> Common =
     [
-        "abaixo", "alvos", "caibam", "clara", "claras", "claros", "conexoes", "curta", "curtas", "curto", "curtos", "estudo", "estudos", "faixa", "faixas", "faria", "force", "guia", "guias", "idade", "indica", "libera", "medida", "medidas", "medido", "melhora", "menus", "refina", "secoes", "serve", "suave", "testado", "testados", "aquilo", "caixa", "caixas", "comigo", "contar", "contas", "costa", "costas", "lento", "ligar", "mesas", "ponto", "pontos", "portas", "portao", "posto", "postos", "produtor", "produtores", "traco", "tracos", "corte", "cortes", "frente", "frentes", "junto", "juntos", "justo", "justos", "segura", "variado", "variados", "fonte", "fontes", "feira", "prego", "pregos", "preso", "presos", "preto", "pretos",
+        "abaixo", "alvos", "caibam", "clara", "claras", "claros", "conexoes", "curta", "curtas", "curto", "curtos", "estudo", "estudos", "faixa", "faixas", "faria", "force", "guia", "guias", "idade", "indica", "libera", "medida", "medidas", "medido", "melhora", "menus", "refina", "secoes", "serve", "suave", "testado", "testados", "aquilo", "caixa", "caixas", "comigo", "contar", "contas", "costa", "costas", "lento", "ligar", "mesas", "ponto", "pontos", "portas", "portao", "posto", "postos", "produtor", "produtores", "traco", "tracos", "corte", "cortes", "frente", "frentes", "junto", "juntos", "justo", "justos", "segura", "variado", "variados", "fonte", "fontes", "feira", "prego", "pregos", "presos", "preto", "pretos",
         "tanto", "tantos", "tanta", "tantas", "varios", "varias",
+        "primeira", "comecou", "comecaram", "comecamos", "comeca", "comecam", "termina", "terminam", "passou", "passaram", "passamos", "deixou", "deixaram", "deixamos", "pararam", "paramos", "novo", "novos", "nova", "novas",
+        "calcula", "calculam", "calculado", "calculada", "calcular", "calculo", "formula", "dados", "disponivel", "disponiveis", "acompanha", "acompanham", "acompanhamos", "acompanhados", "monitora", "cobre", "cobertura", "atualizada", "atualizado", "significado",
+        "definicao", "codigo", "classificacao", "existe", "existem", "catalogo", "participar", "manda", "mandam", "mandou", "envia",
+        "pasta", "cadastro", "pause", "pausas", "processo", "disco", "temas", "selecione", "conter", "marcado", "fundo", "reduzido", "prazer", "salvou", "largas", "alteram", "otima", "sol", "esquema", "pagar",
+        "ponta", "alternar", "vista", "salve", "baixado", "alias", "trava", "sobra", "geram", "integra", "parou", "massa", "lados", "remota", "restrito", "ponte", "amostra", "abriu", "feitos", "acento",
+        "ativas", "manuais", "quadro", "descrito", "discreto", "canto", "modos", "monta", "longe", "amo", "retida", "partem", "rolar", "informal", "pedia", "finas", "bateria", "troco", "fraca", "mente",
+        "motivou", "vencidos", "fator", "unindo", "acumulador", "tetos", "rodas", "alterne", "densa", "aproxima", "mestre", "tocar", "acerto", "somou", "esquecia", "testou", "acusa", "gestos", "marcar", "marcou",
+        "possam", "sumir", "sinto", "colar", "semente", "recusando", "pisou", "primo", "festas", "querida", "apaguei", "tente", "solvente", "solventes", "incluindo", "imposto", "impostos", "exportada", "exportadas", "exportado",
+        "exportados", "autoriza", "porta", "melhoria", "melhorias", "cambial", "urgente", "ouve", "houver",
     ];
 
     public static readonly HashSet<string> Known =
@@ -318,7 +317,7 @@ internal static class Words
         .. Months.Keys, .. Numbers.Keys, .. Ordinals.Keys, .. Units.Keys, .. Dimensions.Keys, .. Products.Keys, .. Countries.SelectMany(item => item.Said),
         .. Municipal, .. Links, .. Articles, .. Compare, .. Growth, .. Decline, .. Crosses, .. Evolution, .. Share, .. Least, .. Most, .. Best, .. Listing, .. Price, .. Weight, .. Value, .. Records,
         .. Company, .. OtherSubjects, .. Exclusions, .. Causes, .. Average, .. Show, .. Firms, .. Exports, .. Writes, .. Neutral,
-        .. Cost, .. Sellers, .. Sales, .. Sells, .. Frequent, .. Standing, .. Commands, .. Openers, .. Switches, .. ListedDimensions, .. Abbreviations.Keys, "numero", "retrasado", "proximo", "proxima", "proximos", "cambio", "significa", "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
+        .. Cost, .. Overtakes, .. Sellers, .. Sales, .. Sells, .. Frequent, .. Standing, .. Commands, .. Openers, .. Switches, .. ListedDimensions, "numero", "retrasado", "proximo", "proxima", "proximos", "cambio", "significa", "frete", "fretes", "seguro", "seguros", "fob", "passado", "passada", "anterior", "mesmo", "inicio", "comeco", "sempre", "historia",
         .. Without, .. Regions.Phrases.SelectMany(phrase => phrase.Said), "bloco", "nem", "fora", "anteriores",
     ];
 }

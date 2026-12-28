@@ -26,7 +26,7 @@ Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm
 
 Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
 
-`feat/vnext-lia-cruzamentos` foi integrado na versão 6.0.0-beta.9, `feat/vnext-verificar-versoes`, na 6.0.0-beta.10, `feat/vnext-ajustes`, na 6.0.0-beta.11, e `feat/vnext-lia-conversa`, na 6.0.0-beta.12. Os quatro podem ser removidos, com aprovação do responsável.
+`feat/vnext-lia-cruzamentos` foi integrado na versão 6.0.0-beta.9, `feat/vnext-verificar-versoes`, na 6.0.0-beta.10, `feat/vnext-ajustes`, na 6.0.0-beta.11, `feat/vnext-lia-conversa`, na 6.0.0-beta.12, e `feat/vnext-lia-modelo`, na 6.0.0-beta.13. Os cinco podem ser removidos, com aprovação do responsável.
 
 ## LIARTE 6
 

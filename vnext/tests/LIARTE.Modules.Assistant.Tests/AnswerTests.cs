@@ -85,6 +85,45 @@ public sealed class AnswerTests(ImportBaseFixture data)
         Assert.Equal(Month.FromIndex(last).Label, latest.Headline.Value);
     }
 
+    /// <summary>A mudança de uma participação é em pontos percentuais; dizer "%" daria outro número.</summary>
+    [Fact]
+    public async Task Participacao_que_mudou_sai_em_pontos_percentuais()
+    {
+        var answer = await AskAsync("a participação da China na acetona aumentou em 2025?");
+        ExactRatio Portion(int year) => ExactRatio.Create(Sum(General("29141100", year).Where(fact => fact.Country == "China"), Cif) * 100, Sum(General("29141100", year), Cif))!.Value;
+        var (now, before) = (Portion(2025), Portion(2024));
+        var points = ExactRatio.Create((now.Numerator * before.Denominator) - (before.Numerator * now.Denominator), now.Denominator * before.Denominator);
+        Assert.Equal((ExactNumbers.Format(now, 1) + " %", ExactNumbers.Signed(points, 1) + " p.p."), (answer.Headline.Value, answer.Headline.Detail));
+        Assert.Equal([("jan/25 – dez/25", ExactNumbers.Format(now, 1) + " %"), ("jan/24 – dez/24", ExactNumbers.Format(before, 1) + " %")], answer.Figures.Select(figure => (figure.Title, figure.Value)));
+    }
+
+    [Theory]
+    [InlineData("quais países começaram a vender acetona em 2025", 2025, 2024, "Origens que entraram")]
+    [InlineData("quais países deixaram de vender acetona em 2025", 2024, 2025, "Origens que saíram")]
+    public async Task Quem_entrou_e_quem_saiu(string question, int present, int absent, string title)
+    {
+        var answer = await AskAsync(question);
+        var known = General("29141100", absent).Select(fact => SourceLabels.Country(fact.Country)).ToHashSet();
+        var expected = General("29141100", present).GroupBy(fact => SourceLabels.Country(fact.Country)).Where(group => !known.Contains(group.Key))
+            .Select(group => (group.Key, Value: Sum(group, Cif), Kg: Sum(group, fact => fact.Kg))).OrderByDescending(item => item.Value).ThenBy(item => item.Key, StringComparer.Ordinal).ToArray();
+        Assert.Equal((title, ExactNumbers.Format(expected.Length)), (answer.Headline.Title, answer.Headline.Value));
+        Assert.Equal(expected.Select(item => (item.Key, ExactNumbers.CompactMoney(item.Value), ExactNumbers.Format(item.Kg) + " kg")), answer.Rows.Select(row => (row.Label, row.Value, row.Detail)));
+    }
+
+    [Fact]
+    public async Task Primeira_importacao_avisa_quando_a_base_comeca_nela()
+    {
+        foreach (var country in new[] { "China", "Bélgica", "Índia" })
+        {
+            var answer = await AskAsync($"quando foi a primeira importação de acetona da {country}");
+            var facts = data.Facts.Where(fact => fact.Base == ImportBase.General && fact.Code == "29141100" && SourceLabels.Country(fact.Country) == country).ToArray();
+            var first = Month.FromIndex(facts.Min(fact => fact.Month.Index));
+            Assert.Equal(("Primeira importação", first.Label), (answer.Headline.Title, answer.Headline.Value));
+            Assert.Equal(ExactNumbers.Money(Sum(facts.Where(fact => fact.Month == first), Cif)), answer.Figures[0].Exact);
+            Assert.Equal(first == data.Coverage.Start, answer.Notice.Contains("A base começa em", StringComparison.Ordinal));
+        }
+    }
+
     [Fact]
     public async Task Evolucao_tem_todos_os_meses_e_medias_exatas()
     {

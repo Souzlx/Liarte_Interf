@@ -235,6 +235,32 @@ public sealed class AssistantTests
         Assert.True(slow.AskCommand.CanExecute(null));
     }
 
+    /// <summary>A frase do modelo aparece como pergunta e só é respondida depois do clique.</summary>
+    [AvaloniaTheory]
+    [InlineData(1100, 700, false)]
+    [InlineData(560, 560, true)]
+    public async Task Confirmar_a_sugestao_responde_e_guarda(double width, double height, bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        var suggests = new Suggests();
+        var assistant = new AssistantViewModel(suggests, Microsoft.Extensions.Logging.Abstractions.NullLogger<AssistantViewModel>.Instance) { Text = Suggests.Said };
+        var window = new Window { Width = width, Height = height, Content = new AssistantView { DataContext = assistant } };
+        window.Show();
+        await assistant.AskCommand.ExecuteAsync(null);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Capture(window, $"sugestao-{width}");
+        var exchange = Assert.Single(assistant.Exchanges);
+        Assert.True(exchange.CanTeach);
+        Assert.Null(suggests.Taught);
+
+        Click(window, "Você quis dizer “De onde vem o estireno em 2025”?");
+        await TestApp.WaitUntilAsync(() => !assistant.IsBusy && exchange.Message == "respondida", "resposta confirmada");
+        Assert.Equal(new Modules.Assistant.Domain.Lesson(Suggests.Said, Suggests.Written, IsWholeQuestion: true), suggests.Taught);
+        Assert.False(exchange.HasSuggestion);
+        Assert.Single(assistant.Exchanges);
+        window.Close();
+    }
+
     /// <summary>Ensinar pela tela, com o teclado e o mouse, e encontrar tudo depois de reabrir.</summary>
     [AvaloniaTheory]
     [InlineData(1440, 900, false)]
@@ -400,6 +426,38 @@ public sealed class AssistantTests
         }
     }
 
+    private sealed class Suggests : Modules.Assistant.Application.IAssistant
+    {
+        public const string Said = "quem é que anda abastecendo a gente de estireno em 2025";
+        public const string Written = "De onde vem o estireno em 2025?";
+
+        public Modules.Assistant.Domain.Lesson? Taught { get; private set; }
+        public Modules.Assistant.Domain.Lessons Learned => Modules.Assistant.Domain.Lessons.None;
+
+        public Task<Modules.Assistant.Domain.Reply> AskAsync(string text, Modules.Assistant.Domain.ImportQuestion? previous, CancellationToken cancellationToken) =>
+            Task.FromResult(Taught is null
+                ? new Modules.Assistant.Domain.Reply(null, "Não reconheci “abastecendo”.") { Unknown = "abastecendo", Suggestion = Written }
+                : new Modules.Assistant.Domain.Reply(null, "respondida"));
+
+        public Task<string> TeachAsync(Modules.Assistant.Domain.Lesson lesson, Modules.Assistant.Domain.ImportQuestion? previous, CancellationToken cancellationToken)
+        {
+            Taught = lesson;
+            return Task.FromResult("");
+        }
+
+        public void Forget(Modules.Assistant.Domain.Lesson lesson)
+        {
+        }
+
+        public void Forget(Modules.Assistant.Domain.Trait trait)
+        {
+        }
+
+        public void Like(string question, bool liked)
+        {
+        }
+    }
+
     private sealed class NeverAnswers : Modules.Assistant.Application.IAssistant
     {
         public Modules.Assistant.Domain.Lessons Learned => Modules.Assistant.Domain.Lessons.None;
@@ -425,7 +483,7 @@ public sealed class AssistantTests
         }
     }
 
-    private static void Click(MainWindow window, string name)
+    private static void Click(Window window, string name)
     {
         window.UpdateLayout();
         var button = window.GetVisualDescendants().OfType<Button>().Last(item => item.IsEffectivelyVisible && (AutomationProperties.GetName(item) == name || item.Content as string == name));

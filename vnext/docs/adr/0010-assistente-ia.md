@@ -1,6 +1,6 @@
 # 10. Assistente de IA transversal e somente leitura
 
-**Estado:** primeira parte implementada, sobre Importações. Falta o modelo de linguagem, que depende da escolha do responsável.
+**Estado:** primeira parte implementada, sobre Importações. O modelo de linguagem local acompanha o instalador desde a versão 6.0.0-beta.13, com aprovação do responsável em 27/12/2026.
 
 ## O que existe hoje
 
@@ -13,6 +13,17 @@ A tela Assistente responde perguntas em português com os dados públicos do Com
 - Cada resposta usa uma única revisão, mostra o recorte que considerou e abre o mesmo recorte em Importações.
 - As perguntas não são gravadas em disco nem nos registros técnicos, exceto as que o usuário marca como certas ou corrige. O jeito de falar é guardado como contagem, sem o texto.
 - Identidade e permissões não foram necessárias, porque os dados são públicos. Estoque e Crédito continuam fora até existirem.
+
+### Escrita de mensagem e erros
+
+Antes das outras regras, `Shorthand` troca abreviações e expressões pelas palavras por extenso, e `Spelling` compara o que sobrou.
+
+- Uma palavra só é corrigida quando existe uma única possível: uma letra trocada, a mais ou a menos, ou o mesmo som ("asetona", "xina"). O som vale apenas para nomes da base e termos do assunto, porque aproxima demais as palavras comuns.
+- `Chemicals` lista produtos que existem e não são acompanhados. "Ciclohexanol" está a uma letra de "ciclohexano", mas é outro produto: não é corrigido, e a Lia pergunta de volta.
+- Longe demais para corrigir, o nome mais parecido vira "Você quis dizer …?", sem usar o modelo.
+- Perguntas sobre a própria base, como "o que é CIF?" e "até quando vão os dados?", têm resposta escrita em `QuestionReader.Facts` e só valem quando a frase inteira é isso.
+
+O vocabulário veio de listas públicas de abreviações e de erros de ortografia, sem coletar mensagens de ninguém.
 
 ### Aprendizado com o uso
 
@@ -45,6 +56,28 @@ O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader`
 - "Abra as importações da China em 2025" responde e abre o mesmo recorte em Importações. Se o recorte não for entendido, nada é aberto.
 - Atualizar a base e exportar continuam nas telas próprias; o Assistente diz onde. Nenhum comando altera dados.
 - O tema é a única preferência que um comando muda, porque aparece na hora e se desfaz do mesmo jeito.
+
+### Modelo local
+
+Quando as regras não entendem uma frase, um modelo pequeno pode reconhecer que tipo de pergunta ela é. Roda no processador do próprio computador, sem rede e sem custo por uso.
+
+- `IIntentModel` é o contrato: recebe a frase e devolve um item de uma lista fechada (`Intent`), ou nada. `LocalIntentModel`, em `LIARTE.Modules.Assistant.Model`, usa a biblioteca LLamaSharp (licença MIT) e o arquivo `modelo/lia.gguf`, ao lado do programa. Sem o arquivo, a Lia funciona só com as regras.
+- O modelo não vê a base, não escreve texto e não calcula. `QuestionReader.Rewrite` monta a frase com os nomes e o período que as regras reconheceram e confere se ela é entendida com os mesmos filtros.
+- Não há sugestão quando algo ficaria de fora: uma exclusão, dois períodos ou uma palavra que pode ser um nome, como em "preço do zorbital".
+- A frase vira a pergunta "Você quis dizer …?". Só é respondida depois do clique, pelas mesmas regras e contas. O clique guarda a lição, então a mesma frase é respondida direto da próxima vez.
+- Não é chamado para o que as regras já respondem ou recusam com motivo, nem para mensagens com palavrão. A Lia espera até 20 segundos, e dá para cancelar.
+- As instruções são processadas uma vez por computador e guardadas em `modelo/preparado.bin`, na pasta de dados do perfil, com verificação de integridade. A memória é devolvida depois de dez minutos sem uso.
+- Um erro dentro da biblioteca fecha o programa, e o C# não consegue evitar. Por isso só é usada a leitura do texto, sem gramática nem geração. Se o programa fechar três vezes com o modelo trabalhando, ele fica desligado até a próxima versão.
+
+**Modelo escolhido:** Qwen3.5-2B, comprimido em 4 bits (1,28 GB, licença Apache 2.0), descrito em `tools/modelo.json`. Cada arquivo de uma publicação no GitHub precisa ter menos de 2 GiB, o que exclui modelos maiores dentro do instalador.
+
+**Primeira tentativa, abandonada:** pedir ao modelo a frase inteira. Levava de 4 a 8 segundos e, em 13 perguntas válidas, só quatro frases serviram, todas parecidas com os exemplos.
+
+**Medição de 27/12/2026,** com `frases-simuladas.txt` e um Ryzen 7 5700X, sem placa de vídeo: de 106 frases, 82 certas, 5 trocadas e 19 sem sugestão; 0,4 segundo por frase. Nas 46 da prova, escritas depois do ajuste e por isso mais próximas do uso, 33 certas, 4 trocadas e 9 sem sugestão. Uma das trocas, sobre transportadora, passou depois a ser recusada pelas regras. A primeira preparação levou 15 segundos, e abrir de novo, 2,5. Limitado a dois núcleos, a preparação levou 31 segundos e cada frase, 0,7: ali, a primeira pergunta fica sem sugestão, e as seguintes já têm. Depois da ampliação do vocabulário, as mesmas 106 frases deram 83 certas, 4 trocadas e 19 sem sugestão. Falta medir em um computador mais simples de verdade. O LIARTE passou de 231 MB para 1,8 GB de memória com o modelo aberto.
+
+**No instalador:** com o modelo, o `Setup.exe` passa de 72 MB para 1,34 GB. A primeira atualização de quem já usa a versão sem modelo tem esse tamanho; entre duas versões com o mesmo modelo, 0,15 MB. O Velopack guarda o pacote completo, então o LIARTE deve ocupar cerca de 2,8 GB em disco (soma das partes, ainda não medida em uma instalação).
+
+A biblioteca está na versão 0.30.0 porque a 1.1.2 exige pacotes do .NET 11, e o LIARTE usa o .NET 10. `SuggestionTests` cobre o contrato com um modelo simulado e, com `LIARTE_MODELO` apontando para o arquivo, repete a medição.
 
 ### Limites conhecidos
 

@@ -106,6 +106,7 @@ public static partial class CommandReader
     {
         List<AssistantCommand> pages = [];
         List<AssistantCommand> themes = [];
+        words = [.. words.Select(Known)];
         for (var index = 0; index < words.Length; index++)
         {
             var word = words[index];
@@ -261,6 +262,24 @@ public static partial class CommandReader
         // Já "mudar a cor do sistema" não diz para qual.
         var asksWhich = word is "sistema" or "computador" && words.Take(index).Any(Replacing.Contains) && !words.Take(index).Any(item => item is "para" or "pra" or "pro");
         return word is "windows" or "sistema" or "computador" or "padrao" && !asksWhich && words.Take(index).Any(Looks.Contains) && !words.Any(Themes.ContainsKey) ? AssistantCommand.UseSystemTheme : null;
+    }
+
+    /// <summary>"Config" e "preferensias": a forma curta, ou o nome de tela ou de tema com o mesmo som.</summary>
+    private static string Known(string word)
+    {
+        if (word is "config" or "configs" or "prefs")
+        {
+            return "preferencias";
+        }
+
+        if (word.Length < 5 || IsKnown(word) || Pages.ContainsKey(word) || Themes.ContainsKey(word))
+        {
+            return word;
+        }
+
+        var sound = Spelling.Sound(word);
+        string[] near = [.. Pages.Keys.Concat(Themes.Keys).Where(name => name.Length >= 5 && Spelling.Sound(name) == sound).Take(2)];
+        return near.Length == 1 ? near[0] : word;
     }
 
     private static bool IsKnown(string word) =>
