@@ -125,4 +125,8 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 34 em 27/12
 
 ## Diferenças que aguardam validação
 
-Nenhuma no momento. A próxima recebe o número 35.
+35. **Palavras comuns.** A Lia deixa de lado palavras do português que só acompanham a frase, como "em específico" e "por gentileza". As que mudam o pedido, como "nenhum" e "metade", nunca são deixadas de lado: sem saber tratá-las, ela avisa.
+36. **Previsões.** "O preço vai subir?" e "quanto vamos importar?" são recusadas, porque a base só tem o que já foi importado. Antes, a Lia comparava períodos passados.
+37. **Quando comprar.** "Quando devo comprar acetona?" responde com o mês de menor preço médio, como "o melhor mês para comprar". Antes, trazia a última importação ou o mês de maior valor.
+
+A próxima recebe o número 38.

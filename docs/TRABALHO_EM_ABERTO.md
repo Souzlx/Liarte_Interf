@@ -30,4 +30,6 @@ Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprova�
 
 ## LIARTE 6
 
+`feat/vnext-lia-ajuda` ensina a Lia a tirar dúvidas de uso e a ler palavras comuns do português. Está pronto e testado; aguarda aprovação para integrar e publicar. As diferenças 35 a 37 aguardam validação em [Paridade](../vnext/docs/PARIDADE.md#diferenças-que-aguardam-validação).
+
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).

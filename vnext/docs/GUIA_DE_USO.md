@@ -79,6 +79,8 @@ Responde perguntas sobre Importações com os dados que já estão no computador
 
 **Escreva como quiser.** Abreviações, gírias e erros de escrita são entendidos: "oq mais veio da xina ano passado", "qto custa a asetona". Quando a palavra pode ser outra coisa, a Lia sugere a forma certa, que só é respondida depois do clique, ou diz o que não reconheceu. Um produto que não é acompanhado, como metanol, nunca é trocado por um parecido.
 
+**Dúvidas de uso.** Pergunte como fazer qualquer coisa no LIARTE: "como exporto para o Excel?", "como mudo o período?", "onde ficam as cópias de segurança?". Abaixo da explicação, um atalho abre a tela citada. Funciona mesmo antes de baixar a base.
+
 **Conversa.** A Lia responde a cumprimentos, agradecimentos e perguntas como "quem é você?" e "o que você sabe fazer?". Acompanha o seu jeito de falar e, se você disser "me chamo Ana", passa a usar o seu nome. Em **Aprendido** dá para ver e apagar essas duas lembranças; "esqueça meu nome" também funciona. Palavrões e provocações recebem uma resposta educada.
 
 Ela também obedece a "abra o estoque", "mude para o modo escuro" e "limpe a conversa".

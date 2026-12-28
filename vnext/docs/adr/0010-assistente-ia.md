@@ -48,6 +48,19 @@ O aprendizado é pessoal nesta fase. Quando o LIARTE tiver um servidor com base 
 - `Courtesy` reconhece palavrões e ofensas. A Lia pede respeito sem devolver, não os repete, não os aprende e não os aceita como nome. Uma pergunta com palavrão é respondida sem ele e não entra nas sugestões. A lista só tem palavras sem outro sentido no comércio.
 - Convites e provocações pessoais recebem uma mudança de assunto. Quem diz que pensa em morrer recebe o telefone do CVV, 188, em vez de "não reconheci".
 
+### Dúvidas de uso
+
+`UsageHelp` explica o aplicativo com textos prontos, escritos em `UsageHelp.Answers.cs`. Nenhum texto é gerado.
+
+- Cada assunto é reconhecido por ideias, e não por frases: "exportar" e "excel" juntas levam à exportação, escritas de qualquer jeito.
+- Um número pedido vem antes. A explicação só passa à frente quando a frase é claramente uma dúvida, como "como exporto?".
+- Quando a frase fala do aplicativo e nenhum assunto serve, a Lia diz que ainda não sabe explicar.
+- Os testes conferem que cada botão citado existe nas telas, que cada exemplo citado funciona e que todo assunto é alcançado por alguma frase de `duvidas-simuladas.txt`.
+
+### Palavras comuns
+
+`CommonWords` guarda as palavras do português que podem ser deixadas de lado e as que são conhecidas, mas mudam o pedido. As primeiras saem da frase antes da leitura, a menos que façam parte de um nome da base. As outras são citadas na resposta quando não há como atendê-las. Um teste insere palavras comuns em milhares de perguntas e confere que o pedido lido continua o mesmo.
+
 ### Comandos
 
 O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader` lê o pedido antes da pergunta e devolve um item de uma lista fechada (`AssistantCommand`); quem executa é a janela.
