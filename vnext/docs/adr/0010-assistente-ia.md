@@ -61,6 +61,17 @@ O aprendizado é pessoal nesta fase. Quando o LIARTE tiver um servidor com base 
 
 `CommonWords` guarda as palavras do português que podem ser deixadas de lado e as que são conhecidas, mas mudam o pedido. As primeiras saem da frase antes da leitura, a menos que façam parte de um nome da base. As outras são citadas na resposta quando não há como atendê-las. Um teste insere palavras comuns em milhares de perguntas e confere que o pedido lido continua o mesmo.
 
+### Termos, associações e outros assuntos
+
+Nenhuma palavra comum pode deixar a pessoa sem resposta nem pedir para ser ensinada. `OrdinaryWords` guarda mais de 15 mil formas do português do dia a dia, e quatro fontes de texto pronto respondem o que não é uma consulta:
+
+- `TradeTerms` define mais de 140 termos de quem importa, como Duimp, drawback, CFR e demurrage. Os textos foram comparados com páginas do governo e de empresas do setor e não citam alíquotas nem prazos.
+- `ProductFacts` diz em uma frase o que é cada produto acompanhado. Vem de conhecimento geral de química, sem conferência por um especialista.
+- `Associations` liga uma palavra ao que a base tem de mais próximo. "Lucro" explica que a base não tem a venda e sugere o preço por mês, já com o produto citado na pergunta.
+- `SmallTalk` responde a uma frase inteira sobre outro assunto. Distingue notícia triste, dor, boa notícia, comentário e pergunta de conhecimento geral, que a Lia diz não saber.
+
+Uma palavra que não muda as importações nunca é retirada em silêncio. "Acetona azul" diz que não sabe responder com "azul" e oferece a pergunta sem ela, que só é respondida depois do clique.
+
 ### Comandos
 
 O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader` lê o pedido antes da pergunta e devolve um item de uma lista fechada (`AssistantCommand`); quem executa é a janela.
@@ -86,7 +97,7 @@ Quando as regras não entendem uma frase, um modelo pequeno pode reconhecer que 
 
 **Primeira tentativa, abandonada:** pedir ao modelo a frase inteira. Levava de 4 a 8 segundos e, em 13 perguntas válidas, só quatro frases serviram, todas parecidas com os exemplos.
 
-**Medição de 27/12/2026,** com `frases-simuladas.txt` e um Ryzen 7 5700X, sem placa de vídeo: de 106 frases, 82 certas, 5 trocadas e 19 sem sugestão; 0,4 segundo por frase. Nas 46 da prova, escritas depois do ajuste e por isso mais próximas do uso, 33 certas, 4 trocadas e 9 sem sugestão. Uma das trocas, sobre transportadora, passou depois a ser recusada pelas regras. A primeira preparação levou 15 segundos, e abrir de novo, 2,5. Limitado a dois núcleos, a preparação levou 31 segundos e cada frase, 0,7: ali, a primeira pergunta fica sem sugestão, e as seguintes já têm. Depois da ampliação do vocabulário, as mesmas 106 frases deram 83 certas, 4 trocadas e 19 sem sugestão. Falta medir em um computador mais simples de verdade. O LIARTE passou de 231 MB para 1,8 GB de memória com o modelo aberto.
+**Medição de 27/12/2026,** com `frases-simuladas.txt` e um Ryzen 7 5700X, sem placa de vídeo: de 106 frases, 82 certas, 5 trocadas e 19 sem sugestão; 0,4 segundo por frase. Nas 46 da prova, escritas depois do ajuste e por isso mais próximas do uso, 33 certas, 4 trocadas e 9 sem sugestão. Uma das trocas, sobre transportadora, passou depois a ser recusada pelas regras. A primeira preparação levou 15 segundos, e abrir de novo, 2,5. Limitado a dois núcleos, a preparação levou 31 segundos e cada frase, 0,7: ali, a primeira pergunta fica sem sugestão, e as seguintes já têm. Depois de ampliar o vocabulário, na beta 13 e de novo na beta 14, as mesmas 106 frases deram 83 certas, 4 trocadas e 19 sem sugestão. Falta medir em um computador mais simples de verdade. O LIARTE passou de 231 MB para 1,8 GB de memória com o modelo aberto.
 
 **No instalador:** com o modelo, o `Setup.exe` passa de 72 MB para 1,34 GB. A primeira atualização de quem já usa a versão sem modelo tem esse tamanho; entre duas versões com o mesmo modelo, 0,15 MB. O Velopack guarda o pacote completo, então o LIARTE deve ocupar cerca de 2,8 GB em disco (soma das partes, ainda não medida em uma instalação).
 

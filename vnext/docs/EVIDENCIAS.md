@@ -234,6 +234,8 @@ O responsável instalou a `6.0.0-beta.4` no próprio computador, testou e aprovo
 
 **Aprendizado.** Uma palavra ensinada dá o mesmo número que a pergunta escrita por extenso, continua valendo depois de reabrir e deixa de valer ao ser esquecida. Significados que o assistente não entende são recusados. O fluxo foi feito pela tela, com mouse e teclado, em dois tamanhos e nos dois temas.
 
+**Palavras do português (27/12/2026).** Cerca de 26 mil palavras reais foram colocadas em três perguntas cada uma. Em cerca de 350, a leitura mudava, e a lista foi revista: restaram sentidos verdadeiros, como "sem" e "menor", e sequências que não são palavras. Antes disso, "noroeste" virava Nordeste, "parada", Paraná, e "alinhada", Alemanha. Outras 346 frases livres foram revistas e entraram em `perguntas-simuladas.txt`. Oito sorteios novos, de 4.000 perguntas cada, acharam dois erros: "cruze UF com origem" perdia uma das listas, e "precso" virava "preço". Depois da correção, nenhum sorteio falhou. Todos os nomes de uma cópia da base real continuam reconhecidos.
+
 **Tempo.** Com essa base, desde 1997, as respostas levaram de 2 a 441 ms.
 
 [Imagem da tela](evidencias/assistente.png).
