@@ -5,7 +5,11 @@ using LIARTE.Modules.Imports.Domain;
 namespace LIARTE.Modules.Imports.UI.ViewModels;
 
 /// <summary>Produto cujo preço mudou no mês, com a forma dos últimos doze meses.</summary>
-public sealed record PriceRow(string Code, string Name, string Price, string Change, IReadOnlyList<double?> Points, string Tip);
+public sealed record PriceRow(string Code, string Name, string Price, string Change, IReadOnlyList<double?> Points, string Tip, bool OriginChanged)
+{
+    /// <summary>A variação lida em voz alta, com o aviso junto.</summary>
+    public string Spoken => OriginChanged ? $"{Change}. Mudou a origem" : Change;
+}
 
 /// <summary>Origem no mês e no mês anterior, com o comprimento das duas barras.</summary>
 public sealed record MonthOriginRow(string Country, string Value, string Change, double Fraction, double PreviousFraction, string Tip);
@@ -34,7 +38,9 @@ public sealed class MonthPresentation
         var names = result.Analysis.Products.Zip(ResultPresentation.ProductNames(result.Analysis.Products)).ToDictionary(item => item.First.Code, item => item.Second, StringComparer.Ordinal);
         PriceRow Row(PriceMovement item) => new(
             item.Product.Code, names[item.Product.Code], ResultPresentation.Price(item.Price), ResultPresentation.Percent(item.Change), [.. item.Product.Months.Select(month => month.UnitPrice?.ToPlotValue())],
-            $"{Label(before)}: {ResultPresentation.Price(item.Previous)}, {ExactNumbers.Format(item.Product.Months[^2].Kg)} kg{Environment.NewLine}{Label(now)}: {ResultPresentation.Price(item.Price)}, {ExactNumbers.Format(item.Product.Months[^1].Kg)} kg");
+            $"{Label(before)}: {ResultPresentation.Price(item.Previous)}, {ExactNumbers.Format(item.Product.Months[^2].Kg)} kg{Environment.NewLine}{Label(now)}: {ResultPresentation.Price(item.Price)}, {ExactNumbers.Format(item.Product.Months[^1].Kg)} kg"
+                + (item.Shift is { } shift ? $"{Environment.NewLine}{shift.Country}: de {ExactNumbers.Format(shift.PreviousShare, 0)} % para {ExactNumbers.Format(shift.Share, 0)} % do peso" : ""),
+            item.Shift is not null);
         Rises = [.. movements.Rises.Take(PriceRows).Select(Row)];
         Falls = [.. movements.Falls.Take(PriceRows).Select(Row)];
 

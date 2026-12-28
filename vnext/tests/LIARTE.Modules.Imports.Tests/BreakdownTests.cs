@@ -125,6 +125,42 @@ public sealed class BreakdownTests : StoreTest
         }
     }
 
+    /// <summary>O aviso só aparece quando uma origem ganha ou perde um quarto do peso e isso puxa o preço no mesmo sentido.</summary>
+    [Theory]
+    [InlineData(76, 23, 200, 500, "China 76 23")]
+    [InlineData(60, 35, 200, 500, "China 60 35")]
+    [InlineData(60, 36, 200, 500, "")]
+    [InlineData(30, 55, 500, 200, "China 30 55")]
+    [InlineData(50, 0, 200, 500, "China 50 0")]
+    [InlineData(0, 40, 500, 200, "China 0 40")]
+    public void Troca_de_origem_e_avisada_quando_explica_o_preco(int chinaBefore, int chinaNow, int chinaPrice, int otherPrice, string expected)
+    {
+        var shift = Assert.Single(PriceMovements.Of(TwoOrigins(chinaBefore, chinaNow, chinaPrice, otherPrice, otherPrice)).Rises).Shift;
+        Assert.Equal(expected, shift is null ? "" : $"{shift.Country} {ExactNumbers.Format(shift.PreviousShare, 0)} {ExactNumbers.Format(shift.Share, 0)}");
+    }
+
+    [Fact]
+    public void Troca_de_origem_que_puxa_para_o_outro_lado_nao_e_avisada()
+    {
+        // A China, mais barata, ganhou peso; o preço subiu porque a outra origem encareceu.
+        var rise = Assert.Single(PriceMovements.Of(TwoOrigins(30, 60, 200, 500, 5000)).Rises);
+        Assert.Null(rise.Shift);
+    }
+
+    /// <summary>Um produto com 100 t em cada mês, vindo da China e da Índia, com o preço de cada uma em centavos por kg.</summary>
+    private static MarketAnalysis TwoOrigins(int chinaBefore, int chinaNow, int chinaPrice, int otherPrice, int otherPriceNow)
+    {
+        var (first, last) = (new Month(2026, 2), new Month(2026, 3));
+        ProductOriginCell Cell(Month month, string country, int tons, int price) => new(month, "29161220", country, new Aggregate(tons * 1000 * price, 0, 0, tons * 1000, 1, 0));
+        ProductOriginCell[] cells =
+        [
+            Cell(first, "China", chinaBefore, chinaPrice), Cell(first, "Índia", 100 - chinaBefore, otherPrice),
+            Cell(last, "China", chinaNow, chinaPrice), Cell(last, "Índia", 100 - chinaNow, otherPriceNow),
+        ];
+        return MarketAnalysis.Build(new MonthRange(first, last), ImportBase.General, [], [],
+            cells.Select(cell => new ProductCell(cell.Month, cell.Code, "Produto", cell.Total)), null, cells);
+    }
+
     [Theory]
     [InlineData("0817800 - PORTO DE SANTOS", "Porto de Santos")]
     [InlineData("0817600 - AEROPORTO DE GUARULHOS", "Aeroporto de Guarulhos")]
