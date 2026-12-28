@@ -2,7 +2,9 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
-## Próxima versão
+## 6.0.0-beta.15, 28/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.15)
 
 - **Início** mostra o último mês das importações, os preços que mais subiram e caíram, as maiores origens e os avisos do Estoque. Cada item abre a tela correspondente.
 - **Busca** no alto da janela, com `Ctrl+K`: produto, NCM, país, consulta salva, tela ou ação. Substitui o "Ir para".
