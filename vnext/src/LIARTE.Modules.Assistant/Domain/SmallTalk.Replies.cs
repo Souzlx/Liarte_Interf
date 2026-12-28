@@ -69,8 +69,81 @@ public static partial class SmallTalk
         [(Topic.Surprise, Tone.Neutral)] = ["Pois é{0}! Se for sobre um número, o botão com o gráfico abre os dados para conferir.", "É assim mesmo. Se quiser, vejo outro período ou outro produto.", "Também reparo nessas coisas. Quer ver por país ou mês a mês?"],
         [(Topic.Unsure, Tone.Neutral)] = ["Sem problema{0}. Um bom começo é “quanto importamos este ano?”.", "Tudo bem. Que tal “de onde vem a acetona?”?", "Comece por um produto, como “preço do estireno mês a mês”, e a gente segue daí."],
         [(Topic.NewHere, Tone.Neutral)] = ["Boas-vindas{0}! Comece com “quanto importamos este ano?”. Se a dúvida for sobre o LIARTE, pergunte também: “como mudo o período?”.", "Que bom ter você aqui{0}! Pergunte por um produto, como “preço da acetona por país”, ou por uma tela, como “como exporto para o Excel?”.", "É um prazer receber você{0}! Se não souber por onde começar, tente “quais produtos vocês acompanham?”."],
-        [(Topic.Comment, Tone.Neutral)] = ["Entendi. Quando quiser ver um número, é só pedir: “quanto importamos este ano?”.", "Disso eu entendo pouco. De importações, bastante: “preço da acetona por país”.", "Certo{0}. Se precisar de algo das importações, estou aqui."],
-        [(Topic.Elsewhere, Tone.Neutral)] = ["Isso eu não sei responder. Conheço as importações da base e o uso do LIARTE.", "Essa foge do que eu conheço. Pergunte sobre as importações, como “de onde vem a acetona?”.", "Não tenho essa resposta. Tenho as de importações, como “quanto importamos este ano?”."],
+        [(Topic.Comment, Tone.Neutral)] =
+        [
+            "Sobre isso eu não sei falar, mas mostro as importações: “quanto importamos este ano?”. Também tiro dúvidas sobre o LIARTE.",
+            "Disso eu entendo pouco. De importações, bastante: valor, peso, preço, origem e destino, como “preço da acetona por país”.",
+            "Esse assunto fica fora do que eu conheço. Se precisar, respondo sobre as importações, como “de onde vem a acetona?”, e sobre o uso do LIARTE.",
+        ],
+        [(Topic.Elsewhere, Tone.Neutral)] =
+        [
+            "Isso eu não sei responder, mas posso ajudar com valor, peso, preço, origem e destino das importações: “de onde vem a acetona?”. Também explico como usar o LIARTE.",
+            "Essa foge do que eu conheço. Pergunte quanto importamos, de onde veio, por qual porto ou a que preço, como “preço do estireno mês a mês”.",
+            "Não tenho essa resposta. O que eu faço é mostrar as importações, como “quanto importamos este ano?”, e tirar dúvidas do LIARTE, como “como exporto para o Excel?”.",
+        ],
+        [(Topic.Murmur, Tone.Neutral)] = ["Estou por aqui{0}. Quer ver algum número?", "Pensando? Sem pressa. Se quiser uma ideia: “quais preços mais subiram este ano?”.", "Pode falar{0}. Se faltar assunto, tente “de onde vem a acetona?”."],
+        [(Topic.Annoyed, Tone.Neutral)] = ["Entendo{0}. Me diga o que você precisa e eu tento encurtar o caminho.", "Imagino que não era o que você esperava. Diga de outro jeito e eu tento de novo.", "Que pena{0}. Se algo travou ou saiu errado, me conte o que aconteceu e eu explico o que fazer."],
+        [(Topic.Repeat, Tone.Neutral)] =
+        [
+            "A resposta anterior continua logo acima, com o que eu entendi da pergunta. Se preferir ver de outro jeito, peça “por país” ou “mês a mês”.",
+            "Claro. Diga qual parte ficou confusa: um termo, como “o que é CIF?”, ou o número, pedindo “por país” ou “por mês”.",
+            "Vamos por partes. Repita a pergunta com o produto e o período, como “preço da acetona este ano”, e eu refaço a conta.",
+        ],
+        [(Topic.More, Tone.Neutral)] =
+        [
+            "Para uma lista maior, diga quantos quer ver, como “os dez maiores países”. Para mudar de assunto: “preço da acetona por porto”.",
+            "Tem mais, sim. Continue com “por país”, “por porto” ou “mês a mês”, ou pergunte por outro produto, como “de onde vem o estireno?”.",
+            "Posso abrir mais. Tente “quais preços mais subiram este ano?” ou “qual o principal país de cada porto?”.",
+        ],
+        [(Topic.Maker, Tone.Neutral)] = ["Nasci junto com o LIARTE, para ninguém precisar montar filtro só para tirar uma dúvida.", "Fui feita com o LIARTE, para responder sobre as importações sem complicação.", "Sou parte do LIARTE. Meu trabalho é encontrar os números das importações para você."],
+        [(Topic.Life, Tone.Neutral)] = ["Sou um programa, então isso fica com vocês. Moro neste computador e gosto mesmo é de número certo.", "Essa parte da vida eu não tenho. Sou a assistente do LIARTE, sempre por aqui quando você abrir o aplicativo.", "Não tenho essas coisas de gente{0}. Em compensação, não me canso de procurar importação."],
+        [(Topic.Language, Tone.Neutral)] = ["Só falo português. Pode escrever do seu jeito, com abreviação e tudo.", "Por enquanto, só português. I only speak Portuguese, sorry.", "Entendo só português, inclusive o escrito com pressa."],
+        [(Topic.Cheer, Tone.Neutral)] = ["Vai dar certo{0}. Uma coisa de cada vez.", "Você dá conta{0}. E a parte dos números a gente divide.", "Força{0}! Começar costuma ser a parte mais difícil."],
+        [(Topic.Sum, Tone.Neutral)] = ["Faço contas com as importações: somas, médias, participação e comparação, como “compare a acetona com o ano passado”.", "Com as importações, sim: “preço médio da acetona este ano”. Para outras contas, a calculadora do Windows resolve.", "Somo, comparo e tiro média do que está na base. Tente “qual a participação da China na acetona?”."],
+        [(Topic.Clock, Tone.Neutral)] = ["O relógio do Windows, no canto da tela, é mais certeiro do que eu. Eu conto por mês: “importações do último mês”.", "Data e hora ficam no canto da tela do Windows. Aqui eu olho o calendário das importações: “acetona mês a mês”.", "Isso o Windows mostra no canto da tela. Eu sei até que mês a base vai: “até quando vão os dados?”."],
+        [(Topic.Basis, Tone.Neutral)] =
+        [
+            "Abaixo de cada resposta está o recorte usado: produto, origem e período. O número é a soma dos registros do Comex Stat nesse recorte, e o botão com o gráfico abre os dados para conferir.",
+            "O número vem direto da base, nunca de um palpite. O período e os filtros aparecem abaixo da resposta; se não era isso, diga o período, como “acetona este ano”.",
+            "Somo os registros publicados no Comex Stat. O que entrou na conta está escrito abaixo da resposta. Se algo não bate, abra o botão com o gráfico e compare.",
+        ],
+        [(Topic.Unit, Tone.Neutral)] =
+        [
+            "Os valores estão em dólares, e o preço é por quilo. O CIF já traz frete e seguro; o FOB, não. Impostos não entram, e não há conversão para reais.",
+            "Tudo em dólares: a base não tem câmbio. O valor CIF inclui frete e seguro, o FOB não, e nenhum dos dois tem imposto. O preço é por quilo.",
+            "É dólar, com o preço por quilo. No CIF, frete e seguro já estão dentro; no FOB, ficam de fora. Imposto não aparece em nenhum.",
+        ],
+        [(Topic.Opinion, Tone.Neutral)] =
+        [
+            "Essa avaliação fica com você, mas ajudo a comparar: “compare com o ano passado” ou “preço da acetona por país”.",
+            "Não dou opinião de compra. O que ajuda a decidir é a comparação: “preço da acetona mês a mês” ou “qual o mês mais barato para comprar acetona?”.",
+            "Depende do que você compara. Tente “a acetona subiu este ano?” ou “preço do estireno por país”.",
+        ],
+        [(Topic.Program, Tone.Neutral)] =
+        [
+            "O LIARTE mostra as importações publicadas no Comex Stat, com valor, peso, preço, origem e porto, e a base de Estoque que você abrir. Pergunte “quanto importamos este ano?” para começar.",
+            "É o aplicativo em que você consulta as importações do Comex Stat e o seu Estoque. Eu respondo sobre importações, como “de onde vem a acetona?”, e explico as telas.",
+            "Serve para acompanhar preços, origens e volumes de importação, e o Estoque. Um bom começo é “preço do estireno mês a mês”.",
+        ],
+        [(Topic.Broken, Tone.Neutral)] =
+        [
+            "Confira se não ficou um filtro ligado: ele esconde o que não combina. Se não for isso, feche o LIARTE e abra de novo.",
+            "Vamos resolver. Limpe os filtros da tela primeiro; se continuar, feche o LIARTE e abra de novo. Os dados baixados ficam guardados.",
+            "Primeiro, olhe os filtros da tela e o período. Se estiver tudo certo ali, feche o LIARTE e abra de novo.",
+        ],
+        [(Topic.Free, Tone.Neutral)] =
+        [
+            "Aqui dentro não há cobrança nenhuma, e os dados do Comex Stat são públicos.",
+            "Pode usar à vontade: não cobro nada por pergunta, e os dados de importação são públicos.",
+            "Nada é cobrado pelo aplicativo. Os números vêm do Comex Stat, que é público.",
+        ],
+        [(Topic.Unable, Tone.Neutral)] =
+        [
+            "Isso eu não faço por aqui. Posso abrir uma tela, mudar o tema ou limpar a conversa: “abra o estoque”, “limpe a conversa”.",
+            "Essa parte fica com o mouse: os botões da janela estão no alto, à direita. Daqui, eu abro telas, como “abra as importações”.",
+            "Ainda não sei fazer isso. Eu respondo perguntas, abro telas e mudo o tema, como em “modo escuro”.",
+        ],
+        [(Topic.Currency, Tone.Neutral)] = ["A base está em dólares e não tem câmbio. Para a cotação do dia, consulte o Banco Central.", "Câmbio eu não tenho: os valores da base já vêm em dólares. A cotação oficial sai no Banco Central.", "Não acompanho a cotação. Mostro os preços em dólar por quilo, como “preço da acetona mês a mês”."],
         [(Topic.Joke, Tone.Neutral)] = ["Piada não é o meu forte, mas número eu trago certinho.", "Fico devendo a piada. De importação eu entendo mais.", "Se eu contar uma, a planilha não ri. Melhor eu ficar nos números."],
         [(Topic.Affection, Tone.Neutral)] = ["Que gentileza, obrigada!", "Obrigada pelo carinho!", "Fico agradecida!"],
         [(Topic.Introduction, Tone.Neutral)] = ["Prazer{0}!", "Muito prazer{0}!", "Que bom conhecer você{0}!"],

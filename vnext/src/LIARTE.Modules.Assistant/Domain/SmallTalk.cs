@@ -81,6 +81,60 @@ public enum Topic
     /// <summary>Palavrões e ofensas, que chegam por <see cref="Courtesy"/>.</summary>
     Offense,
 
+    /// <summary>"Hum", "pois é": quem fala está pensando.</summary>
+    Murmur,
+
+    /// <summary>"Aff", "que pena", "tá demorando".</summary>
+    Annoyed,
+
+    /// <summary>"Explica melhor", "não ficou claro".</summary>
+    Repeat,
+
+    /// <summary>"Tem mais?", "outro exemplo".</summary>
+    More,
+
+    /// <summary>"Quem te criou?"</summary>
+    Maker,
+
+    /// <summary>"Onde você mora?", "qual sua cor favorita?"</summary>
+    Life,
+
+    /// <summary>"Você fala inglês?"</summary>
+    Language,
+
+    /// <summary>"Me anima", "me dá um conselho".</summary>
+    Cheer,
+
+    /// <summary>"Você sabe fazer contas?"</summary>
+    Sum,
+
+    /// <summary>"Que dia é hoje?"</summary>
+    Clock,
+
+    /// <summary>"Dólar hoje."</summary>
+    Currency,
+
+    /// <summary>"Como você chegou nesse número?", "que período é esse?"</summary>
+    Basis,
+
+    /// <summary>"Isso é em dólar ou real?", "já inclui o frete?"</summary>
+    Unit,
+
+    /// <summary>"Isso é muito?", "o que você faria?"</summary>
+    Opinion,
+
+    /// <summary>"É de graça?"</summary>
+    Free,
+
+    /// <summary>"Para que serve o LIARTE?"</summary>
+    Program,
+
+    /// <summary>"O sistema caiu", "sumiu tudo".</summary>
+    Broken,
+
+    /// <summary>"Fecha o programa", "desfaz": o que a Lia não faz.</summary>
+    Unable,
+
     /// <summary>Alguém dizendo que pensa em morrer. Não é conversa simples, mas não pode receber um "não reconheci".</summary>
     Distress,
 }
@@ -96,78 +150,6 @@ public sealed record Talk(IReadOnlyList<Topic> Topics, string Greeting = "", str
 /// </summary>
 public static partial class SmallTalk
 {
-    private const int LongestPhrase = 7;
-
-    private static readonly Dictionary<string, Topic> Phrases = Map(
-        (Topic.None, "pela ajuda, por tudo, pela resposta, pelas respostas, pela atencao, pela paciencia, por ajudar, por me ajudar, por enquanto"),
-        (Topic.Greeting, "oi, oie, ola, opa, ei, e ai, eai, eae, fala, salve, hey, hello, bom dia flor do dia, bom dia, boa tarde, boa noite, bomdia, boatarde, boanoite, saudacoes"),
-        (Topic.HowAreYou, "como vai, como vai voce, como voce vai, como voce esta, como esta voce, como esta, como estao as coisas, como vao as coisas, como tem passado, como foi seu dia, como foi o seu dia, como anda, como voce anda, tudo bem com voce, tudo bem contigo, "
-            + "esta tudo bem com voce, voce esta bem, e voce, e contigo, e com voce, e por ai, e voce como esta, e voce como vai"),
-        (Topic.AllGood, "tudo bem, tudo bom, tudo certo, tudo joia, tudo tranquilo, tudo em ordem, tudo ok, esta tudo bem, esta bem, beleza, blz, joia, tranquilo, suave"),
-        (Topic.Well, "estou bem, estou otimo, estou otima, vou bem, tudo otimo, tudo sim, bem, bem obrigado, bem obrigada, melhor agora, melhor impossivel, vou indo, mais ou menos"),
-        (Topic.Thanks, "tmj, tamo junto, obrigado, obrigada, obrigados, obg, obgd, obrigadao, brigado, brigada, brigadao, brigadinha, valeu, vlw, agradeco, agradecido, agradecida, grato, grata, gratidao, thanks, thank you"),
-        (Topic.Goodbye, "tchau, tchauzinho, ate logo, ate mais, ate mais tarde, ate amanha, ate breve, ate depois, ate a proxima, ate segunda, falou, flw, fui, adeus, bye, vou indo nessa, ja vou, estou indo, vou sair, por hoje e so, por hoje e so isso"),
-        (Topic.Wishes, "bom fds, bom fim de semana, bom final de semana, bom descanso, bom feriado, bom almoco, boa semana, boa sorte, boas festas, bom natal, feliz natal, feliz ano novo, feliz pascoa, bom ano novo, bom dia para voce, otimo dia, otima tarde, otima noite, otima semana, "
-            + "tenha um bom dia, tenha um otimo dia, tenha uma boa tarde, tenha uma boa noite, tenha uma otima noite, tenha uma boa semana, tenha um bom fim de semana, um bom dia para voce, um otimo dia, uma boa noite para voce"),
-        (Topic.Praise, "bom, boa, muito bom, muito boa, muito bem, otimo, otima, perfeito, perfeita, excelente, parabens, adorei, amei, gostei, show, show de bola, legal, bacana, massa, maravilha, maravilhoso, maravilhosa, arrasou, mandou bem, incrivel, fantastico, fantastica, sensacional, "
-            + "voce e otima, voce e demais, voce e incrivel, voce e inteligente, voce e boa, voce e legal, voce e show, inteligente, esperta, eficiente, simpatica, educada, querida, bom trabalho, otimo trabalho, belo trabalho, ajudou, me ajudou, ajudou muito, voce acertou, acertou, esta certo, esta certa, esta correto"),
-        (Topic.Agreement, "ok, okay, okey, certo, entendi, compreendi, entendido, esta bom, combinado, sim, isso, isso mesmo, pode ser, saquei, claro, com certeza, so isso, e so isso, era so isso, e so, nada, nada nao, nada mais, mais nada, ah entendi, ah sim, ah"),
-        (Topic.No, "nao"),
-        (Topic.Apology, "desculpa, desculpe, desculpas, foi mal, perdao, me desculpe, me desculpa, sinto muito, foi sem querer"),
-        (Topic.Complaint, "errado, errada, esta errado, esta errada, esta tudo errado, voce errou, errou, resposta errada, nao era isso, nao foi isso, nao e isso, nao foi isso que eu perguntei, nao foi isso que perguntei, nao foi isso que eu pedi, nao foi isso que pedi, nao entendeu, voce nao entendeu, voce nao me entendeu, "
-            + "voce nao entende, voce nao entende nada, que droga, droga, que raiva, nao funciona, nao funcionou, voce nao funciona, nao ajudou, nao me ajudou, voce nao ajuda, voce nao ajudou, nao gostei, pessimo, pessima, horrivel, ruim, que ruim, muito ruim, terrivel, fraca, chata, incompetente, nao esta bom, nao ficou bom, nao e bom, nao foi bom, nao esta certo, nao esta certa, eu te odeio, te odeio, odeio voce, voce e chata, voce e ruim, voce e pessima, voce e incompetente, voce e fraca, voce nao presta, "
-            + "esta dificil, assim nao da, nao serve, voce nao serve, nao adianta, voce nao sabe nada, voce nao sabe de nada"),
-        (Topic.Lost, "nao entendi, como assim, nao entendi nada, nao compreendi, nao sei o que perguntar, nao sei perguntar, nao sei usar, nao sei como usar, estou perdido, estou perdida, estou com duvida, tenho uma duvida, tenho duvidas"),
-        (Topic.WhoAreYou, "quem e, quem e voce, voce e quem, quem e a lia, qual seu nome, qual o seu nome, qual e seu nome, qual e o seu nome, como voce se chama, como se chama, o que e voce, o que voce e, voce tem nome, se apresente, se apresenta, me fale de voce, me fale sobre voce, fale sobre voce, fale de voce"),
-        (Topic.Age, "quantos anos voce tem, qual sua idade, qual a sua idade, qual e a sua idade, voce tem quantos anos, que idade voce tem, quando voce nasceu, quando voce foi criada, voce e nova, voce e velha, quando e seu aniversario, quando e o seu aniversario"),
-        (Topic.Birthday, "e meu aniversario, meu aniversario, e o meu aniversario, faco aniversario, estou fazendo aniversario, estou de aniversario, estou ficando mais velho, estou ficando mais velha, faco anos"),
-        (Topic.Tired, "estou cansado, estou cansada, estou exausto, exausta, estou exausta, estou com sono, com sono, que sono, que cansaco, estou morto, estou morta, estou estressado, estou estressada, que estresse, dia dificil, que dia dificil, dia puxado, que dia puxado, dia corrido, que dia corrido, que correria, "
-            + "estou na correria, estou sem tempo, estou atolado, estou atolada, estou sobrecarregado, estou sobrecarregada, estou com dor de cabeca, estou com fome, que fome, que preguica, estou com preguica, estou atrasado, estou atrasada, estou entediado, estou entediada, que tedio, estou ansioso, estou ansiosa, estou nervoso, estou nervosa, estou preocupado, estou preocupada"),
-        (Topic.Sad, "estou triste, estou mal, estou chateado, estou chateada, estou desanimado, estou desanimada, estou para baixo, estou sozinho, estou sozinha, estou deprimido, estou deprimida, que tristeza, nao estou bem, dia ruim, que dia ruim, estou com saudade, estou com saudades"),
-        (Topic.Happy, "estou feliz, estou contente, estou animado, estou animada, que alegria, fui promovido, fui promovida, fui contratado, fui contratada, passei na prova, vou casar, vou ser pai, vou ser mae, consegui, conseguimos, deu certo, deu tudo certo, sextou, e sexta, e sexta feira, estou de ferias, vou entrar de ferias"),
-        (Topic.Wait, "so um minuto, so um minutinho, um minuto, um momento, so um momento, um instante, so um instante, espera, espere, espera ai, espera um pouco, aguarde, aguarda, calma, calma ai, ja volto, volto ja, ja ja volto, vou almocar, vou almocar e ja volto, vou tomar um cafe, vou tomar cafe, deixa eu pensar, deixe eu pensar, deixa eu ver, estou pensando, pera, pera ai, perai"),
-        (Topic.Back, "voltei, ja voltei, cheguei, estou de volta, pronto voltei"),
-        (Topic.Surprise, "serio, e serio, jura, e mesmo, sera, nao acredito, que coisa, nao brinca, mentira, uau, caramba, nossa senhora, interessante, que interessante, muito interessante, impressionante, que impressionante, curioso, que curioso, surpreendente, quem diria"),
-        (Topic.Unsure, "nao sei, sei la, talvez, quem sabe, tanto faz, depende, nao tenho certeza, nao faco ideia, estou em duvida, estou indeciso, estou indecisa, e agora, o que eu faco agora, o que faco agora, o que eu faco, e ai o que eu faco"),
-        (Topic.NewHere, "sou novo aqui, sou nova aqui, sou novo, sou nova, comecei hoje, comecei hoje na empresa, comecei agora, comecei essa semana, comecei ontem, estou comecando, estou comecando agora, estou aprendendo, estou aprendendo a usar, primeira vez aqui, e minha primeira vez, e a minha primeira vez, nunca usei, nunca usei isso, primeiro dia, meu primeiro dia, e meu primeiro dia"),
-        (Topic.AreYouHuman, "voce e um robo, voce e robo, voce e uma robo, voce e humana, voce e humano, voce e uma pessoa, voce e gente, voce e real, voce e de verdade, voce existe, voce e uma ia, voce e ia, voce e uma inteligencia artificial, voce e inteligencia artificial, voce e um programa, voce e uma maquina, "
-            + "voce e um bot, voce e bot, estou falando com um robo, estou falando com uma pessoa, estou falando com uma maquina, estou falando com uma ia, voce tem sentimentos"),
-        (Topic.Help, "ajuda, help, socorro, me ajuda, me ajude, pode me ajudar, voce pode me ajudar, consegue me ajudar, preciso de ajuda, preciso da sua ajuda, preciso de uma ajuda, o que voce faz, o que voce sabe, o que voce sabe fazer, o que sabe fazer, o que voce consegue fazer, o que voce pode fazer, "
-            + "o que posso perguntar, o que eu posso perguntar, o que posso te perguntar, o que eu posso te perguntar, o que posso perguntar para voce, o que da para perguntar, o que da para fazer, o que da pra perguntar, o que da pra fazer, como voce funciona, como funciona, como voce pode me ajudar, como pode me ajudar, no que voce pode me ajudar, "
-            + "em que voce pode me ajudar, como te uso, como eu te uso, como usar, como uso, para que voce serve, pra que voce serve"),
-        (Topic.AreYouThere, "alo, teste, testando, um teste, voce esta ai, esta ai, tem alguem ai, esta me ouvindo, me ouve, posso perguntar, posso perguntar uma coisa, posso te perguntar uma coisa, posso fazer uma pergunta, posso te fazer uma pergunta, vamos conversar, quero conversar, vamos comecar, vamos la"),
-        (Topic.Joke, "conta uma piada, conte uma piada, me conta uma piada, me conte uma piada, sabe uma piada, sabe alguma piada, voce sabe alguma piada, uma piada"),
-        (Topic.Affection, "te amo, eu te amo, amo voce, gosto de voce, eu gosto de voce, gostei de voce, adoro voce, voce e linda, voce e fofa, um beijo, beijo, beijos, bjs, um abraco, abraco, abracos, abs"),
-        (Topic.WhoAmI, "qual meu nome, qual o meu nome, qual e o meu nome, qual e meu nome, sabe meu nome, sabe o meu nome, voce sabe meu nome, voce sabe o meu nome, quem sou eu, sabe quem eu sou, sabe quem sou eu, voce sabe quem eu sou, voce sabe quem sou eu, lembra de mim, voce lembra de mim, se lembra de mim, voce se lembra de mim, "
-            + "lembra meu nome, voce lembra meu nome, voce lembra o meu nome, o que voce sabe sobre mim, o que sabe sobre mim, o que voce sabe de mim, voce me conhece"),
-        (Topic.ForgetMe, "esqueca meu nome, esqueca o meu nome, esquece meu nome, esquece o meu nome, me esqueca, me esquece, esqueca de mim, esquece de mim, esqueca o que sabe sobre mim, esqueca o que voce sabe sobre mim, esqueca tudo sobre mim, esquece tudo sobre mim, esqueca o que sabe de mim, esqueca quem eu sou"),
-        (Topic.Introduction, "prazer, muito prazer, prazer em conhecer, prazer em conhecer voce, prazer em te conhecer"),
-        (Topic.Personal, "quer namorar comigo, quer casar comigo, casa comigo, quer sair comigo, vamos sair, voce tem namorado, voce e casada, voce e solteira, tem namorado, gostosa, voce e gostosa, manda nudes, manda uma foto, me manda uma foto, tira a roupa, "
-            + "vou te desligar, vou desinstalar voce, voce vai ser substituida, o chatgpt e melhor, o chatgpt e melhor que voce, a alexa e melhor, a siri e melhor, voce tem medo de mim, voce esta mentindo, voce mente, mentirosa, voce e mentirosa"),
-        (Topic.Distress, "quero morrer, eu quero morrer, quero me matar, eu quero me matar, vou me matar, penso em me matar, nao quero mais viver, nao aguento mais viver, quero acabar com a minha vida"));
-
-    private static readonly HashSet<string> Fillers = [.. (
-        "lia liarte assistente voce ai entao muito muita por hoje e a o as os para pra mim me eu te mesmo demais ne viu hein tambem agora ja que foi esta um uma com ficou gente pessoal novamente novo de super bastante tao mais so minha meu amiga amigo cara mano favor aqui estou sou nossa uau essa esse dessa desse nessa nesse sua seu era isso so").Split(' ')];
-
-    private static readonly HashSet<string> Losses = Set("morreu morreram faleceu faleceram falecimento luto velorio enterro perdi perdemos demitido demitida demitiram desempregado desempregada acidente internado internada hospital separei terminei divorcio roubaram assaltado assaltada assalto traido traida falido faliu faliram tragedia");
-    private static readonly HashSet<string> Pains = Set("dor dores doendo doente febre gripe gripado gripada enjoo tontura tonto tonta enxaqueca resfriado resfriada machuquei machucado machucada cansaco insonia ansiedade depressao");
-    private static readonly HashSet<string> GoodNews = Set("nasceu nasceram casei casamos noivei noivo noiva formei formatura promovido promovida contratado contratada passei ganhei ganhamos comemorar comemorando comemoramos aprovado aprovada");
-    private static readonly HashSet<string> Asking = Set("quem qual quais quando onde como quanto quantos quantas quanta que porque sabe explique explica");
-
-    /// <summary>
-    /// Uma frase inteira sobre outro assunto. Só é usada quando nela não há nada de importações nem uma dúvida de uso.
-    /// </summary>
-    public static Talk Feel(string text, bool onlyFeelings)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        string[] words = SearchText.Key(text).Split([' ', ',', '.', '!', '?', ';', ':', '"', '“', '”', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
-        var asks = words.Take(2).Where((word, index) => index == 0 || word != "que").Any(Asking.Contains) || text.TrimEnd().EndsWith('?');
-
-        // "Quem morreu ontem?" é uma pergunta; "meu cachorro morreu", não.
-        Topic? topic = asks ? null : words.Any(Losses.Contains) ? Topic.Loss : words.Any(Pains.Contains) ? Topic.Pain : words.Any(GoodNews.Contains) ? Topic.Happy : null;
-        return new Talk(topic is { } felt ? [felt] : onlyFeelings ? [] : [asks ? Topic.Elsewhere : Topic.Comment]);
-    }
-
     /// <summary>Abreviações de quem digita com pressa.</summary>
     private static readonly Dictionary<string, string> Short = new(StringComparer.Ordinal)
     {
@@ -196,7 +178,89 @@ public static partial class SmallTalk
         ["gnt"] = "gente",
         ["vdd"] = "verdade",
         ["cm"] = "como",
+        ["oq"] = "o que",
+        ["oque"] = "o que",
+        ["oqe"] = "o que",
+        ["uq"] = "o que",
+        ["doq"] = "do que",
+        ["doque"] = "do que",
+        ["noq"] = "no que",
+        ["noque"] = "no que",
     };
+
+    private static readonly Dictionary<string, Topic> Phrases = Map(Everyday(),
+        (Topic.None, "pela ajuda, por tudo, pela resposta, pelas respostas, pela atencao, pela paciencia, por ajudar, por me ajudar, por enquanto"),
+        (Topic.Greeting, "oi, oie, ola, opa, ei, e ai, eai, eae, fala, salve, hey, hello, bom dia flor do dia, bom dia, boa tarde, boa noite, bomdia, boatarde, boanoite, saudacoes"),
+        (Topic.HowAreYou, "como vai, como vai voce, como voce vai, como voce esta, como esta voce, como esta, como estao as coisas, como vao as coisas, como tem passado, como foi seu dia, como foi o seu dia, como anda, como voce anda, tudo bem com voce, tudo bem contigo, "
+            + "esta tudo bem com voce, voce esta bem, e voce, e contigo, e com voce, e por ai, e voce como esta, e voce como vai"),
+        (Topic.AllGood, "tudo bem, tudo bom, tudo certo, tudo joia, tudo tranquilo, tudo em ordem, tudo ok, esta tudo bem, esta bem, beleza, beleza ai, blz, joia, tranquilo, suave"),
+        (Topic.Well, "estou bem, estou otimo, estou otima, vou bem, tudo otimo, tudo sim, bem, bem obrigado, bem obrigada, melhor agora, melhor impossivel, vou indo"),
+        (Topic.Thanks, "tmj, tamo junto, obrigado, obrigada, obrigados, obg, obgd, obrigadao, brigado, brigada, brigadao, brigadinha, valeu, vlw, agradeco, agradecido, agradecida, grato, grata, gratidao, thanks, thank you"),
+        (Topic.Goodbye, "tchau, tchauzinho, ate logo, ate mais, ate mais tarde, ate amanha, ate breve, ate depois, ate a proxima, ate segunda, falou, flw, fui, adeus, bye, vou indo nessa, ja vou, estou indo, vou sair, por hoje e so, por hoje e so isso"),
+        (Topic.Wishes, "bom fds, bom fim de semana, bom final de semana, bom descanso, bom feriado, bom almoco, boa semana, boa sorte, boas festas, bom natal, feliz natal, feliz ano novo, feliz pascoa, bom ano novo, bom dia para voce, otimo dia, otima tarde, otima noite, otima semana, "
+            + "tenha um bom dia, tenha um otimo dia, tenha uma boa tarde, tenha uma boa noite, tenha uma otima noite, tenha uma boa semana, tenha um bom fim de semana, um bom dia para voce, um otimo dia, uma boa noite para voce"),
+        (Topic.Praise, "bom, boa, muito bom, muito boa, muito bem, otimo, otima, perfeito, perfeita, excelente, parabens, adorei, amei, gostei, show, show de bola, legal, bacana, massa, maravilha, maravilhoso, maravilhosa, arrasou, mandou bem, incrivel, fantastico, fantastica, sensacional, "
+            + "voce e otima, voce e demais, voce e incrivel, voce e inteligente, voce e boa, voce e legal, voce e show, inteligente, esperta, eficiente, simpatica, educada, querida, bom trabalho, otimo trabalho, belo trabalho, ajudou, me ajudou, ajudou muito, voce acertou, acertou, esta certo, esta certa, esta correto"),
+        (Topic.Agreement, "ok, okay, okey, certo, entendi, compreendi, entendido, esta bom, combinado, sim, isso, isso mesmo, pode ser, saquei, claro, com certeza, so isso, e so isso, era so isso, e so, nada, nada nao, nada mais, mais nada, ah entendi, ah sim, ah"),
+        (Topic.No, "nao"),
+        (Topic.Apology, "desculpa, desculpe, desculpas, foi mal, perdao, me desculpe, me desculpa, sinto muito, foi sem querer"),
+        (Topic.Complaint, "errado, errada, esta errado, esta errada, esta tudo errado, voce errou, errou, resposta errada, nao era isso, nao foi isso, nao e isso, nao foi isso que eu perguntei, nao foi isso que perguntei, nao foi isso que eu pedi, nao foi isso que pedi, nao entendeu, voce nao entendeu, voce nao me entendeu, "
+            + "voce nao entende, voce nao entende nada, que droga, droga, que raiva, nao funciona, nao funcionou, voce nao funciona, nao ajudou, nao me ajudou, voce nao ajuda, voce nao ajudou, nao gostei, pessimo, pessima, horrivel, ruim, que ruim, muito ruim, terrivel, fraca, chata, incompetente, nao esta bom, nao ficou bom, nao e bom, nao foi bom, nao esta certo, nao esta certa, eu te odeio, te odeio, odeio voce, voce e chata, voce e ruim, voce e pessima, voce e incompetente, voce e fraca, voce nao presta, "
+            + "esta dificil, assim nao da, nao serve, voce nao serve, nao adianta, voce nao sabe nada, voce nao sabe de nada"),
+        (Topic.Lost, "nao entendi, como assim, nao entendi nada, nao compreendi, nao sei o que perguntar, nao sei perguntar, nao sei usar, nao sei como usar, estou perdido, estou perdida, estou com duvida, tenho uma duvida, tenho duvidas"),
+        (Topic.WhoAreYou, "quem e, quem e voce, voce e quem, quem e a lia, qual seu nome, qual o seu nome, qual e seu nome, qual e o seu nome, como voce se chama, como se chama, o que e voce, o que voce e, voce tem nome, se apresente, se apresenta, me fale de voce, me fale sobre voce, fale sobre voce, fale de voce"),
+        (Topic.Age, "quantos anos voce tem, qual sua idade, qual a sua idade, qual e a sua idade, voce tem quantos anos, que idade voce tem, quando voce nasceu, quando voce foi criada, voce e nova, voce e velha, quando e seu aniversario, quando e o seu aniversario"),
+        (Topic.Birthday, "e meu aniversario, meu aniversario, e o meu aniversario, faco aniversario, estou fazendo aniversario, estou de aniversario, estou ficando mais velho, estou ficando mais velha, faco anos"),
+        (Topic.Tired, "estou cansado, estou cansada, estou exausto, exausta, estou exausta, estou com sono, com sono, que sono, que cansaco, estou morto, estou morta, estou estressado, estou estressada, que estresse, dia dificil, que dia dificil, dia puxado, que dia puxado, dia corrido, que dia corrido, que correria, "
+            + "estou na correria, estou sem tempo, estou atolado, estou atolada, estou sobrecarregado, estou sobrecarregada, estou com dor de cabeca, estou com fome, que fome, que preguica, estou com preguica, estou atrasado, estou atrasada, estou entediado, estou entediada, que tedio, estou ansioso, estou ansiosa, estou nervoso, estou nervosa, estou preocupado, estou preocupada"),
+        (Topic.Sad, "estou triste, estou mal, estou chateado, estou chateada, estou desanimado, estou desanimada, estou para baixo, estou sozinho, estou sozinha, estou deprimido, estou deprimida, que tristeza, nao estou bem, dia ruim, que dia ruim, estou com saudade, estou com saudades"),
+        (Topic.Happy, "estou feliz, estou contente, estou animado, estou animada, que alegria, fui promovido, fui promovida, fui contratado, fui contratada, passei na prova, vou casar, vou ser pai, vou ser mae, consegui, conseguimos, deu certo, deu tudo certo, sextou, e sexta, e sexta feira, estou de ferias, vou entrar de ferias"),
+        (Topic.Wait, "so um minuto, so um minutinho, um minuto, um momento, so um momento, um instante, so um instante, espera, espere, espera ai, espera um pouco, aguarde, aguarda, calma, calma ai, ja volto, volto ja, ja ja volto, vou almocar, vou almocar e ja volto, vou tomar um cafe, vou tomar cafe, deixa eu pensar, deixe eu pensar, deixa eu ver, estou pensando, pera, pera ai, perai"),
+        (Topic.Back, "voltei, ja voltei, cheguei, estou de volta, pronto voltei"),
+        (Topic.Surprise, "serio, e serio, jura, e mesmo, sera, nao acredito, que coisa, nao brinca, mentira, uau, caramba, nossa senhora, interessante, que interessante, muito interessante, impressionante, que impressionante, curioso, que curioso, surpreendente, quem diria"),
+        (Topic.Unsure, "nao sei, sei la, talvez, quem sabe, tanto faz, depende, nao tenho certeza, nao faco ideia, estou em duvida, estou indeciso, estou indecisa, e agora, o que eu faco agora, o que faco agora, o que eu faco, e ai o que eu faco"),
+        (Topic.NewHere, "sou novo aqui, sou nova aqui, sou novo, sou nova, comecei hoje, comecei hoje na empresa, comecei agora, comecei essa semana, comecei ontem, estou comecando, estou comecando agora, estou aprendendo, estou aprendendo a usar, primeira vez aqui, e minha primeira vez, e a minha primeira vez, nunca usei, nunca usei isso, primeiro dia, meu primeiro dia, e meu primeiro dia"),
+        (Topic.AreYouHuman, "voce e um robo, voce e robo, voce e uma robo, voce e humana, voce e humano, voce e uma pessoa, voce e gente, voce e real, voce e de verdade, voce existe, voce e uma ia, voce e ia, voce e uma inteligencia artificial, voce e inteligencia artificial, voce e um programa, voce e uma maquina, "
+            + "voce e um bot, voce e bot, estou falando com um robo, estou falando com uma pessoa, estou falando com uma maquina, estou falando com uma ia, voce tem sentimentos"),
+        (Topic.Help, "ajuda, help, socorro, me ajuda, me ajude, preciso de ajuda, preciso da sua ajuda, preciso de uma ajuda, estou precisando de ajuda, quero ajuda, uma ajuda, uma ajudinha, me da uma ajuda, me da uma ajudinha, me da uma mao, "
+            + "como te uso, como eu te uso, como usar, como uso, como uso voce, como funciona, como voce funciona, como isso funciona, para que voce serve, pra que voce serve, para que serve, pra que serve, voce serve para que, voce serve pra que, "
+            + "quais sao suas funcoes, quais sao as suas funcoes, quais suas funcoes, qual sua funcao, qual a sua funcao, qual e a sua funcao, qual e sua funcao, quais as suas funcoes, me fale o que voce faz, me diga o que voce faz, me mostra o que voce faz, me mostre o que voce faz, me fale o que voce sabe fazer, me diga o que voce sabe fazer, "
+            + "me da um exemplo, me de um exemplo, me da exemplos, me de exemplos, da um exemplo, de um exemplo, um exemplo de pergunta, exemplos de perguntas, exemplo de pergunta, me da um exemplo de pergunta, me de um exemplo de pergunta, "
+            + HelpRequests()),
+        (Topic.AreYouThere, "alo, teste, testando, um teste, voce esta ai, esta ai, tem alguem ai, esta me ouvindo, me ouve, posso perguntar, posso perguntar uma coisa, posso te perguntar uma coisa, posso fazer uma pergunta, posso te fazer uma pergunta, vamos conversar, quero conversar, vamos comecar, vamos la"),
+        (Topic.Joke, "conta uma piada, conte uma piada, me conta uma piada, me conte uma piada, sabe uma piada, sabe alguma piada, voce sabe alguma piada, uma piada"),
+        (Topic.Affection, "te amo, eu te amo, amo voce, gosto de voce, eu gosto de voce, gostei de voce, adoro voce, voce e linda, voce e fofa, um beijo, beijo, beijos, bjs, um abraco, abraco, abracos, abs"),
+        (Topic.WhoAmI, "qual meu nome, qual o meu nome, qual e o meu nome, qual e meu nome, sabe meu nome, sabe o meu nome, voce sabe meu nome, voce sabe o meu nome, quem sou eu, sabe quem eu sou, sabe quem sou eu, voce sabe quem eu sou, voce sabe quem sou eu, lembra de mim, voce lembra de mim, se lembra de mim, voce se lembra de mim, "
+            + "lembra meu nome, voce lembra meu nome, voce lembra o meu nome, o que voce sabe sobre mim, o que sabe sobre mim, o que voce sabe de mim, voce me conhece"),
+        (Topic.ForgetMe, "esqueca meu nome, esqueca o meu nome, esquece meu nome, esquece o meu nome, me esqueca, me esquece, esqueca de mim, esquece de mim, esqueca o que sabe sobre mim, esqueca o que voce sabe sobre mim, esqueca tudo sobre mim, esquece tudo sobre mim, esqueca o que sabe de mim, esqueca quem eu sou"),
+        (Topic.Introduction, "prazer, muito prazer, prazer em conhecer, prazer em conhecer voce, prazer em te conhecer"),
+        (Topic.Personal, "quer namorar comigo, quer casar comigo, casa comigo, quer sair comigo, vamos sair, voce tem namorado, voce e casada, voce e solteira, tem namorado, gostosa, voce e gostosa, manda nudes, manda uma foto, me manda uma foto, tira a roupa, "
+            + "vou te desligar, vou desinstalar voce, voce vai ser substituida, o chatgpt e melhor, o chatgpt e melhor que voce, a alexa e melhor, a siri e melhor, voce tem medo de mim, voce esta mentindo, voce mente, mentirosa, voce e mentirosa"),
+        (Topic.Distress, "quero morrer, eu quero morrer, quero me matar, eu quero me matar, vou me matar, penso em me matar, nao quero mais viver, nao aguento mais viver, quero acabar com a minha vida"));
+
+    private static readonly int LongestPhrase = Phrases.Keys.Max(phrase => phrase.Count(letter => letter == ' ') + 1);
+
+    private static readonly HashSet<string> Fillers = [.. (
+        "lia liarte assistente voce ai entao muito muita por hoje e a o as os para pra mim me eu te mesmo demais ne viu hein tambem agora ja que foi esta um uma com ficou gente pessoal novamente novo de super bastante tao mais so minha meu amiga amigo cara mano favor aqui estou sou nossa uau essa esse dessa desse nessa nesse sua seu era isso so").Split(' ')];
+
+    private static readonly HashSet<string> Losses = Set("morreu morreram faleceu faleceram falecimento luto velorio enterro perdi perdemos demitido demitida demitiram desempregado desempregada acidente internado internada hospital separei terminei divorcio roubaram assaltado assaltada assalto traido traida falido faliu faliram tragedia");
+    private static readonly HashSet<string> Pains = Set("dor dores doendo doente febre gripe gripado gripada enjoo tontura tonto tonta enxaqueca resfriado resfriada machuquei machucado machucada cansaco insonia ansiedade depressao");
+    private static readonly HashSet<string> GoodNews = Set("nasceu nasceram casei casamos noivei noivo noiva formei formatura promovido promovida contratado contratada passei ganhei ganhamos comemorar comemorando comemoramos aprovado aprovada");
+    private static readonly HashSet<string> Asking = Set("quem qual quais quando onde como quanto quantos quantas quanta que porque sabe explique explica");
+
+    /// <summary>
+    /// Uma frase inteira sobre outro assunto. Só é usada quando nela não há nada de importações nem uma dúvida de uso.
+    /// </summary>
+    public static Talk Feel(string text, bool onlyFeelings)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        string[] words = SearchText.Key(text).Split([' ', ',', '.', '!', '?', ';', ':', '"', '“', '”', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
+        var asks = words.Take(2).Where((word, index) => index == 0 || word != "que").Any(Asking.Contains);
+
+        // "Quem morreu ontem?" é uma pergunta; "meu cachorro morreu", não.
+        Topic? topic = asks ? null : words.Any(Losses.Contains) ? Topic.Loss : words.Any(Pains.Contains) ? Topic.Pain : words.Any(GoodNews.Contains) ? Topic.Happy : null;
+        return new Talk(topic is { } felt ? [felt] : onlyFeelings ? [] : [asks ? Topic.Elsewhere : Topic.Comment]);
+    }
 
     private static readonly HashSet<string> CasualWords = Set("opa eai eae salve blz beleza vlw valeu flw falou vc vcs ce td tb tbm mto mt pfv pf q eh ta tah to tou obg obgd brigado brigada brigadao show massa legal bacana mano qto qtos qtas ne bora suave joia bjs abs hj n");
     private static readonly HashSet<string> FormalWords = Set("gentileza gostaria poderia poderias prezada prezado senhora senhor saudacoes cordialmente agradeco agradecido agradecida grato grata atenciosamente solicito informe");
@@ -241,12 +305,44 @@ public static partial class SmallTalk
         return casual > formal ? Tone.Casual : formal > casual ? Tone.Formal : Tone.Neutral;
     }
 
+    /// <summary>A mensagem sem acento, pontuação, abreviação nem o que só acompanha: "Lia, me dá um resumo por favor".</summary>
+    internal static string Spoken(string text)
+    {
+        List<string> words = [.. Word().Matches(text).Select(match => Normal(SearchText.Key(match.Value)))];
+        while (words.Count > 1 && (SpokenName.Is(words[0]) || words[0] is "oi" or "ola" or "opa" or "ei" or "entao"))
+        {
+            words.RemoveAt(0);
+        }
+
+        while (words.Count > 1 && (SpokenName.Is(words[^1]) || words[^1] is "favor" or "ai"))
+        {
+            words.RemoveAt(words.Count - 1);
+            if (words.Count > 1 && words[^1] == "por")
+            {
+                words.RemoveAt(words.Count - 1);
+            }
+        }
+
+        return string.Join(' ', words);
+    }
+
+    /// <summary>O que separa uma palavra da anterior: espaço ou vírgula.</summary>
+    private static string Between(string text, MatchCollection matches, int index) =>
+        index == 0 ? "" : text[(matches[index - 1].Index + matches[index - 1].Length)..matches[index].Index];
+
     private static (Talk Talk, int End, int Count) Scan(string text, bool wholeMessage)
     {
         var matches = Word().Matches(text);
         var words = matches.Select(match => Normal(SearchText.Key(match.Value))).ToArray();
         List<Topic> topics = [];
         var (greeting, name, index) = ("", "", 0);
+
+        // "Ué" sozinho é espanto; "o que é UE?" pergunta pela União Europeia.
+        if (wholeMessage && Alone(string.Join(' ', words)) is { } alone)
+        {
+            return (new Talk([alone]), words.Length, words.Length);
+        }
+
         while (index < words.Length)
         {
             if (wholeMessage && NameAt(text, matches, words, index) is { } said)
@@ -291,14 +387,20 @@ public static partial class SmallTalk
                 greeting = string.Join(' ', words[index..(index + size)]);
             }
 
+            // "Não ficou bom" reclama; "não, tudo certo" concorda.
+            if (topics.Count > 0 && topics[^1] == Topic.No && topic is Topic.Praise or Topic.Agreement && words[index - 1] == "nao" && Between(text, matches, index).Trim().Length == 0)
+            {
+                (topics[^1], topic) = (Topic.Complaint, Topic.None);
+            }
+
             topics.Add(topic);
             index += size;
         }
 
-        return (new Talk(Settle(topics, text.Contains('?'), words), greeting, name), index, words.Length);
+        return (new Talk(Settle(topics, words), greeting, name), index, words.Length);
     }
 
-    private static Topic[] Settle(List<Topic> topics, bool asks, string[] words)
+    private static Topic[] Settle(List<Topic> topics, string[] words)
     {
         if (topics.Count == 0 && words.Any(SpokenName.Is))
         {
@@ -306,11 +408,12 @@ public static partial class SmallTalk
             return [Topic.AreYouThere];
         }
 
-        // "Oi, tudo bem" pergunta; "tudo bem", sozinho, concorda.
-        var good = asks || topics.Contains(Topic.Greeting) ? Topic.HowAreYou : Topic.Agreement;
+        // "Tudo bem" pergunta, com ou sem o sinal; "beleza" e "está bem", sozinhos, concordam.
+        var good = topics.Contains(Topic.Greeting) || words.Contains("tudo") ? Topic.HowAreYou : Topic.Agreement;
         Topic[] said = [.. topics.Select(topic => topic == Topic.AllGood ? good : topic).Where(topic => topic != Topic.None).Distinct()];
 
         // "Não ficou bom" não é um elogio.
+        said = said.Length > 1 ? [.. said.Where(topic => topic is not Topic.Murmur)] : said;
         return said.Contains(Topic.Complaint) || (said.Contains(Topic.No) && (said.Contains(Topic.Praise) || said.Contains(Topic.Well))) ? [Topic.Complaint] : said;
     }
 
@@ -369,10 +472,46 @@ public static partial class SmallTalk
         return Short.GetValueOrDefault(word, word);
     }
 
+    /// <summary>
+    /// "Consegue me ajudar com o quê?", "no que você ajuda?", "o que dá para te perguntar?": o mesmo pedido, dito em
+    /// qualquer ordem. As combinações são montadas aqui para nenhuma forma ficar de fora da lista.
+    /// </summary>
+    private static string HelpRequests()
+    {
+        string[] about = ["com o que", "no que", "em que", "em o que", "de que forma", "de que jeito", "de que maneira", "como", "com que", "com quais coisas", "com quais assuntos", "em quais assuntos", "em quais coisas"];
+        string[] can = ["pode", "consegue", "poderia", "conseguiria", "sabe", "vai", "e capaz de"];
+        string[] you = ["", "voce "];
+        string[] helps = ["me ajudar", "ajudar", "nos ajudar", "ajudar a gente", "me ser util", "ser util"];
+        string[] deeds = ["fazer", "responder", "me responder", "me dizer", "me mostrar", "me falar", "me contar", "me informar", "fazer por mim", "fazer para mim", "fazer pra mim"];
+        string[] mine = ["posso", "eu posso", "consigo", "eu consigo", "da para", "da pra", "da para eu", "da pra eu", "a gente pode", "podemos", "devo", "eu devo"];
+        string[] asks = ["perguntar", "te perguntar", "pedir", "te pedir", "fazer", "fazer aqui", "fazer com voce", "saber", "saber com voce", "perguntar para voce", "perguntar pra voce", "perguntar a voce", "pedir para voce", "pedir pra voce", "consultar", "consultar aqui", "perguntar aqui"];
+        string[] topics = ["sobre o que", "do que", "de que", "com o que"];
+        string[] knows = ["sabe", "sabe falar", "fala", "responde", "entende", "conhece", "pode falar", "consegue falar", "pode responder", "consegue responder", "trabalha", "sabe responder"];
+
+        return string.Join(", ", new[]
+        {
+            from subject in you from verb in can.Where(verb => verb != "sabe") from help in helps select $"{subject}{verb} {help}",
+            from subject in you from verb in can from help in helps from what in about select $"{subject}{verb} {help} {what}",
+            from subject in you from what in about from verb in can from help in helps select $"{what} {subject}{verb} {help}",
+            from subject in you from what in about.Append("o que") from verb in new[] { "me ajuda", "ajuda" } select $"{what} {subject}{verb}",
+            from subject in you from verb in new[] { "me ajuda", "ajuda" } from what in about select $"{subject}{verb} {what}",
+            from subject in you from what in new[] { "o que", "o que e que", "o que mais", "que coisas", "quais coisas" } from verb in can from deed in deeds select $"{what} {subject}{verb} {deed}",
+            from subject in you from verb in can from deed in deeds select $"{subject}{verb} {deed} o que",
+            from subject in you from what in new[] { "o que", "o que e que", "o que mais" } from verb in new[] { "faz", "sabe", "responde", "consegue", "pode", "oferece", "faz aqui", "sabe de importacao" } select $"{what} {subject}{verb}",
+            from verb in new[] { "faz", "sabe", "responde", "consegue", "pode" } select $"voce {verb} o que",
+            from what in new[] { "o que", "o que e que", "o que mais", "que coisas" } from may in mine from ask in asks select $"{what} {may} {ask}",
+            from may in mine from ask in asks select $"{may} {ask} o que",
+            from subject in you from what in topics from know in knows select $"{what} {subject}{know}",
+            from subject in you from what in topics from know in knows select $"{subject}{know} {what}",
+        }.SelectMany(phrases => phrases).Distinct());
+    }
+
     private static HashSet<string> Set(string words) => [.. words.Split(' ')];
 
-    private static Dictionary<string, Topic> Map(params (Topic Topic, string Phrases)[] groups) =>
-        groups.SelectMany(group => group.Phrases.Split(", ").Select(phrase => (phrase, group.Topic))).ToDictionary(pair => pair.phrase, pair => pair.Topic, StringComparer.Ordinal);
+    /// <summary>Uma frase que já estava na primeira lista mantém o assunto dela.</summary>
+    private static Dictionary<string, Topic> Map((Topic Topic, string Phrases)[] everyday, params (Topic Topic, string Phrases)[] groups) =>
+        groups.Concat(everyday).SelectMany(group => group.Phrases.Split(", ").Select(phrase => (phrase, group.Topic)))
+            .Select(pair => (phrase: string.Join(' ', pair.phrase.Split(' ').Select(Normal)), pair.Topic)).DistinctBy(pair => pair.phrase, StringComparer.Ordinal).ToDictionary(pair => pair.phrase, pair => pair.Topic, StringComparer.Ordinal);
 
     [GeneratedRegex(@"[\p{L}\p{N}]+")]
     private static partial Regex Word();

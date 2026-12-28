@@ -132,7 +132,7 @@ public static partial class UsageHelp
         palavra: palavra palavras termo sigla
         entender: entende entendeu entender entendi reconhece reconheceu reconhecer
         confiar: confiar confiavel confiaveis confio certeza corretos corretas correto correta certos certas certo certa verdadeiros confere conferir inventa inventar inventou chuta chutar chute palpite mentira
-        privacidade: privacidade sigilo sigiloso confidencial expostos vazam vaza seguranca, e seguro, esta seguro, estao seguros, ficam seguros
+        privacidade: privacidade sigilo sigiloso confidencial expostos vazam vaza seguranca, e seguro, esta seguro, estao seguros, ficam seguros, guarda o que eu falo, guarda o que eu digo, guarda o que eu escrevo, guarda o que eu pergunto, ve o que eu pergunto, ve o que eu escrevo, ve o que eu falo, le o que eu escrevo
         fora: fora nuvem online servidor servidores terceiros
         voz: voz audio microfone
 
@@ -143,6 +143,7 @@ public static partial class UsageHelp
         interface: interface visual
         atalho: atalho atalhos teclado tecla teclas ctrl f1, comandos do teclado, comando do teclado
         irpara: irpara, ctrl k, ir para
+        mudouorigem: mudouorigem, mudou a origem, aviso de origem, aviso de mudanca de origem
         telacheia:  f11 bordas borda, tela cheia, tela inteira, sem bordas, sem borda, barra de cima, barra do titulo, barra de titulo, barra do windows, janela cheia
         esc: esc
         f5: f5
@@ -161,7 +162,7 @@ public static partial class UsageHelp
         senha: senha senhas login logar usuario usuarios acesso acessos perfil perfis, minha conta, criar conta, criar uma conta, ter conta, ter uma conta
         colega: colega colegas equipe time chefe pessoas empresa vendedor vendedores gerente diretor diretoria chefia coordenador pessoal comercial cliente clientes, para eles, pra eles, outra pessoa, outras pessoas
         idioma: idioma idiomas ingles espanhol lingua
-        suporte: desenvolvedor criador suporte relatar relato reportar reporto reclamar sugerir sugestao sugestoes melhoria melhorias issue issues contato ideia ideias melhorar
+        suporte: desenvolvedor criador suporte relatar relato reportar reporto reclamar sugerir sugestao sugestoes melhoria melhorias issue issues contato ideia ideias melhorar atendente, falar com alguem, falar com uma pessoa, falar com um humano, com quem eu falo, com quem falo
         usar: navegar navego usar uso usa usando utilizar utilizo funciona funcionam funcionamento mexer mexo operar comecar comeco
         editar: editar edito edita lancar lanco cadastrar cadastro incluir incluo inserir insiro adicionar adiciono acrescentar acrescento criar crio cria
         credito: credito creditos cobranca inadimplencia
@@ -350,7 +351,7 @@ public static partial class UsageHelp
             "estoque dados como", "estoque erro", "estoque nao"),
         new("estoque-bi", AssistantCommand.OpenInventory,
             "Por enquanto, Estoque só abre bases .liarte, geradas pelo LIARTE 5. Arquivos do Power BI e do Excel ainda não abrem.",
-            "powerbi estoque!!", "estoque importacoes powerbi!!", "estoque powerbi excel", "estoque powerbi", "powerbi", "~ estoque usar powerbi", "estoque excel abrir", "estoque excel base", "estoque powerbi arquivo", "powerbi base", "powerbi arquivo", "estoque powerbi base", "powerbi dados", "powerbi aplicativo", "estoque arquivo excel", "estoque excel arquivo base"),
+            "powerbi estoque!!", "estoque importacoes powerbi!!", "estoque powerbi excel", "estoque powerbi", "powerbi", "~ estoque usar powerbi", "estoque excel abrir!!", "estoque excel base", "estoque powerbi arquivo", "powerbi base", "powerbi arquivo", "estoque powerbi base", "powerbi dados", "powerbi aplicativo", "estoque arquivo excel", "estoque excel arquivo base"),
         new("base-anterior", AssistantCommand.OpenInventory,
             "Em Estoque, clique em “Trocar base”: as dez bases anteriores ficam guardadas ali, pela data, e voltam com um clique.",
             "estoque base anterior", "estoque restaurar", "estoque restaurar base", "estoque restaurar base anterior", "estoque anterior", "estoque copias", "estoque restaurar anterior"),
@@ -409,7 +410,7 @@ public static partial class UsageHelp
             "confiar pergunta tabela", "confiar pergunta numeros", "confiar", "confiar tabela", "confiar numeros", "confiar", "confiar lia", "confiar pergunta", "confiar lia pergunta", "confiar tabela lia", "confiar numeros lia", "lia corrigir pode", "confiar entender"),
         new("privacidade", AssistantCommand.None,
             "Nada do que você escreve sai deste computador. As perguntas, o que eu aprendo e a base de Estoque ficam só aqui. A internet é usada para baixar os dados públicos do Comex Stat e as versões novas.",
-            "alguem pergunta", "alguem conversa", "alguem dados", "alguem", "privacidade!", "fora", "enviar pergunta internet", "enviar internet", "pergunta internet enviar lia", "privacidade dados", "privacidade lia", "enviar dados fora", "fora dados", "fora pergunta", "enviar fora", "enviar dados internet", "enviar dados", "internet dados fora", "privacidade estoque", "fora lia", "enviar pergunta", "enviar pergunta fora", "enviar estoque", "enviar dados comex", "privacidade dados estoque"),
+            "alguem pergunta", "alguem conversa", "alguem dados", "alguem", "privacidade!", "fora", "enviar pergunta internet!", "enviar internet", "pergunta internet enviar lia!", "privacidade dados", "privacidade lia", "enviar dados fora", "fora dados", "fora pergunta", "enviar fora", "enviar dados internet", "enviar dados", "internet dados fora", "privacidade estoque", "fora lia", "enviar pergunta", "enviar pergunta fora", "enviar estoque", "enviar dados comex", "privacidade dados estoque"),
         new("ia", AssistantCommand.None,
             "Não uso ChatGPT nem outro serviço da internet. Leio a pergunta com regras do próprio LIARTE e, quando não entendo, um modelo de linguagem instalado neste computador sugere outro jeito de perguntar. Os números vêm sempre da base.",
             "chatgpt!!", "chatgpt lia!!", "chatgpt usar!!", "chatgpt internet!!", "chatgpt enviar dados!!", "chatgpt enviar!!", "chatgpt lia enviar dados!!"),
@@ -444,8 +445,8 @@ public static partial class UsageHelp
             "Início mostra o último mês das importações, os preços que mais subiram e caíram, as maiores origens e os avisos do estoque. Tudo abre com um clique, e as setas ao lado do mês voltam aos anteriores. Os filtros das outras telas não mudam o Início.",
             "inicio oque", "inicio menu oque", "inicio usar", "inicio aplicativo"),
         new("precos-inicio", AssistantCommand.OpenHome,
-            "As listas comparam o preço CIF por quilo do mês com o do mês anterior. Entram produtos com pelo menos 50 toneladas em cada um dos dois meses e no máximo 1 % do valor sem peso publicado, para um lote pequeno não parecer uma alta.",
-            "inicio preco", "inicio produto", "inicio preco porque", "inicio produto sumiu", "inicio produto nao", "inicio produto nao porque"),
+            "As listas comparam o preço CIF por quilo do mês com o do mês anterior. Entram produtos com pelo menos 50 toneladas em cada um dos dois meses e no máximo 1 % do valor sem peso publicado, para um lote pequeno não parecer uma alta. “Mudou a origem” avisa que a troca de país ajuda a explicar o preço.",
+            "mudouorigem!!", "alerta mudouorigem!!", "inicio preco", "inicio produto", "inicio preco porque", "inicio produto sumiu", "inicio produto nao", "inicio produto nao porque"),
         new("menus", AssistantCommand.None,
             "O menu à esquerda leva a Início, Importações, Estoque, Lia e Preferências. Com a janela estreita, só os ícones aparecem. No alto ficam a busca e o botão que me abre ao lado da tela.",
             "menu", "menu sumiu!", "menu usar", "menu aplicativo", "menu qual"),
