@@ -17,7 +17,7 @@ public sealed partial class QuestionReader
     internal string? Corrected(string key, IReadOnlyCollection<string>? more = null)
     {
         var stem = Singular(key);
-        if (key.Length < 3 || key.Any(letter => !char.IsAsciiLetter(letter)) || Words.Common.Contains(key) || Chemicals.Others.Contains(key) || Chemicals.Others.Contains(stem)
+        if (key.Length < 3 || key.Any(letter => !char.IsAsciiLetter(letter)) || Words.Common.Contains(key) || CommonWords.Knows(key) || Chemicals.Others.Contains(key) || Chemicals.Others.Contains(stem)
             || _vocabulary.Contains(key) || _vocabulary.Contains(stem) || _municipalWords.Contains(stem) || _countryWords.Contains(stem))
         {
             return null;
@@ -41,10 +41,13 @@ public sealed partial class QuestionReader
             ?? (key.Length < 7 ? null : Only(_sounds.Keys, word => word.Length >= 7 && IsOneEditAway(sound, _sounds[word])));
     }
 
+    /// <summary>Do assunto ou da base: tem significado aqui e não pode ser só um jeito de falar.</summary>
+    private bool IsOwn(string key) => _vocabulary.Contains(key) || _vocabulary.Contains(Singular(key)) || _municipalWords.Contains(Singular(key)) || _countryWords.Contains(Singular(key));
+
     /// <summary>"Dachina": preposição e nome sem espaço.</summary>
     private (string Link, string Word)? Glued(string key)
     {
-        var link = key.Length < 7 || _vocabulary.Contains(key) || _vocabulary.Contains(Singular(key)) || Words.Common.Contains(key) || Chemicals.Others.Contains(key) || _municipalWords.Contains(Singular(key)) || _countryWords.Contains(Singular(key))
+        var link = key.Length < 7 || _vocabulary.Contains(key) || _vocabulary.Contains(Singular(key)) || Words.Common.Contains(key) || CommonWords.Knows(key) || Chemicals.Others.Contains(key) || _municipalWords.Contains(Singular(key)) || _countryWords.Contains(Singular(key))
             ? null : Array.Find(Links, item => key.StartsWith(item, StringComparison.Ordinal) && key.Length - item.Length >= 5 && _names.ContainsKey(key[item.Length..]));
         return link is null ? null : (link, key[link.Length..]);
     }
@@ -76,7 +79,7 @@ public sealed partial class QuestionReader
 
     private string? Nearest(string key)
     {
-        if (key.Length < 4 || _names.ContainsKey(key) || Words.Known.Contains(key) || key.Any(char.IsAsciiDigit))
+        if (key.Length < 4 || _names.ContainsKey(key) || Words.Known.Contains(key) || CommonWords.Knows(key) || key.Any(char.IsAsciiDigit))
         {
             return null;
         }

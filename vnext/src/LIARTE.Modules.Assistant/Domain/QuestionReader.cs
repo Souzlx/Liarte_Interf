@@ -29,6 +29,16 @@ public sealed record Interpretation(ImportQuestion? Question, string Message = "
 public sealed partial class QuestionReader
 {
     public const int MaximumLength = 300;
+
+    public const string ReasonHint = "A base mostra os números, não os motivos.";
+    public const string ReadOnlyHint = "Eu só consulto. Nada é alterado por aqui.";
+    public const string ScopeHint = "Por enquanto, só respondo sobre Importações.";
+
+    /// <summary>Recusa de um "não" sem o que excluir, que muitas vezes é uma queixa: "não tem outubro ainda".</summary>
+    public const string ExclusionHint = "Só sei excluir origem, produto, UF ou local, como “sem a China”.";
+
+    /// <summary>Recusa de "importações em excel"; uma dúvida de uso explica melhor.</summary>
+    public const string ExportHint = "A exportação fica em Importações.";
     private const int DefaultMonths = 12;
     internal const string Help = "Pergunte sobre preço, valor, peso, origem ou destino das importações. Também abro telas e mudo o tema.";
 
@@ -370,7 +380,6 @@ public sealed partial class QuestionReader
             {
                 throw new NotUnderstoodException(Help);
             }
-
 
             Follows = previous is not null && (Words.Continuations.Contains(Tokens[0].Key) || _opensWithout || IsFragment());
             Follows |= previous is not null && (Any("isso", "disso", "nisso", "ele", "ela", "eles", "elas", "dele", "dela", "deles", "delas") || (Words.Compare.Contains(Tokens[0].Key) && Contains(Tokens[0].Key, "com") && _codes.Count == 0));
@@ -815,17 +824,17 @@ public sealed partial class QuestionReader
         {
             if (Tokens.Exists(token => Words.Writes.Contains(token.Key) && !Words.Without.Contains(token.Key)))
             {
-                throw new NotUnderstoodException(OnlyReads);
+                throw new NotUnderstoodException(ReadOnlyHint);
             }
 
             if (Any("planilha", "planilhas", "excel", "pdf"))
             {
-                throw new NotUnderstoodException("A exportação fica em Importações.");
+                throw new NotUnderstoodException(ExportHint);
             }
 
             if (Any(Words.OtherSubjects))
             {
-                throw new NotUnderstoodException("Por enquanto, só respondo sobre Importações.");
+                throw new NotUnderstoodException(ScopeHint);
             }
 
             var firm = Tokens.FindIndex(token => Words.Firms.Contains(token.Key));
@@ -847,7 +856,7 @@ public sealed partial class QuestionReader
 
             if (Any(Words.Causes) || (Contains("por", "que") && !Tokens.Exists(token => Words.Dimensions.ContainsKey(token.Key))))
             {
-                throw new NotUnderstoodException("A base mostra os números, não os motivos.");
+                throw new NotUnderstoodException(ReasonHint);
             }
 
             if (firm >= 0)
@@ -892,7 +901,7 @@ public sealed partial class QuestionReader
             {
                 if (!_used[index] && Words.Writes.Contains(Tokens[index].Key))
                 {
-                    throw new NotUnderstoodException(OnlyReads);
+                    throw new NotUnderstoodException(ReadOnlyHint);
                 }
 
                 if ((!_used[index] && Words.Exclusions.Contains(Tokens[index].Key)) || (Tokens[index].Key == "menos" && !lessIsOrder))
@@ -905,7 +914,7 @@ public sealed partial class QuestionReader
                     }
 
                     throw new NotUnderstoodException(Tokens.Skip(index).Any(token => token.Key == "frete") ? "Tirando só o frete, ainda sobra o seguro. O FOB é sem os dois: peça o valor ou o preço FOB."
-                        : "Só sei excluir origem, produto, UF ou local, como “sem a China”.");
+                        : ExclusionHint);
                 }
             }
         }
@@ -968,7 +977,7 @@ public sealed partial class QuestionReader
                 return NoImports(absent.Name);
             }
 
-            if (Chemicals.Others.Contains(Tokens[end].Key) || Chemicals.Others.Contains(Tokens[end].Stem))
+            if (Chemicals.Others.Contains(Tokens[end].Key) || Chemicals.Others.Contains(Tokens[end].Stem) || CommonWords.Goods.Contains(Tokens[end].Key))
             {
                 // "Hidróxido de potássio" e "ácido sulfúrico" são citados por inteiro.
                 var first = end;
@@ -987,13 +996,11 @@ public sealed partial class QuestionReader
 
             var (message, unknown) = !_isMunicipal && _owner._municipalPlaces.Any(place => City(place.Name) == key)
                 ? ($"Para um município, pergunte por “cidade de {text}”.", "")
-                : ($"Não reconheci “{text}”.", text);
+                : (Tokens[start..(end + 1)].TrueForAll(token => CommonWords.Matters(token.Key)) ? $"Não sei responder com “{text}”." : $"Não reconheci “{text}”.", text);
             return new NotUnderstoodException(message, unknown);
         }
 
         // Regiões e exclusões
-
-        private const string OnlyReads = "Eu só consulto. Nada é alterado por aqui.";
 
         private static bool IsTime(Dimension? by) => by is Dimension.Month or Dimension.Year or Dimension.Quarter or Dimension.Semester;
 
@@ -1245,6 +1252,9 @@ public sealed partial class QuestionReader
             var acts = Words.Subject.Contains(before) || Words.Sells.Contains(before) || Words.Company.Contains(before) || before is "que" or "quem" or "exportou" or "exportaram" or "exporta" or "forneceu" or "forneceram" or "veio" or "vieram" or "ou" or "trouxe" or "recebeu" or "receberam" or "custou";
             var article = next is "o" or "a" or "os" or "as";
             var origin = Names(article ? index + 2 : index + 1) == Dimension.Country;
+
+            // "O volume importado menos Taiwan": o particípio não vende, então não há o que ordenar.
+            acts &= !(origin && before is "importado" or "importada" or "importados" or "importadas");
             return acts ? article && origin && !Any("ou")
                 : article || origin || Any("tudo", "todos", "todas") || !(Any(Words.Listing) || Any("mais") || Tokens.Exists(token => Words.Dimensions.ContainsKey(token.Key)));
         }
@@ -2575,16 +2585,17 @@ public sealed partial class QuestionReader
             }
         }
 
-        /// <summary>"No mês mais recente" é "no último mês", sem o "mais" que pediria o maior. Já "qual o mês mais recente" é uma pergunta.</summary>
+        /// <summary>"No mês mais recente", ou "no mês recente", é "no último mês", sem o "mais" que pediria o maior. Já "qual o mês mais recente" é uma pergunta.</summary>
         private void TurnRecent()
         {
-            for (var index = 1; index + 2 < Tokens.Count; index++)
+            for (var index = 1; index + 1 < Tokens.Count; index++)
             {
-                if (Words.Units.ContainsKey(Tokens[index].Key) && Tokens[index + 1].Key == "mais" && Tokens[index + 2].Key is "recente" or "recentes"
+                var at = index + (Tokens[index + 1].Key == "mais" ? 2 : 1);
+                if (Words.Units.ContainsKey(Tokens[index].Key) && at < Tokens.Count && Tokens[at].Key is "recente" or "recentes"
                     && (Count(index - 1) is not null || Tokens[index - 1].Key is "no" or "do" or "ao" or "nos" or "dos" or "neste" or "nesse"))
                 {
-                    var (unit, recent) = (Tokens[index], Tokens[index + 2]);
-                    Tokens.RemoveRange(index, 3);
+                    var (unit, recent) = (Tokens[index], Tokens[at]);
+                    Tokens.RemoveRange(index, at + 1 - index);
                     Tokens.InsertRange(index, unit.Key == "ano" ? [unit, recent with { Key = "atual" }] : [recent with { Key = "ultimos" }, unit]);
                 }
             }

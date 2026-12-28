@@ -58,6 +58,8 @@ public sealed partial class QuestionReader
             }
 
             var asks = Enumerable.Range(0, Math.Max(0, Tokens.Count - 1)).Any(index => Tokens[index].Key == "que" && Tokens[index + 1].Raw is "é" or "É" or "são") || rest.Count > 0;
+            // "Qual o valor FOB?" pede o número.
+            asks &= !(said.Contains("valor") && rest is ["qual"]);
             return terms.Length == 1 && asks && Only(rest, "significa significam significado quer definicao define defina conceito qual") ? Definitions[terms[0]] : null;
         }
 
