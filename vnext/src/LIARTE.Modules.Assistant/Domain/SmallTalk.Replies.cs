@@ -42,7 +42,7 @@ public static partial class SmallTalk
         ],
         [(Topic.Lost, Tone.Neutral)] =
         [
-            "Vamos juntos. Diga um produto e o que quer saber dele, como “de onde vem a acetona?”.",
+            "Vamos juntos. Diga um produto e o que quer saber dele, como “de onde vem a acetona?”. Se a dúvida for sobre o LIARTE, pergunte também: “como mudo o período?”.",
             "Sem pressa. Comece por algo simples, como “preço do estireno mês a mês”, e depois continue com “e do MEK?”.",
             "Um bom começo é “quanto importamos este ano?”. A partir daí, você pode pedir por país, por porto ou por mês.",
         ],
@@ -50,9 +50,9 @@ public static partial class SmallTalk
         [(Topic.AreYouHuman, Tone.Neutral)] = ["Não sou uma pessoa: sou a Lia, um programa do LIARTE. Mas pode falar comigo à vontade.", "Sou um programa, a assistente do LIARTE. Os números que mostro vêm sempre da base, nunca de um palpite.", "Sou um programa de computador, com bastante gosto por importações. Gente de verdade é com você."],
         [(Topic.Help, Tone.Neutral)] =
         [
-            "Claro! Respondo sobre valor, peso, preço, origem e destino das importações. Tente “valor e peso por país” ou “de onde vem a acetona?”. Também abro telas e mudo o tema.",
-            "Com prazer. Pergunte, por exemplo, “preço do estireno mês a mês” ou “qual o principal país de cada porto?”. Também abro telas e mudo o tema.",
-            "Posso dizer quanto veio, de onde, por qual porto e a que preço. Um exemplo: “importações deste ano sem a China”.",
+            "Claro! Respondo sobre valor, peso, preço, origem e destino das importações. Tente “valor e peso por país” ou “de onde vem a acetona?”. Também explico como usar o LIARTE: “como exporto para o Excel?”.",
+            "Com prazer. Pergunte, por exemplo, “preço do estireno mês a mês” ou “qual o principal país de cada porto?”. Se a dúvida for sobre o LIARTE, vale também: “como salvo uma consulta?”.",
+            "Posso dizer quanto veio, de onde, por qual porto e a que preço. Um exemplo: “importações deste ano sem a China”. Também tiro dúvidas sobre o uso do LIARTE.",
         ],
         [(Topic.AreYouThere, Tone.Neutral)] = ["Estou aqui{0}!", "Oi{0}, estou aqui!", "Pode falar{0}!"],
         [(Topic.AreYouThere, Tone.Formal)] = ["Estou à disposição{0}.", "Pois não{0}?", "Estou aqui{0}. Pode perguntar."],

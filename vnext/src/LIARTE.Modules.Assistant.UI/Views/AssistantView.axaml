@@ -87,6 +87,8 @@
                       Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).AcceptCommand}">
                 <TextBlock Text="{Binding SuggestionLabel}" TextWrapping="Wrap" />
               </Button>
+              <Button Classes="link" Padding="0" HorizontalAlignment="Left" IsVisible="{Binding HasScreen}" CommandParameter="{Binding}" Content="{Binding ScreenLabel}"
+                      Command="{Binding $parent[UserControl].((vm:AssistantViewModel)DataContext).OpenScreenCommand}" />
               <Border Classes="card" Padding="24,22" IsVisible="{Binding HasAnswer}">
                 <StackPanel Spacing="18">
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">

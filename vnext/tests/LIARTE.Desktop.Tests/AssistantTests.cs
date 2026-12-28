@@ -167,6 +167,39 @@ public sealed class AssistantTests
         Assert.Equal("A tela de Importações não tem esse filtro.", assistant.Exchanges[^1].Message);
     }
 
+    /// <summary>A explicação de uso oferece a tela certa, e ela só abre com o clique.</summary>
+    [AvaloniaFact]
+    public async Task Duvida_de_uso_oferece_a_tela_e_abre_no_clique()
+    {
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync();
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        host.Shell.OpenCommand.Execute("assistant");
+        var assistant = host.Shell.Assistant;
+
+        await assistant.AskExampleCommand.ExecuteAsync("como exporto para o Excel?");
+        window.UpdateLayout();
+        Capture(window, "duvida-de-uso");
+        var exchange = assistant.Exchanges[^1];
+        Assert.False(exchange.HasAnswer);
+        Assert.Equal("Abrir Importações", exchange.ScreenLabel);
+        Assert.True(host.Shell.IsAssistant);
+        var link = Assert.Single(window.GetVisualDescendants().OfType<Button>(), button => button.IsEffectivelyVisible && button.Content as string == "Abrir Importações");
+        link.Command!.Execute(link.CommandParameter);
+        Assert.True(host.Shell.IsImports);
+
+        host.Shell.OpenCommand.Execute("assistant");
+        await assistant.AskExampleCommand.ExecuteAsync("como mudo o tema?");
+        assistant.OpenScreenCommand.Execute(assistant.Exchanges[^1]);
+        Assert.True(host.Shell.IsPreferences);
+
+        // Um número não oferece tela.
+        host.Shell.OpenCommand.Execute("assistant");
+        await assistant.AskExampleCommand.ExecuteAsync("quanto importamos em 2025?");
+        Assert.True(assistant.Exchanges[^1].HasAnswer);
+        Assert.False(assistant.Exchanges[^1].HasScreen);
+    }
+
     /// <summary>Um comando muda a janela de verdade, e o tema escolhido continua valendo depois de reabrir.</summary>
     [AvaloniaFact]
     public async Task Comandos_abrem_telas_mudam_o_tema_e_limpam_a_conversa()

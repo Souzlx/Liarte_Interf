@@ -63,6 +63,9 @@ public sealed record Reply(Answer? Answer, string Message = "")
     /// <summary>A mensagem responde à pergunta, sem números: "o que é CIF?".</summary>
     public bool Informs { get; init; }
 
+    /// <summary>Tela em que se faz o que foi perguntado: "como exporto?". Só abre se o usuário clicar.</summary>
+    public AssistantCommand Screen { get; init; }
+
     /// <summary>Trecho não reconhecido, que o usuário pode ensinar.</summary>
     public string Unknown { get; init; } = "";
 

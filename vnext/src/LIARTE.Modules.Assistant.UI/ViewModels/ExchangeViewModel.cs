@@ -31,6 +31,11 @@ public sealed partial class ExchangeViewModel(string question, ImportQuestion? p
     [NotifyPropertyChangedFor(nameof(HasSuggestion), nameof(SuggestionLabel))]
     private string _suggestion = "";
 
+    /// <summary>Tela em que se faz o que foi perguntado; abre só com o clique.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasScreen), nameof(ScreenLabel))]
+    private AssistantCommand _screen;
+
     /// <summary>O que uma lição anterior mudou na leitura desta pergunta.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasLearned))]
@@ -59,6 +64,16 @@ public sealed partial class ExchangeViewModel(string question, ImportQuestion? p
 
     public bool HasSuggestion => Suggestion.Length > 0;
     public string SuggestionLabel => $"Você quis dizer “{Suggestion.TrimEnd('?')}”?";
+    public bool HasScreen => ScreenLabel.Length > 0;
+    public string ScreenLabel => Screen switch
+    {
+        AssistantCommand.OpenHome => "Abrir Início",
+        AssistantCommand.OpenImports => "Abrir Importações",
+        AssistantCommand.OpenInventory => "Abrir Estoque",
+        AssistantCommand.OpenPreferences => "Abrir Preferências",
+        _ => "",
+    };
+
     public bool HasLearned => Learned.Length > 0;
     public bool HasLessonError => LessonError.Length > 0;
     public bool CanTeach => Unknown.Length > 0 && !IsTeaching;

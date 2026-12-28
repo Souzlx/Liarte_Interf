@@ -24,6 +24,9 @@ public sealed class ImportBaseFixture : IAsyncLifetime
     /// <summary>Assistente com um modelo simulado: pergunta digitada, tipo devolvido.</summary>
     public Func<ILessonStore, Func<string, Intent?>, ImportAssistant> CreateWithModel { get; private set; } = null!;
 
+    /// <summary>Como na primeira abertura, antes de baixar os dados.</summary>
+    public ImportAssistant WithoutBase { get; private set; } = null!;
+
     public async ValueTask InitializeAsync()
     {
         Directory.CreateDirectory(_folder);
@@ -47,6 +50,10 @@ public sealed class ImportBaseFixture : IAsyncLifetime
         CreateWithModel = (store, model) => new ImportAssistant(Reader, Reader, catalog, store, new SimulatedModel(model), clock);
         Create = store => CreateWithModel(store, _ => null);
         Assistant = Create(new MemoryLessons());
+        var empty = Path.Combine(_folder, "vazia.sqlite3");
+        new SqliteImportStore(empty, catalog, clock).RecordState(SyncState.Idle);
+        var missing = new SqliteImportReader(empty, catalog);
+        WithoutBase = new ImportAssistant(missing, missing, catalog, new MemoryLessons(), new SimulatedModel(_ => null), clock);
         Questions = new QuestionReader(
             Coverage, catalog, await Reader.GetOptionsAsync(Coverage, ImportBase.General, CancellationToken.None), await Reader.GetOptionsAsync(Coverage, ImportBase.Municipal, CancellationToken.None));
     }

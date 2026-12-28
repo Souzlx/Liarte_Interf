@@ -125,7 +125,7 @@ public sealed partial class ConversationTests(ImportBaseFixture data)
 
         var previous = data.Questions.Read("preço do estireno mês a mês", null, ImportBaseFixture.Today).Question;
         Assert.True(examples.Count >= 8, string.Join('\n', examples));
-        Assert.All(examples, example => Assert.NotNull(data.Questions.Read(example, example.StartsWith("e ", StringComparison.Ordinal) ? previous : null, ImportBaseFixture.Today).Question));
+        Assert.All(examples.Where(example => UsageHelp.Read(example) is null), example => Assert.NotNull(data.Questions.Read(example, example.StartsWith("e ", StringComparison.Ordinal) ? previous : null, ImportBaseFixture.Today).Question));
     }
 
     [Theory]
