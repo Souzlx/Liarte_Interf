@@ -10,13 +10,13 @@
   <Style Selector="Window">
     <Setter Property="Background" Value="{DynamicResource CanvasBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="14" />
   </Style>
 
   <Style Selector="TextBlock">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Style Selector="^.display">
-      <Setter Property="FontSize" Value="30" />
+      <Setter Property="FontSize" Value="28" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="LetterSpacing" Value="-0.6" />
       <Setter Property="TextWrapping" Value="Wrap" />
@@ -36,7 +36,7 @@
       <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
     </Style>
     <Style Selector="^.small">
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="13" />
     </Style>
     <Style Selector="^.strong">
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -53,6 +53,7 @@
       <Setter Property="TextAlignment" Value="Right" />
     </Style>
     <Style Selector="^.cell">
+      <Setter Property="FontSize" Value="13" />
       <Setter Property="TextTrimming" Value="CharacterEllipsis" />
       <Setter Property="Margin" Value="8,0" />
     </Style>
@@ -68,6 +69,13 @@
     <Style Selector="^.warning">
       <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
     </Style>
+    <!-- Quantidade de um aviso: só chama a atenção quando há algo a ver. -->
+    <Style Selector="^.notable">
+      <Setter Property="FontSize" Value="25" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Style Selector="^.active"><Setter Property="Foreground" Value="{DynamicResource WarningBrush}" /></Style>
+    </Style>
     <Style Selector="^.danger">
       <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
     </Style>
@@ -77,17 +85,18 @@
     <Setter Property="Background" Value="{DynamicResource PaperBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="CornerRadius" Value="14" />
     <Setter Property="Padding" Value="20" />
   </Style>
   <Style Selector="Border.hero">
     <Setter Property="Background" Value="{DynamicResource HeroBrush}" />
-    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="CornerRadius" Value="14" />
     <Setter Property="Padding" Value="24" />
+    <Style Selector="^.band"><Setter Property="Padding" Value="20,14" /></Style>
   </Style>
   <Style Selector="Border.notice">
     <Setter Property="Background" Value="{DynamicResource WarningPaperBrush}" />
-    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="CornerRadius" Value="14" />
     <Setter Property="Padding" Value="16,12" />
   </Style>
   <Style Selector="Border.notice.progress">
@@ -107,10 +116,12 @@
     <Setter Property="Width" Value="15" />
     <Setter Property="Height" Value="15" />
   </Style>
+  <!-- O fundo de uma linha passa da borda da lista, para o texto alinhar com o título do cartão. -->
+  <Style Selector="ItemsControl"><Setter Property="ClipToBounds" Value="False" /></Style>
   <Style Selector="Button">
-    <Setter Property="MinHeight" Value="34" />
-    <Setter Property="Padding" Value="14,6" />
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="15,7" />
+    <Setter Property="CornerRadius" Value="9" />
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
@@ -159,6 +170,73 @@
       <Setter Property="Background" Value="{DynamicResource PaperBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
       <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- Filtro em uso: um clique o tira. -->
+    <Style Selector="^.chip">
+      <Setter Property="Background" Value="{DynamicResource ChoiceBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Style Selector="^ PathIcon">
+        <Setter Property="Width" Value="11" />
+        <Setter Property="Height" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+      </Style>
+    </Style>
+    <!-- Campo de busca fechado: um botão com a aparência de um campo. -->
+    <Style Selector="^.search">
+      <Setter Property="Background" Value="{DynamicResource PaperBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource StrokeBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="17,0" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Style Selector="^ PathIcon"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}" /></Style>
+    </Style>
+    <!-- Voltar e avançar ao lado de um título. -->
+    <Style Selector="^.step">
+      <Setter Property="Width" Value="42" />
+      <Setter Property="Height" Value="42" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Style Selector="^ PathIcon">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+      </Style>
+    </Style>
+    <!-- Linha inteira que responde ao clique. -->
+    <Style Selector="^.row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="12,3" />
+      <Setter Property="Margin" Value="-12,0" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+      </Style>
+      <Style Selector="^.selected"><Setter Property="Background" Value="{DynamicResource ChoiceBrush}" /></Style>
+      <Style Selector="^.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ChoiceBrush}" />
+      </Style>
+      <Style Selector="^ PathIcon">
+        <Setter Property="Width" Value="12" />
+        <Setter Property="Height" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      </Style>
+    </Style>
+    <!-- Número da faixa azul que abre a tela de origem. -->
+    <Style Selector="^.onBand">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#1FFFFFFF" />
+      </Style>
     </Style>
     <Style Selector="^.pill.active">
       <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
@@ -199,7 +277,7 @@
     <Style Selector="^.header">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontSize" Value="13" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Padding" Value="8,4" />
       <Setter Property="MinHeight" Value="32" />
@@ -212,12 +290,12 @@
     <Style Selector="^.nav">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{StaticResource OnNavyMutedBrush}" />
-      <Setter Property="Height" Value="42" />
-      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="Height" Value="46" />
+      <Setter Property="Padding" Value="17,0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Left" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="3,0,0,0" />
       <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource NavActiveBrush}" />
         <Setter Property="Foreground" Value="White" />
@@ -225,10 +303,6 @@
       <Style Selector="^.selected">
         <Setter Property="Background" Value="{DynamicResource NavActiveBrush}" />
         <Setter Property="Foreground" Value="White" />
-        <Setter Property="BorderBrush" Value="{StaticResource IrisBrush}" />
-      </Style>
-      <Style Selector="^.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="BorderBrush" Value="{StaticResource IrisBrush}" />
       </Style>
     </Style>
   </Style>
@@ -285,11 +359,11 @@
     <Setter Property="Margin" Value="0" />
   </Style>
   <Style Selector="TabStrip.sections > TabStripItem">
-    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontSize" Value="14" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="MinHeight" Value="38" />
     <Setter Property="Padding" Value="4,0" />
-    <Setter Property="Margin" Value="0,0,22,0" />
+    <Setter Property="Margin" Value="0,0,18,0" />
     <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
   </Style>
   <Style Selector="TabStrip.sections > TabStripItem:selected">
@@ -327,5 +401,13 @@
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+    <Style Selector="^.chosen"><Setter Property="Foreground" Value="{DynamicResource HighlightBrush}" /></Style>
+    <Style Selector="^.faint"><Setter Property="Foreground" Value="{DynamicResource FaintBarBrush}" /></Style>
+    <!-- Barra de uma linha: sem trilho, só o comprimento. -->
+    <Style Selector="^.bare">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="MinHeight" Value="7" />
+      <Setter Property="Height" Value="7" />
+    </Style>
   </Style>
 </Styles>

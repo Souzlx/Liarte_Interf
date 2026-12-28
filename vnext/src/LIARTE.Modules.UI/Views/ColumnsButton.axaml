@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.UI.ViewModels"
+             x:Class="LIARTE.Modules.UI.Views.ColumnsButton" x:DataType="vm:ColumnSet">
+  <Button Classes="step" Width="38" Height="38" ToolTip.Tip="Colunas" AutomationProperties.Name="Colunas da tabela">
+    <Button.Flyout>
+      <Flyout Placement="BottomEdgeAlignedRight">
+        <StackPanel Width="220">
+          <ItemsControl ItemsSource="{Binding Choices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ColumnChoice">
+                <CheckBox HorizontalAlignment="Stretch" Content="{Binding Title}" IsChecked="{Binding IsShown}" IsEnabled="{Binding CanHide}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="link" Margin="0,8,0,0" HorizontalAlignment="Left" Content="Mostrar todas" Command="{Binding ShowAllCommand}" />
+        </StackPanel>
+      </Flyout>
+    </Button.Flyout>
+    <PathIcon Data="{StaticResource ColumnsIcon}" />
+  </Button>
+</UserControl>

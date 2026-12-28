@@ -175,7 +175,7 @@ public sealed class InventoryPresentation
     private PositionRow Row(StockRow row) => new(
         row.Product.Name, row.Product.Code, Branch(row.Balance.Branch), Warehouse(row.Balance.Warehouse), Quantity(row.Balance.Quantity, row.Balance.Unit, 0), ExactNumbers.Real(row.Balance.Cost),
         row.Class == AbcClass.None ? "—" : row.Class.ToString(), Day(row.LastSale), Days(row.Coverage), row.Turnover is null ? "—" : ExactNumbers.Format(row.Turnover, 2) + "×",
-        row.Variation is { } variation ? ExactNumbers.Format(ExactRatio.Create(variation.Numerator * 100, variation.Denominator), 0) + "%" : "—", row.Balance.Quantity < 0);
+        row.Variation is { } variation ? ExactNumbers.Format(ExactRatio.Create(variation.Numerator * 100, variation.Denominator), 0) + " %" : "—", row.Balance.Quantity < 0);
 
     public string Branch(string code) => _branches.GetValueOrDefault(code, code);
 
@@ -188,11 +188,11 @@ public sealed class InventoryPresentation
         return $"{ExactNumbers.Format(value, !millionths.IsZero && value.RoundScaled(decimals).IsZero ? 3 : decimals)} {StockText.Unit(unit)}";
     }
 
-    private static string Percent(ExactRatio? value) => ExactNumbers.Format(value, 1) + "%";
+    private static string Percent(ExactRatio? value) => ExactNumbers.Format(value, 1) + " %";
 
     /// <summary>Uma variação sobre quase nada vira um número enorme que não informa; a diferença ao lado informa.</summary>
     internal static string Change(ExactRatio percentage) =>
-        percentage.RoundScaled(0) > LargestReadable ? $"> {LargestReadable}%" : ExactNumbers.Signed(percentage, 1) + "%";
+        percentage.RoundScaled(0) > LargestReadable ? $"> {LargestReadable} %" : ExactNumbers.Signed(percentage, 1) + " %";
 
     /// <summary>Acima de alguns anos o número exato não ajuda a decidir; ele continua no Excel.</summary>
     internal static string Days(ExactRatio? value) => value is not { } days ? "—"

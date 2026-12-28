@@ -1,54 +1,133 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels"
+             xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:ivm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:v="using:LIARTE.Desktop.Views" xmlns:c="using:LIARTE.Design.Controls"
              x:Class="LIARTE.Desktop.Views.HomeView" x:DataType="vm:HomeViewModel">
   <ScrollViewer>
-    <StackPanel Margin="28,28,28,28" Spacing="20" MaxWidth="1240">
-      <TextBlock Classes="display" Text="Início" AutomationProperties.HeadingLevel="1" />
+    <StackPanel Margin="28,13,28,28" Spacing="18">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Classes="display" Margin="0,0,6,0" Text="{Binding Title}" VerticalAlignment="Center" AutomationProperties.HeadingLevel="1" AutomationProperties.LiveSetting="Polite" />
+        <Button Classes="step" Command="{Binding PreviousMonthCommand}" IsVisible="{Binding HasMonth}" AutomationProperties.Name="Mês anterior" ToolTip.Tip="Mês anterior"><PathIcon Data="{StaticResource BackIcon}" /></Button>
+        <Button Classes="step" Command="{Binding NextMonthCommand}" IsVisible="{Binding $self.IsEffectivelyEnabled}" AutomationProperties.Name="Mês seguinte" ToolTip.Tip="Mês seguinte"><PathIcon Data="{StaticResource ChevronIcon}" /></Button>
+      </StackPanel>
 
-      <Border Classes="hero" Padding="32,30">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
-          <Panel>
-            <StackPanel Spacing="8" IsVisible="{Binding HasQuery}">
-              <TextBlock Classes="onNavy strong" Text="Importações" AutomationProperties.HeadingLevel="2" />
-              <TextBlock Classes="figure onNavy" FontSize="38" Text="{Binding Value.Value, FallbackValue=''}" ToolTip.Tip="{Binding Value.Exact, FallbackValue=''}" />
-              <TextBlock Classes="small onNavyMuted" Text="{Binding Scope}" TextWrapping="Wrap" />
-            </StackPanel>
-            <TextBlock Classes="onNavy strong" VerticalAlignment="Center" Text="{Binding Imports.EmptyTitle}" IsVisible="{Binding HasNoData}" />
-          </Panel>
-          <Button Grid.Column="1" Classes="onHero" VerticalAlignment="Center" Content="Abrir" AutomationProperties.Name="Abrir Importações" Command="{Binding OpenImportsCommand}" />
-        </Grid>
-      </Border>
-
-      <Border Classes="card" IsVisible="{Binding HasQuery}">
-        <ItemsControl ItemsSource="{Binding Indicators}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <WrapPanel ItemSpacing="44" LineSpacing="14" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
+      <Border Classes="hero band" Padding="10,8">
+        <ItemsControl ItemsSource="{Binding Figures}" AutomationProperties.Name="Números do mês">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><c:EvenColumns MinItemWidth="190" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="uivm:Indicator">
-              <StackPanel Spacing="4" MinWidth="96">
-                <TextBlock Classes="small muted" Text="{Binding Title}" />
-                <TextBlock Classes="figure" FontSize="20" Text="{Binding Value}" />
-                <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding Detail.Length}" />
-              </StackPanel>
+            <DataTemplate x:DataType="vm:HomeFigure">
+              <Button Classes="onBand" Command="{Binding Command}" CommandParameter="{Binding Parameter}" ToolTip.Tip="{Binding Figure.Exact}" AutomationProperties.Name="{Binding Figure.Title, StringFormat='Abrir {0}'}">
+                <StackPanel Spacing="1">
+                  <TextBlock Classes="onNavyMuted" Text="{Binding Figure.Title}" />
+                  <TextBlock Classes="figure onNavy" Text="{Binding Figure.Value}" />
+                  <TextBlock Classes="onNavyMuted" Text="{Binding Figure.Detail}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Button>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </Border>
 
-      <Border Classes="card" Padding="32,24">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
-          <StackPanel Spacing="6">
-            <TextBlock Classes="strong" Text="Estoque" AutomationProperties.HeadingLevel="2" />
-            <TextBlock Classes="figure" FontSize="28" Text="{Binding Inventory.View.Hero.Value, FallbackValue=''}" ToolTip.Tip="{Binding Inventory.View.Hero.Exact, FallbackValue={x:Null}}" IsVisible="{Binding Inventory.HasResult}" />
-            <TextBlock Classes="small muted" Classes.warning="{Binding Inventory.IsOld}" Text="{Binding Inventory.PositionDate}" IsVisible="{Binding Inventory.HasResult}" />
-            <TextBlock Classes="muted" Text="Sem base" IsVisible="{Binding Inventory.ShowsMissing}" />
-          </StackPanel>
-          <Button Grid.Column="1" VerticalAlignment="Center" Content="Abrir" AutomationProperties.Name="Abrir Estoque" Command="{Binding OpenInventoryCommand}" />
-        </Grid>
+      <Border Classes="card" IsVisible="{Binding HasNoData}">
+        <TextBlock Classes="title" Text="{Binding Imports.EmptyTitle}" />
       </Border>
+
+      <c:AdaptiveRow Breakpoint="860" Spacing="18" IsVisible="{Binding HasMonth}">
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="title" Text="Preços que subiram" Background="Transparent" HorizontalAlignment="Left" ToolTip.Tip="{x:Static ivm:MonthPresentation.PriceTip}" AutomationProperties.HeadingLevel="2" />
+            <TextBlock Classes="muted" Margin="0,8" Text="Nenhum preço subiu" IsVisible="{Binding !Month.HasRises, FallbackValue=False}" />
+            <ItemsControl ItemsSource="{Binding Month.Rises, FallbackValue={x:Null}}" AutomationProperties.Name="Preços que subiram">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ivm:PriceRow">
+                  <Button Classes="row" MinHeight="54" CommandParameter="{Binding}" Command="{Binding $parent[v:HomeView].((vm:HomeViewModel)DataContext).OpenProductCommand}"
+                          AutomationProperties.Name="{Binding Name, StringFormat='Abrir {0}'}" AutomationProperties.HelpText="{Binding Change}" ToolTip.Tip="{Binding Tip}">
+                    <c:ColumnsPanel Widths="1.25*,1*,96,88">
+                      <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <c:Sparkline Height="34" Margin="10,0,4,0" Values="{Binding Points}" LineBrush="{DynamicResource FieldStrokeBrush}" EndBrush="{DynamicResource HighlightBrush}" />
+                      <TextBlock Classes="number muted" Text="{Binding Price}" />
+                      <TextBlock Classes="number strong" FontSize="16" Text="{Binding Change}" />
+                    </c:ColumnsPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="title" Text="Preços que caíram" Background="Transparent" HorizontalAlignment="Left" ToolTip.Tip="{x:Static ivm:MonthPresentation.PriceTip}" AutomationProperties.HeadingLevel="2" />
+            <TextBlock Classes="muted" Margin="0,8" Text="Nenhum preço caiu" IsVisible="{Binding !Month.HasFalls, FallbackValue=False}" />
+            <ItemsControl ItemsSource="{Binding Month.Falls, FallbackValue={x:Null}}" AutomationProperties.Name="Preços que caíram">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ivm:PriceRow">
+                  <Button Classes="row" MinHeight="54" CommandParameter="{Binding}" Command="{Binding $parent[v:HomeView].((vm:HomeViewModel)DataContext).OpenProductCommand}"
+                          AutomationProperties.Name="{Binding Name, StringFormat='Abrir {0}'}" AutomationProperties.HelpText="{Binding Change}" ToolTip.Tip="{Binding Tip}">
+                    <c:ColumnsPanel Widths="1.25*,1*,96,88">
+                      <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                      <c:Sparkline Height="34" Margin="10,0,4,0" Values="{Binding Points}" LineBrush="{DynamicResource FieldStrokeBrush}" EndBrush="{DynamicResource PrimaryBrush}" />
+                      <TextBlock Classes="number muted" Text="{Binding Price}" />
+                      <TextBlock Classes="number strong" FontSize="16" Text="{Binding Change}" />
+                    </c:ColumnsPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </c:AdaptiveRow>
+
+      <c:AdaptiveRow Breakpoint="860" Spacing="18">
+        <Border Classes="card" IsVisible="{Binding HasMonth}">
+          <StackPanel Spacing="6">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="7" IsVisible="{Binding Month.HasPrevious, FallbackValue=False}">
+                <Border Width="14" Height="8" CornerRadius="4" Background="{DynamicResource PrimaryBrush}" />
+                <TextBlock Classes="small muted" Margin="0,0,8,0" Text="{Binding Month.MonthName, FallbackValue=''}" />
+                <Border Width="14" Height="4" CornerRadius="2" Background="{DynamicResource FaintBarBrush}" />
+                <TextBlock Classes="small muted" Text="{Binding Month.PreviousName, FallbackValue=''}" />
+              </StackPanel>
+              <TextBlock Classes="title" Text="Origens" AutomationProperties.HeadingLevel="2" />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Month.Origins, FallbackValue={x:Null}}" AutomationProperties.Name="Origens do mês">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="ivm:MonthOriginRow">
+                  <Button Classes="row" MinHeight="39" CommandParameter="{Binding}" Command="{Binding $parent[v:HomeView].((vm:HomeViewModel)DataContext).OpenOriginCommand}"
+                          AutomationProperties.Name="{Binding Country}" AutomationProperties.HelpText="{Binding Change}" ToolTip.Tip="{Binding Tip}">
+                    <c:ColumnsPanel Widths="1*,1.2*,108,88">
+                      <TextBlock Classes="strong" Text="{Binding Country}" TextTrimming="CharacterEllipsis" />
+                      <StackPanel Margin="10,0,4,0" Spacing="4" VerticalAlignment="Center">
+                        <ProgressBar Classes="share bare" MinHeight="8" Height="8" Value="{Binding Fraction}" AutomationProperties.AccessibilityView="Raw" />
+                        <ProgressBar Classes="share bare faint" MinHeight="4" Height="4" Value="{Binding PreviousFraction}" AutomationProperties.AccessibilityView="Raw" />
+                      </StackPanel>
+                      <TextBlock Classes="number muted" Text="{Binding Value}" />
+                      <TextBlock Classes="number strong" Text="{Binding Change}" />
+                    </c:ColumnsPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" IsVisible="{Binding HasNotices}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="title" Text="Avisos" AutomationProperties.HeadingLevel="2" />
+            <ItemsControl ItemsSource="{Binding Notices}" AutomationProperties.Name="Avisos">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StockNotice">
+                  <Button Classes="row" MinHeight="62" CommandParameter="{Binding}" Command="{Binding $parent[v:HomeView].((vm:HomeViewModel)DataContext).OpenNoticeCommand}"
+                          AutomationProperties.Name="{Binding Text}" AutomationProperties.HelpText="{Binding Count}" ToolTip.Tip="Cada item é um produto em uma filial">
+                    <c:ColumnsPanel Widths="54,1*,112,30">
+                      <TextBlock Classes="notable" Classes.active="{Binding IsActive}" Text="{Binding Count}" />
+                      <TextBlock Classes="strong" Text="{Binding Text}" TextWrapping="Wrap" />
+                      <TextBlock Classes="number muted" Text="{Binding Detail}" />
+                      <PathIcon Data="{StaticResource ChevronIcon}" HorizontalAlignment="Right" />
+                    </c:ColumnsPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </c:AdaptiveRow>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

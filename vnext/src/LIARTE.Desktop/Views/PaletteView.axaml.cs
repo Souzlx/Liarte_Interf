@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
@@ -6,10 +7,19 @@ using LIARTE.Desktop.ViewModels;
 
 namespace LIARTE.Desktop.Views;
 
-/// <summary>Painel "Ir para". As setas escolhem sem tirar o foco da busca.</summary>
+/// <summary>Busca aberta, no mesmo lugar do campo do alto da janela. As setas escolhem sem tirar o foco da busca.</summary>
 public sealed partial class PaletteView : Overlay
 {
+    public static readonly StyledProperty<double> BoxWidthProperty = AvaloniaProperty.Register<PaletteView, double>(nameof(BoxWidth), double.NaN);
+
     public PaletteView() => InitializeComponent();
+
+    /// <summary>Largura do campo do alto, para que abrir a busca não o mova.</summary>
+    public double BoxWidth
+    {
+        get => GetValue(BoxWidthProperty);
+        set => SetValue(BoxWidthProperty, value);
+    }
 
     protected override Control First => SearchBox;
 

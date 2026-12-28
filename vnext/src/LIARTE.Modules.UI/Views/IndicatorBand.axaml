@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:LIARTE.Modules.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls" xmlns:ui="using:LIARTE.Modules.UI.Views"
+             x:Class="LIARTE.Modules.UI.Views.IndicatorBand">
+  <Border Classes="hero band">
+    <ItemsControl ItemsSource="{Binding $parent[ui:IndicatorBand].Items}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><c:EvenColumns MinItemWidth="178" SingleRow="{Binding $parent[ui:IndicatorBand].SingleRow}" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:Indicator">
+          <StackPanel Spacing="1" Margin="0,4" Background="Transparent" ToolTip.Tip="{Binding Exact}">
+            <TextBlock Classes="onNavyMuted" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+            <!-- Um número longo encolhe em vez de perder algarismos. -->
+            <Viewbox Height="32" StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock Classes="figure onNavy" TextTrimming="None" Text="{Binding Value}" /></Viewbox>
+            <TextBlock Classes="onNavyMuted" Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding Detail.Length}" />
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </Border>
+</UserControl>

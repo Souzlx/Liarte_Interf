@@ -16,7 +16,7 @@ public static class Shortcuts
 {
     public static IReadOnlyList<ShortcutGroup> Actions { get; } =
     [
-        new("Consultas", [new("Ir para", "Ctrl+K"), new("Salvar consulta", "Ctrl+S"), new("Exportar", "Ctrl+E"), new("Atualizar", "F5")]),
+        new("Consultas", [new("Buscar", "Ctrl+K"), new("Salvar consulta", "Ctrl+S"), new("Exportar", "Ctrl+E"), new("Atualizar", "F5"), new("Lia ao lado", "Ctrl+L")]),
         new("Tamanho", [new("Aumentar", "Ctrl+mais"), new("Diminuir", "Ctrl+menos"), new("Voltar a 100 %", "Ctrl+0")]),
     ];
 

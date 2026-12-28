@@ -10,6 +10,7 @@ using LIARTE.Modules.Imports.UI.ViewModels;
 using LIARTE.Modules.Inventory.Application;
 using LIARTE.Modules.Inventory.Infrastructure;
 using LIARTE.Modules.Inventory.UI.ViewModels;
+using LIARTE.Modules.UI.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -94,6 +95,7 @@ public sealed class AppHost : IAsyncDisposable
         services.AddSingleton(provider => new SyncCoordinator(
             provider.GetRequiredService<ImportSynchronizer>(), provider.GetRequiredService<IImportStore>(), provider.GetRequiredService<IBackupService>(),
             provider.GetRequiredService<SyncOptions>(), provider.GetRequiredService<ILogger<SyncCoordinator>>()));
+        services.AddSingleton<IColumnStore>(_ => new ColumnStore(Path.Combine(profile.DataDirectory, "colunas.json")));
         services.AddSingleton<ImportsViewModel>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IInventoryStore>(_ => new InventoryFileStore(

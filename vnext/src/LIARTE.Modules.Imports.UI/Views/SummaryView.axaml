@@ -1,59 +1,46 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:views="using:LIARTE.Modules.Imports.UI.Views" xmlns:c="using:LIARTE.Design.Controls" xmlns:uivm="using:LIARTE.Modules.UI.ViewModels"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:views="using:LIARTE.Modules.Imports.UI.Views" xmlns:c="using:LIARTE.Design.Controls" xmlns:ui="using:LIARTE.Modules.UI.Views"
              x:Class="LIARTE.Modules.Imports.UI.Views.SummaryView" x:DataType="vm:ImportsViewModel">
   <ScrollViewer>
     <StackPanel Spacing="16" Margin="0,0,16,0">
-      <c:AdaptiveRow Breakpoint="860">
-        <Border Classes="hero" c:AdaptiveRow.Weight="1.15" MinHeight="124">
-          <StackPanel VerticalAlignment="Center" Spacing="6">
-            <TextBlock Classes="small strong iris" Text="{Binding View.Hero.Title, FallbackValue=''}" />
-            <TextBlock Classes="figure onNavy" FontSize="34" Text="{Binding View.Hero.Value, FallbackValue=''}" ToolTip.Tip="{Binding View.Hero.Exact, FallbackValue=''}" />
-            <TextBlock Classes="small onNavyMuted number" TextAlignment="Left" Text="{Binding View.Hero.Exact, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
-            <TextBlock Classes="small onNavyMuted number" TextAlignment="Left" Text="{Binding View.Hero.Detail, FallbackValue=''}" IsVisible="{Binding View.Hero.Detail.Length, FallbackValue=False}" TextWrapping="Wrap" />
-          </StackPanel>
-        </Border>
-        <Border Classes="card" c:AdaptiveRow.Weight="2.45" Padding="8,16">
-          <ItemsControl ItemsSource="{Binding View.Indicators, FallbackValue={x:Null}}" VerticalAlignment="Center">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <WrapPanel ItemSpacing="20" LineSpacing="8" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="uivm:Indicator">
-                <StackPanel Spacing="6" Margin="12,4" MinWidth="96">
-                  <TextBlock Classes="small muted" Text="{Binding Title}" />
-                  <TextBlock Classes="figure" FontSize="22" Text="{Binding Value}" ToolTip.Tip="{Binding Value}" />
-                  <TextBlock Classes="small muted" Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding Detail.Length}" />
-                </StackPanel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </Border>
-      </c:AdaptiveRow>
+      <ui:IndicatorBand SingleRow="True" Items="{Binding View.Band, FallbackValue={x:Null}}" />
 
       <c:AdaptiveRow Breakpoint="860">
-        <Border Classes="card" c:AdaptiveRow.Weight="1.9">
+        <Border Classes="card" c:AdaptiveRow.Weight="1.74">
           <DockPanel>
-            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="2" Margin="0,0,0,6">
-              <ComboBox ItemsSource="{Binding Metrics}" SelectedItem="{Binding SelectedMetric}" MinWidth="170" AutomationProperties.Name="Métrica do gráfico">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:MetricOption"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-              <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleValuesCommand}" ToolTip.Tip="{Binding ValuesToggleLabel}" AutomationProperties.Name="{Binding ValuesToggleLabel}"><PathIcon Data="{StaticResource TableIcon}" /></Button>
-              <Button Grid.Column="2" Classes="icon" Command="{Binding CopyChartCommand}" ToolTip.Tip="{Binding CopyLabel}" AutomationProperties.Name="{Binding CopyLabel}"><PathIcon Data="{StaticResource CopyIcon}" /></Button>
-              <Button Grid.Column="3" Classes="icon" Command="{Binding ToggleChartSizeCommand}" ToolTip.Tip="{Binding ExpandLabel}" AutomationProperties.Name="{Binding ExpandLabel}"><PathIcon Data="{StaticResource ExpandIcon}" /></Button>
-            </Grid>
-            <WrapPanel DockPanel.Dock="Top" ItemSpacing="18" LineSpacing="4" Margin="0,0,0,6" IsVisible="{Binding ShowsChart}">
-              <TextBlock Classes="strong" Text="{Binding ChartSummary.Latest, FallbackValue=''}" ToolTip.Tip="{Binding ChartSummary.Context, FallbackValue={x:Null}}" />
-              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasChartReference}">
-                <Line StartPoint="0,8" EndPoint="20,8" Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1" StrokeDashArray="4,3" Opacity="0.75" />
-                <TextBlock Classes="small muted" VerticalAlignment="Center" Text="{Binding ChartSummary.Reference, FallbackValue=''}" />
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="small muted" Text="{Binding ChartUnit}" />
+                <Button x:Name="ChartMenu" Classes="icon" Margin="0,0,-8,0" ToolTip.Tip="Mais opções do gráfico" AutomationProperties.Name="Mais opções do gráfico">
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                      <StackPanel Width="230" Spacing="2">
+                        <ItemsControl ItemsSource="{Binding OtherMetrics}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MetricOption">
+                              <Button Classes="option" Click="OnChartOption" Content="{Binding Label}" Command="{Binding $parent[ItemsControl].((vm:ImportsViewModel)DataContext).SelectMetricCommand}" CommandParameter="{Binding}" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Classes="rule" Margin="0,4" />
+                        <CheckBox Margin="10,0" Content="Média de 3 meses" IsChecked="{Binding ShowsAverage}" />
+                        <Button Classes="option" Click="OnChartOption" Command="{Binding ToggleValuesCommand}" Content="{Binding ValuesToggleLabel}" />
+                        <Button Classes="option" Command="{Binding CopyChartCommand}" Content="{Binding CopyLabel}" />
+                        <Button Classes="option" Click="OnChartOption" Command="{Binding ToggleChartSizeCommand}" Content="{Binding ExpandLabel}" />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                  <PathIcon Data="{StaticResource MoreIcon}" />
+                </Button>
               </StackPanel>
-            </WrapPanel>
+              <ListBox Classes="segments" HorizontalAlignment="Left" SelectedIndex="{Binding MetricIndex}" AutomationProperties.Name="Métrica do gráfico">
+                <ListBoxItem Content="{Binding View.ValueName, StringFormat='Valor {0}', FallbackValue='Valor'}" />
+                <ListBoxItem Content="Peso" />
+                <ListBoxItem Content="{Binding View.PricePerKg, FallbackValue=''}" />
+              </ListBox>
+            </DockPanel>
             <Panel Height="{Binding ChartHeight}">
-              <c:ColumnChart IsVisible="{Binding ShowsChart}" Points="{Binding ChartPoints}" Title="{Binding ChartTitle}"
+              <c:ColumnChart IsVisible="{Binding ShowsChart}" Points="{Binding ChartPoints}" Title="{Binding ChartTitle}" ChooseCommand="{Binding ChooseMonthCommand}"
                              BarBrush="{DynamicResource PrimaryBrush}" EmphasisBrush="{DynamicResource HighlightBrush}" TextBrush="{DynamicResource InkBrush}"
                              MutedBrush="{DynamicResource MutedBrush}" ReferenceBrush="{DynamicResource PrimaryBrush}" SurfaceBrush="{DynamicResource PaperBrush}" GridBrush="{DynamicResource StrokeBrush}" />
               <DockPanel IsVisible="{Binding ShowsValues}">
@@ -82,46 +69,57 @@
           </DockPanel>
         </Border>
         <Border Classes="card">
-          <StackPanel Spacing="10">
-            <Grid ColumnDefinitions="*,Auto" MinHeight="28">
-              <TextBlock Classes="title" VerticalAlignment="Center" Text="Origens" AutomationProperties.HeadingLevel="2" />
-              <Button x:Name="OriginsToggle" Grid.Column="1" Classes="link" Margin="0,0,-8,0" Command="{Binding ToggleOriginsCommand}" Content="{Binding OriginsToggleLabel}" IsVisible="{Binding HasOtherOrigins}" />
-            </Grid>
-            <!-- A lista rola dentro do cartão: abrir 26 origens não empurra o gráfico. A barra fica na margem. -->
-            <ScrollViewer x:Name="OriginsScroll" MaxHeight="{Binding ChartHeight}" Margin="0,0,-16,0">
-              <StackPanel Margin="0,0,16,0">
-                <ItemsControl ItemsSource="{Binding OriginShares}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:OriginShare">
-                      <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,62" RowSpacing="6" Margin="0,0,0,14">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="title" Margin="0,0,0,8" Text="Origens" AutomationProperties.HeadingLevel="2" />
+            <!-- A lista rola dentro do cartão: 26 origens não empurram o gráfico. A barra de rolagem fica na margem. -->
+            <ScrollViewer x:Name="OriginsScroll" MaxHeight="{Binding ChartHeight}" Margin="-12,0,-16,0">
+              <ItemsControl ItemsSource="{Binding View.Origins, FallbackValue={x:Null}}" Margin="12,0,28,0" AutomationProperties.Name="Origens">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OriginShare">
+                    <Button Classes="row" Classes.selected="{Binding IsSelected}" CommandParameter="{Binding}" Command="{Binding $parent[ItemsControl].((vm:ImportsViewModel)DataContext).ChooseOriginCommand}"
+                            AutomationProperties.Name="{Binding Country}" AutomationProperties.HelpText="{Binding Share}" ToolTip.Tip="{Binding Tip}">
+                      <c:ColumnsPanel Widths="1.4*,1*,94,62">
                         <TextBlock Classes="strong" Text="{Binding Country}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Classes="small muted number" Text="{Binding Value}" />
-                        <TextBlock Grid.Column="2" Classes="number strong" Text="{Binding Share}" />
-                        <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Classes="share" Value="{Binding Fraction}" AutomationProperties.Name="{Binding Country}" />
-                      </Grid>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <Button Classes="option" Margin="-8,-6,-8,0" Padding="7,5" FontWeight="Normal" HorizontalContentAlignment="Stretch" Click="OnOtherOriginsOpened" Command="{Binding ToggleOriginsCommand}"
-                        IsVisible="{Binding ShowsOtherOrigins}" AutomationProperties.Name="{Binding View.OtherOrigins.Country, StringFormat='Ver {0}', FallbackValue='Ver todas'}">
-                  <ContentControl Content="{Binding View.OtherOrigins, FallbackValue={x:Null}}" HorizontalContentAlignment="Stretch">
-                    <ContentControl.ContentTemplate>
-                      <DataTemplate x:DataType="vm:OriginShare">
-                        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,62" RowSpacing="6">
-                          <TextBlock Classes="strong" Text="{Binding Country}" TextTrimming="CharacterEllipsis" />
-                          <TextBlock Grid.Column="1" Classes="small muted number" Text="{Binding Value}" />
-                          <TextBlock Grid.Column="2" Classes="number strong" Text="{Binding Share}" />
-                          <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Classes="share" Value="{Binding Fraction}" AutomationProperties.Name="{Binding Country}" />
-                        </Grid>
-                      </DataTemplate>
-                    </ContentControl.ContentTemplate>
-                  </ContentControl>
-                </Button>
-              </StackPanel>
+                        <ProgressBar Classes="share bare" Classes.chosen="{Binding IsSelected}" Classes.faint="{Binding IsMuted}" Margin="8,0,12,0" Value="{Binding Fraction}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                        <TextBlock Classes="number muted" Text="{Binding Value}" />
+                        <TextBlock Classes="number strong" Text="{Binding Share}" />
+                      </c:ColumnsPanel>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
             </ScrollViewer>
-          </StackPanel>
+          </DockPanel>
         </Border>
       </c:AdaptiveRow>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto" MinHeight="28">
+            <TextBlock Classes="title" Text="Produtos" AutomationProperties.HeadingLevel="2" />
+            <Button Grid.Column="1" Classes="link" Margin="0,0,-8,0" Command="{Binding ToggleProductsCommand}" Content="{Binding ProductsToggleLabel}"
+                    AutomationProperties.Name="{Binding ProductsToggleLabel, StringFormat='{}{0} os produtos'}" IsVisible="{Binding HasOtherProducts}" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding ProductRows}" AutomationProperties.Name="Produtos">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><c:EvenColumns MinItemWidth="400" MaxColumns="2" Spacing="40" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ProductRow">
+                <Button Classes="row" MinHeight="38" CommandParameter="{Binding}" Command="{Binding $parent[ItemsControl].((vm:ImportsViewModel)DataContext).ShowProductCommand}"
+                        AutomationProperties.Name="{Binding Name, StringFormat='Abrir {0}'}" ToolTip.Tip="{Binding Tip}">
+                  <c:ColumnsPanel Widths="1*,104,124,30">
+                    <TextBlock Classes="strong" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="number" Text="{Binding Value}" />
+                    <TextBlock Classes="number muted" Text="{Binding Weight}" />
+                    <PathIcon Data="{StaticResource ChevronIcon}" HorizontalAlignment="Right" />
+                  </c:ColumnsPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
 
       <views:ComparisonView />
     </StackPanel>

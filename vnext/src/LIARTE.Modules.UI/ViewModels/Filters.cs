@@ -29,7 +29,13 @@ public sealed partial class MultiSelectFilter(string title, Func<Task> apply) : 
 
     /// <summary>Há um filtro aplicado; o botão se destaca dos que mostram tudo.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsShown))]
     private bool _isActive;
+
+    /// <summary>A tela quer o botão à vista mesmo sem filtro em uso.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsShown))]
+    private bool _isPinned;
 
     [ObservableProperty]
     private string _search = "";
@@ -39,12 +45,16 @@ public sealed partial class MultiSelectFilter(string title, Func<Task> apply) : 
 
     /// <summary>Filtrar por uma lista de um item só não muda nada; quem usa pode escondê-la.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsShown))]
     private bool _hasChoice;
 
     /// <summary>Listas curtas aparecem inteiras, sem busca.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ListHeight), nameof(ListWidth))]
     private bool _hasSearch;
+
+    /// <summary>Um filtro em uso aparece sempre, para poder ser visto e retirado.</summary>
+    public bool IsShown => IsActive || (IsPinned && HasChoice);
 
     public double ListHeight => HasSearch ? 400 : double.NaN;
     public double ListWidth => HasSearch ? 340 : 240;

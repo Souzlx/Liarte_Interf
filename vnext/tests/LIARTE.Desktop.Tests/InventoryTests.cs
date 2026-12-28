@@ -235,7 +235,7 @@ public sealed class InventoryTests : IDisposable
     }
 
     private InventoryViewModel Create(IInventoryStore store, TimeProvider time) => new(
-        store, new AlertPolicyStore(_folder), new InventoryExportViewModel(new InventoryExporter(), NullLogger<InventoryExportViewModel>.Instance), time, NullLogger<InventoryViewModel>.Instance);
+        store, new AlertPolicyStore(_folder), new InventoryExportViewModel(new InventoryExporter(), NullLogger<InventoryExportViewModel>.Instance), new ImportsViewModelTests.FakeColumns(), time, NullLogger<InventoryViewModel>.Instance);
 
     private static void Write(string path, string source, int cost = 1234)
     {

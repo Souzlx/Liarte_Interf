@@ -29,6 +29,10 @@
       <SolidColorBrush x:Key="DangerBrush" Color="#B3261E" />
       <SolidColorBrush x:Key="DangerPaperBrush" Color="#FDECEA" />
       <SolidColorBrush x:Key="HeroBrush" Color="#10243C" />
+      <!-- Linha ou etiqueta escolhida. -->
+      <SolidColorBrush x:Key="ChoiceBrush" Color="#D9E6F5" />
+      <SolidColorBrush x:Key="NavPanelBrush" Color="#F7FAFC" />
+      <SolidColorBrush x:Key="FaintBarBrush" Color="#B4C3D2" />
       <SolidColorBrush x:Key="NavBrush" Color="#10243C" />
       <SolidColorBrush x:Key="NavActiveBrush" Color="#173653" />
     </ResourceDictionary>
@@ -60,6 +64,9 @@
       <SolidColorBrush x:Key="DangerBrush" Color="#FFB4AB" />
       <SolidColorBrush x:Key="DangerPaperBrush" Color="#3B2022" />
       <SolidColorBrush x:Key="HeroBrush" Color="#173653" />
+      <SolidColorBrush x:Key="ChoiceBrush" Color="#173653" />
+      <SolidColorBrush x:Key="NavPanelBrush" Color="#0C1622" />
+      <SolidColorBrush x:Key="FaintBarBrush" Color="#3A5068" />
       <SolidColorBrush x:Key="NavBrush" Color="#0C1622" />
       <SolidColorBrush x:Key="NavActiveBrush" Color="#173653" />
     </ResourceDictionary>
@@ -70,6 +77,11 @@
   <SolidColorBrush x:Key="OnNavyMutedBrush" Color="#B8C9D9" />
   <SolidColorBrush x:Key="IrisBrush" Color="#9FD9D7" />
 
+  <StreamGeometry x:Key="SearchIcon">M10.5 2.5 A8 8 0 1 0 15.4 16.9 L20.6 22 L22 20.6 L16.9 15.4 A8 8 0 0 0 10.5 2.5 Z M10.5 4.5 A6 6 0 1 1 10.5 16.5 A6 6 0 1 1 10.5 4.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="ChevronIcon">M8.4 3.6 L17 12 L8.4 20.4 L7 19 L14.2 12 L7 5 Z</StreamGeometry>
+  <StreamGeometry x:Key="BackIcon">M15.6 3.6 L7 12 L15.6 20.4 L17 19 L9.8 12 L17 5 Z</StreamGeometry>
+  <StreamGeometry x:Key="ColumnsIcon">M2.5 4 H21.5 V20 H2.5 Z M4.5 6 V18 H8.2 V6 Z M10.2 6 V18 H13.8 V6 Z M15.8 6 V18 H19.5 V6 Z</StreamGeometry>
+  <StreamGeometry x:Key="MoreIcon">M3 10 H7 V14 H3 Z M10 10 H14 V14 H10 Z M17 10 H21 V14 H17 Z</StreamGeometry>
   <StreamGeometry x:Key="StarIcon">M12 2.8 L14.8 8.7 L21.3 9.6 L16.6 14.1 L17.7 20.6 L12 17.5 L6.3 20.6 L7.4 14.1 L2.7 9.6 L9.2 8.7 Z</StreamGeometry>
   <StreamGeometry x:Key="SaveIcon">M5.5 3 H18.5 V21 L12 16.5 L5.5 21 Z</StreamGeometry>
   <StreamGeometry x:Key="ExportIcon">M11 3 H13 V11.6 L16.4 8.2 L17.8 9.6 L12 15.4 L6.2 9.6 L7.6 8.2 L11 11.6 Z M4 18.5 H20 V20.5 H4 Z</StreamGeometry>

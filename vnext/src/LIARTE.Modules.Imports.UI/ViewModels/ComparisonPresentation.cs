@@ -52,7 +52,7 @@ public sealed class ComparisonPresentation
         _previous = previous;
         var isYear = current.Months.Count <= 12;
         PreviousName = isYear ? "Ano anterior" : "Período anterior";
-        Suffix = isYear ? "sobre o ano anterior" : "sobre o período anterior";
+        Suffix = isYear ? "no ano" : "sobre o período anterior";
         CurrentPeriod = PeriodOf(current);
         PreviousPeriod = previous is null ? "" : PeriodOf(previous);
         MissingTip = previous is null ? "A base não tem os mesmos meses do ano anterior." : null;
@@ -63,8 +63,8 @@ public sealed class ComparisonPresentation
         if (previous is not null && current.Months.Count > 1)
         {
             var name = current.Base == ImportBase.General ? "Valor CIF" : "Valor FOB";
-            Value = Series(name, previous, total => total.ValueCents, ExactNumbers.CompactMoney, 100, "US$ bilhões", "US$ milhões", "US$ mil", "US$");
-            Weight = Series("Peso", previous, total => total.Kg, ExactNumbers.CompactWeight, 1, "milhões de toneladas", "mil toneladas", "toneladas", "kg");
+            Value = Series(name, previous, total => total.ValueCents, ExactNumbers.CompactMoney, PlotScale.OfMoney);
+            Weight = Series("Peso", previous, total => total.Kg, ExactNumbers.CompactWeight, PlotScale.OfWeight);
         }
 
         var concentration = Concentration.Of(current);
@@ -76,7 +76,7 @@ public sealed class ComparisonPresentation
             Concentrations =
             [
                 new("Maior origem", Percent(concentration.Largest), Percent(before?.Largest), concentration.Leaders[0], before?.Leaders[0]),
-                new(before is null ? "Três maiores origens" : isYear ? "Três maiores de cada ano" : "Três maiores de cada período", Percent(concentration.TopThree), Percent(before?.TopThree), string.Join(", ", concentration.Leaders), before is null ? null : string.Join(", ", before.Leaders)),
+                new("Três maiores origens", Percent(concentration.TopThree), Percent(before?.TopThree), string.Join(", ", concentration.Leaders), before is null ? null : string.Join(", ", before.Leaders)),
                 new("Origens que somam 80 %", ExactNumbers.Format(concentration.ForMost), before is null ? "—" : ExactNumbers.Format(before.ForMost), null, null),
             ];
         }
@@ -121,6 +121,9 @@ public sealed class ComparisonPresentation
     public IReadOnlyList<OriginPrice> MainPrices { get; }
     public bool HasOtherPrices => AllPrices.Count > MainPrices.Count;
 
+    /// <summary>Com que meses as variações do alto se comparam.</summary>
+    public string PreviousTip => _previous is null ? "" : $"Comparado a {PreviousPeriod}";
+
     private string Suffix { get; }
 
     private static string PeriodOf(MarketAnalysis analysis) => new MonthRange(analysis.Months[0].Month, analysis.Months[^1].Month).ShortLabel;
@@ -132,31 +135,23 @@ public sealed class ComparisonPresentation
     private string Versus(ExactRatio? change) => change is null ? "" : $"{ResultPresentation.Percent(change)} {Suffix}";
 
     private ComparisonSeries Series(
-        string name, MarketAnalysis previous, Func<Aggregate, BigInteger> measure, Func<BigInteger, string> text, int scale, params string[] units)
+        string name, MarketAnalysis previous, Func<Aggregate, BigInteger> measure, Func<BigInteger, string> text, Func<IEnumerable<BigInteger>, PlotScale> scaleOf)
     {
         var now = _current.Months.Select(month => measure(month.Total)).ToArray();
         var before = previous.Months.Select(month => measure(month.Total)).ToArray();
 
         // Os dois períodos usam a mesma unidade, escolhida pelo maior mês.
-        var maximum = now.Concat(before).Max();
-        var divisor = new BigInteger(1_000_000_000) * scale;
-        var unit = 0;
-        while (unit < units.Length - 1 && maximum < divisor)
-        {
-            divisor /= 1000;
-            unit++;
-        }
-
+        var scale = scaleOf(now.Concat(before));
         var points = now.Select((value, index) =>
         {
             var change = ExactRatio.Change((ExactRatio)value, (ExactRatio)before[index]);
             return new ChartPoint(
-                _current.Months[index].Month.ShortLabel, ExactRatio.Create(value, divisor)?.ToPlotValue(), text(value), index == now.Length - 1,
-                ExactRatio.Create(before[index], divisor)?.ToPlotValue(),
+                _current.Months[index].Month.ShortLabel, scale.Scale(value).ToPlotValue(), text(value), index == now.Length - 1,
+                scale.Scale(before[index]).ToPlotValue(),
                 $"{previous.Months[index].Month.ShortLabel}, {text(before[index])}{(change is null ? "" : $" · {ResultPresentation.Percent(change)}")}");
         });
         return new ComparisonSeries(
-            $"{name}, em {units[unit]}",
+            $"{name}, em {scale.Unit}",
             ResultPresentation.Percent(ExactRatio.Change((ExactRatio)measure(_current.Total), (ExactRatio)measure(previous.Total))),
             $"{text(measure(_current.Total))}, contra {text(measure(previous.Total))}",
             CurrentPeriod, PreviousName, PreviousPeriod, previous.Months[^1].Month.ShortLabel,

@@ -30,6 +30,14 @@ public sealed partial class HelpTests(ImportBaseFixture data)
     }
 
     [Fact]
+    public void Limites_dos_precos_do_Inicio_sao_os_da_regra()
+    {
+        var message = UsageHelp.All.Single(help => help.Topic == "precos-inicio").Message;
+        Assert.Contains($"{Imports.Domain.PriceMovements.MinimumKg / 1000} toneladas", message);
+        Assert.Contains($"{Imports.Domain.PriceMovements.MaximumUnweighedPercent} %", message);
+    }
+
+    [Fact]
     public void Cada_regra_pode_ser_alcancada() => Assert.Empty(UsageHelp.UnreachableIdeas);
 
     [Fact]

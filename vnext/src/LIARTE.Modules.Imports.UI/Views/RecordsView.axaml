@@ -1,16 +1,17 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
+             xmlns:vm="using:LIARTE.Modules.Imports.UI.ViewModels" xmlns:c="using:LIARTE.Design.Controls" xmlns:ui="using:LIARTE.Modules.UI.Views"
              x:Class="LIARTE.Modules.Imports.UI.Views.RecordsView" x:DataType="vm:ImportsViewModel">
   <Border Classes="card" Padding="0" Margin="0,0,16,0" ClipToBounds="True">
     <DockPanel>
-      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" Margin="16,12">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="16,12">
         <TextBox x:Name="SearchBox" Text="{Binding Search}" Width="420" MaxLength="250"
-                 PlaceholderText="Produto, NCM, origem, UF, local ou mês" AutomationProperties.Name="Buscar nos registros">
+                 PlaceholderText="Produto, NCM, origem, estado, porto ou mês" AutomationProperties.Name="Buscar nos registros">
           <TextBox.KeyBindings>
             <KeyBinding Gesture="Enter" Command="{Binding SearchRecordsCommand}" />
           </TextBox.KeyBindings>
         </TextBox>
-        <Button Grid.Column="1" Content="Buscar" Command="{Binding SearchRecordsCommand}" />
+        <Button Grid.Column="1" Content="Buscar" HorizontalAlignment="Left" Command="{Binding SearchRecordsCommand}" />
+        <ui:ColumnsButton Grid.Column="2" DataContext="{Binding RecordColumns}" />
       </Grid>
       <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1,0,0" Padding="16,8">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
@@ -24,12 +25,12 @@
       </Border>
       <Panel>
         <ScrollViewer AllowAutoHide="False" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-          <DockPanel MinWidth="1120">
+          <DockPanel MinWidth="{Binding RecordColumns.MinimumWidth}">
             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1">
               <ItemsControl ItemsSource="{Binding Headers}">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
-                    <c:ColumnsPanel Widths="{Binding RecordWidths}" />
+                    <c:ColumnsPanel Widths="{Binding RecordColumns.HeaderWidths}" />
                   </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -43,9 +44,9 @@
             <ListBox x:Name="Rows" Classes="rows" ItemsSource="{Binding View.Records, FallbackValue={x:Null}}" AutomationProperties.Name="Registros de importação">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:RecordRow">
-                  <c:ColumnsPanel Widths="{Binding $parent[ListBox].((vm:ImportsViewModel)DataContext).RecordWidths}" ToolTip.Tip="{Binding Description}" Background="Transparent">
-                    <TextBlock Classes="cell" Text="{Binding Month}" />
+                  <c:ColumnsPanel Widths="{Binding $parent[ListBox].((vm:ImportsViewModel)DataContext).RecordColumns.RowWidths}" ToolTip.Tip="{Binding Description}" Background="Transparent">
                     <TextBlock Classes="cell strong" Text="{Binding Product}" />
+                    <TextBlock Classes="cell" Text="{Binding Month}" />
                     <TextBlock Classes="cell" Text="{Binding Code}" />
                     <TextBlock Classes="cell" Text="{Binding State}" />
                     <TextBlock Classes="cell" Text="{Binding Country}" />

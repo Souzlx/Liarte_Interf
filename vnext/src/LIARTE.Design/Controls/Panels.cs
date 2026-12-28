@@ -6,12 +6,13 @@ namespace LIARTE.Design.Controls;
 
 /// <summary>
 /// Linha de tabela com larguras compartilhadas por cabeçalho e registros. Ex.: "80,2*,120".
-/// Filhos invisíveis não consomem largura da lista.
+/// Filhos invisíveis não consomem largura da lista. Largura 0 é uma coluna escondida.
 /// </summary>
 public sealed class ColumnsPanel : Panel
 {
     public static readonly StyledProperty<string> WidthsProperty = AvaloniaProperty.Register<ColumnsPanel, string>(nameof(Widths), "");
 
+    private const double Outside = -100_000;
     private double _arrangedWidth;
 
     static ColumnsPanel()
@@ -32,7 +33,7 @@ public sealed class ColumnsPanel : Panel
         var unlimited = !double.IsFinite(availableSize.Width);
         var columns = Resolve(unlimited ? _arrangedWidth : availableSize.Width);
         double height = 0;
-        foreach (var (child, width) in Children.Where(child => child.IsVisible).Zip(columns))
+        foreach (var (child, width) in Children.Where(child => child.IsVisible).Zip(columns).Where(cell => cell.Second > 0 || unlimited))
         {
             child.Measure(new Size(width, availableSize.Height));
             height = Math.Max(height, child.DesiredSize.Height);
@@ -47,6 +48,13 @@ public sealed class ColumnsPanel : Panel
         double left = 0;
         foreach (var (child, width) in Children.Where(child => child.IsVisible).Zip(Resolve(finalSize.Width)))
         {
+            if (width <= 0)
+            {
+                // Um texto sem largura ainda desenharia as reticências.
+                child.Arrange(new Rect(Outside, 0, 0, 0));
+                continue;
+            }
+
             // Dentro de uma rolagem horizontal a medida chega sem limite e as colunas proporcionais
             // só conhecem a largura final aqui.
             child.Measure(new Size(width, finalSize.Height));
@@ -134,5 +142,84 @@ public sealed class AdaptiveRow : Panel
         var weights = visible.Sum(GetWeight);
         var available = Math.Max(0, width - (Spacing * (visible.Length - 1)));
         return visible.Select(child => (child, stacked ? width : available * GetWeight(child) / weights, stacked));
+    }
+}
+
+/// <summary>Colunas de mesma largura, quantas couberem com <see cref="MinItemWidth"/>; as demais seguem na linha de baixo.</summary>
+public sealed class EvenColumns : Panel
+{
+    public static readonly StyledProperty<double> MinItemWidthProperty = AvaloniaProperty.Register<EvenColumns, double>(nameof(MinItemWidth), 170);
+    public static readonly StyledProperty<double> SpacingProperty = AvaloniaProperty.Register<EvenColumns, double>(nameof(Spacing), 16);
+    public static readonly StyledProperty<int> MaxColumnsProperty = AvaloniaProperty.Register<EvenColumns, int>(nameof(MaxColumns), int.MaxValue);
+    public static readonly StyledProperty<bool> SingleRowProperty = AvaloniaProperty.Register<EvenColumns, bool>(nameof(SingleRow));
+
+    static EvenColumns()
+    {
+        AffectsMeasure<EvenColumns>(MinItemWidthProperty, SpacingProperty, MaxColumnsProperty, SingleRowProperty);
+        // Só a linha única esconde filhos; nas demais, o destaque de uma linha pode passar da borda.
+        SingleRowProperty.Changed.AddClassHandler<EvenColumns>((panel, _) => panel.ClipToBounds = panel.SingleRow);
+    }
+
+    public double MinItemWidth
+    {
+        get => GetValue(MinItemWidthProperty);
+        set => SetValue(MinItemWidthProperty, value);
+    }
+
+    public double Spacing
+    {
+        get => GetValue(SpacingProperty);
+        set => SetValue(SpacingProperty, value);
+    }
+
+    /// <summary>Limite de colunas, para uma lista que se lê melhor em duas.</summary>
+    public int MaxColumns
+    {
+        get => GetValue(MaxColumnsProperty);
+        set => SetValue(MaxColumnsProperty, value);
+    }
+
+    /// <summary>Mostra só o que cabe em uma linha. Os filhos vão do mais ao menos importante.</summary>
+    public bool SingleRow
+    {
+        get => GetValue(SingleRowProperty);
+        set => SetValue(SingleRowProperty, value);
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var (visible, columns, width) = Layout(availableSize.Width);
+        foreach (var child in visible)
+        {
+            child.Measure(new Size(width, double.PositiveInfinity));
+        }
+
+        return new Size(double.IsFinite(availableSize.Width) ? availableSize.Width : 0, visible.Chunk(columns).Take(SingleRow ? 1 : int.MaxValue).Sum(row => row.Max(child => child.DesiredSize.Height)));
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var (visible, columns, width) = Layout(finalSize.Width);
+        double top = 0;
+        foreach (var row in visible.Chunk(columns))
+        {
+            var height = row.Max(child => child.DesiredSize.Height);
+            for (var index = 0; index < row.Length; index++)
+            {
+                row[index].Arrange(new Rect(index * (width + Spacing), top, width, height));
+            }
+
+            top += height;
+        }
+
+        return finalSize;
+    }
+
+    private (Control[] Visible, int Columns, double Width) Layout(double available)
+    {
+        var visible = Children.Where(child => child.IsVisible).ToArray();
+        var width = double.IsFinite(available) ? available : 0;
+        var columns = Math.Clamp((int)((width + Spacing) / (MinItemWidth + Spacing)), 1, Math.Max(1, Math.Min(visible.Length, MaxColumns)));
+        return (visible, columns, Math.Max(0, (width - (Spacing * (columns - 1))) / columns));
     }
 }

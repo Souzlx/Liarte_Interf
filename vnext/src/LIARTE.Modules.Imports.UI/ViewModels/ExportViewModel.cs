@@ -54,8 +54,12 @@ public sealed partial class ExportViewModel(IImportExporter exporter, ILogger<Ex
     [RelayCommand(CanExecute = nameof(CanExportPdf))]
     private Task ExportPdfAsync() => ExportAsync(ExportFormat.Pdf, ExportScope.Selection);
 
+    /// <summary>Um mês escolhido no gráfico é um filtro: o arquivo do período completo não o considera.</summary>
+    private static Selection Scoped(Selection selection, ExportScope scope) =>
+        selection.Timeline is null ? selection : scope == ExportScope.FullPeriod ? selection with { Period = selection.Span, Timeline = null } : selection with { Timeline = null };
+
     private Task ExportAsync(ExportFormat format, ExportScope scope) => _result is not { } result ? Task.CompletedTask
-        : RunAsync(format, ExportRequest.FileName(format, scope, result.Selection.Period, result.Revision.IsSimulated),
+        : RunAsync(format, ExportRequest.FileName(format, scope, Scoped(result.Selection, scope).Period, result.Revision.IsSimulated),
             (destination, progress, cancellationToken) =>
-                exporter.ExportAsync(new ExportRequest(format, scope, result.Selection, result.Revision.Id, destination), progress, cancellationToken));
+                exporter.ExportAsync(new ExportRequest(format, scope, Scoped(result.Selection, scope), result.Revision.Id, destination), progress, cancellationToken));
 }

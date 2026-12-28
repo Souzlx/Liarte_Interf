@@ -1,6 +1,7 @@
 using LIARTE.Modules.Imports.Application;
 using LIARTE.Modules.Imports.Domain;
 using LIARTE.Modules.Imports.UI.ViewModels;
+using LIARTE.Modules.UI.ViewModels;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace LIARTE.Desktop.Tests;
@@ -13,6 +14,7 @@ public sealed class ImportsViewModelTests
     private readonly FakeSession _session = new();
     private readonly FakeExporter _exporter = new();
     private readonly FakeSavedQueries _savedQueries = new();
+    private readonly FakeColumns _columns = new();
 
     [Fact]
     public async Task Pedido_novo_descarta_o_resultado_do_anterior()
@@ -156,7 +158,7 @@ public sealed class ImportsViewModelTests
         Assert.False(view.Export.ExportPdfCommand.CanExecute(null));
         Assert.True(view.Export.ExportSelectionCommand.CanExecute(null));
         Assert.Equal(ChartMetric.Value, view.Metric);
-        Assert.DoesNotContain(view.Metrics, option => option.Metric is ChartMetric.FobPrice or ChartMetric.FreightPrice);
+        Assert.DoesNotContain(view.View!.Metrics, option => option.Metric is ChartMetric.FobPrice or ChartMetric.FreightPrice);
     }
 
     [Fact]
@@ -186,34 +188,70 @@ public sealed class ImportsViewModelTests
         Assert.Equal([SortColumn.Fob, SortColumn.Weight], _session.Saves.TakeLast(2).Select(selection => selection.Sort));
     }
 
-    /// <summary>Pedido do primeiro uso: "Outras 22" somava o resto sem dizer quais eram.</summary>
+    /// <summary>Pedido do primeiro uso: "Outras 22" somava o resto sem dizer quais eram. Agora a lista tem todas.</summary>
     [Theory]
-    [InlineData(26, 4, "Outras 22")]
-    [InlineData(6, 4, "Outras 2")]
-    [InlineData(5, 5, null)]
-    [InlineData(3, 3, null)]
-    public async Task Resumo_lista_todas_as_origens_quando_pedido(int count, int shown, string? others)
+    [InlineData(26)]
+    [InlineData(3)]
+    public async Task Resumo_lista_todas_as_origens(int count)
     {
-        // Valores 1, 2, 4… centavos: a menor origem de 26 fica bem abaixo de 0,1 % e nenhuma soma se confunde com outra.
+        // Valores 1, 2, 4… centavos: a menor origem de 26 fica bem abaixo de 0,1 %.
         _reader.Cells = [.. Enumerable.Range(0, count).Select(index => new AnalysisCell(Coverage.End, $"País {index:00}", new Aggregate(1L << index, 0, 0, 1, 1, 0)))];
         var view = await OpenAsync();
-        Assert.Equal(shown, view.OriginShares.Count);
-        Assert.Equal(others, view.View!.OtherOrigins?.Country);
-        Assert.Equal((others is not null, others is not null), (view.HasOtherOrigins, view.ShowsOtherOrigins));
-        Assert.Equal($"País {count - 1:00}", view.OriginShares[0].Country);
-        if (others is not null)
-        {
-            Assert.Equal(ExactNumbers.CompactMoney((1L << (count - 4)) - 1), view.View.OtherOrigins!.Value);
-        }
+        Assert.Equal(Enumerable.Range(0, count).Reverse().Select(index => $"País {index:00}"), view.View!.Origins.Select(origin => origin.Country));
+        Assert.Equal(count == 26, view.View.Origins[^1].Share == "< 0,1 %");
+        Assert.Equal(100, view.View.Origins[0].Fraction);
+    }
 
-        view.ToggleOriginsCommand.Execute(null);
-        Assert.Equal(count, view.OriginShares.Count);
-        Assert.False(view.ShowsOtherOrigins);
-        Assert.Equal("País 00", view.OriginShares[^1].Country);
-        Assert.Equal(count == 26, view.OriginShares[^1].Share == "< 0,1 %");
+    /// <summary>Escolher um mês leva os números a ele e mantém o gráfico; escolher de novo volta ao período.</summary>
+    [Fact]
+    public async Task Clicar_em_um_mes_e_em_uma_origem_filtra_e_desfaz()
+    {
+        _reader.Cells = [.. Coverage.Months.Select((month, index) => new AnalysisCell(month, index % 2 == 0 ? "China" : "Alemanha", new Aggregate(1000 + index, 0, 0, 10, 1, 0)))];
+        var view = await OpenAsync();
+        var span = view.View!.Result.Selection.Period;
+        await view.ChooseMonthCommand.ExecuteAsync(3);
+        var chosen = view.View.Result.Selection;
+        Assert.Equal((new MonthRange(span.Start.Add(3), span.Start.Add(3)), span), (chosen.Period, chosen.Timeline));
+        Assert.Equal(span.Start.Add(3), view.View.ChosenMonth);
+        var chip = Assert.Single(view.Chips);
 
-        view.ToggleOriginsCommand.Execute(null);
-        Assert.Equal(shown, view.OriginShares.Count);
+        // A origem se soma ao mês; retirar o mês mantém a origem.
+        await view.ChooseOriginCommand.ExecuteAsync(view.View.Origins.First(origin => origin.Country == "China"));
+        Assert.Equal(["China"], view.View.Result.Selection.Countries);
+        Assert.Equal(span, view.View.Result.Selection.Timeline);
+        Assert.Equal(2, view.Chips.Count);
+        await view.ChooseMonthCommand.ExecuteAsync(3);
+        Assert.Equal((span, null), (view.View.Result.Selection.Period, view.View.Result.Selection.Timeline));
+        Assert.Equal(["China"], view.View.Result.Selection.Countries);
+        await view.RemoveChipCommand.ExecuteAsync(Assert.Single(view.Chips));
+        Assert.Empty(view.View.Result.Selection.Countries);
+        Assert.NotEqual("China", chip.Label);
+    }
+
+    [Fact]
+    public async Task Colunas_escondidas_saem_da_tabela_e_ficam_guardadas()
+    {
+        var view = await OpenAsync();
+        var columns = view.RecordColumns;
+        Assert.Equal(12, view.Headers.Count);
+        Assert.False(columns.Choices[0].CanHide);
+        columns.Choices.Single(choice => choice.Title == "Seguro").IsShown = false;
+        columns.Choices.Single(choice => choice.Title == "NCM").IsShown = false;
+        Assert.DoesNotContain(view.Headers, header => header.Column is SortColumn.Insurance or SortColumn.Code);
+        Assert.Equal((12, 10), (columns.RowWidths.Split(',').Length, columns.HeaderWidths.Split(',').Length));
+        Assert.Equal(2, columns.RowWidths.Split(',').Count(width => width == "0"));
+
+        // Na base municipal não há Seguro, e a escolha feita na geral continua guardada.
+        await view.SelectBaseCommand.ExecuteAsync(ImportBase.Municipal);
+        Assert.Equal(8, view.Headers.Count);
+        columns.Choices.Single(choice => choice.Title == "Estado").IsShown = false;
+        Assert.Equal(["Code", "Insurance", "State"], _columns.Hidden);
+
+        var reopened = await OpenAsync();
+        Assert.Equal(9, reopened.Headers.Count);
+        reopened.RecordColumns.ShowAllCommand.Execute(null);
+        Assert.Equal((12, 0), (reopened.Headers.Count, _columns.Hidden.Count));
+        Assert.False(reopened.RecordColumns.ShowAllCommand.CanExecute(null));
     }
 
     [Fact]
@@ -280,7 +318,7 @@ public sealed class ImportsViewModelTests
     private async Task<ImportsViewModel> OpenAsync(Selection? saved = null)
     {
         _session.Saved = saved;
-        var view = new ImportsViewModel(_reader, _session, _savedQueries, new SavedQueriesViewModel(_savedQueries, NullLogger<SavedQueriesViewModel>.Instance), new ExportViewModel(_exporter, NullLogger<ExportViewModel>.Instance), NullLogger<ImportsViewModel>.Instance);
+        var view = new ImportsViewModel(_reader, _session, _savedQueries, new SavedQueriesViewModel(_savedQueries, NullLogger<SavedQueriesViewModel>.Instance), new ExportViewModel(_exporter, NullLogger<ExportViewModel>.Instance), _columns, NullLogger<ImportsViewModel>.Instance);
         await view.InitializeAsync();
         return view;
     }
@@ -311,6 +349,16 @@ public sealed class ImportsViewModelTests
             Gate?.Task.Wait();
             Saves.Add(selection);
         }
+    }
+
+    /// <summary>Colunas escondidas, em memória.</summary>
+    internal sealed class FakeColumns : IColumnStore
+    {
+        public IReadOnlyList<string> Hidden { get; private set; } = [];
+
+        public IReadOnlyList<string> Load(string table) => Hidden;
+
+        public void Save(string table, IReadOnlyList<string> hidden) => Hidden = hidden;
     }
 
     private sealed class FakeSavedQueries : ISavedQueryStore
@@ -358,7 +406,7 @@ public sealed class ImportsViewModelTests
             }
 
             return Failure is null
-                ? new ImportQueryResult(selection.Validated(), Revision!, MarketAnalysis.Build(selection.Period, selection.Base, Cells, []), new RecordPage([], 0, 1, 1))
+                ? new ImportQueryResult(selection.Validated(), Revision!, MarketAnalysis.Build(selection.Period, selection.Base, Cells.Where(cell => selection.Period.Contains(cell.Month)), []), new RecordPage([], 0, 1, 1))
                 : throw Failure;
         }
 
