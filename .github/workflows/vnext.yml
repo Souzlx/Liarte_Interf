@@ -130,7 +130,7 @@ jobs:
   publicada:
     if: github.event_name == 'workflow_dispatch'
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: vnext

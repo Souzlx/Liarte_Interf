@@ -1,6 +1,6 @@
 # 10. Assistente de IA transversal e somente leitura
 
-**Estado:** primeira parte implementada, sobre Importações. O modelo de linguagem local está em teste e ainda não acompanha o instalador.
+**Estado:** primeira parte implementada, sobre Importações. O modelo de linguagem local acompanha o instalador desde a versão 6.0.0-beta.13, com aprovação do responsável em 27/12/2026.
 
 ## O que existe hoje
 
@@ -57,7 +57,7 @@ O Assistente também abre telas, muda o tema e limpa a conversa. `CommandReader`
 - Atualizar a base e exportar continuam nas telas próprias; o Assistente diz onde. Nenhum comando altera dados.
 - O tema é a única preferência que um comando muda, porque aparece na hora e se desfaz do mesmo jeito.
 
-### Modelo local, em teste
+### Modelo local
 
 Quando as regras não entendem uma frase, um modelo pequeno pode reconhecer que tipo de pergunta ela é. Roda no processador do próprio computador, sem rede e sem custo por uso.
 

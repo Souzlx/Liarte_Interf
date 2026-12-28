@@ -70,14 +70,14 @@ $database = Join-Path $data 'demo/dados/importacoes.sqlite3'
 Wait-Until { (Test-Path $database) -and (Get-ChildItem "$data/demo/dados/copias" -Recurse -Filter manifesto.json -ErrorAction SilentlyContinue) } 'carrega a base e cria a cópia de segurança'
 $second = Start-Process $exe -ArgumentList $options -PassThru
 Assert-That ($second.WaitForExit(20000) -and (Get-App).Count -eq 1) 'abrir de novo não cria outra janela'
-Wait-Until { Test-Path (Join-Path $app "packages/LiarteApp-$NextVersion-full.nupkg") } 'baixa a versão nova em segundo plano' 240
+Wait-Until { Test-Path (Join-Path $app "packages/LiarteApp-$NextVersion-full.nupkg") } 'baixa a versão nova em segundo plano' 900
 Assert-That ((Get-Version) -eq $initial) 'não troca a versão com a janela aberta'
 Close-App
 $copies = @(Get-ChildItem "$data/demo/dados/copias" -Recurse -Filter manifesto.json).Count
 
 Start-Process $exe -ArgumentList $options
 # A pasta inteira é trocada: o arquivo pode sumir entre uma leitura e outra.
-Wait-Until { try { (Get-Version) -eq $NextVersion } catch { $false } } 'instala a versão nova na abertura seguinte' 90
+Wait-Until { try { (Get-Version) -eq $NextVersion } catch { $false } } 'instala a versão nova na abertura seguinte' 300
 Wait-Until { (Get-App | Where-Object MainWindowTitle -eq 'LIARTE').Count -eq 1 } 'reabre depois de atualizar'
 Assert-That (-not (Test-Path "$data/padrao")) 'reabre no mesmo perfil'
 Assert-That ((Test-Path $database) -and @(Get-ChildItem "$data/demo/dados/copias" -Recurse -Filter manifesto.json).Count -ge $copies) 'os dados foram preservados'

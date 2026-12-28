@@ -2,7 +2,7 @@
 
 ## Instalar
 
-1. Baixe o instalador do LIARTE 6 na [página inicial do repositório](../../README.md#baixar).
+1. Baixe o instalador do LIARTE 6 na [página inicial do repositório](../../README.md#baixar). Ele tem 1,34 GB, porque traz o modelo de linguagem da Lia.
 2. Abra o arquivo. Como ele ainda não tem assinatura digital, o Windows mostra um aviso: escolha **Mais informações** e **Executar assim mesmo**. Faça isso só com o arquivo baixado de lá.
 3. Na primeira abertura, o aplicativo baixa os dados do Comex Stat desde 1997, em cerca de 4 minutos.
 

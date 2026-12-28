@@ -11,6 +11,6 @@ Cada fase começa com aprovação. As datas dependem das validações indicadas.
 | 05 | Crédito | Contrato de integração com o Tiino e regras do negócio; o Python não tem este módulo |
 | 06 | macOS e Linux | Demanda confirmada |
 | Assistente, parte 1 | Perguntas sobre Importações, entendidas por regras locais, com correções do usuário, e comandos para abrir telas e mudar o tema | Concluída; veja [STATUS.md](STATUS.md) |
-| Assistente, parte 2 | Modelo de linguagem para frases livres | Escolha do modelo e as condições do [ADR 10](adr/0010-assistente-ia.md#condições-para-ligar-um-modelo-ou-incluir-dados-internos) |
+| Assistente, parte 2 | Modelo de linguagem local para frases livres | Sugere o tipo da pergunta desde a 6.0.0-beta.13; falta medir com o uso real. Veja o [ADR 10](adr/0010-assistente-ia.md) |
 
 O Assistente recebe Estoque e Crédito quando houver identidade, permissões e regra de uso dos dados.

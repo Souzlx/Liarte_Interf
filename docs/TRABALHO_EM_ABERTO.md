@@ -26,10 +26,8 @@ Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm
 
 Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
 
-`feat/vnext-lia-cruzamentos` foi integrado na versão 6.0.0-beta.9, `feat/vnext-verificar-versoes`, na 6.0.0-beta.10, `feat/vnext-ajustes`, na 6.0.0-beta.11, e `feat/vnext-lia-conversa`, na 6.0.0-beta.12. Os quatro podem ser removidos, com aprovação do responsável.
+`feat/vnext-lia-cruzamentos` foi integrado na versão 6.0.0-beta.9, `feat/vnext-verificar-versoes`, na 6.0.0-beta.10, `feat/vnext-ajustes`, na 6.0.0-beta.11, `feat/vnext-lia-conversa`, na 6.0.0-beta.12, e `feat/vnext-lia-modelo`, na 6.0.0-beta.13. Os cinco podem ser removidos, com aprovação do responsável.
 
 ## LIARTE 6
-
-`feat/vnext-lia-modelo`: quando não entende uma frase, a Lia sugere o que a pessoa quis dizer, com um modelo de linguagem que roda no próprio computador. O branch também amplia o vocabulário: abreviações, gírias, erros de escrita e perguntas novas. As diferenças 30 a 34 aguardam validação em [Paridade](../vnext/docs/PARIDADE.md). Medido com o modelo de verdade; faltam a aprovação do responsável e a decisão sobre o tamanho do instalador. Detalhes na [decisão 10](../vnext/docs/adr/0010-assistente-ia.md).
 
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).
