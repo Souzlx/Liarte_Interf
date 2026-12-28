@@ -139,6 +139,41 @@ public sealed class ScreensTests
         Assert.Single(shell.Assistant.Exchanges);
     }
 
+    /// <summary>Regressão: a conversa e as Preferências ficavam no centro, fora do alinhamento da busca e das outras telas.</summary>
+    [AvaloniaTheory]
+    [InlineData(1920, 1040)]
+    [InlineData(1440, 900)]
+    [InlineData(960, 640)]
+    public async Task Todas_as_telas_comecam_na_margem_da_busca(double width, double height)
+    {
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        var shell = host.Shell;
+        await TestApp.WaitUntilAsync(() => shell.Imports.HasResult && shell.Home.HasMonth, "primeira carga");
+        foreach (var page in new[] { "home", "imports", "inventory", "assistant", "preferences" })
+        {
+            Click(window, page switch { "home" => "Início", "imports" => "Importações", "inventory" => "Estoque", "assistant" => "Lia", _ => "Preferências" });
+            if (page == "assistant")
+            {
+                shell.Assistant.AskExampleCommand.Execute("quais países mais venderam em 2025?");
+                await TestApp.WaitUntilAsync(() => shell.Assistant.Exchanges.Count == 1 && !shell.Assistant.IsBusy, "resposta");
+            }
+
+            window.UpdateLayout();
+            Capture(window, $"margem-{page}-{width}");
+            var search = Left("Buscar produto, NCM, país ou tela");
+            var title = window.GetVisualDescendants().OfType<TextBlock>().Single(text => text.IsEffectivelyVisible && AutomationProperties.GetHeadingLevel(text) == 1);
+            Assert.Equal(search, title.TranslatePoint(default, window)!.Value.X, 1.0);
+            if (page == "assistant")
+            {
+                Assert.Equal(search, Left("Pergunta"), 1.0);
+            }
+        }
+
+        double Left(string name) => window.GetVisualDescendants().OfType<Control>()
+            .First(control => control.IsEffectivelyVisible && AutomationProperties.GetName(control) == name).TranslatePoint(default, window)!.Value.X;
+    }
+
     /// <summary>Uma coluna escondida some do cabeçalho e das linhas, as outras continuam alinhadas, e a escolha volta ao reabrir.</summary>
     [AvaloniaFact]
     public async Task Coluna_escondida_continua_escondida_ao_reabrir()

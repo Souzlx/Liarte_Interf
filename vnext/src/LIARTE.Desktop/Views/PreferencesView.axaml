@@ -1,12 +1,12 @@
 <UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:LIARTE.Desktop.ViewModels"
+             xmlns:vm="using:LIARTE.Desktop.ViewModels" xmlns:c="using:LIARTE.Design.Controls"
              x:Class="LIARTE.Desktop.Views.PreferencesView" x:DataType="vm:PreferencesViewModel">
   <UserControl.Styles>
     <Style Selector="Grid.facts > TextBlock.term"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}" /></Style>
     <Style Selector="Grid.facts > SelectableTextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
   </UserControl.Styles>
   <ScrollViewer>
-    <StackPanel Margin="28,28,28,28" Spacing="16" MaxWidth="860" HorizontalAlignment="Stretch">
+    <c:ReadingColumn Limit="860" Margin="28,13,28,28"><StackPanel Spacing="16">
       <TextBlock Classes="display" Text="Preferências" AutomationProperties.HeadingLevel="1" />
 
       <Border Classes="card">
@@ -98,6 +98,6 @@
         </StackPanel>
       </Border>
       <SelectableTextBlock Classes="muted small" Text="{Binding Version, StringFormat='LIARTE {0}'}" />
-    </StackPanel>
+    </StackPanel></c:ReadingColumn>
   </ScrollViewer>
 </UserControl>

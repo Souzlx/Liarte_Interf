@@ -24,7 +24,7 @@
     <Style Selector="v|AssistantView.narrow Button.show.unavailable"><Setter Property="IsVisible" Value="False" /></Style>
   </UserControl.Styles>
   <Grid x:Name="Root" RowDefinitions="Auto,*,Auto" RowSpacing="18">
-    <Grid x:Name="Heading" ColumnDefinitions="*,Auto,Auto" MaxWidth="880">
+    <c:ReadingColumn Limit="1172"><Grid x:Name="Heading" ColumnDefinitions="*,Auto,Auto">
       <TextBlock Classes="display" Text="Lia" AutomationProperties.HeadingLevel="1" />
       <Button Grid.Column="1" Classes="link" Content="Aprendido" IsVisible="{Binding HasLearned}" AutomationProperties.Name="O que a Lia aprendeu">
         <Button.Flyout>
@@ -69,9 +69,9 @@
         </Button.Flyout>
       </Button>
       <Button Grid.Column="2" Classes="link" Content="Limpar" Command="{Binding ClearCommand}" IsVisible="{Binding HasExchanges}" AutomationProperties.Name="Limpar conversa" />
-    </Grid>
+    </Grid></c:ReadingColumn>
 
-    <ItemsControl Grid.Row="1" ItemsSource="{Binding Examples}" IsVisible="{Binding IsEmpty}" MaxWidth="880" VerticalAlignment="Center">
+    <ItemsControl Grid.Row="1" ItemsSource="{Binding Examples}" IsVisible="{Binding IsEmpty}" VerticalAlignment="Center">
       <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="10" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="x:String">
@@ -85,7 +85,7 @@
 
     <!-- A barra de rolagem fica na margem, fora dos botões da resposta. -->
     <ScrollViewer x:Name="Scroller" Grid.Row="1" Margin="0,0,-16,0" IsVisible="{Binding HasExchanges}">
-      <ItemsControl x:Name="Conversation" ItemsSource="{Binding Exchanges}" Margin="0,0,16,0" MaxWidth="880" AutomationProperties.LiveSetting="Polite">
+      <c:ReadingColumn Limit="1172" Margin="0,0,16,0"><ItemsControl x:Name="Conversation" ItemsSource="{Binding Exchanges}" AutomationProperties.LiveSetting="Polite">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="28" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:ExchangeViewModel">
@@ -189,10 +189,10 @@
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      </ItemsControl></c:ReadingColumn>
     </ScrollViewer>
 
-    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="10" MaxWidth="880">
+    <c:ReadingColumn Grid.Row="2" Limit="1172"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
       <TextBox x:Name="Input" Text="{Binding Text}" MaxLength="{Binding MaximumLength}" PlaceholderText="Pergunte à Lia" MinHeight="46" Padding="16,10" CornerRadius="10"
                AutomationProperties.Name="Pergunta">
         <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding AskCommand}" /></TextBox.KeyBindings>
@@ -201,6 +201,6 @@
               AutomationProperties.Name="Perguntar" ToolTip.Tip="Perguntar (Enter)">
         <PathIcon Data="{StaticResource SendIcon}" Width="17" Height="17" />
       </Button>
-    </Grid>
+    </Grid></c:ReadingColumn>
   </Grid>
 </UserControl>

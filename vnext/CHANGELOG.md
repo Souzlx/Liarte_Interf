@@ -13,6 +13,7 @@ A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE �
 - No Resumo, um clique em um mês do gráfico ou em uma origem filtra por ele, e outro clique desfaz. Todas as origens aparecem na lista, e os produtos ganharam uma.
 - Os filtros ficam recolhidos em **Filtros**, e os que estão em uso continuam visíveis. A média de 3 meses do gráfico passou para o menu de três pontos.
 - **Registros** e **Posições** permitem escolher as colunas.
+- A conversa da Lia e as Preferências começam na mesma margem da busca e das outras telas.
 - Portos e aeroportos aparecem com o nome de leitura, como "Porto de Santos". O nome publicado continua na dica.
 
 ## 6.0.0-beta.14, 28/12/2026

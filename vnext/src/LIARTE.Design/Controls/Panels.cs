@@ -223,3 +223,30 @@ public sealed class EvenColumns : Panel
         return (visible, columns, Math.Max(0, (width - (Spacing * (columns - 1))) / columns));
     }
 }
+
+/// <summary>
+/// Coluna de leitura: começa na margem esquerda, como o título e a busca de todas as telas, e para na largura máxima.
+/// </summary>
+public sealed class ReadingColumn : Decorator
+{
+    public static readonly StyledProperty<double> LimitProperty = AvaloniaProperty.Register<ReadingColumn, double>(nameof(Limit), double.PositiveInfinity);
+
+    static ReadingColumn()
+    {
+        AffectsMeasure<ReadingColumn>(LimitProperty);
+    }
+
+    public double Limit
+    {
+        get => GetValue(LimitProperty);
+        set => SetValue(LimitProperty, value);
+    }
+
+    protected override Size MeasureOverride(Size availableSize) => base.MeasureOverride(availableSize.WithWidth(Math.Min(availableSize.Width, Limit)));
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        base.ArrangeOverride(finalSize.WithWidth(Math.Min(finalSize.Width, Limit)));
+        return finalSize;
+    }
+}
