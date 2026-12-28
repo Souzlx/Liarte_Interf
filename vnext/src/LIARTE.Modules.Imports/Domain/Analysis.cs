@@ -40,6 +40,21 @@ public sealed record OriginAnalysis(string Country, Aggregate Total, IReadOnlyLi
 /// <summary>Uma parcela agregada pelo armazenamento. O mesmo mês e país podem aparecer em mais de uma parcela.</summary>
 public sealed record AnalysisCell(Month Month, string Country, Aggregate Total);
 
+/// <summary>Parcela de um produto em um mês. O mesmo código pode aparecer em mais de uma parcela.</summary>
+public sealed record ProductCell(Month Month, string Code, string Name, Aggregate Total);
+
+/// <summary>Parcela de um porto, aeroporto ou município no período inteiro.</summary>
+public sealed record PlaceCell(string Place, Aggregate Total);
+
+/// <param name="Code">NCM na base geral; SH4 na municipal.</param>
+/// <param name="Name">Nome comercial.</param>
+/// <param name="Total">Soma do período.</param>
+/// <param name="Months">Uma soma por mês do período, na ordem do calendário.</param>
+public sealed record ProductAnalysis(string Code, string Name, Aggregate Total, IReadOnlyList<Aggregate> Months);
+
+/// <summary>Soma do período em um porto, aeroporto ou município, com o nome publicado.</summary>
+public sealed record PlaceAnalysis(string Place, Aggregate Total);
+
 /// <summary>Classificação presente no recorte e seu nome comercial.</summary>
 public sealed record CodeLabel(string Code, string Product);
 
@@ -56,7 +71,15 @@ public sealed record MarketAnalysis(
     /// <summary>Do maior para o menor valor; empates mantêm a ordem por peso.</summary>
     public IReadOnlyList<OriginAnalysis> OriginsByValue { get; } = [.. Origins.OrderByDescending(origin => origin.Total.ValueCents)];
 
-    public static MarketAnalysis Build(MonthRange period, ImportBase importBase, IEnumerable<AnalysisCell> cells, IEnumerable<CodeLabel> labels)
+    /// <summary>Do maior para o menor valor. Vazio quando a leitura não separou os produtos.</summary>
+    public IReadOnlyList<ProductAnalysis> Products { get; init; } = [];
+
+    /// <summary>Do maior para o menor valor. Vazio quando a leitura não separou os locais.</summary>
+    public IReadOnlyList<PlaceAnalysis> Places { get; init; } = [];
+
+    public static MarketAnalysis Build(
+        MonthRange period, ImportBase importBase, IEnumerable<AnalysisCell> cells, IEnumerable<CodeLabel> labels,
+        IEnumerable<ProductCell>? productCells = null, IEnumerable<PlaceCell>? placeCells = null)
     {
         var empty = Aggregate.Empty(importBase);
         var months = period.Months.ToArray();
@@ -100,6 +123,26 @@ public sealed record MarketAnalysis(
             .Aggregate(BigInteger.Zero, (sum, value) => sum + value);
         return new MarketAnalysis(
             importBase, total, analyzed, ordered, [.. products.Keys], ExactRatio.Create(topThree * 100, total.ValueCents),
-            products.Count == 1 ? products.Values.First() : "");
+            products.Count == 1 ? products.Values.First() : "")
+        {
+            Products = BuildProducts(period, empty, productCells ?? []),
+            Places = [.. (placeCells ?? []).GroupBy(cell => cell.Place, StringComparer.Ordinal)
+                .Select(group => new PlaceAnalysis(group.Key, group.Aggregate(empty, (sum, cell) => sum + cell.Total)))
+                .OrderByDescending(place => place.Total.ValueCents).ThenBy(place => place.Place, StringComparer.Ordinal)],
+        };
     }
+
+    private static IReadOnlyList<ProductAnalysis> BuildProducts(MonthRange period, Aggregate empty, IEnumerable<ProductCell> cells) =>
+        [.. cells.GroupBy(cell => cell.Code, StringComparer.Ordinal).Select(group =>
+        {
+            var months = new Aggregate[period.Count];
+            Array.Fill(months, empty);
+            foreach (var cell in group)
+            {
+                months[cell.Month.Index - period.Start.Index] += cell.Total;
+            }
+
+            // O nome mais recente identifica o código, como nos filtros.
+            return new ProductAnalysis(group.Key, group.MaxBy(cell => cell.Month)!.Name, months.Aggregate(empty, (sum, item) => sum + item), months);
+        }).OrderByDescending(product => product.Total.ValueCents).ThenBy(product => product.Code, StringComparer.Ordinal)];
 }
