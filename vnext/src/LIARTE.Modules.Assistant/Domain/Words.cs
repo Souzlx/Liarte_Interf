@@ -258,7 +258,7 @@ internal static class Words
 
     /// <summary>Mostram que a frase é uma pergunta sobre a base, mesmo sem filtro nem medida.</summary>
     public static readonly HashSet<string> Subject =
-        ["importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compras", "comprou", "compraram", "entrou", "entraram", "chegou", "chegaram"];
+        ["importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compram", "compras", "comprou", "compraram", "entrou", "entraram", "chegou", "chegaram"];
 
     public static readonly HashSet<string> Average = ["medio", "media", "medios", "medias"];
     public static readonly HashSet<string> Show = ["liste", "listar", "lista", "mostre", "mostra", "mostrar", "veja", "ver", "traga", "quais"];
@@ -274,7 +274,7 @@ internal static class Words
         "este", "esta", "esse", "essa", "neste", "nesta", "nesse", "nessa", "deste", "desta", "desse", "dessa", "isso", "isto", "aquele", "aquela", "ultimo", "ultima", "ultimos", "ultimas",
         "me", "eu", "voce", "voces", "te", "mim", "diga", "diz", "dizer", "mostre", "mostra", "mostrar", "informe", "informar", "fale", "falar", "conte", "veja", "ver", "traga", "quero", "queria", "gostaria", "preciso", "pode", "poderia", "saber", "consulte", "consultar", "consulta", "busque", "calcule",
         "favor", "obrigado", "obrigada", "oi", "ola", "bom", "boa", "dia", "tarde", "noite", "liarte", "assistente", "lia", "tabela", "tudo", "total", "totais", "totalizou", "soma", "geral", "ali", "la", "aqui", "ja", "ainda", "so", "somente", "apenas", "tambem", "entao", "mas", "agora", "hoje", "atual", "atualmente", "atuais", "recente", "recentes",
-        "importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compras", "comprou", "compraram", "comprar", "comprado", "comprados", "entrou", "entraram", "entra", "entram", "entrada", "entradas", "chegou", "chegaram", "chegada", "trouxe", "trouxeram",
+        "importacao", "importacoes", "importado", "importada", "importados", "importadas", "importar", "importou", "importaram", "importa", "importam", "compra", "compram", "compras", "comprou", "compraram", "comprar", "comprado", "comprados", "entrou", "entraram", "entra", "entram", "entrada", "entradas", "chegou", "chegaram", "chegada", "trouxe", "trouxeram",
         "exportou", "exporta", "exportam", "exportaram", "vendeu", "vende", "vendem", "venderam", "fornece", "fornecem", "forneceu", "forneceram", "enviou", "enviaram", "origina",
         "brasil", "brasileiro", "brasileira", "brasileiros", "brasileiras", "mercado", "comex", "stat", "dados", "informacao", "informacoes", "numeros", "resultado", "resultados", "resumo", "analise", "relatorio", "situacao",
         "produto", "produtos", "ncm", "ncms", "codigo", "sh4", "posicao", "pais", "paises", "origem", "origens", "estado", "estados", "uf", "porto", "aeroporto", "urf", "mes", "meses", "ano", "anos", "periodo", "vez", "vezes", "data",

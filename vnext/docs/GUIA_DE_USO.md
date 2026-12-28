@@ -73,11 +73,16 @@ Responde perguntas sobre Importações com os dados que já estão no computador
 | Tudo menos uma combinação | "Importações em 2025 sem a acetona da China" |
 | Quem entrou e quem saiu | "Quais países começaram a vender acetona em 2025?" |
 | A primeira vez | "Quando foi a primeira importação de MEK?" |
-| Um termo ou a própria base | "O que é CIF?", "qual o NCM da acetona?", "até quando vão os dados?" |
+| Um termo de importação | "O que é drawback?", "qual a diferença entre CIF e CFR?" |
+| Um produto ou a própria base | "Para que serve o estireno?", "qual o NCM da acetona?", "até quando vão os dados?" |
 | Uma região | "Quanto veio da Europa para o Nordeste?" |
 | A continuação da conversa | "E da Índia?" |
 
 **Escreva como quiser.** Abreviações, gírias e erros de escrita são entendidos: "oq mais veio da xina ano passado", "qto custa a asetona". Quando a palavra pode ser outra coisa, a Lia sugere a forma certa, que só é respondida depois do clique, ou diz o que não reconheceu. Um produto que não é acompanhado, como metanol, nunca é trocado por um parecido.
+
+**Dúvidas de uso.** Pergunte como fazer qualquer coisa no LIARTE: "como exporto para o Excel?", "como mudo o período?", "onde ficam as cópias de segurança?". Abaixo da explicação, um atalho abre a tela citada. Funciona mesmo antes de baixar a base.
+
+**O que a base não tem.** Lucro, impostos, prazos, empresas e cotações não estão no Comex Stat. A Lia diz isso e sugere a pergunta mais próxima que ela sabe responder, com o produto citado.
 
 **Conversa.** A Lia responde a cumprimentos, agradecimentos e perguntas como "quem é você?" e "o que você sabe fazer?". Acompanha o seu jeito de falar e, se você disser "me chamo Ana", passa a usar o seu nome. Em **Aprendido** dá para ver e apagar essas duas lembranças; "esqueça meu nome" também funciona. Palavrões e provocações recebem uma resposta educada.
 

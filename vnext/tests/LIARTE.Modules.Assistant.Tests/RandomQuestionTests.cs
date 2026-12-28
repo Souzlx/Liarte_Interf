@@ -37,6 +37,43 @@ public sealed class RandomQuestionTests(ImportBaseFixture data)
         Assert.True(wrong.Count == 0, $"{wrong.Count} leituras erradas\n{string.Join('\n', wrong.Take(40))}");
     }
 
+    /// <summary>Uma palavra que só acompanha não muda a leitura: no meio da frase pode até haver recusa, nunca outro pedido.</summary>
+    [Fact]
+    public void Palavra_comum_nao_muda_o_pedido()
+    {
+        string[] words =
+        [
+            "especificamente", "em específico", "exatamente", "detalhadamente", "por gentileza", "se possível", "certinho", "afinal", "realmente", "com precisão", "de forma detalhada", "resumidamente", "por exemplo", "pois",
+            "necessariamente", "em particular", "justamente", "especialmente", "com calma", "de maneira simples", "sinceramente", "obviamente", "ok", "portanto", "novamente", "especifcamente",
+        ];
+        List<string> wrong = [];
+        var (asked, refused) = (0, 0);
+        foreach (var seed in Seeds)
+        {
+            var random = new Random(seed);
+            foreach (var item in new RandomQuestions(seed).Take(Amount).Where(item => item is { Expected: not null, Misspelled: false, Follows: false }))
+            {
+                var parts = item.Text.TrimEnd('?', '.', '!', ' ').Split(' ');
+                var at = random.Next(3) == 0 ? random.Next(1, parts.Length) : parts.Length;
+                var word = words[random.Next(words.Length)];
+
+                // Ninguém diz "ok" no meio do nome de um produto: ele abre ou fecha a frase.
+                at = word == "ok" ? parts.Length : at;
+                var said = string.Join(' ', [.. parts[..at], word, .. parts[at..]]);
+                var read = data.Questions.Read(said, null, ImportBaseFixture.Today);
+                asked++;
+                refused += read.Question is null ? 1 : 0;
+                if (read.Question is null ? at == parts.Length : QuestionTests.Describe(read.Question) != QuestionTests.Describe(item.Expected!))
+                {
+                    wrong.Add($"[{seed}] {said}\n    esperado: {QuestionTests.Describe(item.Expected!)}\n    lido:     {(read.Question is null ? read.Message : QuestionTests.Describe(read.Question))}");
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count} leituras erradas\n{string.Join('\n', wrong.Take(40))}");
+        Assert.True(refused * 50 < asked, $"{refused} recusas em {asked}");
+    }
+
     /// <summary>Recalcula cada resposta direto dos registros de origem, sem a base nem as consultas do aplicativo.</summary>
     [Fact]
     public async Task Cada_numero_confere_com_a_soma_dos_registros()

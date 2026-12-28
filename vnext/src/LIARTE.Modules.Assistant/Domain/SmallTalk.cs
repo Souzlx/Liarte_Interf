@@ -25,6 +25,46 @@ public enum Topic
     Complaint,
     Lost,
     WhoAreYou,
+
+    /// <summary>"Quantos anos você tem?"</summary>
+    Age,
+
+    /// <summary>"Hoje é meu aniversário."</summary>
+    Birthday,
+
+    /// <summary>"Estou cansada", "que sono", "dia difícil".</summary>
+    Tired,
+
+    /// <summary>"Estou triste."</summary>
+    Sad,
+
+    /// <summary>"Estou feliz", "fui promovida".</summary>
+    Happy,
+
+    /// <summary>"Meu cachorro morreu", "perdi o emprego".</summary>
+    Loss,
+
+    /// <summary>"Estou com dor nas costas."</summary>
+    Pain,
+
+    /// <summary>"Só um minuto", "já volto".</summary>
+    Wait,
+    Back,
+
+    /// <summary>"Sério?", "não acredito".</summary>
+    Surprise,
+
+    /// <summary>"Não sei", "talvez".</summary>
+    Unsure,
+
+    /// <summary>"Sou novo aqui."</summary>
+    NewHere,
+
+    /// <summary>Um comentário sobre outro assunto: "o mundo está acabando".</summary>
+    Comment,
+
+    /// <summary>Uma pergunta sobre outro assunto: "quem descobriu o Brasil?".</summary>
+    Elsewhere,
     AreYouHuman,
     Help,
     AreYouThere,
@@ -60,7 +100,7 @@ public static partial class SmallTalk
 
     private static readonly Dictionary<string, Topic> Phrases = Map(
         (Topic.None, "pela ajuda, por tudo, pela resposta, pelas respostas, pela atencao, pela paciencia, por ajudar, por me ajudar, por enquanto"),
-        (Topic.Greeting, "oi, oie, ola, opa, ei, e ai, eai, eae, fala, salve, hey, hello, bom dia, boa tarde, boa noite, bomdia, boatarde, boanoite, saudacoes"),
+        (Topic.Greeting, "oi, oie, ola, opa, ei, e ai, eai, eae, fala, salve, hey, hello, bom dia flor do dia, bom dia, boa tarde, boa noite, bomdia, boatarde, boanoite, saudacoes"),
         (Topic.HowAreYou, "como vai, como vai voce, como voce vai, como voce esta, como esta voce, como esta, como estao as coisas, como vao as coisas, como tem passado, como foi seu dia, como foi o seu dia, como anda, como voce anda, tudo bem com voce, tudo bem contigo, "
             + "esta tudo bem com voce, voce esta bem, e voce, e contigo, e com voce, e por ai, e voce como esta, e voce como vai"),
         (Topic.AllGood, "tudo bem, tudo bom, tudo certo, tudo joia, tudo tranquilo, tudo em ordem, tudo ok, esta tudo bem, esta bem, beleza, blz, joia, tranquilo, suave"),
@@ -79,6 +119,17 @@ public static partial class SmallTalk
             + "esta dificil, assim nao da, nao serve, voce nao serve, nao adianta, voce nao sabe nada, voce nao sabe de nada"),
         (Topic.Lost, "nao entendi, como assim, nao entendi nada, nao compreendi, nao sei o que perguntar, nao sei perguntar, nao sei usar, nao sei como usar, estou perdido, estou perdida, estou com duvida, tenho uma duvida, tenho duvidas"),
         (Topic.WhoAreYou, "quem e, quem e voce, voce e quem, quem e a lia, qual seu nome, qual o seu nome, qual e seu nome, qual e o seu nome, como voce se chama, como se chama, o que e voce, o que voce e, voce tem nome, se apresente, se apresenta, me fale de voce, me fale sobre voce, fale sobre voce, fale de voce"),
+        (Topic.Age, "quantos anos voce tem, qual sua idade, qual a sua idade, qual e a sua idade, voce tem quantos anos, que idade voce tem, quando voce nasceu, quando voce foi criada, voce e nova, voce e velha, quando e seu aniversario, quando e o seu aniversario"),
+        (Topic.Birthday, "e meu aniversario, meu aniversario, e o meu aniversario, faco aniversario, estou fazendo aniversario, estou de aniversario, estou ficando mais velho, estou ficando mais velha, faco anos"),
+        (Topic.Tired, "estou cansado, estou cansada, estou exausto, exausta, estou exausta, estou com sono, com sono, que sono, que cansaco, estou morto, estou morta, estou estressado, estou estressada, que estresse, dia dificil, que dia dificil, dia puxado, que dia puxado, dia corrido, que dia corrido, que correria, "
+            + "estou na correria, estou sem tempo, estou atolado, estou atolada, estou sobrecarregado, estou sobrecarregada, estou com dor de cabeca, estou com fome, que fome, que preguica, estou com preguica, estou atrasado, estou atrasada, estou entediado, estou entediada, que tedio, estou ansioso, estou ansiosa, estou nervoso, estou nervosa, estou preocupado, estou preocupada"),
+        (Topic.Sad, "estou triste, estou mal, estou chateado, estou chateada, estou desanimado, estou desanimada, estou para baixo, estou sozinho, estou sozinha, estou deprimido, estou deprimida, que tristeza, nao estou bem, dia ruim, que dia ruim, estou com saudade, estou com saudades"),
+        (Topic.Happy, "estou feliz, estou contente, estou animado, estou animada, que alegria, fui promovido, fui promovida, fui contratado, fui contratada, passei na prova, vou casar, vou ser pai, vou ser mae, consegui, conseguimos, deu certo, deu tudo certo, sextou, e sexta, e sexta feira, estou de ferias, vou entrar de ferias"),
+        (Topic.Wait, "so um minuto, so um minutinho, um minuto, um momento, so um momento, um instante, so um instante, espera, espere, espera ai, espera um pouco, aguarde, aguarda, calma, calma ai, ja volto, volto ja, ja ja volto, vou almocar, vou almocar e ja volto, vou tomar um cafe, vou tomar cafe, deixa eu pensar, deixe eu pensar, deixa eu ver, estou pensando, pera, pera ai, perai"),
+        (Topic.Back, "voltei, ja voltei, cheguei, estou de volta, pronto voltei"),
+        (Topic.Surprise, "serio, e serio, jura, e mesmo, sera, nao acredito, que coisa, nao brinca, mentira, uau, caramba, nossa senhora, interessante, que interessante, muito interessante, impressionante, que impressionante, curioso, que curioso, surpreendente, quem diria"),
+        (Topic.Unsure, "nao sei, sei la, talvez, quem sabe, tanto faz, depende, nao tenho certeza, nao faco ideia, estou em duvida, estou indeciso, estou indecisa, e agora, o que eu faco agora, o que faco agora, o que eu faco, e ai o que eu faco"),
+        (Topic.NewHere, "sou novo aqui, sou nova aqui, sou novo, sou nova, comecei hoje, comecei hoje na empresa, comecei agora, comecei essa semana, comecei ontem, estou comecando, estou comecando agora, estou aprendendo, estou aprendendo a usar, primeira vez aqui, e minha primeira vez, e a minha primeira vez, nunca usei, nunca usei isso, primeiro dia, meu primeiro dia, e meu primeiro dia"),
         (Topic.AreYouHuman, "voce e um robo, voce e robo, voce e uma robo, voce e humana, voce e humano, voce e uma pessoa, voce e gente, voce e real, voce e de verdade, voce existe, voce e uma ia, voce e ia, voce e uma inteligencia artificial, voce e inteligencia artificial, voce e um programa, voce e uma maquina, "
             + "voce e um bot, voce e bot, estou falando com um robo, estou falando com uma pessoa, estou falando com uma maquina, estou falando com uma ia, voce tem sentimentos"),
         (Topic.Help, "ajuda, help, socorro, me ajuda, me ajude, pode me ajudar, voce pode me ajudar, consegue me ajudar, preciso de ajuda, preciso da sua ajuda, preciso de uma ajuda, o que voce faz, o que voce sabe, o que voce sabe fazer, o que sabe fazer, o que voce consegue fazer, o que voce pode fazer, "
@@ -97,6 +148,25 @@ public static partial class SmallTalk
 
     private static readonly HashSet<string> Fillers = [.. (
         "lia liarte assistente voce ai entao muito muita por hoje e a o as os para pra mim me eu te mesmo demais ne viu hein tambem agora ja que foi esta um uma com ficou gente pessoal novamente novo de super bastante tao mais so minha meu amiga amigo cara mano favor aqui estou sou nossa uau essa esse dessa desse nessa nesse sua seu era isso so").Split(' ')];
+
+    private static readonly HashSet<string> Losses = Set("morreu morreram faleceu faleceram falecimento luto velorio enterro perdi perdemos demitido demitida demitiram desempregado desempregada acidente internado internada hospital separei terminei divorcio roubaram assaltado assaltada assalto traido traida falido faliu faliram tragedia");
+    private static readonly HashSet<string> Pains = Set("dor dores doendo doente febre gripe gripado gripada enjoo tontura tonto tonta enxaqueca resfriado resfriada machuquei machucado machucada cansaco insonia ansiedade depressao");
+    private static readonly HashSet<string> GoodNews = Set("nasceu nasceram casei casamos noivei noivo noiva formei formatura promovido promovida contratado contratada passei ganhei ganhamos comemorar comemorando comemoramos aprovado aprovada");
+    private static readonly HashSet<string> Asking = Set("quem qual quais quando onde como quanto quantos quantas quanta que porque sabe explique explica");
+
+    /// <summary>
+    /// Uma frase inteira sobre outro assunto. Só é usada quando nela não há nada de importações nem uma dúvida de uso.
+    /// </summary>
+    public static Talk Feel(string text, bool onlyFeelings)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        string[] words = SearchText.Key(text).Split([' ', ',', '.', '!', '?', ';', ':', '"', '“', '”', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
+        var asks = words.Take(2).Where((word, index) => index == 0 || word != "que").Any(Asking.Contains) || text.TrimEnd().EndsWith('?');
+
+        // "Quem morreu ontem?" é uma pergunta; "meu cachorro morreu", não.
+        Topic? topic = asks ? null : words.Any(Losses.Contains) ? Topic.Loss : words.Any(Pains.Contains) ? Topic.Pain : words.Any(GoodNews.Contains) ? Topic.Happy : null;
+        return new Talk(topic is { } felt ? [felt] : onlyFeelings ? [] : [asks ? Topic.Elsewhere : Topic.Comment]);
+    }
 
     /// <summary>Abreviações de quem digita com pressa.</summary>
     private static readonly Dictionary<string, string> Short = new(StringComparer.Ordinal)

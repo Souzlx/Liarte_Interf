@@ -92,6 +92,9 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
     }
 
     [RelayCommand]
+    private void OpenScreen(ExchangeViewModel exchange) => CommandRequested?.Invoke(exchange.Screen);
+
+    [RelayCommand]
     private void Like(ExchangeViewModel exchange) => Keep(() =>
     {
         assistant.Like(exchange.Question, !exchange.IsLiked);
@@ -191,6 +194,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
         IsBusy = true;
         exchange.IsWaiting = true;
         exchange.Message = exchange.Unknown = exchange.Suggestion = exchange.Learned = "";
+        exchange.Screen = AssistantCommand.None;
         Advanced?.Invoke();
         var command = AssistantCommand.None;
         using var asking = _asking = new CancellationTokenSource();
@@ -201,6 +205,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
             exchange.Message = reply.Message;
             exchange.Unknown = reply.Unknown;
             exchange.Suggestion = reply.Suggestion;
+            exchange.Screen = reply.Screen;
             exchange.CanKeep = !reply.Follows && !reply.Crossed;
             command = reply.Command;
             exchange.Learned = string.Join(" · ", reply.Used.Select(Describe));

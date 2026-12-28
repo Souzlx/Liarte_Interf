@@ -10,19 +10,8 @@ public sealed partial class QuestionReader
 {
     private static readonly HashSet<string> Around = [.. """
         o a os as um uma me mim voce voces lia pode poderia consegue sabe diga mostre explique explica explicar fale fala falar saber quero queria gostaria preciso de do da dos das no na nos nas em
-        por favor ai aqui la e ser dizer esse essa este esta isso sigla termo palavra mesmo para pra ja so entao obrigado oi ola tambem que se
+        por favor ai aqui la e ser dizer esse essa esses essas estes estas este esta ta tao isso sigla termo palavra mesmo para pra ja so entao obrigado oi ola tambem que se
         """.Split([' ', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)];
-
-    private static readonly Dictionary<string, string> Definitions = new(StringComparer.Ordinal)
-    {
-        ["cif"] = "CIF é o custo da mercadoria com seguro e frete até o destino: FOB + frete + seguro.",
-        ["fob"] = "FOB é o valor da mercadoria no embarque, sem o frete e o seguro internacionais.",
-        ["ncm"] = "NCM é a Nomenclatura Comum do Mercosul: o código de 8 dígitos que classifica a mercadoria. Os 6 primeiros vêm do Sistema Harmonizado.",
-        ["sh"] = "SH é o Sistema Harmonizado, a classificação internacional de mercadorias que dá origem aos 6 primeiros dígitos do NCM.",
-        ["sh4"] = "SH4 são os 4 primeiros dígitos do NCM. Reúne vários produtos parecidos num grupo só.",
-        ["urf"] = "URF é a Unidade da Receita Federal onde a carga foi liberada: um porto, um aeroporto ou uma fronteira.",
-        ["comex"] = "Comex Stat é o portal do governo com as estatísticas do comércio exterior brasileiro.",
-    };
 
     private static readonly Dictionary<string, string> Formulas = new(StringComparer.Ordinal)
     {
@@ -38,7 +27,7 @@ public sealed partial class QuestionReader
         public string? Inform()
         {
             var said = Tokens.Where(token => !Around.Contains(token.Key)).Select(token => token.Key).ToList();
-            return said.Count is 0 or > 8 ? null : Defined(said) ?? Explained(said) ?? Sourced(said) ?? Covered(said) ?? Measured(said) ?? Followed(said) ?? Classified();
+            return said.Count is 0 or > 8 ? null : Explained(said) ?? Sourced(said) ?? Covered(said) ?? Measured(said) ?? Followed(said) ?? Classified() ?? Described();
         }
 
         /// <summary>Todas as palavras são dessas, e ao menos uma de cada grupo exigido aparece.</summary>
@@ -46,19 +35,6 @@ public sealed partial class QuestionReader
         {
             var words = allowed.Split(' ');
             return said.TrueForAll(words.Contains) && Array.TrueForAll(required, group => group.Split(' ').Any(said.Contains));
-        }
-
-        private string? Defined(List<string> said)
-        {
-            string[] terms = [.. said.Where(Definitions.ContainsKey).Distinct(StringComparer.Ordinal)];
-            var rest = said.Where(word => !Definitions.ContainsKey(word) && word is not ("stat" or "codigo" or "valor")).ToList();
-            if (terms.Length == 2 && Only(rest, "qual quais diferenca diferencas entre muda x ou contra", "diferenca diferencas muda x"))
-            {
-                return $"{Definitions[terms[0]]} {Definitions[terms[1]]}";
-            }
-
-            var asks = Enumerable.Range(0, Math.Max(0, Tokens.Count - 1)).Any(index => Tokens[index].Key == "que" && Tokens[index + 1].Raw is "é" or "É" or "são") || rest.Count > 0;
-            return terms.Length == 1 && asks && Only(rest, "significa significam significado quer definicao define defina conceito qual") ? Definitions[terms[0]] : null;
         }
 
         private string? Explained(List<string> said)
@@ -115,6 +91,37 @@ public sealed partial class QuestionReader
                 return _isMunicipal || _codes.Count is 0 or > 5 || !(asksCode || asksName) ? null
                     : string.Join("; ", _codes.GroupBy(code => ImportCatalog.ProductName(code, code), StringComparer.Ordinal)
                         .Select(name => $"{name.Key}: NCM {string.Join(" e ", name.Select(code => $"{code[..4]}.{code[4..6]}.{code[6..]}"))}")) + ".";
+            }
+            catch (NotUnderstoodException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>"O que é acetona?" e "para que serve o MEK?".</summary>
+        private string? Described()
+        {
+            if (!Any("que", "serve", "servem", "usa", "usam", "uso", "usos", "usada", "usado", "utiliza", "utilizada", "utilizado", "utilidade", "aplicacao", "aplicacoes", "significa", "conceito", "definicao", "explica", "explique", "finalidade", "funcao"))
+            {
+                return null;
+            }
+
+            // "O que é benzeno?": conhecido, mas fora da lista.
+            var other = Tokens.FindIndex(token => Chemicals.Others.Contains(token.Key) || CommonWords.Goods.Contains(token.Key));
+            if (other >= 0 && Only(Tokens.Where((_, index) => index != other).Select(token => token.Key).Where(word => !Around.Contains(word)).ToList(), "onde qual quais como produto serve servem usa usado usada utilidade significa conceito definicao finalidade funcao para pra"))
+            {
+                return $"“{Capital(Tokens[other].Raw)}” não está entre os produtos acompanhados.";
+            }
+
+            try
+            {
+                ReadCodes();
+                ReadProducts();
+                Settle();
+                var rest = Tokens.Where((_, index) => !_used[index]).Select(token => token.Key).Where(word => !Around.Contains(word)).ToList();
+                var asks = rest.Exists(word => word is not ("onde" or "qual" or "quais" or "como" or "produto" or "produtos" or "quimico" or "solvente")) || Tokens.Zip(Tokens.Skip(1)).Any(pair => pair.First.Key == "que" && pair.Second.Raw is "é" or "É" or "são");
+                return _isMunicipal || _codes.Count is 0 or > 4 || !asks || !Only(rest, "onde qual quais como produto produtos quimico solvente serve servem usa usam uso usos usada usado usar utiliza utilizada utilizado utilidade aplicacao aplicacoes significa conceito definicao explica explique finalidade funcao faz feita feito")
+                    ? null : string.Join(' ', _codes.Select(ProductFacts.Of).OfType<string>().Distinct(StringComparer.Ordinal)) is { Length: > 0 } facts ? facts : null;
             }
             catch (NotUnderstoodException)
             {

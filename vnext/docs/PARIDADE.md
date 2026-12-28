@@ -125,4 +125,11 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 34 em 27/12
 
 ## Diferenças que aguardam validação
 
-Nenhuma no momento. A próxima recebe o número 35.
+35. **Palavras comuns.** A Lia deixa de lado palavras do português que só acompanham a frase, como "em específico" e "por gentileza". As que mudam o pedido, como "nenhum" e "metade", nunca são deixadas de lado: sem saber tratá-las, ela avisa.
+36. **Previsões.** "O preço vai subir?" e "quanto vamos importar?" são recusadas, porque a base só tem o que já foi importado. Antes, a Lia comparava períodos passados.
+37. **Quando comprar.** "Quando devo comprar acetona?" responde com o mês de menor preço médio, como "o melhor mês para comprar". Antes, trazia a última importação ou o mês de maior valor.
+
+38. **Palavra que não muda as importações.** Em "acetona azul", a Lia avisa que não sabe responder com "azul" e oferece a pergunta sem essa palavra. Só responde depois do clique.
+39. **"Só vem da China".** "Quais produtos só vêm da China?" é recusada, porque a Lia não separa o que tem uma única origem. Ela sugere a participação de cada país.
+
+A próxima recebe o número 40.

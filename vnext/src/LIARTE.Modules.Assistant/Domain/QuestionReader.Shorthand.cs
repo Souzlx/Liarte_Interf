@@ -12,7 +12,10 @@ public sealed partial class QuestionReader
             UnfoldParts();
             JoinBroken();
             UnfoldSince();
+            RefuseFuture();
             UnfoldExpressions();
+            DropPeople();
+            DropAccompaniments();
             UnfoldElapsed();
             UnfoldAims();
         }
@@ -178,6 +181,122 @@ public sealed partial class QuestionReader
             }
         }
 
+        /// <summary>"Quanto vamos importar?" e "o preço vai subir?" pedem uma previsão; os números do passado enganariam.</summary>
+        private void RefuseFuture()
+        {
+            for (var index = 0; index + 1 < Tokens.Count; index++)
+            {
+                var (key, next) = (Tokens[index].Key, Tokens[index + 1].Key);
+                var asks = index > 0 && Tokens[index - 1].Key is "quanto" or "quantos" or "quantas" or "quando" or "que" or "quais" or "onde";
+                if ((key is "vai" or "vao" or "ira" or "irao" or "deve" or "devem" or "pode" or "podem" && next is "subir" or "cair" or "aumentar" or "diminuir" or "crescer" or "baixar" or "custar" or "reduzir" or "melhorar" or "piorar")
+                    || (asks && key is "vou" or "vamos" or "vai" or "vao" or "iremos" or "devemos" or "devo" or "precisamos" or "preciso" or "pretendemos" or "esperamos" or "queremos" && next is "importar" or "comprar" or "gastar" or "pagar" or "trazer" or "receber" or "chegar" or "ter"))
+                {
+                    if (Tokens[index].Key is "devo" or "devemos" && next == "comprar" && Tokens[index - 1].Key == "quando")
+                    {
+                        continue;
+                    }
+
+                    throw new NotUnderstoodException("A base mostra o que já foi importado. Não faço previsões.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// "Procure em março de 2025 em específico" é "procure em março de 2025". Só saem palavras comuns, nunca uma que a
+        /// base conheça ou que não se saiba o que é.
+        /// </summary>
+        private void DropPeople()
+        {
+            for (var index = 0; index < Tokens.Count; index++)
+            {
+                // "Minha avó quer saber o preço" e "quanto importamos, para o meu primo".
+                var start = index;
+                var isFor = Tokens[index].Key is "para" or "pra" or "pro";
+                var end = isFor ? index + 1 : index;
+                var owned = 0;
+                while (end < Tokens.Count && (Words.Articles.Contains(Tokens[end].Key) || Tokens[end].Key is "meu" or "minha" or "meus" or "minhas" or "nosso" or "nossa" or "seu" or "sua" or "um" or "uma"))
+                {
+                    owned += Words.Articles.Contains(Tokens[end].Key) ? 0 : 1;
+                    end++;
+                }
+
+                if (end == start + (isFor ? 1 : 0) && Tokens[start].Key != "pro" || end >= Tokens.Count || !Associations.People.Contains(Tokens[end].Key))
+                {
+                    continue;
+                }
+
+                end++;
+                var asked = 0;
+                while (!isFor && end < Tokens.Count && (Tokens[end].Key is "me" or "nos" or "ja" or "esta" or "ta" or "vive" or "sempre" || Curious.Contains(Tokens[end].Key)))
+                {
+                    asked += Curious.Contains(Tokens[end].Key) ? 1 : 0;
+                    end++;
+                }
+
+                if (isFor ? owned > 0 || Tokens[end - 1].Key is not ("cliente" or "clientes" or "familia") : asked > 0)
+                {
+                    Replace(start, end - start, []);
+                    index = -1;
+                }
+            }
+        }
+
+        private static readonly HashSet<string> Curious = ["quer", "querem", "queria", "queriam", "saber", "pediu", "pediram", "pede", "pedindo", "perguntou", "perguntaram", "pergunta", "perguntando", "precisa", "precisam", "precisava", "solicitou", "solicitaram", "mandou", "cobrou", "cobrando", "falou", "disse", "comentou", "conhecer", "ver", "entender", "gostaria", "deseja"];
+
+        private void DropAccompaniments()
+        {
+            List<Token> kept = [.. Tokens];
+            for (var index = 0; index < Tokens.Count;)
+            {
+                var (length, asks) = CommonWords.Phrase([.. Tokens.Skip(index).Take(8).Select(token => token.Key)], 0);
+                if (asks && (index + length == Tokens.Count || !Asking.Contains(Tokens[index + length].Key)))
+                {
+                    length = 0;
+                }
+
+                // "Mais especificamente em março" só acompanha; em "a que mais especificamente caiu", o "mais" é do pedido.
+                if (length == 2 && Tokens[index].Key == "mais" && index + 2 < Tokens.Count && Tokens[index + 2] is { Year: 0 } after
+                    && after.Before.AsSpan().IndexOfAny(",.:;") < 0 && !Leading.Contains(after.Key) && !Words.Months.ContainsKey(after.Key) && Names(index + 2) is null)
+                {
+                    Replace(index + 1, 1, []);
+                    index++;
+                    continue;
+                }
+
+                length = length == 0 && Accompanies(index) ? 1 : length;
+                if (length == 0 || IsInName(index, length))
+                {
+                    index += Math.Max(1, length);
+                    continue;
+                }
+
+                Replace(index, length, []);
+            }
+
+            if (Tokens.Count == 0)
+            {
+                Tokens.AddRange(kept);
+            }
+        }
+
+        private static readonly HashSet<string> Leading = ["em", "no", "na", "nos", "nas", "de", "do", "da", "dos", "das", "o", "a", "os", "as", "para", "pra", "por", "pelo", "pela", "entre", "desde", "sobre", "quanto", "qual", "quais", "quem"];
+        private static readonly HashSet<string> Asking = ["qual", "quais", "quanto", "quanta", "quantos", "quantas", "quem", "onde", "quando", "que", "se", "de", "o", "a", "os", "as"];
+
+        private bool Accompanies(int index)
+        {
+            var (key, previous) = (Tokens[index].Key, index == 0 ? "" : Tokens[index - 1].Key);
+            // "Ok" e "certo" abrem a frase e, no fim dela, só pedem confirmação.
+            if ((_owner.IsOwn(key) && !(Words.Openers.Contains(key) && (index == Tokens.Count - 1 || Tokens[index + 1].Before.AsSpan().IndexOfAny(",.:;!?") >= 0))) || (index + 1 < Tokens.Count && Tokens[index + 1].Before is "-" or "'" or "’") || Tokens[index].Before is "-"
+                || (Any("como") && key.StartsWith("calcul", StringComparison.Ordinal)))
+            {
+                return false;
+            }
+
+            return CommonWords.Knows(key) || _owner.Corrected(key) is not null || _owner.Nearest(key) is not null
+                ? CommonWords.Accompanies(key, previous)
+                : CommonWords.Corrected(key) is { } word && CommonWords.Accompanies(word, previous);
+        }
+
         /// <summary>"Chapadão do Céu", "Salgado Filho" e "a cidade de Borá" são nomes de lugar, não expressões.</summary>
         private bool IsInName(int start, int length)
         {
@@ -262,7 +381,7 @@ public sealed partial class QuestionReader
                 {
                     Replace(index, end - index, ["fob"]);
                 }
-                else if (Tokens[index].Key == "com" && said.Contains("frete") && Any(Words.Price))
+                else if (Tokens[index].Key == "com" && said.Contains("frete") && Any(Words.Price) && !IsListed(index, end))
                 {
                     Replace(index, end - index, []);
                 }
@@ -275,6 +394,18 @@ public sealed partial class QuestionReader
             }
         }
 
+        /// <summary>"Importações com frete, preço e peso" pede três números; "o preço com frete" pede um.</summary>
+        private bool IsListed(int start, int end)
+        {
+            while (end < Tokens.Count && (Tokens[end].Key == "e" || Words.Articles.Contains(Tokens[end].Key)))
+            {
+                end++;
+            }
+
+            return start > 0 && end < Tokens.Count && Tokens.FindIndex(end, token => Words.Price.Contains(token.Key)) >= 0
+                && Tokens[end].Key is "preco" or "precos" or "valor" or "valores" or "peso" or "volume" or "quantidade" or "numero" or "registros" or "fob" or "cif" or "seguro";
+        }
+
         /// <returns>Quantas palavras entraram no lugar.</returns>
         private int Replace(int index, int count, string[] words)
         {
@@ -284,6 +415,11 @@ public sealed partial class QuestionReader
             if (index == 0 && words.Length == 0 && Tokens.Count > 0)
             {
                 Tokens[0] = Tokens[0] with { Before = "" };
+            }
+            else if (words.Length == 0 && index < Tokens.Count && before.Contains(',', StringComparison.Ordinal) && string.IsNullOrWhiteSpace(Tokens[index].Before))
+            {
+                // "Venderam, se possível menos o butilglicol": a vírgula continua separando o que sobra.
+                Tokens[index] = Tokens[index] with { Before = before };
             }
 
             return words.Length;

@@ -50,6 +50,10 @@ public interface IIntentModel
 public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader snapshots, ImportCatalog catalog, ILessonStore store, IIntentModel model, TimeProvider time) : IAssistant
 {
     private const string MissingBase = "A base de Importações ainda não foi baixada.";
+
+    /// <summary>Recusas que não dizem o que fazer; a explicação de uso, quando existe, ajuda mais.</summary>
+    private static readonly string[] Hints = [QuestionReader.ExportHint, QuestionReader.ExclusionHint, QuestionReader.ReasonHint, QuestionReader.ReadOnlyHint, QuestionReader.ScopeHint];
+
     private readonly ImportOperations _operations = new(reader, snapshots);
     private readonly Lock _saving = new();
     private (string Digest, QuestionReader Reader)? _prepared;
@@ -77,6 +81,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         return (reply.Answer, reply.Command, reply.Message) switch
         {
             (not null, _, _) => reply with { Message = SmallTalk.Remind(Learned.Manner), Crossed = true },
+            _ when reply.Screen != AssistantCommand.None || reply.Informs => reply with { Crossed = true },
             (_, AssistantCommand.None, not MissingBase) => new Reply(null, "Vamos manter a conversa respeitosa. Pode fazer a pergunta de outro jeito?") { Crossed = true },
             _ => reply with { Crossed = true },
         };
@@ -87,6 +92,27 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         // O limite vale para o que foi digitado; uma lição pode alongar o texto.
         var (taught, used) = text.Length > QuestionReader.MaximumLength ? (text, []) : Learned.Apply(text);
         var command = text.Length > QuestionReader.MaximumLength ? null : CommandReader.Read(taught);
+
+        // "Como exporto?" recebe a explicação; "mude para o modo escuro" e "como abro o estoque?" são atendidos na hora.
+        var help = text.Length <= QuestionReader.MaximumLength && UsageHelp.Read(taught) is { } found
+            && (found.Explains || command is null or { Command: AssistantCommand.None } or { Question.Length: > 0 })
+            && (found.IsSpecific || SmallTalk.Read(taught) is null) ? found : null;
+        if (command is null && text.Length <= QuestionReader.MaximumLength && TradeTerms.Define(taught) is { } meaning)
+        {
+            return new Reply(null, $"{Greet(text)} {meaning}".TrimStart()) { Used = used, Informs = true };
+        }
+
+        if (help is { IsClear: true } || (help is not null && command is not null))
+        {
+            return Explain(help, text, used);
+        }
+
+        // "Preciso de licença para importar acetona?" não pede quanto foi importado.
+        if (command is null && help is null && text.Length <= QuestionReader.MaximumLength && Associations.Find(taught, comesFirst: true) is { } advice)
+        {
+            return new Reply(null, $"{Greet(text)} {advice}".TrimStart()) { Used = used, Informs = true };
+        }
+
         if (command is { Question: "" })
         {
             // Comandos não dependem da base: abrir Preferências é o caminho para baixá-la.
@@ -96,7 +122,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         }
 
         // Uma gentileza também não depende da base.
-        if (command is null && text.Length <= QuestionReader.MaximumLength && SmallTalk.Read(taught) is { } talk)
+        if (command is null && help is null && text.Length <= QuestionReader.MaximumLength && SmallTalk.Read(taught) is { } talk)
         {
             return new Reply(null, Speak(talk, text)) { Used = used };
         }
@@ -104,7 +130,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
         var revision = await reader.GetActiveRevisionAsync(cancellationToken).ConfigureAwait(false);
         if (revision is null)
         {
-            return new Reply(null, MissingBase);
+            return (help ?? UsageHelp.Read(taught, isLoose: true)) is { } known ? Explain(known, text, used) : new Reply(null, MissingBase);
         }
 
         var questions = await PrepareAsync(revision, cancellationToken).ConfigureAwait(false);
@@ -117,13 +143,55 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
 
         if (interpretation.Question is not { } question)
         {
-            var suggestion = canSuggest ? await SuggestAsync(questions, taught, interpretation, cancellationToken).ConfigureAwait(false) : "";
-            return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Unknown = interpretation.Unknown, Suggestion = suggestion };
+            if (help is not null)
+            {
+                return Explain(help, text, used);
+            }
+
+            // Só depois de a leitura desistir: uma dúvida de uso nunca toma o lugar de um número.
+            if (UsageHelp.Read(taught, isLoose: true) is { } doubt && (interpretation.IsLost || doubt.IsSpecific || Hints.Contains(interpretation.Message)))
+            {
+                return Explain(doubt, text, used);
+            }
+
+            if (interpretation.IsLost && UsageHelp.Mentions(taught))
+            {
+                return new Reply(null, UsageHelp.NotCovered) { Used = used, Informs = true };
+            }
+
+            // "Meu cachorro morreu" e "quem descobriu o Brasil?" são conversa, não uma pergunta mal escrita.
+            var isCommon = CommonWords.Knows(SearchText.Key(interpretation.Unknown).Split(' ')[0]);
+            var isElsewhere = interpretation.Untracked.Length == 0 && !questions.IsAboutImports(taught);
+            if (isElsewhere && SmallTalk.Feel(taught, onlyFeelings: true) is { Topics.Count: > 0 } feeling)
+            {
+                return new Reply(null, Speak(feeling, text)) { Used = used };
+            }
+
+            // "Avó" e "girassol" não mudam as importações: a pergunta volta sem elas, para um clique.
+            var without = questions.Without(taught, interpretation.Unknown, Today);
+            var term = interpretation.IsLost ? TradeTerms.Mentioned(taught) : null;
+            var suggestion = term is not null ? "" : without.Length > 0 && Associations.Knows(SearchText.Key(interpretation.Unknown)) ? without
+                : canSuggest ? await SuggestAsync(questions, taught, interpretation, cancellationToken).ConfigureAwait(false) : "";
+            suggestion = suggestion.Length > 0 || term is not null ? suggestion : without;
+
+            // Ninguém precisa ensinar o que é "prazo": a Lia diz o que a base tem de mais próximo.
+            var related = suggestion.Length == 0 && interpretation is { IsLost: true, Untracked: "" } ? term ?? Associations.Find(taught)
+                : interpretation is { Unknown: "", Untracked: "" } && suggestion.Length == 0 ? Associations.Messages.FirstOrDefault(message => message.StartsWith(interpretation.Message, StringComparison.Ordinal)) : null;
+            if (isElsewhere && related is null && suggestion.Length == 0 && text.Any(char.IsLetter) && interpretation.IsLost && (interpretation.Unknown.Length > 0 || text.Contains(' ', StringComparison.Ordinal)) && (isCommon || interpretation.Unknown.Length == 0 || text.Count(letter => letter == ' ') > 2))
+            {
+                return new Reply(null, Speak(SmallTalk.Feel(taught, onlyFeelings: false), text)) { Used = used };
+            }
+
+            var example = isCommon && interpretation.Unknown.Length > 0 && suggestion.Length == 0 ? " Posso separar por produto, país, estado, local e mês: “acetona por país em 2025”." : "";
+            return new Reply(null, $"{Greet(text)} {questions.Illustrate(related ?? interpretation.Message + example, taught, Today)}".TrimStart()) { Used = used, Unknown = isCommon || related is not null ? "" : interpretation.Unknown, Suggestion = suggestion, Informs = related is not null };
         }
 
         var answer = await _operations.ExecuteAsync(question, revision, cancellationToken).ConfigureAwait(false);
         return new Reply(answer, Greet(text)) { Command = command?.Command ?? AssistantCommand.None, Used = used, Follows = interpretation.Follows };
     }
+
+    private Reply Explain(Help help, string text, IReadOnlyList<Lesson> used) =>
+        new(null, $"{Greet(text)} {help.Message}".TrimStart()) { Used = used, Informs = true, Screen = help.Screen };
 
     /// <summary>
     /// Primeiro, um nome parecido com o que foi escrito. O modelo só é consultado se a frase tiver nomes ou assunto que

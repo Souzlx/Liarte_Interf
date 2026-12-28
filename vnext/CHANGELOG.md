@@ -2,6 +2,20 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## 6.0.0-beta.14, 28/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.14)
+
+- A Lia tira dúvidas de uso: "como exporto para o Excel?", "como salvo uma consulta?", "por que não aparece dezembro?". Quando a resposta depende de uma tela, um atalho abaixo dela a abre. Se não souber explicar, ela diz.
+- Palavras comuns do português não atrapalham mais a leitura: "procure em março de 2025 em específico" responde março de 2025. Uma palavra que muda o pedido continua sendo avisada quando a Lia não sabe tratá-la.
+- Entende mais jeitos de pedir: "como se comportou o preço", "separa por país", "com exceção da China", "o que me interessa é o valor por país".
+- "O preço vai subir?" e "quanto vamos importar?" recebem o aviso de que a base não faz previsões. Antes, a resposta trazia números passados.
+- Explica mais de 140 termos de importação, como Duimp, drawback, CFR e demurrage, e diz o que é cada produto acompanhado.
+- Quando a base não tem o que foi pedido, como lucro, imposto, prazo ou cotação, a Lia diz isso e sugere uma pergunta próxima, com o produto citado.
+- Conhece mais de 15 mil formas de palavras do dia a dia. Elas não são mais trocadas por países ou estados, e a Lia não pede para aprendê-las.
+- Responde com tato a frases sobre outros assuntos: uma notícia triste, uma dor, uma boa notícia, um comentário.
+- "No mês recente" é o último mês da base, e "com frete, preço e seguro" mostra os três números.
+
 ## 6.0.0-beta.13, 27/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.13)

@@ -70,7 +70,7 @@ public sealed class RandomQuestions(int seed)
         "preciso saber ", "boa tarde, ", "queria saber ", "consegue me dizer ", "me fala ", "LIARTE, ", "então, ", "uma pergunta: ", "tudo bem? ", "olá, tudo bem? ", "me responde ", "dá pra me dizer ", "estou querendo saber ", "tenho uma dúvida, ", "e aí, ", "me passa ", "sabe "];
 
     private static readonly string[] Endings = [" obrigado", " por favor", " pfv", " em dólares", " para o Brasil", " no Brasil", ", você sabe?", " valeu", ", por gentileza"];
-    private static readonly string[] Strange = ["azul", "talvez", "bicicleta", "sapato", "contrabando", "paulatinamente", "aproximadamente", "xyz"];
+    private static readonly string[] Strange = ["azul", "acima", "bicicleta", "sapato", "contrabando", "paulatinamente", "metade", "xyz"];
 
     private static readonly (Measure Measure, string[] Nouns)[] Additive =
     [
