@@ -1,6 +1,6 @@
 # Trabalho em aberto
 
-Situação em **28/12/2026**. Ao integrar ou encerrar um item, atualize esta página no mesmo pull request.
+Situação em **30/12/2026**. Ao integrar ou encerrar um item, atualize esta página no mesmo pull request.
 
 ## Pull requests encerrados do LIARTE 5
 
@@ -30,6 +30,6 @@ Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprova�
 
 ## LIARTE 6
 
-As diferenças 46 a 48 aguardam validação em [Paridade](../vnext/docs/PARIDADE.md#diferenças-que-aguardam-validação).
+Todas as diferenças em relação ao LIARTE 5, até a 48, foram aprovadas pelo responsável. Veja [Paridade](../vnext/docs/PARIDADE.md#diferenças-aprovadas).
 
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).
