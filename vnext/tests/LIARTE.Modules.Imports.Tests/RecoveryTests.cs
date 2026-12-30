@@ -96,6 +96,44 @@ public sealed class RecoveryTests : StoreTest
         Assert.Equal(garbage, await File.ReadAllBytesAsync(Path.Combine(previous, "importacoes.sqlite3"), Token));
     }
 
+    /// <summary>Um antivírus ou uma tela ainda carregando seguram o arquivo por um instante.</summary>
+    [Fact]
+    public async Task Restaurar_espera_quem_segura_o_arquivo_por_um_instante()
+    {
+        await SyncAsync();
+        var service = new SqliteBackupService(Database, Catalog, Backups);
+        var name = Path.GetFileName(service.EnsureBackup(Token)!);
+        var expected = await QueryAsync();
+        var held = new FileStream(Database, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        var release = Task.Run(async () =>
+        {
+            await Task.Delay(700, Token);
+            await held.DisposeAsync();
+        }, Token);
+
+        Assert.NotNull(service.Restore(name, Token));
+        await release;
+        Assert.Equal(expected.Revision.Id, (await QueryAsync()).Revision.Id);
+        Assert.Equal(expected.Analysis.Total, (await QueryAsync()).Analysis.Total);
+    }
+
+    /// <summary>Se ninguém soltar o arquivo, a base continua no lugar e utilizável.</summary>
+    [Fact]
+    public async Task Restaurar_desiste_sem_perder_a_base()
+    {
+        await SyncAsync();
+        var service = new SqliteBackupService(Database, Catalog, Backups);
+        var name = Path.GetFileName(service.EnsureBackup(Token)!);
+        var expected = await QueryAsync();
+        await using (new FileStream(Database, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            Assert.ThrowsAny<ImportStoreException>(() => service.Restore(name, Token));
+        }
+
+        Assert.Equal(expected.Revision, (await QueryAsync()).Revision);
+        await SyncAsync(audit: true);
+    }
+
     [Fact]
     public async Task Restaurar_recusa_base_em_uso_copia_ruim_e_nome_estranho()
     {

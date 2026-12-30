@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using LIARTE.Modules.Imports.Application;
@@ -19,6 +20,10 @@ public sealed class SqliteBackupService(string databasePath, ImportCatalog catal
     private const string DatabaseName = "importacoes.sqlite3";
     private const string ManifestName = "manifesto.json";
     private const int PagesPerStep = 2048;
+
+    /// <summary>Uma tela que ainda carrega ou um antivírus soltam o arquivo em instantes.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(150);
 
     private string Prefix => catalog.Key[..16] + "-";
 
@@ -121,7 +126,7 @@ public sealed class SqliteBackupService(string databasePath, ImportCatalog catal
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            return Replace(temporary);
+            return Replace(temporary, cancellationToken);
         }
         catch (SqliteException exception)
         {
@@ -142,7 +147,7 @@ public sealed class SqliteBackupService(string databasePath, ImportCatalog catal
 
     private static readonly string[] Sidecars = ["-wal", "-shm"];
 
-    private string? Replace(string prepared)
+    private string? Replace(string prepared, CancellationToken cancellationToken)
     {
         if (!File.Exists(databasePath))
         {
@@ -150,8 +155,45 @@ public sealed class SqliteBackupService(string databasePath, ImportCatalog catal
             return null;
         }
 
-        Settle();
         var previous = Path.Combine(directory, "substituidas", $"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}");
+        var kept = Path.Combine(previous, DatabaseName);
+        var start = Stopwatch.GetTimestamp();
+        while (true)
+        {
+            try
+            {
+                Settle();
+                Swap(prepared, previous, kept);
+                return previous;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or StoreBusyException or SqliteException { SqliteErrorCode: raw.SQLITE_BUSY or raw.SQLITE_LOCKED })
+            {
+                // O Windows pode parar no meio da troca, com a base já guardada e o lugar dela vazio.
+                if (!File.Exists(databasePath) && File.Exists(kept))
+                {
+                    File.Move(kept, databasePath);
+                }
+
+                if (Stopwatch.GetElapsedTime(start) < Patience && !cancellationToken.WaitHandle.WaitOne(Pause))
+                {
+                    continue;
+                }
+
+                if (exception is IOException or UnauthorizedAccessException)
+                {
+                    // A base fica, e volta a aceitar leitores durante gravações.
+                    using var connection = SqliteAccess.Open(databasePath, SqliteOpenMode.ReadWrite);
+                    connection.Execute("PRAGMA journal_mode=WAL");
+                }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                throw;
+            }
+        }
+    }
+
+    private void Swap(string prepared, string previous, string kept)
+    {
         Directory.CreateDirectory(previous);
 
         // Um diário antigo ao lado do arquivo novo seria aplicado a ele; por isso sai antes da troca.
@@ -160,18 +202,7 @@ public sealed class SqliteBackupService(string databasePath, ImportCatalog catal
             File.Move(databasePath + suffix, Path.Combine(previous, DatabaseName + suffix));
         }
 
-        try
-        {
-            File.Replace(prepared, databasePath, Path.Combine(previous, DatabaseName));
-            return previous;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // Uma consulta abriu o arquivo neste intervalo: ele fica, e volta a aceitar leitores durante gravações.
-            using var connection = SqliteAccess.Open(databasePath, SqliteOpenMode.ReadWrite);
-            connection.Execute("PRAGMA journal_mode=WAL");
-            throw;
-        }
+        File.Replace(prepared, databasePath, kept);
     }
 
     /// <summary>
