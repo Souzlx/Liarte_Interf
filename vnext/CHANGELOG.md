@@ -13,6 +13,8 @@ Traz também o que estava pronto como 6.0.0-beta.17, que não foi publicada sepa
 - Nos gráficos de linha, o último mês aparece sempre no eixo.
 - A Lia entende muito mais conversas escritas com erro, abreviação ou só uma figurinha: "bmo dia", "obrgada", "tô cançado", "👍". Quando as regras não conhecem a frase, o modelo instalado no computador ajuda a reconhecer o assunto. O texto da resposta continua sendo um dos que a Lia já tem.
 - Mais formas de pedir um número: "acetona 2024x2025", "acetona 24x25", "MEK 24 25", "3t25", "acetona mais MEK", "há 6 meses", "faz tempo que não vem MEK", "tô achando a acetona cara". Depois de uma resposta, também "qual a diferença?" e "soma os dois".
+- Acento, vírgula, hífen, aspas, cifrão e maiúsculas não mudam mais a resposta da Lia: "o que e MEK", "2914-11-00", "E.U.A.", "S. Paulo", "U$" e texto colado de um PDF são lidos como o esperado. "Acetona US$/kg" mostra o preço, e "acetona da UE", só a União Europeia.
+- A busca aberta logo que o programa inicia mostra os produtos e países assim que eles são lidos.
 - Novas explicações sobre o uso: de quem são os dados, como salvar uma resposta, comparar produtos, falhas e média no gráfico, sinal de menos, trocar de computador e por que um número mudou.
 - "O gráfico sumiu", "passei de ano", "1 min" e outras frases que não são perguntas não recebem mais um número.
 - Na conversa com a Lia, a barra de rolagem não passa mais por cima do texto em janelas estreitas.

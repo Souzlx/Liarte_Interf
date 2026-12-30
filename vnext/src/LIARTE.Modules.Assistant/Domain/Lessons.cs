@@ -78,7 +78,7 @@ public sealed partial record Lessons
 
     private static bool IsSame(Lesson left, Lesson right) => left.IsWholeQuestion == right.IsWholeQuestion && Keys(left.Said).SequenceEqual(Keys(right.Said));
 
-    private static string[] Keys(string text) => [.. Word().Matches(text).Select(match => QuestionReader.Singular(SearchText.Key(match.Value)))];
+    private static string[] Keys(string text) => [.. Word().Matches(Typed.Clean(text)).Select(match => QuestionReader.Singular(SearchText.Key(match.Value)))];
 
     [GeneratedRegex(@"[\p{L}\p{N}]+|%")]
     private static partial Regex Word();

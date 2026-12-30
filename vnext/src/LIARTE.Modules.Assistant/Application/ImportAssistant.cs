@@ -72,6 +72,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
     public async Task<Reply> AskAsync(string text, ImportQuestion? previous, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(text);
+        text = text.Length > QuestionReader.MaximumLength ? text : Typed.Clean(text);
         if (text.Length > QuestionReader.MaximumLength || Courtesy.Clean(text) is not { Crossed: true, Text: var clean })
         {
             return await ReadAsync(text, previous, canSuggest: true, cancellationToken).ConfigureAwait(false);

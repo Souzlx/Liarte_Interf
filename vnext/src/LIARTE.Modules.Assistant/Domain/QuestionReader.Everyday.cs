@@ -42,11 +42,11 @@ public sealed partial class QuestionReader
     private static partial Regex LoneYear();
 
     /// <summary>"MEK 24 25" e "MEK 24/25" dizem dois anos em ordem. Dias, quantidades e capítulos da NCM, como "28 e 29", ficam de fora.</summary>
-    [GeneratedRegex(@"(?<![\d.,/-]|\b(?:dias?|top|cap[ií]tulos?|ncms?|sh\d?|c[oó]digos?|posi[cç][aãoõ]\p{L}*|(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\p{L}*(?:\s+de)?|primeir[ao]s|maiores|menores|[uú]ltim[ao]s|US\$|R\$)\s*)\b(2[0-7])(\s+|\s*,\s*|\s*/\s*|\s*-\s*|\s+(?:e|a|at[eé])\s+)(2[0-7])\b(?![\d/%-]|[.,]\d|\s*(?:%|kg|t\b|ton|quilo|mil|d[oó]lar|reais|real\b|dias?\b|meses|anos?\b|horas?\b|itens|(?:de\s+)?(?:jan|fev|mar[cç]|abr|mai|jun|jul|ago|set|out|nov|dez)))", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(?<![\d.,/-]|\b(?:dias?|top|cap[ií]tulos?|ncms?|sh\d?|c[oó]digos?|posi[cç][aãoõ]\p{L}*|(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\p{L}*(?:\s+de)?|primeir[ao]s|maiores|menores|[uú]ltim[ao]s|US\$|R\$)\s*)\b(2[0-7])(\s+|\s*,\s+|\s*/\s*|\s*-\s*|\s+(?:e|a|at[eé])\s+)(2[0-7])\b(?![\d/%-]|[.,]\d|\s*(?:%|kg|t\b|ton|quilo|mil|d[oó]lar|reais|real\b|dias?\b|meses|anos?\b|horas?\b|itens|(?:de\s+)?(?:jan|fev|mar[cç]|abr|mai|jun|jul|ago|set|out|nov|dez)))", RegexOptions.IgnoreCase)]
     private static partial Regex YearPair();
 
     /// <summary>"Acetona em 24", no fim da frase ou antes de outra parte dela.</summary>
-    [GeneratedRegex(@"\b(em|no ano de|desde|durante|(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\p{L}*(?:\s+de)?)\s+(2[0-9])(?=\s*(?:$|[?!.,;]|\s(?:e|a|ate|até|por|da|do|de|pela|pelo|com|x|vs)\s(?!\d+\s*(?:meses|dias))))", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b(em|no ano de|desde|durante|(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\p{L}*(?:\s+de)?)\s+(2[0-9])(?=\s*(?:$|[^\p{L}\p{N}\s%/.,-]|[.,-](?!\d)|\s(?:e|a|ate|até|por|da|do|de|pela|pelo|com|x|vs)\s(?!\d+\s*(?:meses|dias))))", RegexOptions.IgnoreCase)]
     private static partial Regex YearAfter();
 
     private sealed partial class Reading
@@ -375,7 +375,7 @@ public sealed partial class QuestionReader
     [GeneratedRegex(@"\b([TtQqSs])([1-4])[\s/]?(?:de\s)?(20\d{2}|2\d)\b")]
     private static partial Regex QuarterFirst();
 
-    [GeneratedRegex(@"(?<![\d-])\b(0?[1-9]|1[0-2])-(20\d{2})\b")]
+    [GeneratedRegex(@"(?<![\d.-])\b(0?[1-9]|1[0-2])[.-](20\d{2})\b")]
     private static partial Regex DashedMonth();
 
     /// <summary>"L3M" e "L12M": os últimos meses.</summary>
