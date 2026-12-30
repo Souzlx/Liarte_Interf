@@ -24,6 +24,8 @@ public sealed class ImportBaseFixture : IAsyncLifetime
     /// <summary>Assistente com um modelo simulado: pergunta digitada, tipo devolvido.</summary>
     public Func<ILessonStore, Func<string, Intent?>, ImportAssistant> CreateWithModel { get; private set; } = null!;
 
+    public Func<ILessonStore, Func<string, Topic?>, ImportAssistant> CreateWithSense { get; private set; } = null!;
+
     /// <summary>Como na primeira abertura, antes de baixar os dados.</summary>
     public ImportAssistant WithoutBase { get; private set; } = null!;
 
@@ -47,6 +49,7 @@ public sealed class ImportBaseFixture : IAsyncLifetime
 
         Facts = facts;
         Reader = new SqliteImportReader(database, catalog);
+        CreateWithSense = (store, sense) => new ImportAssistant(Reader, Reader, catalog, store, new SimulatedModel(_ => null, sense), clock);
         CreateWithModel = (store, model) => new ImportAssistant(Reader, Reader, catalog, store, new SimulatedModel(model), clock);
         Create = store => CreateWithModel(store, _ => null);
         Assistant = Create(new MemoryLessons());
@@ -73,9 +76,11 @@ public sealed class ImportBaseFixture : IAsyncLifetime
         public void Save(Lessons lessons) => Saved = lessons;
     }
 
-    private sealed class SimulatedModel(Func<string, Intent?> model) : IIntentModel
+    private sealed class SimulatedModel(Func<string, Intent?> model, Func<string, Topic?>? sense = null) : IIntentModel
     {
         public Task<Intent?> GuessAsync(string question, CancellationToken cancellationToken) => Task.FromResult(model(question));
+
+        public Task<Topic?> SenseAsync(string said, CancellationToken cancellationToken) => Task.FromResult(sense?.Invoke(said));
     }
 
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider

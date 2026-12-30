@@ -11,6 +11,7 @@ public sealed partial class QuestionReader
             UnfoldWords();
             UnfoldParts();
             JoinBroken();
+            UnfoldSpeech();
             UnfoldSince();
             RefuseFuture();
             UnfoldExpressions();
@@ -128,16 +129,20 @@ public sealed partial class QuestionReader
         /// <summary>"De 2024 pra cá" é "desde 2024"; "de um ano pra cá", "nos últimos 12 meses". Já em "vem pra cá", o destino é o Brasil.</summary>
         private void UnfoldSince()
         {
-            var here = Enumerable.Range(1, Math.Max(0, Tokens.Count - 1)).FirstOrDefault(index => Tokens[index].Key == "ca" && Tokens[index - 1].Key is "pra" or "para");
-            if (here == 0)
+            // "De março até agora" diz o mesmo; "do começo do ano até agora" tem regra própria.
+            var here = Enumerable.Range(0, Math.Max(0, Tokens.Count - 1)).FirstOrDefault(index => (Tokens[index].Key is "pra" or "para" && Tokens[index + 1].Key == "ca")
+                || (Tokens[index].Key == "ate" && !Any("inicio", "comeco") && (Tokens[index + 1].Key is "agora" or "aqui" or "hoje" || (Tokens[index + 1].Key == "o" && Is(index + 2, "momento")))), -1);
+            if (here < 0)
             {
                 return;
             }
 
-            var from = Enumerable.Range(0, here - 1).FirstOrDefault(index => here - index <= 7 && Tokens[index].Key is "de" or "do" or "da" or "desde" && IsSince(index + 1, here - 1), -1);
+            var isUntil = Tokens[here].Key == "ate";
+            var length = isUntil && Tokens[here + 1].Key == "o" ? 3 : 2;
+            var from = Enumerable.Range(0, here).FirstOrDefault(index => here - index <= 6 && Tokens[index].Key is "de" or "do" or "da" or "desde" && IsSince(index + 1, here), -1);
             if (from >= 0)
             {
-                Tokens.RemoveRange(here - 1, 2);
+                Tokens.RemoveRange(here, length);
                 if (Count(from + 1) is not null)
                 {
                     Replace(from, 1, ["nos", "últimos"]);
@@ -147,9 +152,9 @@ public sealed partial class QuestionReader
                     Replace(from, 1, Tokens[from].Key == "de" ? ["desde"] : ["desde", Tokens[from].Key[1..]]);
                 }
             }
-            else
+            else if (!isUntil)
             {
-                Tokens.RemoveRange(here - 1, 2);
+                Tokens.RemoveRange(here, length);
             }
         }
 

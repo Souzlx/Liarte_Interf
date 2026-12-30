@@ -27,7 +27,7 @@ public sealed partial class QuestionReader
         public string? Inform()
         {
             var said = Tokens.Where(token => !Around.Contains(token.Key)).Select(token => token.Key).ToList();
-            return said.Count is 0 or > 8 ? null : Explained(said) ?? Sourced(said) ?? Covered(said) ?? Measured(said) ?? Followed(said) ?? Classified() ?? Described();
+            return said.Count is 0 or > 8 ? null : Explained(said) ?? Sourced(said) ?? Covered(said) ?? Published(said) ?? Measured(said) ?? Followed(said) ?? Classified() ?? Described();
         }
 
         /// <summary>Todas as palavras são dessas, e ao menos uma de cada grupo exigido aparece.</summary>
@@ -54,6 +54,12 @@ public sealed partial class QuestionReader
             Only(said, "ate onde quando mes ano periodo qual quais ultimo ultima primeiro vai vao tem temos ha existe existem dados numeros informacoes base cobre cobertura disponivel disponiveis atualizada atualizado atualizados atualizacao sao desde comeca comecam termina terminam esta estao recente mais",
                 "dados numeros informacoes base cobre cobertura disponivel disponiveis", "ate quando periodo ultimo ultima primeiro cobre cobertura atualizada atualizado atualizados atualizacao desde comeca comecam termina terminam recente")
                 ? $"A base vai de {_owner._coverage.Start.InlineLabel} a {_owner._coverage.End.InlineLabel}." : null;
+
+        /// <summary>"Já saiu outubro?" e "quando sai novembro?" perguntam pela publicação, não pelo total do mês.</summary>
+        private string? Published(List<string> said) =>
+            Only([.. said.Where(word => !Words.Months.ContainsKey(word) && !word.All(char.IsAsciiDigit))], "ja quando sai saiu saem sairam vai vao sair publica publicam publicou publicaram publicado publicados entra entrou entram entraram chega chegou mes meses dados numeros informacoes base",
+                "sai saiu saem sairam sair publica publicam publicou publicaram publicado publicados entra entrou entram entraram chega chegou") && Any("ja", "quando", "vai", "vao") && (Any("mes", "dados", "numeros") || said.Exists(Words.Months.ContainsKey))
+                ? $"A base vai de {_owner._coverage.Start.InlineLabel} a {_owner._coverage.End.InlineLabel}. Os meses entram sozinhos, depois que o Comex Stat os publica." : null;
 
         private static string? Measured(List<string> said) =>
             Only(said, "qual quais moeda unidade unidades medida dolar dolares real reais valor valores preco precos numeros dados base esta estao", "moeda unidade unidades dolar dolares reais", "moeda unidade unidades valor valores preco precos numeros dados base")

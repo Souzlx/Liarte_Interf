@@ -186,6 +186,24 @@ public static partial class SmallTalk
         ["doque"] = "do que",
         ["noq"] = "no que",
         ["noque"] = "no que",
+        ["bodia"] = "bom dia",
+        ["bomdia"] = "bom dia",
+        ["bdia"] = "bom dia",
+        ["boatarde"] = "boa tarde",
+        ["boanoite"] = "boa noite",
+        ["brigadao"] = "obrigado",
+        ["brigadinho"] = "obrigado",
+        ["brigadinha"] = "obrigada",
+        ["bm"] = "bom",
+        ["bele"] = "beleza",
+        ["blza"] = "beleza",
+        ["ctg"] = "contigo",
+        ["cmg"] = "comigo",
+        ["nops"] = "nao",
+        ["agr"] = "agora",
+        ["dps"] = "depois",
+        ["msm"] = "mesmo",
+        ["sdds"] = "saudades",
     };
 
     private static readonly Dictionary<string, Topic> Phrases = Map(Everyday(),
@@ -243,9 +261,13 @@ public static partial class SmallTalk
     private static readonly HashSet<string> Fillers = [.. (
         "lia liarte assistente voce ai entao muito muita por hoje e a o as os para pra mim me eu te mesmo demais ne viu hein tambem agora ja que foi esta um uma com ficou gente pessoal novamente novo de super bastante tao mais so minha meu amiga amigo cara mano favor aqui estou sou nossa uau essa esse dessa desse nessa nesse sua seu era isso so").Split(' ')];
 
+    /// <summary>As palavras que se usam em conversa.</summary>
+    private static readonly HashSet<string> Vocabulary = [.. Phrases.Keys.SelectMany(phrase => phrase.Split(' ')), .. Fillers];
+
     private static readonly HashSet<string> Losses = Set("morreu morreram faleceu faleceram falecimento luto velorio enterro perdi perdemos demitido demitida demitiram desempregado desempregada acidente internado internada hospital separei terminei divorcio roubaram assaltado assaltada assalto traido traida falido faliu faliram tragedia");
     private static readonly HashSet<string> Pains = Set("dor dores doendo doente febre gripe gripado gripada enjoo tontura tonto tonta enxaqueca resfriado resfriada machuquei machucado machucada cansaco insonia ansiedade depressao");
     private static readonly HashSet<string> GoodNews = Set("nasceu nasceram casei casamos noivei noivo noiva formei formatura promovido promovida contratado contratada passei ganhei ganhamos comemorar comemorando comemoramos aprovado aprovada");
+    private static readonly HashSet<string> Weary = Set("cansado cansada cansadinho cansadinha cansativo exausto exausta esgotado esgotada estafado corrido puxado atolado atolada sobrecarregado sobrecarregada estressado estressada estressante correria sono sonolento sonolenta entediado entediada atrasado atrasada");
     private static readonly HashSet<string> Asking = Set("quem qual quais quando onde como quanto quantos quantas quanta que porque sabe explique explica");
 
     /// <summary>
@@ -255,10 +277,10 @@ public static partial class SmallTalk
     {
         ArgumentNullException.ThrowIfNull(text);
         string[] words = SearchText.Key(text).Split([' ', ',', '.', '!', '?', ';', ':', '"', '“', '”', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
-        var asks = words.Take(2).Where((word, index) => index == 0 || word != "que").Any(Asking.Contains);
+        var asks = Asks(words);
 
         // "Quem morreu ontem?" é uma pergunta; "meu cachorro morreu", não.
-        Topic? topic = asks ? null : words.Any(Losses.Contains) ? Topic.Loss : words.Any(Pains.Contains) ? Topic.Pain : words.Any(GoodNews.Contains) ? Topic.Happy : null;
+        Topic? topic = asks ? null : words.Any(Losses.Contains) ? Topic.Loss : words.Any(Pains.Contains) ? Topic.Pain : words.Any(GoodNews.Contains) ? Topic.Happy : words.Any(Weary.Contains) ? Topic.Tired : null;
         return new Talk(topic is { } felt ? [felt] : onlyFeelings ? [] : [asks ? Topic.Elsewhere : Topic.Comment]);
     }
 
@@ -276,9 +298,49 @@ public static partial class SmallTalk
     public static Talk? Read(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
+        if (Danger().IsMatch(SearchText.Key(text)))
+        {
+            return new Talk([Topic.Distress]);
+        }
+
         var (talk, end, count) = Scan(text, wholeMessage: true);
         return end == count && talk.Topics.Count > 0 ? talk : null;
     }
+
+    /// <summary>
+    /// A mesma leitura, com cada palavra desconhecida trocada pela mais parecida das que se usam em conversa: "obrgada",
+    /// "bmo dia", "tô cançado". Só serve depois de a leitura de perguntas desistir.
+    /// </summary>
+    /// <returns>Nulo quando não há o que trocar ou a frase continua desconhecida.</returns>
+    public static Talk? Respell(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        string[] words = [.. Word().Matches(text).Select(match => Normal(SearchText.Key(match.Value)))];
+        string[] written = [.. words.Select(word => Vocabulary.Contains(word) || word.Length < 3 ? word : Nearest(word))];
+        return words.SequenceEqual(written) ? null : Read(string.Join(' ', written));
+    }
+
+    private static string Nearest(string word)
+    {
+        var sound = Spelling.Sound(word);
+        string[] same = [.. Vocabulary.Where(other => other.Length > 3 && other[0] == word[0] && Spelling.Sound(other) == sound).Take(2)];
+        if (same.Length == 0)
+        {
+            // Letras fora de ordem valem em qualquer tamanho; uma letra trocada, só em palavra comprida.
+            var letters = string.Concat(word.Order());
+            same = [.. Vocabulary.Where(other => other.Length > 2 && Math.Abs(other.Length - word.Length) <= 1 && Spelling.Distance(other, word) == 1 && (word.Length > 5 || (other.Length == word.Length && string.Concat(other.Order()) == letters))).Take(2)];
+        }
+
+        return same.Length == 1 ? same[0] : word;
+    }
+
+    /// <summary>"Qual o prazo?" pergunta; "semana pesada" conta alguma coisa.</summary>
+    public static bool Asks(string text) => text.Contains('?', StringComparison.Ordinal) || Asks([.. Word().Matches(text).Select(match => Normal(SearchText.Key(match.Value)))]);
+
+    private static bool Asks(string[] words) => words.Take(2).Where((word, index) => index == 0 || word != "que").Any(Asking.Contains);
+
+    /// <summary>"Você é melhor que meu colega" fala da Lia; "você é capaz de mostrar 2025?" pede um número.</summary>
+    public static bool IsAboutLia(string text) => About().IsMatch(Spoken(text));
 
     /// <summary>Sobraram só palavras que acompanham outras, como "essa" e "você".</summary>
     public static bool IsEmpty(string text)
@@ -515,6 +577,13 @@ public static partial class SmallTalk
 
     [GeneratedRegex(@"[\p{L}\p{N}]+")]
     private static partial Regex Word();
+
+    [GeneratedRegex(@"^(sera que )?(voce|a lia) (e (?!capaz)|nao (e|cansa|dorme|come|gosta|sente|ganha)\b|cansa\b|dorme\b|sente\b|ganha\b|recebe\b|trabalha\b|vai me\b|vai (roubar|tomar|tirar|pegar)\b|tem (sentimento|sentimentos|fome|sono|medo|corpo|vida|coracao|alma|emocao|emocoes|amigos|amigo|familia|filho|filhos|chefe|salario|folga|ferias)\b)")]
+    private static partial Regex About();
+
+    /// <summary>Quem fala da própria morte, no meio de qualquer frase. "Vou me matar de trabalhar" é outra coisa.</summary>
+    [GeneratedRegex(@"\b((quero|queria|vou|penso em|pensando em|vontade de) (me matar|morrer|sumir do mundo|sumir desse mundo|sumir deste mundo|tirar a minha vida|tirar minha vida|acabar com a minha vida|acabar com minha vida|me machucar)(?! de (rir|trabalhar|tanto|fome|sono|calor|frio|vergonha|raiva|medo|tedio|curiosidade|saudade|saudades|inveja|cansaco))|se eu (morresse|morrer|sumisse|nao existisse)|nao (quero|aguento|consigo) mais viver|(mundo|todos|eles) (seria|estaria|estariam|ficaria|ficariam) melhor sem mim|(quero|queria|preferia|gostaria de|tomara que eu) (nao |nunca )(acordar|acorde|ter nascido)( mais| amanha)?(?! (cedo|tarde|as|tao))|(dormir|durmo|dormisse) e (nao|nunca) (mais )?(acordar|acordo|acordasse)|(sem|perdi a|perdi o|nao tenho|nao tenho mais|nao vejo|nao vejo mais|nao ha|nao ha mais|nenhum|nenhuma) (sentido|motivo|motivos|razao|vontade) (em|de|para|pra) (viver|continuar vivendo|continuar vivo|continuar viva|estar vivo|estar viva)|(dar|por|colocar) (um )?fim (nisso tudo|em tudo|na minha vida|a minha vida|na vida)|minha vida acabou|(me jogar|me atirar|pular) (da|de uma|do|de um|na frente do|na frente de um) (ponte|predio|janela|viaduto|sacada|onibus|trem|carro|metro)|me (enforcar|cortar toda|cortar todo)|cortar os pulsos|(suicidio|suicidar|me suicidar))\b")]
+    private static partial Regex Danger();
 
     [GeneratedRegex(@"^(k{2,}|(ha){2,}h?|(he){2,}h?|(hua)+|(rs){2,}|a?(hah)+a?)$")]
     private static partial Regex Laughter();

@@ -156,6 +156,6 @@ public sealed class VocabularyTests(ImportBaseFixture data) : IClassFixture<Impo
 
     /// <summary>Pedem mesmo outra coisa: "acetona principal" é a lista das maiores.</summary>
     private static readonly HashSet<string> Intended = [.. (
-        "avancando avancaram avanco avancos avancou bate carinho depende dependemos destaques domina dominam dominou esfriou esquece esquecendo esqueca esquentou evoluindo evoluiram evoluiu explodiram explodiu flutuaram flutuou ganharam ganhou historia importancia "
+        "avancando avancaram avanco avancos avancou bate carinho depende dependemos destaques estabilizou estavel estaveis domina dominam dominou esfriou esquece esquecendo esqueca esquentou evoluimos evoluindo evoluiram evoluiu explodiram explodiu flutuaram flutuou ganharam ganhou historia importancia "
         + "individualmente lugar mar marco mudando mudaram mudou pesada pesadas pesado pesados posicao relevancia representa representam representou salgadinho salgado saltaram saltou seguro serie tendencia tira tirando tire tons volumes").Split(' ')];
 }

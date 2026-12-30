@@ -226,7 +226,7 @@ internal static class Words
 
     public static readonly HashSet<string> Overtakes = ["ultrapassou", "ultrapassaram", "superou", "superaram", "venceu", "ganha", "perde"];
 
-    public static readonly HashSet<string> Sales = ["vendemos", "vendido", "vendida", "vendidos", "vendidas", "faturamento", "faturamos"];
+    public static readonly HashSet<string> Sales = ["vendemos", "vendi", "vendo", "vendido", "vendida", "vendidos", "vendidas", "faturamento", "faturamos"];
     public static readonly HashSet<string> Sells = ["vendeu", "vende", "vendem", "venderam", "venda", "vendas"];
 
     /// <summary>"As importações mais realizadas" são as que mais se repetem.</summary>

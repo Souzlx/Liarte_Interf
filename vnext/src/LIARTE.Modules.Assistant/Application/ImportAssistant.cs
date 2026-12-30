@@ -34,13 +34,16 @@ public interface ILessonStore
 }
 
 /// <summary>
-/// Reconhece, neste computador, o tipo de uma pergunta que as regras não entenderam. Não vê a base, não escreve texto e
-/// não calcula: a frase sugerida é montada pelas regras.
+/// Reconhece, neste computador, o tipo de uma pergunta ou de uma conversa que as regras não entenderam. Não vê a base, não escreve texto e
+/// não calcula: a frase sugerida é montada pelas regras, e a resposta de uma conversa é um texto da Lia.
 /// </summary>
 public interface IIntentModel
 {
     /// <returns>O tipo, ou nulo quando não há modelo ou ele não tem confiança.</returns>
     Task<Intent?> GuessAsync(string question, CancellationToken cancellationToken);
+
+    /// <returns>O que a pessoa quis dizer, ou nulo quando é outro assunto, não há modelo ou ele não tem confiança.</returns>
+    Task<Topic?> SenseAsync(string said, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -151,11 +154,23 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Informs = true };
         }
 
+        if (SmallTalk.IsAboutLia(taught) && !questions.IsAboutImports(taught))
+        {
+            return new Reply(null, Speak(new Talk([(canSuggest ? await model.SenseAsync(taught, cancellationToken).ConfigureAwait(false) : null) ?? Topic.Life]), text)) { Used = used };
+        }
+
         if (interpretation.Question is not { } question)
         {
             if (help is not null)
             {
                 return Explain(help, text, used);
+            }
+
+            // "Bmo dia" e "obrgada" são conversa com um erro de digitação.
+            var isElsewhere = interpretation.Untracked.Length == 0 && !questions.IsAboutImports(taught);
+            if (isElsewhere && SmallTalk.Respell(taught) is { } meant)
+            {
+                return new Reply(null, Speak(meant, text)) { Used = used };
             }
 
             // Só depois de a leitura desistir: uma dúvida de uso nunca toma o lugar de um número.
@@ -171,7 +186,6 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
 
             // "Meu cachorro morreu" e "quem descobriu o Brasil?" são conversa, não uma pergunta mal escrita.
             var isCommon = CommonWords.Knows(SearchText.Key(interpretation.Unknown).Split(' ')[0]);
-            var isElsewhere = interpretation.Untracked.Length == 0 && !questions.IsAboutImports(taught);
             if (isElsewhere && SmallTalk.Feel(taught, onlyFeelings: true) is { Topics.Count: > 0 } feeling)
             {
                 return new Reply(null, Speak(feeling, text)) { Used = used };
@@ -187,6 +201,12 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             // Ninguém precisa ensinar o que é "prazo": a Lia diz o que a base tem de mais próximo.
             var related = suggestion.Length == 0 && interpretation is { IsLost: true, Untracked: "" } ? term ?? Associations.Find(taught)
                 : interpretation is { Unknown: "", Untracked: "" } && suggestion.Length == 0 ? Associations.Messages.FirstOrDefault(message => message.StartsWith(interpretation.Message, StringComparison.Ordinal)) : null;
+            if (isElsewhere && canSuggest && suggestion.Length == 0 && (interpretation.IsLost ? related is null || Associations.IsElsewhere(related) || !SmallTalk.Asks(taught) : related is not null && !SmallTalk.Asks(taught)) && text.Contains(' ', StringComparison.Ordinal)
+                && await model.SenseAsync(taught, cancellationToken).ConfigureAwait(false) is { } sensed && (related is null || sensed != Topic.Help))
+            {
+                return new Reply(null, Speak(new Talk([sensed]), text)) { Used = used };
+            }
+
             if (isElsewhere && related is null && suggestion.Length == 0 && text.Any(char.IsLetter) && interpretation.IsLost && (interpretation.Unknown.Length > 0 || text.Contains(' ', StringComparison.Ordinal)) && (isCommon || interpretation.Unknown.Length == 0 || text.Count(letter => letter == ' ') > 2))
             {
                 return new Reply(null, Speak(SmallTalk.Feel(taught, onlyFeelings: false), text)) { Used = used };
