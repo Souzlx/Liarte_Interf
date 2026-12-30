@@ -12,7 +12,7 @@ Traz também o que estava pronto como 6.0.0-beta.17, que não foi publicada sepa
 - Sem conversa, as perguntas sugeridas ficam no painel. Em janela estreita, ou diante de uma tabela larga, ele dá lugar à conversa.
 - Nos gráficos de linha, o último mês aparece sempre no eixo.
 - A Lia entende muito mais conversas escritas com erro, abreviação ou só uma figurinha: "bmo dia", "obrgada", "tô cançado", "👍". Quando as regras não conhecem a frase, o modelo instalado no computador ajuda a reconhecer o assunto. O texto da resposta continua sendo um dos que a Lia já tem.
-- Mais formas de pedir um número: "acetona 2024x2025", "MEK 23 24 25", "3t25", "acetona mais MEK", "há 6 meses", "faz tempo que não vem MEK", "tô achando a acetona cara". Depois de uma resposta, também "qual a diferença?" e "soma os dois".
+- Mais formas de pedir um número: "acetona 2024x2025", "acetona 24x25", "MEK 24 25", "3t25", "acetona mais MEK", "há 6 meses", "faz tempo que não vem MEK", "tô achando a acetona cara". Depois de uma resposta, também "qual a diferença?" e "soma os dois".
 - Novas explicações sobre o uso: de quem são os dados, como salvar uma resposta, comparar produtos, falhas e média no gráfico, sinal de menos, trocar de computador e por que um número mudou.
 - "O gráfico sumiu", "passei de ano", "1 min" e outras frases que não são perguntas não recebem mais um número.
 - Na conversa com a Lia, a barra de rolagem não passa mais por cima do texto em janelas estreitas.

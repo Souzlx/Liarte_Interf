@@ -11,11 +11,14 @@ public sealed partial class QuestionReader
     /// <summary>Escritas que a separação em palavras desfaria: "2024x2025", "t3 2025", "últimos 12m", "08-2025".</summary>
     private static string Spelled(string text)
     {
-        text = GluedYears().Replace(text, "$1 x $2");
         text = ShortYears().Replace(text, match => $"20{match.Groups[1].Value}{match.Groups[2].Value}20{match.Groups[3].Value}");
+        text = GluedYears().Replace(text, "$1 x $2");
         text = Really().Replace(text, "$1");
         text = Finding().Replace(text, "$1 está $2");
         text = YearRow().Replace(text, match => LoneYear().Replace(match.Value, "20$1"));
+        text = YearPair().Replace(text, match => string.CompareOrdinal(match.Groups[1].Value, match.Groups[3].Value) < 0
+            ? $"20{match.Groups[1].Value}{(match.Groups[2].Value.Trim() is "/" or "-" ? " a " : match.Groups[2].Value)}20{match.Groups[3].Value}"
+            : match.Value);
         text = YearAfter().Replace(text, "$1 20$2");
         text = QuarterFirst().Replace(text, match => $"{match.Groups[2].Value}{(match.Groups[1].Value is "S" or "s" ? "s" : "t")}{match.Groups[3].Value}");
         text = DashedMonth().Replace(text, "$1/$2");
@@ -31,12 +34,16 @@ public sealed partial class QuestionReader
     [GeneratedRegex(@"\b(t[aá]|est[aá])\s+mesmo\b(?=\s+(?:mais|menos|car|barat))|(?:,\s*|\s+)(?:t[aá]|est[aá]|n[aã]o\s+(?:t[aá]|est[aá]))\s+mesmo(?=\s*\??\s*$)", RegexOptions.IgnoreCase)]
     private static partial Regex Really();
 
-    /// <summary>"MEK 23 24 25" diz três anos. Com vírgula ou dois números só, "11 24" pode ser outra coisa.</summary>
+    /// <summary>"MEK 23 24 25" diz três anos. "11 24" pode ser outra coisa.</summary>
     [GeneratedRegex(@"(?<![\d.,/-])2[0-9](?:(?:\s+|\s*,\s*|\s+e\s+)2[0-9]){2,}(?![\d/%-]|[.,]\d)(?!\s*(?:kg|t\b|ton|mil|meses|dias|anos|%))", RegexOptions.IgnoreCase)]
     private static partial Regex YearRow();
 
     [GeneratedRegex(@"\b(2[0-9])\b")]
     private static partial Regex LoneYear();
+
+    /// <summary>"MEK 24 25" e "MEK 24/25" dizem dois anos em ordem. Dias, quantidades e capítulos da NCM, como "28 e 29", ficam de fora.</summary>
+    [GeneratedRegex(@"(?<![\d.,/-]|\b(?:dias?|top|cap[ií]tulos?|ncms?|sh\d?|c[oó]digos?|posi[cç][aãoõ]\p{L}*|(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\p{L}*(?:\s+de)?|primeir[ao]s|maiores|menores|[uú]ltim[ao]s|US\$|R\$)\s*)\b(2[0-7])(\s+|\s*,\s*|\s*/\s*|\s*-\s*|\s+(?:e|a|at[eé])\s+)(2[0-7])\b(?![\d/%-]|[.,]\d|\s*(?:%|kg|t\b|ton|quilo|mil|d[oó]lar|reais|real\b|dias?\b|meses|anos?\b|horas?\b|itens|(?:de\s+)?(?:jan|fev|mar[cç]|abr|mai|jun|jul|ago|set|out|nov|dez)))", RegexOptions.IgnoreCase)]
+    private static partial Regex YearPair();
 
     /// <summary>"Acetona em 24", no fim da frase ou antes de outra parte dela.</summary>
     [GeneratedRegex(@"\b(em|no ano de|desde|durante|(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\p{L}*(?:\s+de)?)\s+(2[0-9])(?=\s*(?:$|[?!.,;]|\s(?:e|a|ate|até|por|da|do|de|pela|pelo|com|x|vs)\s(?!\d+\s*(?:meses|dias))))", RegexOptions.IgnoreCase)]
