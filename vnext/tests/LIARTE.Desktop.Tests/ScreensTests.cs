@@ -86,13 +86,13 @@ public sealed class ScreensTests
         var (host, window) = await profile.OpenAsync();
         var shell = host.Shell;
         await TestApp.WaitUntilAsync(() => shell.Home.HasMonth, "Início");
-        await TestApp.WaitUntilAsync(() => shell.Imports.HasResult && !shell.Imports.IsAcquiring, "nomes da base");
         Click(window, "Buscar produto, NCM, país ou tela");
         Assert.True(shell.Palette.IsOpen);
         window.UpdateLayout();
         window.KeyTextInput(typed);
-        Dispatcher.UIThread.RunJobs();
-        Assert.Equal(expected, shell.Palette.Selected?.Title);
+
+        // A busca aberta antes dos nomes da base os recebe assim que chegam.
+        await TestApp.WaitUntilAsync(() => shell.Palette.Selected?.Title == expected, "nome encontrado");
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         await TestApp.WaitUntilAsync(() => shell.IsImports && !shell.Imports.IsLoading && (isProduct ? shell.Imports.HasProduct : shell.Imports.View!.Result.Selection.Countries.Count == 1), "resultado aberto");
         if (isProduct)

@@ -89,6 +89,16 @@ public sealed partial class PaletteViewModel(Func<IReadOnlyList<PaletteEntry>> e
         IsOpen = true;
     }
 
+    /// <summary>Os nomes da base podem chegar com a busca já aberta.</summary>
+    public void Reload()
+    {
+        if (IsOpen)
+        {
+            _all = entries();
+            Filter();
+        }
+    }
+
     [RelayCommand]
     public void Close() => IsOpen = false;
 

@@ -224,6 +224,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             else if (active.Digest != _names?.Digest)
             {
                 _names = (active.Digest, active.Coverage, await _reader.GetOptionsAsync(active.Coverage, ImportBase.General, CancellationToken.None));
+                Palette.Reload();
             }
         }
         catch (Exception exception) when (exception is ImportStoreException or CoverageUnavailableException)
