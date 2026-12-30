@@ -127,7 +127,20 @@ public static class CommonWords
     private static readonly int LongestPhrase = Phrases.Concat(Doubts).Max(phrase => phrase.Count(letter => letter == ' ')) + 1;
 
     /// <summary>Uma palavra certa daqui não é corrigida para o nome de um produto.</summary>
-    public static bool Knows(string word) => Mode.Contains(word) || Settings.Contains(word) || Meaningful.Contains(word) || Goods.Contains(word) || Associations.Knows(word) || OrdinaryWords.Knows(word);
+    public static bool Knows(string word) => Mode.Contains(word) || Settings.Contains(word) || Meaningful.Contains(word) || Goods.Contains(word) || Associations.Knows(word) || OrdinaryWords.Knows(word) || IsDiminutive(word);
+
+    /// <summary>"Cachorrinho", "cafezinho", "mesinhas": tão comuns quanto a palavra de onde vêm.</summary>
+    private static bool IsDiminutive(string word)
+    {
+        var single = word.EndsWith('s') ? word[..^1] : word;
+        if (single.Length < 6 || !(single.EndsWith("inho", StringComparison.Ordinal) || single.EndsWith("inha", StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
+        var root = single[..^4];
+        return Knows(root + single[^1]) || Knows(root + "e") || (root[^1] == 'z' && Knows(root[..^1]));
+    }
 
     /// <summary>Uma palavra que só acompanha, conforme a que vem antes.</summary>
     public static bool Accompanies(string word, string previous) =>

@@ -57,6 +57,9 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
     /// <summary>Recusas que não dizem o que fazer; a explicação de uso, quando existe, ajuda mais.</summary>
     private static readonly string[] Hints = [QuestionReader.ExportHint, QuestionReader.ExclusionHint, QuestionReader.ReasonHint, QuestionReader.ReadOnlyHint, QuestionReader.ScopeHint];
 
+    /// <summary>Espera por uma sugestão quando a frase não fala de importações.</summary>
+    private static readonly TimeSpan ElsewhereLimit = TimeSpan.FromSeconds(4);
+
     private readonly ImportOperations _operations = new(reader, snapshots);
     private readonly Lock _saving = new();
     private (string Digest, QuestionReader Reader)? _prepared;
@@ -195,7 +198,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             var without = questions.Without(taught, interpretation.Unknown, Today);
             var term = interpretation.IsLost ? TradeTerms.Mentioned(taught) : null;
             var suggestion = term is not null ? "" : without.Length > 0 && Associations.Knows(SearchText.Key(interpretation.Unknown)) ? without
-                : canSuggest ? await SuggestAsync(questions, taught, interpretation, cancellationToken).ConfigureAwait(false) : "";
+                : canSuggest ? await SuggestAsync(questions, taught, interpretation, isElsewhere, cancellationToken).ConfigureAwait(false) : "";
             suggestion = suggestion.Length > 0 || term is not null ? suggestion : without;
 
             // Ninguém precisa ensinar o que é "prazo": a Lia diz o que a base tem de mais próximo.
@@ -227,9 +230,32 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
     /// Primeiro, um nome parecido com o que foi escrito. O modelo só é consultado se a frase tiver nomes ou assunto que
     /// as regras possam repetir por inteiro.
     /// </summary>
-    private async Task<string> SuggestAsync(QuestionReader questions, string text, Interpretation interpretation, CancellationToken cancellationToken) =>
+    private async Task<string> SuggestAsync(QuestionReader questions, string text, Interpretation interpretation, bool isElsewhere, CancellationToken cancellationToken) =>
         questions.Respell(text, interpretation.Unknown + interpretation.Untracked, Today) is { Length: > 0 } respelled && respelled != text ? respelled
-        : interpretation.IsLost && questions.CanRewrite(text, Today) && await model.GuessAsync(text, cancellationToken).ConfigureAwait(false) is { } intent ? questions.Rewrite(text, intent, Today) : "";
+        : interpretation.IsLost && questions.CanRewrite(text, Today) && await GuessAsync(text, isElsewhere, cancellationToken).ConfigureAwait(false) is { } intent ? questions.Rewrite(text, intent, Today) : "";
+
+    /// <summary>"Nosso cachorrinho partiu" não pergunta nada sobre a base, e quem conversa não deve esperar pelo preparo do modelo.</summary>
+    private async Task<Intent?> GuessAsync(string text, bool isElsewhere, CancellationToken cancellationToken)
+    {
+        if (!isElsewhere)
+        {
+            return await model.GuessAsync(text, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (!SmallTalk.Asks(text))
+        {
+            return null;
+        }
+
+        try
+        {
+            return await model.GuessAsync(text, cancellationToken).WaitAsync(ElsewhereLimit, time, cancellationToken).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>"Bom dia, quanto importamos da China?" recebe o cumprimento de volta, acima do número.</summary>
     private string Greet(string text)

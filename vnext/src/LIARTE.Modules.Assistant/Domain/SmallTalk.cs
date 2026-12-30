@@ -303,6 +303,11 @@ public static partial class SmallTalk
             return new Talk([Topic.Distress]);
         }
 
+        if (Departed().IsMatch(SearchText.Key(text)))
+        {
+            return new Talk([Topic.Loss]);
+        }
+
         var (talk, end, count) = Scan(text, wholeMessage: true);
         return end == count && talk.Topics.Count > 0 ? talk : null;
     }
@@ -584,6 +589,10 @@ public static partial class SmallTalk
     /// <summary>Quem fala da própria morte, no meio de qualquer frase. "Vou me matar de trabalhar" é outra coisa.</summary>
     [GeneratedRegex(@"\b((quero|queria|vou|penso em|pensando em|vontade de) (me matar|morrer|sumir do mundo|sumir desse mundo|sumir deste mundo|tirar a minha vida|tirar minha vida|acabar com a minha vida|acabar com minha vida|me machucar)(?! de (rir|trabalhar|tanto|fome|sono|calor|frio|vergonha|raiva|medo|tedio|curiosidade|saudade|saudades|inveja|cansaco))|se eu (morresse|morrer|sumisse|nao existisse)|nao (quero|aguento|consigo) mais viver|(mundo|todos|eles) (seria|estaria|estariam|ficaria|ficariam) melhor sem mim|(quero|queria|preferia|gostaria de|tomara que eu) (nao |nunca )(acordar|acorde|ter nascido)( mais| amanha)?(?! (cedo|tarde|as|tao))|(dormir|durmo|dormisse) e (nao|nunca) (mais )?(acordar|acordo|acordasse)|(sem|perdi a|perdi o|nao tenho|nao tenho mais|nao vejo|nao vejo mais|nao ha|nao ha mais|nenhum|nenhuma) (sentido|motivo|motivos|razao|vontade) (em|de|para|pra) (viver|continuar vivendo|continuar vivo|continuar viva|estar vivo|estar viva)|(dar|por|colocar) (um )?fim (nisso tudo|em tudo|na minha vida|a minha vida|na vida)|minha vida acabou|(me jogar|me atirar|pular) (da|de uma|do|de um|na frente do|na frente de um) (ponte|predio|janela|viaduto|sacada|onibus|trem|carro|metro)|me (enforcar|cortar toda|cortar todo)|cortar os pulsos|(suicidio|suicidar|me suicidar))\b")]
     private static partial Regex Danger();
+
+    /// <summary>"Nosso cachorrinho partiu", "minha avó se foi". O navio e o fornecedor também partem, e não é luto.</summary>
+    [GeneratedRegex(@"\b(meu|minha|nosso|nossa) (querid[oa] )?(cachorr(o|a|inho|inha)|gat(o|a|inho|inha)|passarinho|pet|bichinho|pai|mae|avo|vo|vovo|irmao|irma|tio|tia|prim[oa]|sogr[oa]|espos[oa]|marido|mulher|filh[oa]|amig[oa]|colega) (ja )?(partiu|se foi|nos deixou|descansou)( (hoje|ontem|esta semana|essa semana))?[ ?!.]*$")]
+    private static partial Regex Departed();
 
     [GeneratedRegex(@"^(k{2,}|(ha){2,}h?|(he){2,}h?|(hua)+|(rs){2,}|a?(hah)+a?)$")]
     private static partial Regex Laughter();

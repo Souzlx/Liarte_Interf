@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -165,6 +166,29 @@ public sealed class AssistantTests
         await assistant.AskExampleCommand.ExecuteAsync("abra isso em importações");
         Assert.True(host.Shell.IsAssistant);
         Assert.Equal("A tela de Importações não tem esse filtro.", assistant.Exchanges[^1].Message);
+    }
+
+    /// <summary>A barra de rolagem fica na margem: em janela estreita, ela passava por cima do que a pessoa escreveu.</summary>
+    [AvaloniaTheory]
+    [InlineData(1100, 700)]
+    [InlineData(1440, 900)]
+    public async Task Barra_de_rolagem_da_conversa_nao_cobre_o_texto(double width, double height)
+    {
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        host.Shell.OpenCommand.Execute("assistant");
+        foreach (var question in new[] { "acetona em 2025", "acetona por país", "tô cansado" })
+        {
+            await host.Shell.Assistant.AskExampleCommand.ExecuteAsync(question);
+        }
+
+        window.UpdateLayout();
+        var scroller = window.GetVisualDescendants().OfType<ScrollViewer>().Single(item => item.Name == "Scroller");
+        var bar = scroller.GetVisualDescendants().OfType<ScrollBar>().First(item => item.Name == "PART_VerticalScrollBar");
+        var conversation = scroller.GetVisualDescendants().OfType<ItemsControl>().Single(item => item.Name == "Conversation");
+        Assert.True(scroller.Extent.Height > scroller.Viewport.Height);
+        Assert.True(bar.TranslatePoint(default, window)!.Value.X >= conversation.TranslatePoint(new Point(conversation.Bounds.Width, 0), window)!.Value.X - 0.5);
     }
 
     /// <summary>A explicação de uso oferece a tela certa, e ela só abre com o clique.</summary>

@@ -98,9 +98,9 @@ Quando as regras não entendem uma frase, um modelo pequeno pode reconhecer que 
 - Escolhe um rótulo de uma lista fechada: cumprimento, cansaço, notícia triste, pedido que a Lia não faz e outros. A resposta é um texto pronto de `SmallTalk.Replies.cs`; o modelo continua sem escrever nada.
 - Só é chamado quando a frase não fala de importações e nenhuma regra respondeu. Das 1.915 frases dos testes que não esperam um número, 33 chegavam a ele em 30/12/2026, nenhuma delas uma pergunta sobre a base.
 - Com menos de 80 % de certeza, ele não opina, e a Lia diz com o que pode ajudar. Para risco à vida, bastam 50 %.
-- Espera até 6 segundos. As instruções ficam em `modelo/conversa.bin`, com cerca de 37 MB.
+- Espera até 6 segundos. Na primeira vez em cada computador, o preparo passa disso, e a frase recebe a resposta das regras; as seguintes já têm o modelo. Uma frase que não fala de importações nem pergunta nada não passa pela sugestão de perguntas, que teria o seu próprio preparo: na prova em tela de 30/12/2026, os dois juntos levavam 21 segundos. As instruções ficam em `modelo/conversa.bin`, com cerca de 37 MB.
 
-**Medição de 30/12/2026,** com `falas-simuladas.txt` e o mesmo computador: nas 30 frases da segunda prova, escritas depois de prontos os exemplos, 20 certas, nenhuma trocada e 10 sem palpite. Nas 60 da primeira, 30 certas, 4 trocadas e 26 sem palpite; parte dos exemplos foi escrita depois de vê-la. Mediana de 0,17 segundo por frase.
+**Medição de 30/12/2026,** com `falas-simuladas.txt` e o mesmo computador: nas 30 frases da segunda prova, escritas depois de prontos os exemplos, 20 certas, nenhuma trocada e 10 sem palpite. Nas 60 da primeira, 30 certas, 4 trocadas e 26 sem palpite; parte dos exemplos foi escrita depois de vê-la. Mediana de 0,17 segundo por frase. Com as duas escolhas abertas, o LIARTE ocupou 2 GB.
 
 **Modelo escolhido:** Qwen3.5-2B, comprimido em 4 bits (1,28 GB, licença Apache 2.0), descrito em `tools/modelo.json`. Cada arquivo de uma publicação no GitHub precisa ter menos de 2 GiB, o que exclui modelos maiores dentro do instalador.
 

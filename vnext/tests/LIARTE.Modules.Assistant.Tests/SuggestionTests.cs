@@ -103,8 +103,8 @@ public sealed class SuggestionTests(ImportBaseFixture fixture)
 
     /// <summary>O modelo diz o tipo; o texto é um dos que a Lia já tem.</summary>
     [Theory]
-    [InlineData("semana pesada viu", Topic.Tired)]
-    [InlineData("nosso cachorrinho partiu", Topic.Loss)]
+    [InlineData("trabalhei igual um camelo", Topic.Tired)]
+    [InlineData("nosso peixinho virou estrelinha", Topic.Loss)]
     [InlineData("reserva uma mesa pra dois", Topic.Unable)]
     public async Task Conversa_desconhecida_recebe_um_texto_da_Lia(string said, Topic topic)
     {
@@ -114,6 +114,15 @@ public sealed class SuggestionTests(ImportBaseFixture fixture)
 
         var without = await fixture.Create(new ImportBaseFixture.MemoryLessons()).AskAsync(said, null, Token);
         Assert.True(without.Answer is null && without.Message.Length > 0);
+    }
+
+    /// <summary>Preparar as duas escolhas do modelo faria a pessoa esperar mais de 20 segundos por um "sinto muito".</summary>
+    [Fact]
+    public async Task Conversa_nao_espera_a_sugestao_de_uma_pergunta()
+    {
+        var assistant = fixture.CreateWithModel(new ImportBaseFixture.MemoryLessons(), _ => throw new InvalidOperationException("não devia ser chamado"));
+        Assert.NotEmpty((await assistant.AskAsync("nosso peixinho virou estrelinha", null, Token)).Message);
+        Assert.NotEmpty((await assistant.AskAsync("reserva uma mesa pra dois", null, Token)).Message);
     }
 
     /// <summary>Uma pergunta, uma dúvida, um comando ou uma conversa conhecida não esperam o modelo, e quem fala em morrer nunca depende dele.</summary>

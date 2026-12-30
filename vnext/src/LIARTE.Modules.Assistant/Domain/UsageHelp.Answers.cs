@@ -509,7 +509,7 @@ public static partial class UsageHelp
             "Os dois podem ficar instalados juntos: cada um tem a sua pasta e os seus dados. O LIARTE 6 ainda é uma prévia; o LIARTE 5 é a versão estável e gera a base .liarte usada em Estoque.",
             "liarte5 anterior", "aplicativo anterior", "liarte5", "~ liarte5!!", "liarte5!!", "liarte5 usar", "liarte5 instalar", "liarte5 dados", "liarte5 desinstalar", "liarte5 versao", "liarte5 oque recente", "liarte5 comparar", "liarte5 sumiu dados"),
         new("lento", AssistantCommand.None,
-            "Quando uso o modelo de linguagem, a primeira resposta demora mais e o LIARTE ocupa cerca de 1,8 GB de memória, devolvidos depois de dez minutos. Se continuar lento, feche outros programas e abra o LIARTE de novo.",
+            "Quando uso o modelo de linguagem, a primeira resposta demora mais e o LIARTE ocupa cerca de 2 GB de memória, devolvidos depois de dez minutos. Se continuar lento, feche outros programas e abra o LIARTE de novo.",
             "lento!", "quantos gigas computador", "quando lia", "lento", "lento aplicativo", "lento lia", "quantos gigas", "gigas", "gigas aplicativo", "quando pergunta", "lento computador", "lia quando", "lento porque", "gigas computador", "quando lia pergunta"),
         new("login", AssistantCommand.None,
             "O LIARTE não tem login nem senha: quem usa este computador com a sua conta do Windows abre o aplicativo.",

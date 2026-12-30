@@ -7,13 +7,14 @@
   </UserControl.KeyBindings>
   <UserControl.Styles>
     <Style Selector="Button.liked"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
-    <Style Selector="Grid#Root"><Setter Property="Margin" Value="28,13,28,24" /></Style>
+    <!-- A barra de rolagem também tem uma grade chamada Root: com esse nome, a margem passaria para ela. -->
+    <Style Selector="Grid#Page"><Setter Property="Margin" Value="28,13,28,24" /></Style>
     <Style Selector="Border.answer"><Setter Property="Padding" Value="24,22" /></Style>
     <Style Selector="TextBlock.headline"><Setter Property="FontSize" Value="27" /></Style>
     <Style Selector="Button.show"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="Button.open.unavailable"><Setter Property="IsVisible" Value="False" /></Style>
     <!-- Ao lado de uma tela: mais estreita, sem as barras, e a resposta pode ser levada para a tela. -->
-    <Style Selector="v|AssistantView.narrow Grid#Root"><Setter Property="Margin" Value="18,14,18,18" /></Style>
+    <Style Selector="v|AssistantView.narrow Grid#Page"><Setter Property="Margin" Value="18,14,18,18" /></Style>
     <Style Selector="v|AssistantView.narrow Grid#Heading"><Setter Property="Margin" Value="2,4,36,0" /></Style>
     <Style Selector="v|AssistantView.narrow Grid#Heading TextBlock.display"><Setter Property="FontSize" Value="20" /></Style>
     <Style Selector="v|AssistantView.narrow Border.answer"><Setter Property="Padding" Value="16,14" /></Style>
@@ -23,7 +24,7 @@
     <Style Selector="v|AssistantView.narrow Button.show"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="v|AssistantView.narrow Button.show.unavailable"><Setter Property="IsVisible" Value="False" /></Style>
   </UserControl.Styles>
-  <Grid x:Name="Root" RowDefinitions="Auto,*,Auto" RowSpacing="18">
+  <Grid x:Name="Page" RowDefinitions="Auto,*,Auto" RowSpacing="18">
     <c:ReadingColumn Limit="1172"><Grid x:Name="Heading" ColumnDefinitions="*,Auto,Auto">
       <TextBlock Classes="display" Text="Lia" AutomationProperties.HeadingLevel="1" />
       <Button Grid.Column="1" Classes="link" Content="Aprendido" IsVisible="{Binding HasLearned}" AutomationProperties.Name="O que a Lia aprendeu">
