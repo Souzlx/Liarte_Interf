@@ -86,7 +86,7 @@ O Assistente não existe no Python. Ele usa as mesmas regras de Importações, i
 
 ## Diferenças aprovadas
 
-O responsável aprovou as diferenças 1 a 14 em 26/12/2026, as 15 a 34 em 27/12/2026, as 35 a 45 em 28/12/2026 e as 46 a 53 em 30/12/2026.
+O responsável aprovou as diferenças 1 a 14 em 26/12/2026, as 15 a 34 em 27/12/2026, as 35 a 45 em 28/12/2026 e as 46 a 54 em 30/12/2026.
 
 1. **Limite por registro.** O Python aceita até 256 dígitos por métrica. O VNext guarda 64 bits e recusa um registro maior com mensagem explícita. Os totais não têm limite.
 2. **Conferência das linhas.** O Python revalida o período ao carregá-lo. O VNext confere ao publicar, auditar, copiar e restaurar. Uma edição manual do arquivo entre esses momentos não é percebida pela consulta.
@@ -142,9 +142,8 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026, as 15 a 34 em 27/12/
 51. **Somar e escolher.** "Acetona mais MEK" soma os dois produtos. "É melhor comprar da Bélgica ou dos Estados Unidos?" compara o preço por kg.
 52. **O que a base não separa.** Um valor mínimo ou máximo e o valor médio por importação são recusados com o motivo: a Lia não filtra por valor, e a base soma cada mês, sem mostrar cada compra.
 53. **Conversa reconhecida pelo modelo.** Quando nenhuma regra conhece a frase e ela não fala de importações, o modelo local indica o tipo de conversa, com pelo menos 80 % de certeza (50 % quando pode haver risco à vida). A resposta é um texto pronto e nunca traz número.
+54. **Painel ao lado da Lia.** O painel usa o mesmo recorte e a mesma revisão da resposta. Quando a pergunta é de um mês só, os gráficos mostram os 12 meses que terminam nele, ou os que a base tiver, e a lista continua sendo só do mês. A lista é de origens; se a resposta já as mostra ou se há uma só, passa a produtos, estados ou portos, nesta ordem. As partes são do valor, ou do número perguntado quando ele é peso, FOB, frete ou seguro.
 
 ## Diferenças que aguardam validação
 
-54. **Painel ao lado da Lia.** O painel usa o mesmo recorte e a mesma revisão da resposta. Quando a pergunta é de um mês só, os gráficos mostram os 12 meses que terminam nele, ou os que a base tiver, e a lista continua sendo só do mês. A lista é de origens; se a resposta já as mostra ou se há uma só, passa a produtos, estados ou portos, nesta ordem. As partes são do valor, ou do número perguntado quando ele é peso, FOB, frete ou seguro.
-
-A próxima recebe o número 55.
+Nenhuma no momento. A próxima recebe o número 55.
