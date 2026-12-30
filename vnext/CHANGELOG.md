@@ -9,6 +9,8 @@ A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE �
 - Novas explicações sobre o uso: de quem são os dados, como salvar uma resposta, comparar produtos, falhas e média no gráfico, sinal de menos, trocar de computador e por que um número mudou.
 - "O gráfico sumiu", "passei de ano", "1 min" e outras frases que não são perguntas não recebem mais um número.
 - Na conversa com a Lia, a barra de rolagem não passa mais por cima do texto em janelas estreitas.
+- Perguntas de cultura geral ("me conta a história do Brasil") e sobre como um produto é feito não recebem mais um número: a Lia diz que não é com ela e volta às importações.
+- Restaurar uma cópia espera alguns segundos quando a base está ocupada, em vez de falhar na primeira tentativa.
 - Quem fala em morrer, mesmo no meio de outra frase, recebe o telefone do CVV.
 
 ## 6.0.0-beta.16, 28/12/2026

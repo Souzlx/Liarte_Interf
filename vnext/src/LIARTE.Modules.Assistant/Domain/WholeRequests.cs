@@ -56,6 +56,7 @@ public static partial class WholeRequests
         te ensinei errado, eu te ensinei errado, ensinei errado, te ensinei errado como desfaco, ensinei errado como desfaco, como desfaco o que ensinei => esquece o que eu te ensinei
         troquei de computador, troquei de computador e agora, troquei de pc, comprei outro computador, vou trocar de computador, mudei de computador => como mudo de computador
         voce mente, voce esta mentindo, isso e mentira => voce inventa numeros
+        como e feito o calculo do preco por kg, como e feito o calculo do preco por quilo, como e feito o calculo do preco, como e feito o calculo do cif/kg, como e feita a conta do preco => como e calculado o preco por kg
         quero ver em lista, quero uma lista, me mostra em lista, me mostra a lista => como vejo os registros
         exportou mas nao achei o arquivo, exportei mas nao achei o arquivo, exportei e nao achei o arquivo, exportei e nao sei onde foi parar, nao achei o arquivo, nao acho o arquivo, nao encontro o arquivo, nao encontrei o arquivo => onde esta o arquivo exportado
         os maiores aumentos, quais os maiores aumentos, quais foram os maiores aumentos, maiores aumentos => quais produtos mais subiram
@@ -79,6 +80,16 @@ public static partial class WholeRequests
             return "quem e voce";
         }
 
+        if (Trivia().IsMatch(SearchText.Key(text)))
+        {
+            return "quem descobriu o brasil";
+        }
+
+        if (Recipe().IsMatch(SearchText.Key(text)))
+        {
+            return "como e fabricado";
+        }
+
         var said = SmallTalk.Spoken(text);
         return Requests.TryGetValue(said, out var request) ? request : Watch().IsMatch(said) ? "como acompanho o preco de um produto" : Arrival().IsMatch(said) ? "qual o prazo de entrega" : Priceless().IsMatch(said) ? "por que o grafico tem buraco" : text;
     }
@@ -98,6 +109,14 @@ public static partial class WholeRequests
     /// <summary>"Quando chega o próximo navio?" e "quanto tempo demora para vir da China?".</summary>
     [GeneratedRegex(@"\bproxim[ao] (navio|carga|embarque|container|conteiner|carregamento|remessa|lote|entrega)\b|^quanto tempo (demora|leva)\b.*\b(chegar|vir|entregar|trazer|importar)\b|^(rastreia|rastreie|rastrear|como rastreio)\b")]
     private static partial Regex Arrival();
+
+    /// <summary>"Em que ano o Brasil foi descoberto?" pergunta por um ano, mas não pelo período da consulta.</summary>
+    [GeneratedRegex(@"\b(foi|foram) (descobert|inventad|colonizad|fundad|proclamad)[oa]s?\b")]
+    private static partial Regex Trivia();
+
+    /// <summary>"Como se faz acetona?": depois do verbo, só um nome. "Como se faz o filtro?" e "como faz para exportar?" são dúvidas de uso.</summary>
+    [GeneratedRegex(@"^\W*como (se faz|e feit[oa]|e que se faz|e que faz) (a |o )?(acetona|mek|estireno|silica|soda|resina|metil\w*|etil\w*|butil\w*|acetato|acido|alcool|tolueno|xileno|dioxido|\w+(eno|ona|ol))\b")]
+    private static partial Regex Recipe();
 
     /// <summary>"O que é Lia?": o nome dela no fim não é um chamado.</summary>
     [GeneratedRegex(@"^\W*(o que|quem) (e|eh|seria) (a )?lia\W*$")]

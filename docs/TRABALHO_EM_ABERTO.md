@@ -30,8 +30,10 @@ Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprova�
 
 ## LIARTE 6
 
-O branch `feat/vnext-lia-frases` amplia o que a Lia entende e está só no computador do responsável, sem publicação. Traz as diferenças 49 a 53, que aguardam validação.
+O branch `feat/vnext-lia-frases` amplia o que a Lia entende e está só no computador do responsável, sem publicação. Traz as diferenças 49 a 53, já aprovadas, e sai na 6.0.0-beta.17.
 
-Todas as diferenças em relação ao LIARTE 5, até a 48, foram aprovadas pelo responsável. Veja [Paridade](../vnext/docs/PARIDADE.md#diferenças-aprovadas).
+Um painel ao lado da conversa da Lia fica para a 6.0.0-beta.18. Ele acompanha a última resposta, só com importações: valor mês a mês, CIF/kg, origens e período. Sem conversa, sugere perguntas. Há um rascunho em imagem, ainda sem código. Estoque e análise de crédito entram nele quando esses módulos existirem.
+
+Todas as diferenças em relação ao LIARTE 5, até a 53, foram aprovadas pelo responsável. Veja [Paridade](../vnext/docs/PARIDADE.md#diferenças-aprovadas).
 
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).

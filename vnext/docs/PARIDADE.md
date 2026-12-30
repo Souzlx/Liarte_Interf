@@ -86,7 +86,7 @@ O Assistente não existe no Python. Ele usa as mesmas regras de Importações, i
 
 ## Diferenças aprovadas
 
-O responsável aprovou as diferenças 1 a 14 em 26/12/2026, as 15 a 34 em 27/12/2026, as 35 a 45 em 28/12/2026 e as 46 a 48 em 30/12/2026.
+O responsável aprovou as diferenças 1 a 14 em 26/12/2026, as 15 a 34 em 27/12/2026, as 35 a 45 em 28/12/2026 e as 46 a 53 em 30/12/2026.
 
 1. **Limite por registro.** O Python aceita até 256 dígitos por métrica. O VNext guarda 64 bits e recusa um registro maior com mensagem explícita. Os totais não têm limite.
 2. **Conferência das linhas.** O Python revalida o período ao carregá-lo. O VNext confere ao publicar, auditar, copiar e restaurar. Uma edição manual do arquivo entre esses momentos não é percebida pela consulta.
@@ -137,12 +137,12 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026, as 15 a 34 em 27/12/
 47. **Pedidos gerais à Lia.** "Me dá um resumo" e "como estamos?" respondem com o valor importado no ano; "novidades", com o que mudou em 12 meses; "como está o mercado?", com a variação no ano. A resposta mostra o período usado.
 48. **Leituras novas da Lia.** "Jan 25" é janeiro de 2025, porque a base não separa dias. "Nos últimos anos" mostra ano a ano; antes, os últimos 12 meses. "Quanto estão cobrando na acetona" pede o preço; antes, o valor.
 
-## Diferenças que aguardam validação
-
 49. **Ano com dois algarismos.** "Acetona em 24" é 2024, e "MEK 23 24 25" soma os três anos. Antes, a Lia dizia que não reconhecia "24".
 50. **Há quanto tempo não vem.** "Faz tempo que não vem MEK" responde com o último mês em que veio.
 51. **Somar e escolher.** "Acetona mais MEK" soma os dois produtos. "É melhor comprar da Bélgica ou dos Estados Unidos?" compara o preço por kg.
 52. **O que a base não separa.** Um valor mínimo ou máximo e o valor médio por importação são recusados com o motivo: a Lia não filtra por valor, e a base soma cada mês, sem mostrar cada compra.
 53. **Conversa reconhecida pelo modelo.** Quando nenhuma regra conhece a frase e ela não fala de importações, o modelo local indica o tipo de conversa, com pelo menos 80 % de certeza (50 % quando pode haver risco à vida). A resposta é um texto pronto e nunca traz número.
 
-A próxima recebe o número 54.
+## Diferenças que aguardam validação
+
+Nenhuma no momento. A próxima recebe o número 54.
