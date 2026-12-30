@@ -251,9 +251,10 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
     {
         // Desde já: sem isso a tela afirmaria "sem dados" enquanto a sessão é lida.
         IsLoading = true;
+        var opened = _productQuery;
         var (last, queries) = await Task.Run(() => (_session.Load(), _savedQueries.Load()));
         Saved.Load(queries);
-        await RunAsync(last);
+        await RunAsync(last, opened);
     }
 
     /// <summary>Andamento da carga. Só aparece enquanto não há dados para mostrar.</summary>
@@ -607,7 +608,11 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
         }
     }
 
-    private async Task RunAsync(Selection? selection)
+    private Task RunAsync(Selection? selection) => RunAsync(selection, _productQuery);
+
+    /// <param name="selection">Recorte pedido; nulo usa o padrão da base.</param>
+    /// <param name="opened">O último produto pedido antes desta consulta. O pedido depois dela continua na tela.</param>
+    private async Task RunAsync(Selection? selection, CancellationTokenSource? opened)
     {
         if (_query is { } previous)
         {
@@ -644,7 +649,16 @@ public sealed partial class ImportsViewModel : ObservableObject, IAsyncDisposabl
             IsOutdated = false;
             ShowFilters(result.Selection, options);
             View = view;
-            Product = null;
+            if (_productQuery == opened)
+            {
+                Product = null;
+            }
+            else if (Product is { } page)
+            {
+                // Um produto aberto durante a consulta, como na primeira carga, continua na tela.
+                Export.Use(page.Result);
+            }
+
             // Uma de cada vez: a gravação de uma consulta antiga não pode terminar depois da mais nova.
             _saving = _saving.ContinueWith(_ => SaveSession(result.Selection with { Page = result.Records.Page }), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
         }

@@ -31,6 +31,39 @@ public sealed class ImportsViewModelTests
         Assert.True(slow.Token.IsCancellationRequested);
     }
 
+    /// <summary>O produto pode ser buscado enquanto a sessão anterior ainda é lida.</summary>
+    [Fact]
+    public async Task Produto_aberto_antes_da_primeira_consulta_continua_na_tela()
+    {
+        _session.LoadGate = new TaskCompletionSource();
+        var opening = OpenAsync(out var view);
+        await view.OpenProductAsync("29161220", ImportBase.General);
+        _session.LoadGate.SetResult();
+        await opening;
+        Assert.True(view.HasResult);
+        Assert.True(view.HasProduct);
+    }
+
+    /// <summary>A primeira carga ainda corre quando os nomes já podem ser buscados.</summary>
+    [Fact]
+    public async Task Produto_aberto_durante_uma_consulta_continua_na_tela()
+    {
+        var view = await OpenAsync();
+        view.Export.AskDestination = (_, _) => Task.FromResult<string?>("destino.xlsx");
+        var held = _reader.HoldNext();
+        var request = view.RetryCommand.ExecuteAsync(null);
+        await held.Started.Task;
+        await view.OpenProductAsync("29161220", ImportBase.General);
+        held.Release.SetResult();
+        await request;
+        Assert.True(view.HasProduct);
+        await view.Export.ExportSelectionCommand.ExecuteAsync(null);
+        Assert.Equal(["29161220"], _exporter.Request!.Selection.Codes);
+
+        await view.RetryCommand.ExecuteAsync(null);
+        Assert.False(view.HasProduct);
+    }
+
     [Fact]
     public async Task Cancelar_mantem_o_ultimo_resultado_e_os_filtros_aplicados()
     {
@@ -318,9 +351,14 @@ public sealed class ImportsViewModelTests
     private async Task<ImportsViewModel> OpenAsync(Selection? saved = null)
     {
         _session.Saved = saved;
-        var view = new ImportsViewModel(_reader, _session, _savedQueries, new SavedQueriesViewModel(_savedQueries, NullLogger<SavedQueriesViewModel>.Instance), new ExportViewModel(_exporter, NullLogger<ExportViewModel>.Instance), _columns, NullLogger<ImportsViewModel>.Instance);
-        await view.InitializeAsync();
+        await OpenAsync(out var view);
         return view;
+    }
+
+    private Task OpenAsync(out ImportsViewModel created)
+    {
+        created = new ImportsViewModel(_reader, _session, _savedQueries, new SavedQueriesViewModel(_savedQueries, NullLogger<SavedQueriesViewModel>.Instance), new ExportViewModel(_exporter, NullLogger<ExportViewModel>.Instance), _columns, NullLogger<ImportsViewModel>.Instance);
+        return created.InitializeAsync();
     }
 
     private sealed class FakeExporter : IImportExporter
@@ -339,7 +377,13 @@ public sealed class ImportsViewModelTests
     {
         public Selection? Saved { get; set; }
 
-        public Selection? Load() => Saved;
+        public TaskCompletionSource? LoadGate { get; set; }
+
+        public Selection? Load()
+        {
+            LoadGate?.Task.Wait();
+            return Saved;
+        }
 
         public List<Selection> Saves { get; } = [];
         public TaskCompletionSource? Gate { get; set; }
