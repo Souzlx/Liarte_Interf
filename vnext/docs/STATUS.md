@@ -1,6 +1,6 @@
 # Estado atual
 
-As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos do Assistente desde 27/12/2026. As versões 6 são publicadas como prévia; a mais recente é a `6.0.0-beta.16`. A versão estável do LIARTE continua sendo a 5.3.1, em Python.
+As Fases 01 a 04 e o Assistente estão na `main` desde 26/12/2026, e os comandos do Assistente desde 27/12/2026. As versões 6 são publicadas como prévia; a mais recente é a `6.0.0-beta.17`. A versão estável do LIARTE continua sendo a 5.3.1, em Python.
 
 ## Pronto e verificado
 

@@ -31,7 +31,7 @@ body:
     attributes:
       label: Versão da LIARTE
       description: Em Ajuda, no LIARTE 5, ou em Preferências, no LIARTE 6.
-      placeholder: "Ex.: 5.3.1 ou 6.0.0-beta.16"
+      placeholder: "Ex.: 5.3.1 ou 6.0.0-beta.17"
   - type: textarea
     id: steps
     attributes:

@@ -2,7 +2,9 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
-## Próxima versão
+## 6.0.0-beta.17, 30/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.17)
 
 - A Lia entende muito mais conversas escritas com erro, abreviação ou só uma figurinha: "bmo dia", "obrgada", "tô cançado", "👍". Quando as regras não conhecem a frase, o modelo instalado no computador ajuda a reconhecer o assunto. O texto da resposta continua sendo um dos que a Lia já tem.
 - Mais formas de pedir um número: "acetona 2024x2025", "MEK 23 24 25", "3t25", "acetona mais MEK", "há 6 meses", "faz tempo que não vem MEK", "tô achando a acetona cara". Depois de uma resposta, também "qual a diferença?" e "soma os dois".

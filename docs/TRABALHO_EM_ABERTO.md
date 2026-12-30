@@ -26,11 +26,9 @@ Cada um parte do anterior, e o branch do 16 contém os outros seis. Juntos, têm
 
 Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprovação do responsável, depois de confirmado que todo o conteúdo está na `main`. O botão **Restore branch**, na página de cada PR, recupera o branch.
 
-`feat/vnext-lia-cruzamentos` foi integrado na versão 6.0.0-beta.9, `feat/vnext-verificar-versoes`, na 6.0.0-beta.10, `feat/vnext-ajustes`, na 6.0.0-beta.11, `feat/vnext-lia-conversa`, na 6.0.0-beta.12, `feat/vnext-lia-modelo`, na 6.0.0-beta.13, `feat/vnext-lia-ajuda`, na 6.0.0-beta.14, `feat/vnext-telas-novas`, na 6.0.0-beta.15, e `feat/vnext-aviso-origem`, na 6.0.0-beta.16. Os oito podem ser removidos, com aprovação do responsável.
+`feat/vnext-lia-cruzamentos` foi integrado na versão 6.0.0-beta.9, `feat/vnext-verificar-versoes`, na 6.0.0-beta.10, `feat/vnext-ajustes`, na 6.0.0-beta.11, `feat/vnext-lia-conversa`, na 6.0.0-beta.12, `feat/vnext-lia-modelo`, na 6.0.0-beta.13, `feat/vnext-lia-ajuda`, na 6.0.0-beta.14, `feat/vnext-telas-novas`, na 6.0.0-beta.15, `feat/vnext-aviso-origem`, na 6.0.0-beta.16, e `feat/vnext-lia-frases`, na 6.0.0-beta.17. Os nove podem ser removidos, com aprovação do responsável.
 
 ## LIARTE 6
-
-O branch `feat/vnext-lia-frases` amplia o que a Lia entende e está só no computador do responsável, sem publicação. Traz as diferenças 49 a 53, já aprovadas, e sai na 6.0.0-beta.17.
 
 Um painel ao lado da conversa da Lia fica para a 6.0.0-beta.18. Ele acompanha a última resposta, só com importações: valor mês a mês, CIF/kg, origens e período. Sem conversa, sugere perguntas. Há um rascunho em imagem, ainda sem código. Estoque e análise de crédito entram nele quando esses módulos existirem.
 
