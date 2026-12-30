@@ -39,14 +39,14 @@ O aprendizado é pessoal nesta fase. Quando o LIARTE tiver um servidor com base 
 
 ### Conversa, personalidade e limites
 
-`SmallTalk` lê cumprimentos, agradecimentos, despedidas e perguntas sobre a própria Lia. São listas fechadas de frases, sem modelo e sem rede.
+`SmallTalk` lê cumprimentos, agradecimentos, despedidas e perguntas sobre a própria Lia. São listas fechadas de frases, sem rede. Um erro de digitação em uma palavra ou uma figurinha não impedem a leitura.
 
 - Só vale quando a mensagem inteira é conversa. "Bom dia, quanto importamos da China?" é uma pergunta: o cumprimento volta acima da resposta, e o número é o mesmo de sem ele.
 - As frases estão escritas em `SmallTalk.Replies.cs`, em três tons: neutro, informal e formal. Alternam a cada resposta, não citam números da base e não fingem que a Lia é uma pessoa.
 - O tom vem das palavras da mensagem. Sem sinal nela, vale o de costume, que só é conhecido depois de três sinais e muda se a pessoa mudar. A leitura das perguntas e as contas nunca dependem do tom.
 - `Manner` guarda o nome, se a pessoa disser, duas contagens de tom, o dia do último cumprimento e quantas respostas já foram dadas. Não guarda o que foi escrito nem ofensas. Fica no arquivo das lições e pode ser apagado em "Aprendido" ou com "esqueça meu nome".
 - `Courtesy` reconhece palavrões e ofensas. A Lia pede respeito sem devolver, não os repete, não os aprende e não os aceita como nome. Uma pergunta com palavrão é respondida sem ele e não entra nas sugestões. A lista só tem palavras sem outro sentido no comércio.
-- Convites e provocações pessoais recebem uma mudança de assunto. Quem diz que pensa em morrer recebe o telefone do CVV, 188, em vez de "não reconheci".
+- Convites e provocações pessoais recebem uma mudança de assunto. Quem diz que pensa em morrer recebe o telefone do CVV, 188, em vez de "não reconheci". Essa leitura é uma regra (`Danger`) e não depende do modelo, que só a complementa.
 
 ### Dúvidas de uso
 
@@ -92,6 +92,15 @@ Quando as regras não entendem uma frase, um modelo pequeno pode reconhecer que 
 - Não é chamado para o que as regras já respondem ou recusam com motivo, nem para mensagens com palavrão. A Lia espera até 20 segundos, e dá para cancelar.
 - As instruções são processadas uma vez por computador e guardadas em `modelo/preparado.bin`, na pasta de dados do perfil, com verificação de integridade. A memória é devolvida depois de dez minutos sem uso.
 - Um erro dentro da biblioteca fecha o programa, e o C# não consegue evitar. Por isso só é usada a leitura do texto, sem gramática nem geração. Se o programa fechar três vezes com o modelo trabalhando, ele fica desligado até a próxima versão.
+
+**Tipo da conversa.** O mesmo modelo também indica o tipo de uma conversa que as regras não conhecem, como "tô um caco hoje" (`SenseAsync`, com as instruções de `TalkPrompt`).
+
+- Escolhe um rótulo de uma lista fechada: cumprimento, cansaço, notícia triste, pedido que a Lia não faz e outros. A resposta é um texto pronto de `SmallTalk.Replies.cs`; o modelo continua sem escrever nada.
+- Só é chamado quando a frase não fala de importações e nenhuma regra respondeu. Das 1.915 frases dos testes que não esperam um número, 33 chegavam a ele em 30/12/2026, nenhuma delas uma pergunta sobre a base.
+- Com menos de 80 % de certeza, ele não opina, e a Lia diz com o que pode ajudar. Para risco à vida, bastam 50 %.
+- Espera até 6 segundos. As instruções ficam em `modelo/conversa.bin`, com cerca de 37 MB.
+
+**Medição de 30/12/2026,** com `falas-simuladas.txt` e o mesmo computador: nas 30 frases da segunda prova, escritas depois de prontos os exemplos, 20 certas, nenhuma trocada e 10 sem palpite. Nas 60 da primeira, 30 certas, 4 trocadas e 26 sem palpite; parte dos exemplos foi escrita depois de vê-la. Mediana de 0,17 segundo por frase.
 
 **Modelo escolhido:** Qwen3.5-2B, comprimido em 4 bits (1,28 GB, licença Apache 2.0), descrito em `tools/modelo.json`. Cada arquivo de uma publicação no GitHub precisa ter menos de 2 GiB, o que exclui modelos maiores dentro do instalador.
 

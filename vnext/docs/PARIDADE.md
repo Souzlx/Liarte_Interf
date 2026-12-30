@@ -139,4 +139,10 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026, as 15 a 34 em 27/12/
 
 ## Diferenças que aguardam validação
 
-Nenhuma no momento. A próxima recebe o número 49.
+49. **Ano com dois algarismos.** "Acetona em 24" é 2024, e "MEK 23 24 25" soma os três anos. Antes, a Lia dizia que não reconhecia "24".
+50. **Há quanto tempo não vem.** "Faz tempo que não vem MEK" responde com o último mês em que veio.
+51. **Somar e escolher.** "Acetona mais MEK" soma os dois produtos. "É melhor comprar da Bélgica ou dos Estados Unidos?" compara o preço por kg.
+52. **O que a base não separa.** Um valor mínimo ou máximo e o valor médio por importação são recusados com o motivo: a Lia não filtra por valor, e a base soma cada mês, sem mostrar cada compra.
+53. **Conversa reconhecida pelo modelo.** Quando nenhuma regra conhece a frase e ela não fala de importações, o modelo local indica o tipo de conversa, com pelo menos 80 % de certeza (50 % quando pode haver risco à vida). A resposta é um texto pronto e nunca traz número.
+
+A próxima recebe o número 54.
