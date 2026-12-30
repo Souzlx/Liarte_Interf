@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -6,9 +7,17 @@ using LIARTE.Modules.Assistant.UI.ViewModels;
 
 namespace LIARTE.Modules.Assistant.UI.Views;
 
-/// <summary>Tela da conversa. O código cuida só da rolagem e do foco.</summary>
+/// <summary>Tela da conversa. O código cuida só da rolagem, do foco e de quando há espaço para o painel.</summary>
 public sealed partial class AssistantView : UserControl
 {
+    /// <summary>Abaixo disso o painel apertaria a conversa.</summary>
+    private const double RoomForRail = 1040;
+
+    /// <summary>Uma tabela com várias colunas precisa de mais: sem o painel, ela cabe sem rolar para o lado.</summary>
+    private const double RoomForRailAndTable = 1440;
+    private const double NarrowestRail = 372;
+    private const double WidestRail = 460;
+
     private AssistantViewModel? _model;
 
     public AssistantView() => InitializeComponent();
@@ -19,6 +28,14 @@ public sealed partial class AssistantView : UserControl
         Follow(DataContext as AssistantViewModel);
         Dispatcher.UIThread.Post(() => Input.Focus(), DispatcherPriority.Loaded);
         ShowLast();
+    }
+
+    /// <summary>Ao lado de uma tela não há painel: a própria tela mostra os números.</summary>
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        Rail.IsVisible = !Classes.Contains("narrow") && availableSize.Width >= (_model?.Overview?.Exchange.HasTable == true ? RoomForRailAndTable : RoomForRail);
+        Rail.Width = Math.Clamp(Math.Round(availableSize.Width * 0.29), NarrowestRail, WidestRail);
+        return base.MeasureOverride(availableSize);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -32,12 +49,24 @@ public sealed partial class AssistantView : UserControl
         if (_model is not null)
         {
             _model.Advanced -= ShowLast;
+            _model.PropertyChanged -= OnModelChanged;
         }
 
         _model = model;
         if (model is not null)
         {
             model.Advanced += ShowLast;
+            model.PropertyChanged += OnModelChanged;
+        }
+    }
+
+    /// <summary>Um assunto novo começa pelo título, mesmo que o anterior tenha sido rolado até o fim.</summary>
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AssistantViewModel.Overview))
+        {
+            InvalidateMeasure();
+            Rail.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault()?.Offset = default;
         }
     }
 

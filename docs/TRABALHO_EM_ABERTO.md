@@ -30,8 +30,10 @@ Os branches dos PRs 17 a 29 foram removidos do GitHub em 27/12/2026, com aprova�
 
 ## LIARTE 6
 
-Um painel ao lado da conversa da Lia fica para a 6.0.0-beta.18. Ele acompanha a última resposta, só com importações: valor mês a mês, CIF/kg, origens e período. Sem conversa, sugere perguntas. Há um rascunho em imagem, ainda sem código. Estoque e análise de crédito entram nele quando esses módulos existirem.
+O painel ao lado da conversa da Lia está pronto em `feat/vnext-lia-painel`, para a 6.0.0-beta.18, e falta o responsável aprovar a tela e a diferença 54. Só trata de importações: estoque e análise de crédito entram nele quando esses módulos existirem.
 
-Todas as diferenças em relação ao LIARTE 5, até a 53, foram aprovadas pelo responsável. Veja [Paridade](../vnext/docs/PARIDADE.md#diferenças-aprovadas).
+A 6.0.0-beta.17 está no [PR 38](https://github.com/Souzlx/Liarte_Interf/pull/38), sem publicar. Em 30/12/2026, o responsável decidiu publicar as duas juntas.
+
+As diferenças em relação ao LIARTE 5, até a 53, foram aprovadas pelo responsável. Veja [Paridade](../vnext/docs/PARIDADE.md#diferenças-aprovadas).
 
 O que falta em cada parte está em [Estado atual](../vnext/docs/STATUS.md) e [Próximas fases](../vnext/docs/ROADMAP.md).

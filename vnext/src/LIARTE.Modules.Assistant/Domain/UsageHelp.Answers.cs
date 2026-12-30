@@ -123,6 +123,7 @@ public static partial class UsageHelp
         unidade: unidade unidades
 
         aolado: ao lado, do lado, lado a lado, junto da tela
+        painel: painel, painel da direita, painel a direita, painel do lado direito, grafico do lado, graficos do lado, graficos ao lado, coluna da direita, lado direito
         lia: lia assistente chat
         ensino: ensino ensina ensine ensinar ensinou ensinei ensinado significado vocabulario
         corrigir: corrigir corrijo corrige corrigi errada errou errado erra polegar joinha dedo
@@ -464,6 +465,9 @@ public static partial class UsageHelp
         new("lia-ao-lado", AssistantCommand.None,
             "Clique em “Lia”, no alto à direita, ou use Ctrl+L: a conversa abre ao lado da tela, e “Mostrar na tela” leva a resposta para ela. Em uma janela estreita, abro na tela inteira.",
             "aolado lia!", "aolado conversa", "aolado pergunta", "aolado tela", "aolado lia abrir!", "aolado lia tela!"),
+        new("painel", AssistantCommand.OpenAssistant,
+            "O painel à direita acompanha a última resposta com números: valor mês a mês, preço por kg e origens do mesmo recorte. Ele muda quando você pergunta outra coisa. Só aparece na minha tela, com a janela larga, e dá lugar a uma tabela com muitas colunas.",
+            "painel!", "painel oque!", "painel aolado!", "painel lia!", "painel aolado oque!", "painel sumiu!", "painel nao!", "painel aolado sumiu!", "painel aolado nao!", "painel usar!", "painel porque!", "painel lia oque!", "painel onde!", "painel lia sumiu!"),
         new("f5", AssistantCommand.None,
             "F5 refaz a consulta de Importações com os dados que já estão no computador. Para buscar meses novos, abra Preferências e clique em “Verificar atualizações”.",
             "f5!", "atalho f5!", "f5 atualizar!"),

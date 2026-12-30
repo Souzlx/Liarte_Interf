@@ -27,6 +27,11 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _hasExchanges;
 
+    /// <summary>Acompanha a última resposta com números; uma conversa no meio não o muda.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOverview))]
+    private OverviewViewModel? _overview;
+
     /// <summary>Leva o recorte da resposta para a tela de Importações.</summary>
     public event Action<ImportQuestion>? OpenRequested;
 
@@ -38,6 +43,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
 
     public ObservableCollection<ExchangeViewModel> Exchanges { get; } = [];
     public bool IsEmpty => !HasExchanges;
+    public bool HasOverview => Overview is not null;
     public int MaximumLength => QuestionReader.MaximumLength;
 
     /// <summary>O que o usuário marcou como certo vem antes dos exemplos prontos.</summary>
@@ -80,6 +86,7 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
         _asking?.Cancel();
         Exchanges.Clear();
         HasExchanges = false;
+        Overview = null;
     }
 
     [RelayCommand]
@@ -236,6 +243,11 @@ public sealed partial class AssistantViewModel(IAssistant assistant, ILogger<Ass
         // Uma conversa limpa durante a espera não abre mais nada.
         if (Exchanges.Contains(exchange))
         {
+            if (exchange.Answer is { } answer)
+            {
+                Overview = answer.Overview is { } overview ? new OverviewViewModel(overview, exchange) : null;
+            }
+
             Execute(command, exchange);
         }
     }

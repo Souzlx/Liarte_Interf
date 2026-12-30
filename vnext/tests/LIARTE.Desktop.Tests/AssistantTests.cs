@@ -191,6 +191,109 @@ public sealed class AssistantTests
         Assert.True(bar.TranslatePoint(default, window)!.Value.X >= conversation.TranslatePoint(new Point(conversation.Bounds.Width, 0), window)!.Value.X - 0.5);
     }
 
+    /// <summary>O painel acompanha a última resposta, fica quieto durante a conversa e dá lugar à conversa quando falta largura.</summary>
+    [AvaloniaTheory]
+    [InlineData(1680, 945, true)]
+    [InlineData(1366, 728, false)]
+    [InlineData(1920, 1040, false)]
+    public async Task Painel_acompanha_a_resposta(double width, double height, bool dark)
+    {
+        Application.Current!.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        await using var profile = new TestProfile();
+        var (host, window) = await profile.OpenAsync(width, height);
+        await TestApp.WaitUntilAsync(() => host.Shell.Imports.HasResult, "primeira carga");
+        host.Shell.OpenCommand.Execute("assistant");
+        var assistant = host.Shell.Assistant;
+        Settle();
+        var rail = window.GetVisualDescendants().OfType<Border>().Single(item => item.Name == "Rail");
+        Assert.True(rail.IsEffectivelyVisible);
+        Assert.Null(assistant.Overview);
+        Shows("vazio", "Pergunte", assistant.Examples[0]);
+        Assert.Single(window.GetVisualDescendants().OfType<Button>(), button => button.IsEffectivelyVisible && AutomationProperties.GetName(button) == assistant.Examples[0]);
+
+        Click(window, assistant.Examples[0]);
+        await TestApp.WaitUntilAsync(() => !assistant.IsBusy && assistant.HasOverview, "resposta do exemplo");
+        await assistant.AskExampleCommand.ExecuteAsync("quanto importamos de acetona?");
+        Shows("acetona", "Acetona", "Valor CIF", "CIF/kg", "Origens", "Abrir em Importações");
+        Assert.Equal(5, assistant.Overview!.Lines.Count);
+        Assert.Equal($"Ver as {assistant.Overview.Lines.Count + 4} origens", assistant.Overview.MoreLabel);
+        Click(window, assistant.Overview.MoreLabel);
+        Shows("acetona-todas", [.. assistant.Exchanges[^1].Answer!.Overview!.Rows.Select(row => row.Label)]);
+        Click(window, "Ver menos");
+        Assert.Equal(5, assistant.Overview.Lines.Count);
+
+        // Agradecer não apaga o que está em análise; outro produto troca tudo.
+        var acetone = assistant.Overview;
+        await assistant.AskExampleCommand.ExecuteAsync("obrigado");
+        Assert.Same(acetone, assistant.Overview);
+        rail.GetVisualDescendants().OfType<ScrollViewer>().First().Offset = new Vector(0, 200);
+        await assistant.AskExampleCommand.ExecuteAsync("e MEK em agosto de 2026?");
+        Settle();
+        Assert.Equal(0, rail.GetVisualDescendants().OfType<ScrollViewer>().First().Offset.Y);
+        Shows("mek", "Metiletilcetona");
+        await assistant.AskExampleCommand.ExecuteAsync("preço da acetona mês a mês em 2025");
+        Shows("preco", "Valor CIF");
+        Assert.False(assistant.Overview!.HasPrices);
+        await assistant.AskExampleCommand.ExecuteAsync("compare acetona e acetato de etila em 2026 com 2025");
+        Shows("comparacao");
+
+        // Uma tabela larga ocupa o lugar do painel até a próxima resposta; em janela larga, cabem os dois.
+        var compared = assistant.Overview!.Exchange.Question;
+        await assistant.AskExampleCommand.ExecuteAsync("importações por país e por porto");
+        Settle();
+        Capture(window, $"painel-tabela-{width}x{height}-{(dark ? "escuro" : "claro")}");
+        Assert.Equal(width > 1650, rail.IsEffectivelyVisible);
+        var table = window.GetVisualDescendants().OfType<AnswerTableGrid>().Last(item => item.IsEffectivelyVisible).FindAncestorOfType<ScrollViewer>()!;
+        Assert.True(table.Extent.Width <= table.Viewport.Width + 0.5, $"a tabela não coube em {width}");
+        await assistant.AskExampleCommand.ExecuteAsync(compared);
+        Settle();
+        Assert.True(rail.IsEffectivelyVisible);
+
+        // O painel abre o mesmo recorte da resposta.
+        var answer = assistant.Overview!.Exchange.Answer!;
+        Click(window, "Abrir o painel em Importações");
+        await TestApp.WaitUntilAsync(() => !host.Shell.Imports.IsLoading, "recorte aberto");
+        Assert.True(host.Shell.IsImports);
+        Assert.Equal(answer.Question.Selection.Codes, host.Shell.Imports.View!.Result.Selection.Codes);
+
+        // Ao lado de uma tela e em janela estreita, só a conversa.
+        host.Shell.ToggleLiaCommand.Execute(null);
+        Settle();
+        Assert.All(window.GetVisualDescendants().OfType<Border>().Where(item => item.Name == "Rail"), item => Assert.False(item.IsEffectivelyVisible));
+        host.Shell.OpenCommand.Execute("assistant");
+        window.Width = 1100;
+        Settle();
+        Assert.All(window.GetVisualDescendants().OfType<Border>().Where(item => item.Name == "Rail"), item => Assert.False(item.IsEffectivelyVisible));
+        window.Width = width;
+        assistant.ClearCommand.Execute(null);
+        Shows("limpo", "Pergunte");
+        Assert.Null(assistant.Overview);
+
+        void Settle()
+        {
+            for (var pass = 0; pass < 3; pass++)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+        }
+
+        void Shows(string name, params string[] expected)
+        {
+            Settle();
+            Capture(window, $"painel-{name}-{width}x{height}-{(dark ? "escuro" : "claro")}");
+            var panel = window.GetVisualDescendants().OfType<Border>().Single(item => item.Name == "Rail" && item.IsEffectivelyVisible);
+            var texts = panel.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && !string.IsNullOrEmpty(text.Text)).ToArray();
+            Assert.All(expected, item => Assert.Contains(texts, text => text.Text == item));
+            Assert.All(texts, text =>
+            {
+                Assert.False(text.TextLayout.TextLines.Any(line => line.HasCollapsed || line.HasOverflowed), $"{name}: texto cortado '{text.Text}'");
+                Assert.True(text.TranslatePoint(new Point(text.Bounds.Width, 0), window)!.Value.X <= width - 28, $"{name}: '{text.Text}' sai do painel");
+            });
+            Assert.True(window.GetVisualDescendants().OfType<TextBox>().Single(box => box.IsEffectivelyVisible && AutomationProperties.GetName(box) == "Pergunta").Bounds.Width >= 480);
+        }
+    }
+
     /// <summary>A explicação de uso oferece a tela certa, e ela só abre com o clique.</summary>
     [AvaloniaFact]
     public async Task Duvida_de_uso_oferece_a_tela_e_abre_no_clique()

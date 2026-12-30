@@ -2,6 +2,12 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## 6.0.0-beta.18, em preparação
+
+- Na tela da Lia, um **painel ao lado da conversa** acompanha a última resposta: valor mês a mês, preço por kg e origens do mesmo recorte. Ele não repete o que a resposta já mostra, troca junto com o assunto e fica parado durante uma conversa. **Abrir em Importações** leva o recorte para a tela.
+- Sem conversa, as perguntas sugeridas ficam no painel. Em janela estreita, ou diante de uma tabela larga, ele dá lugar à conversa.
+- Nos gráficos de linha, o último mês aparece sempre no eixo.
+
 ## 6.0.0-beta.17, 30/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.17)

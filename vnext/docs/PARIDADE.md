@@ -145,4 +145,6 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026, as 15 a 34 em 27/12/
 
 ## Diferenças que aguardam validação
 
-Nenhuma no momento. A próxima recebe o número 54.
+54. **Painel ao lado da Lia.** O painel usa o mesmo recorte e a mesma revisão da resposta. Quando a pergunta é de um mês só, os gráficos mostram os 12 meses que terminam nele, ou os que a base tiver, e a lista continua sendo só do mês. A lista é de origens; se a resposta já as mostra ou se há uma só, passa a produtos, estados ou portos, nesta ordem. As partes são do valor, ou do número perguntado quando ele é peso, FOB, frete ou seguro.
+
+A próxima recebe o número 55.

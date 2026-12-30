@@ -50,6 +50,9 @@ public sealed record Answer
     public AnswerTable? Table { get; init; }
     public string Notice { get; init; } = "";
 
+    /// <summary>O que aparece ao lado da conversa; nulo quando não há o que mostrar.</summary>
+    public Overview? Overview { get; init; }
+
     /// <summary>A tela de Importações não tem filtro de combinação: abriria com outro número.</summary>
     public bool CanOpen => Question.Except.Count == 0;
 }
