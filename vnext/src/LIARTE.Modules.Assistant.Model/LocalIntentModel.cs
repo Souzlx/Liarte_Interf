@@ -22,9 +22,21 @@ public sealed class LocalIntentModel(string file, string folder, ILogger<LocalIn
 
     /// <summary>Abaixo disso, uma sugestão errada incomoda mais do que ajuda.</summary>
     internal const double Confidence = 0.5;
+
+    /// <summary>Numa conversa não há o que confirmar: a resposta já é a resposta.</summary>
+    internal const double TalkConfidence = 0.8;
+
+    /// <summary>Diante de uma chance de alguém estar em perigo, melhor acolher à toa do que ignorar.</summary>
+    internal const double DistressConfidence = 0.5;
     private const int BatchTokens = 128;
+
+    /// <summary>Cabe a maior das instruções e a frase.</summary>
+    private const int ContextTokens = 3072;
     private const int MaximumFailures = 3;
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
+
+    /// <summary>Uma conversa espera menos que uma pergunta.</summary>
+    private static readonly TimeSpan TalkLimit = TimeSpan.FromSeconds(6);
 
     /// <summary>Uma versão nova do LIARTE tenta de novo.</summary>
     internal static readonly string Version = typeof(LocalIntentModel).Assembly.ManifestModule.ModuleVersionId.ToString("N");
@@ -36,7 +48,6 @@ public sealed class LocalIntentModel(string file, string folder, ILogger<LocalIn
 
     private readonly SemaphoreSlim _turn = new(1, 1);
     private readonly CancellationTokenSource _closing = new();
-    private readonly string _preparedFile = Path.Combine(folder, "preparado.bin");
     private readonly string _openFile = Path.Combine(folder, "em-uso.txt");
     private Session? _session;
     private Timer? _release;
@@ -47,20 +58,41 @@ public sealed class LocalIntentModel(string file, string folder, ILogger<LocalIn
 
     public async Task<Intent?> GuessAsync(string question, CancellationToken cancellationToken)
     {
-        if (_failed || !File.Exists(file))
+        var scores = await AskAsync(IntentPrompt.Prompt, question, Limit, cancellationToken).ConfigureAwait(false);
+        var best = Array.IndexOf(scores, scores.DefaultIfEmpty().Max());
+        return best >= 0 && scores[best] >= Confidence ? IntentPrompt.Labels[best].Intent : null;
+    }
+
+    public async Task<Topic?> SenseAsync(string said, CancellationToken cancellationToken)
+    {
+        var scores = await AskAsync(TalkPrompt.Prompt, said, TalkLimit, cancellationToken).ConfigureAwait(false);
+        if (scores.Length == 0)
         {
             return null;
         }
 
+        var best = Array.IndexOf(scores, scores.Max());
+        return scores[Array.FindIndex(TalkPrompt.Labels, item => item.Topic == Topic.Distress)] >= DistressConfidence ? Topic.Distress
+            : scores[best] >= TalkConfidence ? TalkPrompt.Labels[best].Topic : null;
+    }
+
+    /// <returns>Quanto o modelo aposta em cada rótulo; vazio quando ele não está disponível.</returns>
+    private async Task<double[]> AskAsync(ClosedPrompt prompt, string said, TimeSpan limit, CancellationToken cancellationToken)
+    {
+        if (_failed || !File.Exists(file))
+        {
+            return [];
+        }
+
         // Preparar pode demorar mais que a espera em um computador lento: continua por trás e serve à próxima pergunta.
-        var work = Task.Run(() => WorkAsync(question), CancellationToken.None);
+        var work = Task.Run(() => WorkAsync(prompt, said), CancellationToken.None);
         try
         {
-            return await work.WaitAsync(Limit, cancellationToken).ConfigureAwait(false);
+            return await work.WaitAsync(limit, cancellationToken).ConfigureAwait(false);
         }
         catch (TimeoutException)
         {
-            return null;
+            return [];
         }
     }
 
@@ -75,14 +107,14 @@ public sealed class LocalIntentModel(string file, string folder, ILogger<LocalIn
         _turn.Release();
     }
 
-    private async Task<Intent?> WorkAsync(string question)
+    private async Task<double[]> WorkAsync(ClosedPrompt prompt, string said)
     {
         await _turn.WaitAsync().ConfigureAwait(false);
         try
         {
             if (_failed)
             {
-                return null;
+                return [];
             }
 
             // Um erro dentro da biblioteca fecharia o programa sem passar por aqui. A marca impede que isso se repita sempre.
@@ -92,21 +124,21 @@ public sealed class LocalIntentModel(string file, string folder, ILogger<LocalIn
             {
                 _failed = true;
                 logger.LogWarning("Modelo local desligado: o programa fechou {Count} vezes enquanto ele trabalhava", failures);
-                return null;
+                return [];
             }
 
             await File.WriteAllTextAsync(_openFile, $"{Version} {failures + 1}").ConfigureAwait(false);
-            _session ??= await Session.OpenAsync(file, _preparedFile, _closing.Token).ConfigureAwait(false);
-            var intent = await _session.GuessAsync(question, _closing.Token).ConfigureAwait(false);
+            _session ??= await Session.OpenAsync(file, folder, _closing.Token).ConfigureAwait(false);
+            var scores = await _session.AskAsync(prompt, said, _closing.Token).ConfigureAwait(false);
             File.Delete(_openFile);
             _release ??= new Timer(_ => Release());
             _release.Change(Idle, Timeout.InfiniteTimeSpan);
-            return intent;
+            return scores;
         }
         catch (OperationCanceledException)
         {
             File.Delete(_openFile);
-            return null;
+            return [];
         }
         catch (Exception exception)
         {
@@ -114,7 +146,7 @@ public sealed class LocalIntentModel(string file, string folder, ILogger<LocalIn
             _failed = true;
             File.Delete(_openFile);
             logger.LogWarning("Modelo local não disponível: {Kind}", exception.GetType().Name);
-            return null;
+            return [];
         }
         finally
         {
@@ -133,95 +165,90 @@ public sealed class LocalIntentModel(string file, string folder, ILogger<LocalIn
         }
     }
 
-    /// <summary>O modelo aberto, com as instruções já processadas.</summary>
+    /// <summary>O modelo aberto, com as instruções de cada escolha processadas no primeiro uso.</summary>
     private sealed class Session : IDisposable
     {
         private readonly LLamaWeights _weights;
         private readonly LLamaContext _context;
         private readonly LLamaBatch _batch = new();
-        private readonly LLamaToken[] _labels;
-        private LLamaContext.State? _prepared;
+        private readonly string _file;
+        private readonly string _folder;
+        private readonly Dictionary<string, Prepared> _prepared = new(StringComparer.Ordinal);
         private int _position;
 
-        private Session(LLamaWeights weights, ModelParams parameters)
+        private Session(LLamaWeights weights, ModelParams parameters, string file, string folder)
         {
-            _weights = weights;
+            (_weights, _file, _folder) = (weights, file, folder);
             _context = weights.CreateContext(parameters);
-            _labels = [.. IntentPrompt.Labels.Select(item => _context.Tokenize(item.Label, addBos: false, special: false)[0])];
-            if (_labels.Distinct().Count() != _labels.Length)
-            {
-                throw new InvalidDataException("Dois rótulos começam igual neste modelo.");
-            }
         }
 
-        public static async Task<Session> OpenAsync(string file, string preparedFile, CancellationToken cancellationToken)
+        public static async Task<Session> OpenAsync(string file, string folder, CancellationToken cancellationToken)
         {
             // Metade dos processadores lógicos: o computador continua respondendo enquanto a Lia pensa.
             var threads = Math.Clamp(Environment.ProcessorCount / 2, 1, 8);
-            var parameters = new ModelParams(file) { ContextSize = 2048, BatchSize = BatchTokens, GpuLayerCount = 0, Threads = threads, BatchThreads = threads };
-            var session = new Session(await LLamaWeights.LoadFromFileAsync(parameters, cancellationToken).ConfigureAwait(false), parameters);
-            try
-            {
-                await session.PrepareAsync(file, preparedFile, cancellationToken).ConfigureAwait(false);
-                return session;
-            }
-            catch
-            {
-                session.Dispose();
-                throw;
-            }
+            var parameters = new ModelParams(file) { ContextSize = ContextTokens, BatchSize = BatchTokens, GpuLayerCount = 0, Threads = threads, BatchThreads = threads };
+            return new Session(await LLamaWeights.LoadFromFileAsync(parameters, cancellationToken).ConfigureAwait(false), parameters, file, folder);
         }
 
-        public async Task<Intent?> GuessAsync(string question, CancellationToken cancellationToken)
+        public async Task<double[]> AskAsync(ClosedPrompt prompt, string said, CancellationToken cancellationToken)
         {
-            _context.LoadState(_prepared!);
-            var opening = _position;
-            try
+            if (!_prepared.TryGetValue(prompt.File, out var prepared))
             {
-                await FeedAsync(_context.Tokenize(IntentPrompt.For(question), addBos: false, special: true), cancellationToken).ConfigureAwait(false);
-            }
-            finally
-            {
-                _position = opening;
+                prepared = await PrepareAsync(prompt, cancellationToken).ConfigureAwait(false);
+                _prepared.Add(prompt.File, prepared);
             }
 
-            var scores = Scores();
-            var best = Enumerable.Range(0, scores.Length).MaxBy(index => scores[index]);
-            return scores[best] >= Confidence ? IntentPrompt.Labels[best].Intent : null;
+            _context.LoadState(prepared.State);
+            _position = prepared.Length;
+            await FeedAsync(_context.Tokenize(ClosedPrompt.For(said), addBos: false, special: true), cancellationToken).ConfigureAwait(false);
+            return Scores(prepared.Labels);
         }
 
         public void Dispose()
         {
-            _prepared?.Dispose();
+            foreach (var prepared in _prepared.Values)
+            {
+                prepared.State.Dispose();
+            }
+
             _context.Dispose();
             _weights.Dispose();
         }
 
         /// <summary>Processa as instruções uma vez por computador; depois, lê do disco o que já foi feito, se estiver inteiro.</summary>
-        private async Task PrepareAsync(string file, string preparedFile, CancellationToken cancellationToken)
+        private async Task<Prepared> PrepareAsync(ClosedPrompt prompt, CancellationToken cancellationToken)
         {
-            var tokens = _context.Tokenize(IntentPrompt.Opening, addBos: false, special: true);
-            var key = SHA256.HashData(Encoding.UTF8.GetBytes($"{typeof(LLamaContext).Assembly.GetName().Version}|{new FileInfo(file).Length}|{File.GetLastWriteTimeUtc(file).Ticks}|{IntentPrompt.Opening}"));
+            LLamaToken[] labels = [.. prompt.Labels.Select(label => _context.Tokenize(label, addBos: false, special: false)[0])];
+            if (labels.Distinct().Count() != labels.Length)
+            {
+                throw new InvalidDataException("Dois rótulos começam igual neste modelo.");
+            }
+
+            var preparedFile = Path.Combine(_folder, prompt.File);
+            var tokens = _context.Tokenize(prompt.Opening, addBos: false, special: true);
+            var key = SHA256.HashData(Encoding.UTF8.GetBytes($"{typeof(LLamaContext).Assembly.GetName().Version}|{ContextTokens}|{new FileInfo(_file).Length}|{File.GetLastWriteTimeUtc(_file).Ticks}|{prompt.Opening}"));
             if (File.Exists(preparedFile))
             {
                 var saved = await File.ReadAllBytesAsync(preparedFile, cancellationToken).ConfigureAwait(false);
                 if (saved.Length > 64 && saved.AsSpan(0, 32).SequenceEqual(key) && saved.AsSpan(32, 32).SequenceEqual(SHA256.HashData(saved.AsSpan(64))))
                 {
                     using var stream = new MemoryStream(saved, 64, saved.Length - 64);
-                    _prepared = await LLamaContext.State.LoadAsync(stream).ConfigureAwait(false);
-                    _position = tokens.Length;
-                    return;
+                    return new Prepared(labels, await LLamaContext.State.LoadAsync(stream).ConfigureAwait(false), tokens.Length);
                 }
             }
 
+            // Outra escolha pode ter passado por aqui: o contexto recomeça vazio.
+            _context.NativeHandle.MemoryClear();
+            _position = 0;
             await FeedAsync(tokens, cancellationToken).ConfigureAwait(false);
-            _prepared = _context.GetState();
+            var prepared = _context.GetState();
             using var state = new MemoryStream();
-            await _prepared.SaveAsync(state).ConfigureAwait(false);
+            await prepared.SaveAsync(state).ConfigureAwait(false);
             var content = state.ToArray();
             var temporary = preparedFile + ".tmp";
             await File.WriteAllBytesAsync(temporary, [.. key, .. SHA256.HashData(content), .. content], cancellationToken).ConfigureAwait(false);
             File.Move(temporary, preparedFile, overwrite: true);
+            return new Prepared(labels, prepared, tokens.Length);
         }
 
         private async Task FeedAsync(LLamaToken[] tokens, CancellationToken cancellationToken)
@@ -243,18 +270,23 @@ public sealed class LocalIntentModel(string file, string folder, ILogger<LocalIn
         }
 
         /// <summary>Quanto o modelo aposta em cada rótulo, somando um.</summary>
-        private double[] Scores()
+        private double[] Scores(LLamaToken[] labels)
         {
             var logits = _context.NativeHandle.GetLogitsIth(_batch.TokenCount - 1);
-            var chosen = new double[_labels.Length];
+            var chosen = new double[labels.Length];
             for (var index = 0; index < chosen.Length; index++)
             {
-                chosen[index] = logits[(int)_labels[index]];
+                chosen[index] = logits[(int)labels[index]];
             }
 
             var highest = chosen.Max();
             var total = chosen.Sum(value => Math.Exp(value - highest));
             return [.. chosen.Select(value => Math.Exp(value - highest) / total)];
         }
+
+        /// <param name="Labels">A primeira parte de cada rótulo.</param>
+        /// <param name="State">O contexto depois das instruções.</param>
+        /// <param name="Length">Quantas partes as instruções ocupam.</param>
+        private sealed record Prepared(LLamaToken[] Labels, LLamaContext.State State, int Length);
     }
 }

@@ -86,7 +86,7 @@ O Assistente não existe no Python. Ele usa as mesmas regras de Importações, i
 
 ## Diferenças aprovadas
 
-O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 34 em 27/12/2026.
+O responsável aprovou as diferenças 1 a 14 em 26/12/2026, as 15 a 34 em 27/12/2026, as 35 a 45 em 28/12/2026 e as 46 a 54 em 30/12/2026.
 
 1. **Limite por registro.** O Python aceita até 256 dígitos por métrica. O VNext guarda 64 bits e recusa um registro maior com mensagem explícita. Os totais não têm limite.
 2. **Conferência das linhas.** O Python revalida o período ao carregá-lo. O VNext confere ao publicar, auditar, copiar e restaurar. Uma edição manual do arquivo entre esses momentos não é percebida pela consulta.
@@ -133,11 +133,17 @@ O responsável aprovou as diferenças 1 a 14 em 26/12/2026 e as 15 a 34 em 27/12
 43. **Origem mais barata.** Na página do produto, é a de menor CIF por kg entre as que têm pelo menos 1.000 kg, 1 % do peso do período e no máximo 1 % do valor sem peso.
 44. **Nomes dos portos.** "0817800 - PORTO DE SANTOS" aparece como "Porto de Santos". O nome publicado continua na dica e nos arquivos exportados. Muda a diferença 8.
 45. **Início sem filtros.** Os avisos e o valor do Estoque consideram a base inteira, com os limites escolhidos em Alertas, mesmo que a tela de Estoque esteja filtrada.
-
-## Diferenças que aguardam validação
-
-46. **Mudou a origem.** Nas listas de preços do Início, o aviso aparece quando a parte de um país no peso do produto mudou pelo menos 25 pontos percentuais de um mês para o outro e essa mudança puxa o preço para o mesmo lado: ganhou peso um país mais caro que a média do mês anterior, ou perdeu peso um mais barato, em uma alta; o contrário, em uma queda. A dica mostra o país e as duas partes. O aviso foi pedido pelo responsável; o limite de 25 pontos aguarda validação.
+46. **Mudou a origem.** Nas listas de preços do Início, o aviso aparece quando a parte de um país no peso do produto mudou pelo menos 25 pontos percentuais de um mês para o outro e essa mudança puxa o preço para o mesmo lado: ganhou peso um país mais caro que a média do mês anterior, ou perdeu peso um mais barato, em uma alta; o contrário, em uma queda. A dica mostra o país e as duas partes. Nos 60 meses até novembro de 2026, apareceu em 170 das 360 linhas.
 47. **Pedidos gerais à Lia.** "Me dá um resumo" e "como estamos?" respondem com o valor importado no ano; "novidades", com o que mudou em 12 meses; "como está o mercado?", com a variação no ano. A resposta mostra o período usado.
 48. **Leituras novas da Lia.** "Jan 25" é janeiro de 2025, porque a base não separa dias. "Nos últimos anos" mostra ano a ano; antes, os últimos 12 meses. "Quanto estão cobrando na acetona" pede o preço; antes, o valor.
 
-A próxima recebe o número 49.
+49. **Ano com dois algarismos.** "Acetona em 24" é 2024, e "MEK 23 24 25" soma os três anos. Antes, a Lia dizia que não reconhecia "24".
+50. **Há quanto tempo não vem.** "Faz tempo que não vem MEK" responde com o último mês em que veio.
+51. **Somar e escolher.** "Acetona mais MEK" soma os dois produtos. "É melhor comprar da Bélgica ou dos Estados Unidos?" compara o preço por kg.
+52. **O que a base não separa.** Um valor mínimo ou máximo e o valor médio por importação são recusados com o motivo: a Lia não filtra por valor, e a base soma cada mês, sem mostrar cada compra.
+53. **Conversa reconhecida pelo modelo.** Quando nenhuma regra conhece a frase e ela não fala de importações, o modelo local indica o tipo de conversa, com pelo menos 80 % de certeza (50 % quando pode haver risco à vida). A resposta é um texto pronto e nunca traz número.
+54. **Painel ao lado da Lia.** O painel usa o mesmo recorte e a mesma revisão da resposta. Quando a pergunta é de um mês só, os gráficos mostram os 12 meses que terminam nele, ou os que a base tiver, e a lista continua sendo só do mês. A lista é de origens; se a resposta já as mostra ou se há uma só, passa a produtos, estados ou portos, nesta ordem. As partes são do valor, ou do número perguntado quando ele é peso, FOB, frete ou seguro.
+
+## Diferenças que aguardam validação
+
+Nenhuma no momento. A próxima recebe o número 55.

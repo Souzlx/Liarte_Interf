@@ -81,6 +81,8 @@ As dez bases anteriores ficam guardadas e podem voltar.
 
 ![Conversa com a Lia, com dados de demonstração](evidencias/assistente.png)
 
+**Painel da resposta.** À direita da conversa ficam o valor mês a mês, o preço por kg e as origens do que você acabou de perguntar. O painel troca a cada resposta com números. Se você perguntou por um mês só, os gráficos mostram um ano, com o mês em destaque. **Abrir em Importações** leva o mesmo recorte para a tela. Em janela estreita, ou quando a resposta é uma tabela larga, o painel dá lugar à conversa.
+
 **Ao lado da tela.** O botão **Lia**, no alto à direita, ou `Ctrl+L`, abre a conversa sem sair de onde você está. **Mostrar na tela** leva o recorte da resposta para Importações. Em uma janela estreita, ela ocupa a tela inteira.
 
 ![Lia ao lado de Importações, com dados de demonstração](evidencias/lia-ao-lado.png)
@@ -115,7 +117,7 @@ Responde perguntas sobre Importações com os dados que já estão no computador
 
 **O que a base não tem.** Lucro, impostos, prazos, empresas e cotações não estão no Comex Stat. A Lia diz isso e sugere a pergunta mais próxima que ela sabe responder, com o produto citado.
 
-**Conversa.** A Lia responde a cumprimentos, agradecimentos e perguntas como "quem é você?" e "o que você sabe fazer?". Acompanha o seu jeito de falar e, se você disser "me chamo Ana", passa a usar o seu nome. Em **Aprendido** dá para ver e apagar essas duas lembranças; "esqueça meu nome" também funciona. Palavrões e provocações recebem uma resposta educada.
+**Conversa.** A Lia responde a cumprimentos, agradecimentos e perguntas como "quem é você?" e "o que você sabe fazer?". Acompanha o seu jeito de falar e, se você disser "me chamo Ana", passa a usar o seu nome. Em **Aprendido** dá para ver e apagar essas duas lembranças; "esqueça meu nome" também funciona. Entende erros, abreviações e figurinhas. Sobre outros assuntos, responde curto e volta para as importações. Palavrões e provocações recebem uma resposta educada.
 
 Ela também obedece a "abra o estoque", "mude para o modo escuro" e "limpe a conversa".
 

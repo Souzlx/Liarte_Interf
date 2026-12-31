@@ -1,4 +1,3 @@
-using System.Text;
 using LIARTE.Modules.Assistant.Domain;
 
 namespace LIARTE.Modules.Assistant.Model;
@@ -92,25 +91,5 @@ internal static class IntentPrompt
         ("há quanto tempo não vem silicone", "última"),
     ];
 
-    /// <summary>A parte que não muda, processada uma vez e guardada.</summary>
-    public static string Opening { get; } = Write();
-
-    /// <summary>Os sinais do formato saem da pergunta, para ela não se passar por instrução.</summary>
-    public static string For(string question) =>
-        Ask(new StringBuilder(), question.Replace("<|", "", StringComparison.Ordinal).Replace("|>", "", StringComparison.Ordinal).ReplaceLineEndings(" ")).ToString();
-
-    private static string Write()
-    {
-        var prompt = new StringBuilder("<|im_start|>system\n").Append(Instruction.ReplaceLineEndings("\n")).Append("<|im_end|>\n");
-        foreach (var (said, label) in Samples)
-        {
-            Ask(prompt, said).Append(label).Append("<|im_end|>\n");
-        }
-
-        return prompt.ToString();
-    }
-
-    /// <summary>Formato de conversa ChatML, com o raciocínio já encerrado: a resposta começa direto pelo rótulo.</summary>
-    private static StringBuilder Ask(StringBuilder prompt, string question) =>
-        prompt.Append("<|im_start|>user\n").Append(question).Append("<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n");
+    public static ClosedPrompt Prompt { get; } = new("preparado.bin", ClosedPrompt.Write(Instruction, Samples), [.. Labels.Select(item => item.Label)]);
 }

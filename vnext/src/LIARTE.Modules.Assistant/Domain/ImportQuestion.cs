@@ -164,6 +164,9 @@ public sealed record ImportQuestion
     /// <summary>A pergunta fala em fornecedores, mas a fonte só conhece países.</summary>
     public bool AsksAboutSellers { get; init; }
 
+    /// <summary>O recorte da pergunta anterior da mesma conversa, para "qual a diferença?" e "soma os dois".</summary>
+    public Selection? Before { get; init; }
+
     public ImportQuestion Validated()
     {
         if (!Enum.IsDefined(Kind) || !Enum.IsDefined(Measure) || (By is { } by && !Enum.IsDefined(by)) || Rows is < 1 or > MaximumRows)

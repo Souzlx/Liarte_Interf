@@ -35,7 +35,7 @@ public static partial class UsageHelp
         oque: significa significam serve servem, o que e, o que sao, o que significa, para que serve, pra que serve, para que servem, pra que servem, o que faz, o que fazem, o que tem, o que mostra, o que quer dizer, quer dizer, que e isso, o que aparece, o que acontece, o que da para fazer, o que da pra fazer, o que posso fazer, para que e, pra que e, faz o que, serve para que, serve pra que, e o que, o que sera
         porque: porque, por que, qual o motivo, por qual motivo, por que motivo, qual a razao
         nao: nao nunca nenhum nenhuma nada
-        erro: erro erros problema problemas falha falhas falhou falhando trava travou travando travado congelou congelando bug bugou bugado quebrou estragou corrompeu corrompida corrompido parou, deu errado, deu ruim, deu pau, deu erro, deu problema, fecha sozinho, fechou sozinho, fechando sozinho, nao funciona, nao funcionou, nao esta funcionando, fechou do nada, fecha do nada, nao abre, nao abriu, nao carrega, nao carregou, ficou branca, ficou branco, tela branca, nao liga
+        erro: erro erros vermelho vermelha problema problemas falha falhas falhou falhando trava travou travando travado congelou congelando bug bugou bugado quebrou estragou corrompeu corrompida corrompido parou, deu errado, deu ruim, deu pau, deu erro, deu problema, fecha sozinho, fechou sozinho, fechando sozinho, nao funciona, nao funcionou, nao esta funcionando, fechou do nada, fecha do nada, nao abre, nao abriu, nao carrega, nao carregou, ficou branca, ficou branco, tela branca, nao liga
         sumiu: perco sumiu sumiram desapareceu desapareceram perdi perdeu perderam perder perde some somem sumir
         existe: tem existe existem ha possui temos teria, vai ter, voces tem
         quando: quando frequencia demora demorando demorar tempo, quanto tempo, quantas vezes, de quanto em quanto tempo, com que frequencia, a cada quanto tempo, que horas, que dia
@@ -45,7 +45,7 @@ public static partial class UsageHelp
         quero: quero queria preciso gostaria saber sei
 
         exportar: exportar exporto exporta exporte exportando exportacao extrair extraio gerar gero gera gere, tirar um relatorio, tirar relatorio, tiro um relatorio
-        exportado: exportei exportado exportada exportados salvei baixei gerei gerado gerada
+        exportado: exportei exportado exportada exportados exportou salvei baixei gerei gerado gerada
         baixar: baixar baixo baixa baixe baixando baixou download downloads
         salvar: salvar salvo salva salve salvando salvas salvos salvou guardar guardo guarda guardada guardadas guardado guardados gravar gravo favoritar favorito favoritos favorita favoritas, deixar salvo, deixar salva
         abrir: abrir abro abre abra
@@ -109,7 +109,7 @@ public static partial class UsageHelp
 
         estoque: estoque estoques
         liarte5: liarte5, liarte 5, liarte 6, liarte6, versao antiga, versao anterior, programa antigo, versao 5, versao 6, 5 para o 6, 6 para o 5, 5 e o 6, liarte 5 para o 6, liarte 5 e o 6, liarte 5 e 6, liarte antigo, liarte velho, liarte anterior
-        powerbi: pbix bi powerbi, power bi
+        powerbi: pbix bi powerbi, power bi, importo a planilha, importar a planilha, importo planilha, importar planilha, importo o excel, importar o excel, importar excel, importo excel
         ponto: pontoliarte, arquivo liarte, arquivos liarte, base liarte, bases liarte
         posicoes: posicao posicoes saldo saldos
         alerta: alerta alertas aviso avisos
@@ -123,6 +123,7 @@ public static partial class UsageHelp
         unidade: unidade unidades
 
         aolado: ao lado, do lado, lado a lado, junto da tela
+        painel: painel, painel da direita, painel a direita, painel do lado direito, grafico do lado, graficos do lado, graficos ao lado, coluna da direita, lado direito
         lia: lia assistente chat
         ensino: ensino ensina ensine ensinar ensinou ensinei ensinado significado vocabulario
         corrigir: corrigir corrijo corrige corrigi errada errou errado erra polegar joinha dedo
@@ -132,7 +133,7 @@ public static partial class UsageHelp
         palavra: palavra palavras termo sigla
         entender: entende entendeu entender entendi reconhece reconheceu reconhecer
         confiar: confiar confiavel confiaveis confio certeza corretos corretas correto correta certos certas certo certa verdadeiros confere conferir inventa inventar inventou chuta chutar chute palpite mentira
-        privacidade: privacidade sigilo sigiloso confidencial expostos vazam vaza seguranca, e seguro, esta seguro, estao seguros, ficam seguros, guarda o que eu falo, guarda o que eu digo, guarda o que eu escrevo, guarda o que eu pergunto, ve o que eu pergunto, ve o que eu escrevo, ve o que eu falo, le o que eu escrevo
+        privacidade: privacidade sigilo sigiloso confidencial expostos vazam vaza seguranca, e seguro, esta seguro, estao seguros, ficam seguros, guarda o que eu falo, guarda o que eu digo, guarda o que eu escrevo, guarda o que eu pergunto, ve o que eu pergunto, ve o que eu escrevo, ve o que eu falo, le o que eu escrevo, ver o que eu pergunto, ver o que eu escrevo, ver o que eu falo, ler o que eu escrevo, ler o que eu pergunto, gravado o que eu escrevo, gravado o que eu falo, gravado o que eu pergunto, gravado o que eu digito, salvo o que eu escrevo
         fora: fora nuvem online servidor servidores terceiros
         voz: voz audio microfone
 
@@ -157,8 +158,15 @@ public static partial class UsageHelp
         outropc: roda rodar mac macos linux celular android iphone ios tablet ipad site navegador web
         computador: computador computadores pc maquina notebook formatar formatei
         pasta: pasta pastas diretorio disco
-        lento: lerdo lerda lento lenta lentidao lentos devagar, ficou pesado, esta pesado, muito pesado
-        gigas: gb gigas espaco ram ocupa ocupar ocupando, memoria usa, memoria ocupa, memoria gasta, memoria ram, usa de memoria, ocupa de memoria
+        lento: lerdo lerda lento lenta lentidao lentos devagar, demorando para carregar, demorando pra carregar, demora para carregar, demora pra carregar, demorando para abrir, demorando pra abrir, demora para abrir, demora pra abrir, demorando muito, ficou pesado, esta pesado, muito pesado
+        dequem: dadosdequem, so da nossa empresa, so da empresa, so da minha empresa, da empresa ou do brasil, da nossa empresa ou do brasil, da empresa ou do pais, do brasil todo, do brasil inteiro, do pais todo, do pais inteiro
+        ponto-cor: bolinha bolinhas pontinho pontinhos, ponto colorido, ponto laranja, ponto azul, bolinha colorida, bolinha laranja, bolinha azul, pontinho colorido
+        buraco: buraco buracos quebrada quebrado interrompida interrompido falhada, linha do grafico cortada, linha cortada, faltando pedaco
+        media: media medias
+        sinal: negativo negativos tracinho, sinal de menos, menos no preco, menos na variacao, menos no percentual, menos na frente, o sinal
+        sair: saio, como sair, como fecho, fechar o programa, fecho o programa, fechar a lia, fecho a lia, fecho voce
+        detalhe: detalhe detalhes
+        gigas: gb gigas ram ocupa ocupar ocupando, espaco em disco, espaco no disco, espaco no computador, quanto espaco, muito espaco, ocupa espaco, memoria usa, memoria ocupa, memoria gasta, memoria ram, usa de memoria, ocupa de memoria
         senha: senha senhas login logar usuario usuarios acesso acessos perfil perfis, minha conta, criar conta, criar uma conta, ter conta, ter uma conta
         colega: colega colegas equipe time chefe pessoas empresa vendedor vendedores gerente diretor diretoria chefia coordenador pessoal comercial cliente clientes, para eles, pra eles, outra pessoa, outras pessoas
         idioma: idioma idiomas ingles espanhol lingua
@@ -166,7 +174,7 @@ public static partial class UsageHelp
         usar: navegar navego usar uso usa usando utilizar utilizo funciona funcionam funcionamento mexer mexo operar comecar comeco
         editar: editar edito edita lancar lanco cadastrar cadastro incluir incluo inserir insiro adicionar adiciono acrescentar acrescento criar crio cria
         credito: credito creditos cobranca inadimplencia
-        notificar: notificar notificacao notificacoes avisa avisar lembrete lembretes agendar agendamento automatico automatica automaticamente sozinho sozinha
+        notificar: notificar notificacao notificacoes avisa avisar avise lembrete lembretes agendar agendamento automatico automatica automaticamente sozinho sozinha
         """;
 
     private const string FillerTable = """
@@ -181,13 +189,17 @@ public static partial class UsageHelp
 
     private static Entry[] Write() =>
     [
+        new("dados-de-quem", AssistantCommand.None,
+            "São as importações do Brasil inteiro, publicadas pelo Comex Stat, só dos produtos que o LIARTE acompanha. Elas não mostram qual empresa comprou, então não dá para separar as da sua.",
+            "dequem!!"),
+
         // Importações: escolher o que ver
         new("filtrar", AssistantCommand.OpenImports,
             "Em Importações, clique em “Filtros”, ao lado do período, e abra a base, produtos, origens, estados ou portos e aeroportos. Marque o que quer e clique em “Aplicar”. No “Resumo”, um clique em uma origem ou em um mês do gráfico também filtra. O que está em uso aparece ao lado, e o X retira.",
-            "filtro", "?~ produto", "?~ origem", "?~ importacoes", "aplicar filtro", "filtro mudar nao", "filtro produto", "filtro origem", "filtro lugar", "filtro importacoes", "filtro aplicar", "mudar produto", "mudar origem", "aplicar", "filtro nao", "buscar produto", "buscar origem"),
+            "filtro sumiu", "filtro", "?~ produto", "?~ origem", "?~ importacoes", "aplicar filtro", "filtro mudar nao", "filtro produto", "filtro origem", "filtro lugar", "filtro importacoes", "filtro aplicar", "mudar produto", "mudar origem", "aplicar", "filtro nao", "buscar produto", "buscar origem"),
         new("periodo", AssistantCommand.OpenImports,
             "Em Importações, clique no período, ao lado das abas. Use “Último mês”, “12 meses”, “Ano atual” ou “Tudo”, ou escolha o mês inicial e o final, e clique em “Aplicar”.",
-            "mudar periodo", "?~ periodo", "filtro periodo", "buscar periodo", "periodo aplicar"),
+            "~ periodo todas", "mudar periodo", "?~ periodo", "filtro periodo", "buscar periodo", "periodo aplicar"),
         new("limpar-filtros", AssistantCommand.OpenImports,
             "Clique em “Limpar filtros”, ao lado dos filtros. Ele tira o mês escolhido, produtos, origens, estados e portos; o período e a base continuam os mesmos. Para tirar um só, clique no X ao lado do nome.",
             "zero filtro", "restaurar filtro", "limpar todas filtro", "?~ limpar", "limpar filtro!", "apagar filtro", "limpar produto", "limpar origem"),
@@ -199,7 +211,7 @@ public static partial class UsageHelp
             "municipal lugar", "~ importacoes municipio", "filtro municipio", "~ municipio"),
         new("sem-resultado", AssistantCommand.OpenImports,
             "“Nenhuma importação encontrada” quer dizer que não há registro com aquela combinação. Clique em “Limpar filtros” ou aumente o período.",
-            "zero!!", "zero porque!!", "semresultado!!", "filtro semresultado!!", "vazio importacoes", "vazio filtro", "filtro sumiu", "porque nao importacoes", "vazio registros"),
+            "zero!!", "zero porque!!", "semresultado!!", "filtro semresultado!!", "vazio importacoes", "vazio filtro", "porque nao importacoes", "vazio registros"),
 
         // Importações: ler
         new("importacoes", AssistantCommand.OpenImports,
@@ -213,7 +225,7 @@ public static partial class UsageHelp
             "compras oque", "compras menu", "~ preco origem comparar", "~ preco origem", "compras ordenar", "compras usar", "compras ajuda"),
         new("registros", AssistantCommand.OpenImports,
             "“Registros” lista cada linha publicada pelo Comex Stat. Uma linha soma o mês por produto, origem, estado e porto; não é um embarque.",
-            "registros pagina oque", "registros embarque!!", "embarque", "registros oque", "~ registros", "registros menu", "registros ajuda"),
+            "~ detalhe importacoes", "~ detalhe registros", "registros pagina oque", "registros embarque!!", "embarque", "registros oque", "~ registros", "registros menu", "registros ajuda"),
         new("buscar-registros", AssistantCommand.OpenImports,
             "Em “Registros”, digite produto, NCM, origem, estado, porto ou mês no campo de busca e clique em “Buscar”.",
             "~ buscar importacoes", "onde importacoes", "buscar", "existe buscar", "buscar registros", "consulta registros", "buscar pagina"),
@@ -229,6 +241,15 @@ public static partial class UsageHelp
         new("grafico", AssistantCommand.OpenImports,
             "Em “Resumo”, os botões acima do gráfico trocam entre valor, peso e preço por quilo. Os três pontos trazem o preço FOB, o frete, a variação mensal e a média de 3 meses. Um clique em um mês mostra os números só dele; outro clique volta ao período.",
             "grafico", "mudar grafico", "grafico preco", "grafico usar", "grafico resumo", "grafico importacoes"),
+        new("buraco-grafico", AssistantCommand.OpenImports,
+            "Quando não há importação em um mês, não há preço por quilo, e a linha fica interrompida ali. Confira o recorte: menos filtros costumam preencher mais meses.",
+            "buraco!!", "buraco grafico!!", "buraco grafico porque!!", "buraco pagina!!", "buraco grafico pagina!!", "buraco pagina grafico porque!!"),
+        new("media-grafico", AssistantCommand.OpenImports,
+            "É a média do mês com os dois anteriores. Ela suaviza os altos e baixos do gráfico. Para ligar, abra os três pontos acima dele, em “Resumo”, e marque “Média de 3 meses”.",
+            "media periodo oque", "media grafico", "media grafico periodo", "media periodo grafico oque", "~ media periodo"),
+        new("sinal-menos", AssistantCommand.None,
+            "O sinal de menos mostra uma queda em relação ao período comparado. Sem ele, houve alta.",
+            "sinal", "sinal oque", "sinal preco", "sinal preco oque", "sinal numeros", "sinal numeros oque", "sinal!"),
         new("mes-grafico", AssistantCommand.OpenImports,
             "Em “Resumo”, clique no mês no gráfico: os números, as origens e os produtos passam a ser só dele, comparados ao mês anterior. Outro clique volta ao período.",
             "filtro grafico", "periodo grafico", "grafico filtro periodo"),
@@ -253,6 +274,9 @@ public static partial class UsageHelp
         new("comparar", AssistantCommand.OpenImports,
             "“Resumo” compara o período escolhido com os mesmos meses do ano anterior. Para outros períodos, pergunte aqui: “importações de 2025 contra 2024”.",
             "?comparar", "~ comparar", "~ comparar periodo", "~ comparar anterior", "~ comparar importacoes", "~ comparar periodo anterior", "~ comparar importacoes periodo", "comparar resumo", "~ comparar origem"),
+        new("comparar-produtos", AssistantCommand.None,
+            "Pergunte aqui: “acetona x MEK em 2025”. Mostro os dois lado a lado. Também vale para países, estados e portos.",
+            "~ comparar produto", "comparar produto pode", "~ comparar produto periodo", "~ comparar lugar"),
         new("sem-comparacao", AssistantCommand.OpenImports,
             "A comparação só aparece quando a base tem todos os meses do ano anterior. Escolha um período mais recente.",
             "comparar sumiu!", "comparar nao", "comparar porque nao", "comparar periodo nao", "comparar anterior nao"),
@@ -279,9 +303,12 @@ public static partial class UsageHelp
             "colega enviar!", "enviar", "enviar arquivo", "enviar importacoes", "enviar pdf", "enviar colega", "enviar consulta", "enviar tabela", "enviar excel colega", "enviar dados colega", "enviar arquivo colega"),
         new("exportar-resposta", AssistantCommand.None,
             "Clique no botão com o gráfico, ao lado da resposta, ou em “Mostrar na tela”: o mesmo recorte abre em Importações. Lá, use “Exportar”.",
-            "exportar pergunta", "exportar lia", "exportar conversa", "excel pergunta", "salvar pergunta", "baixar pergunta", "exportar pergunta excel", "exportar lia pergunta", "salvar pergunta excel", "baixar pergunta excel"),
+            "exportar pergunta", "exportar lia", "exportar conversa", "excel pergunta", "baixar pergunta", "exportar pergunta excel", "exportar lia pergunta", "salvar pergunta excel", "baixar pergunta excel"),
 
         // Consultas salvas
+        new("salvar-resposta", AssistantCommand.None,
+            "Clique em “Mostrar na tela”, abaixo da resposta: o mesmo recorte abre em Importações. Lá, clique na estrela, no alto à direita, para salvar a consulta.",
+            "salvar pergunta", "salvar pergunta lia", "salvar pergunta colocar"),
         new("salvar-consulta", AssistantCommand.OpenImports,
             "Em Importações, monte os filtros e clique na estrela, no alto à direita, ou use Ctrl+S. Dê um nome e clique em “Salvar”. A consulta aparece abaixo do título e abre com um clique.",
             "salvar filtro novamente", "filtro novamente", "salvar filtro todas", "salvar consulta!", "salvar filtro!", "salvar", "estrela", "salvar periodo", "salvar importacoes", "salvar estrela", "consulta oque salvar", "editar consulta", "salvar consulta onde", "salvar produto"),
@@ -319,7 +346,7 @@ public static partial class UsageHelp
             "atualizar cancelar", "baixar cancelar", "atualizar dados cancelar"),
         new("primeira-carga", AssistantCommand.OpenPreferences,
             "Na primeira abertura, o aplicativo baixa os dados do Comex Stat, em cerca de 4 minutos. O andamento aparece em Importações e em Preferências. Se parar, clique em “Verificar atualizações”: ele continua de onde estava.",
-            "erro baixar", "erro baixar dados", "primeira", "vazio dados!", "vazio!", "primeira baixar", "quando baixar", "quando baixar dados", "primeira quando", "vazio base", "quando primeira aplicativo", "dados sumiu", "baixar dados quando", "importacoes vazio nao"),
+            "erro baixar", "erro baixar dados", "primeira", "vazio dados!", "vazio!", "primeira baixar", "quando baixar", "quando baixar dados", "primeira quando", "vazio base", "quando primeira aplicativo", "baixar dados quando", "importacoes vazio nao"),
         new("sem-internet", AssistantCommand.None,
             "Funciona sem internet com os dados que já foram baixados, e eu também respondo. A conexão só é necessária para buscar meses novos e versões novas.",
             "internet!", "internet usar", "internet aplicativo", "internet lia", "internet dados", "internet atualizar", "internet base"),
@@ -339,7 +366,7 @@ public static partial class UsageHelp
             "copias onde base", "copias base", "erro sumiu", "erro sumiu todas", "erro sumiu dados", "copias!", "copias dados!", "copias editar!", "copias quando", "copias base!", "copias onde", "copias notificar", "copias quantos", "copias salvar", "copias importacoes"),
         new("restaurar", AssistantCommand.OpenPreferences,
             "Em Preferências, em “Cópias de segurança”, clique em “Restaurar” ao lado da data e confirme. A base substituída é guardada, não apagada.",
-            "copias anterior como", "restaurar copias", "restaurar", "restaurar copias!", "restaurar dados", "restaurar base", "restaurar anterior", "restaurar base anterior", "restaurar dados anterior", "copias restaurar dados", "usar copias"),
+            "dados sumiu", "dados sumiu!", "copias anterior como", "restaurar copias", "restaurar", "restaurar copias!", "restaurar dados", "restaurar base", "restaurar anterior", "restaurar base anterior", "restaurar dados anterior", "copias restaurar dados", "usar copias"),
 
         // Estoque
         new("estoque", AssistantCommand.OpenInventory,
@@ -347,7 +374,7 @@ public static partial class UsageHelp
             "estoque oque", "estoque menu", "estoque usar", "estoque ajuda", "estoque resumo", "estoque como", "estoque menu oque"),
         new("abrir-estoque", AssistantCommand.OpenInventory,
             "Em Estoque, clique em “Abrir base” e escolha um arquivo .liarte gerado pelo LIARTE 5. Se já houver uma, o botão é “Trocar base”. O arquivo original não é alterado.",
-            "estoque arquivo oque", "estoque base", "estoque arquivo", "estoque dados", "estoque atualizar!", "estoque base atualizar!", "estoque atualizar dados!", "estoque mudar base", "estoque vazio!", "ponto", "ponto arquivo", "ponto base", "estoque ponto", "vazio estoque base!", "estoque base mudar arquivo", "estoque liarte5", "estoque onde dados", "estoque editar base", "estoque arquivo onde",
+            "onde estoque", "estoque arquivo oque", "estoque base", "estoque arquivo", "estoque dados", "estoque atualizar!", "estoque base atualizar!", "estoque atualizar dados!", "estoque mudar base", "estoque vazio!", "ponto", "ponto arquivo", "ponto base", "estoque ponto", "vazio estoque base!", "estoque base mudar arquivo", "estoque liarte5", "estoque onde dados", "estoque editar base", "estoque arquivo onde",
             "estoque dados como", "estoque erro", "estoque nao"),
         new("estoque-bi", AssistantCommand.OpenInventory,
             "Por enquanto, Estoque só abre bases .liarte, geradas pelo LIARTE 5. Arquivos do Power BI e do Excel ainda não abrem.",
@@ -375,7 +402,7 @@ public static partial class UsageHelp
             "abc", "abc estoque", "abc produto"),
         new("alertas", AssistantCommand.OpenInventory,
             "Em Estoque, abra “Alertas”: ali estão os produtos parados, os de cobertura baixa e os sem venda registrada. Os limites, em dias, ficam no alto e podem ser mudados.",
-            "oque produto giro nao", "semgiro", "semgiro produto", "semgiro produto estoque", "giro nao produto", "produto giro nao", "acabar", "acabar produto", "acabar estoque", "acabar estoque produto", "alerta", "alerta estoque", "alerta mudar", "alerta mudar dias", "alerta parado", "parado", "parado produto", "parado estoque", "parado dias", "parado estoque produto", "alerta dias", "quantos dias parado", "alerta estoque mudar", "alerta cobertura", "alerta quantos"),
+            "oque produto giro nao", "semgiro", "semgiro produto", "semgiro produto estoque", "giro nao produto", "produto giro nao", "acabar", "acabar produto", "acabar estoque", "acabar estoque produto", "alerta", "alerta estoque", "alerta mudar", "mudar dias", "alerta mudar dias", "alerta parado", "parado", "parado produto", "parado estoque", "parado dias", "parado estoque produto", "alerta dias", "quantos dias parado", "alerta estoque mudar", "alerta cobertura", "alerta quantos"),
         new("historia-produto", AssistantCommand.OpenInventory,
             "Em Estoque, abra “Produtos” e clique em um deles: aparece a história de vendas, saldo e custo. “Voltar” retorna à lista.",
             "historia produto", "historia estoque", "estoque historia produto", "estoque produto", "estoque produto buscar", "estoque grafico produto"),
@@ -395,7 +422,7 @@ public static partial class UsageHelp
             "exemplo", "exemplo pergunta!!", "exemplo lia", "pergunta", "pergunta lia", "lia usar", "lia oque pode", "lia ajuda", "pergunta usar", "oque pergunta pode", "lia conversa", "lia pergunta pode"),
         new("ensinar-lia", AssistantCommand.None,
             "Quando não reconheço uma palavra, aparece “Ensinar” ao lado dela: escreva o que ela quer dizer e clique em “Guardar”. Por exemplo, “solventes” pode ser “acetona e MEK”.",
-            "aprendido notificar", "?falar oque", "aprendido lia notificar", "aprendido voz", "ensino", "ensino palavra", "palavra nao", "palavra editar", "ensino lia", "como lia aprendido", "lia recente aprendido", "ensino pergunta", "lia nao entender", "nao entender", "nao entender porque", "nao entender pergunta", "lia nao entender pergunta", "como lia entender", "ensino aprendido", "lia ensino pagina"),
+            "aprendido notificar", "?falar oque", "aprendido lia notificar", "aprendido voz", "ensino", "ensino palavra", "como palavra", "palavra nao", "palavra editar", "ensino lia", "como lia aprendido", "lia recente aprendido", "ensino pergunta", "lia nao entender", "nao entender", "nao entender porque", "nao entender pergunta", "lia nao entender pergunta", "como lia entender", "ensino aprendido", "lia ensino pagina"),
         new("corrigir-lia", AssistantCommand.None,
             "Clique no polegar para baixo, no fim da resposta, e escreva o que você quis dizer. Da próxima vez, leio a pergunta desse jeito.",
             "corrigir!", "corrigir lia!", "corrigir pergunta!", "corrigir lia pergunta", "pergunta erro", "lia erro", "lia pergunta erro"),
@@ -404,7 +431,7 @@ public static partial class UsageHelp
             "limpar aprendido!", "limpar aprendido lia!", "aprendido apagar oque", "apagar aprendido!", "apagar lia", "apagar aprendido lia!", "aprendido ensino!", "aprendido ensino lia!", "aprendido", "aprendido lia", "apagar aprendido", "aprendido oque", "apagar ensino", "limpar aprendido", "lia salvar oque", "apagar aprendido lia"),
         new("limpar-conversa", AssistantCommand.None,
             "Clique em “Limpar”, no alto, ou peça “limpe a conversa”. A conversa não é guardada: ela também some ao fechar o aplicativo.",
-            "apagar conversa!", "limpar conversa!", "limpar conversa", "apagar conversa", "conversa sumiu", "conversa salvar!", "historia conversa", "apagar historia", "conversa historia salvar", "limpar historia", "historia pergunta", "apagar pergunta", "conversa anterior"),
+            "limpar lia", "apagar conversa!", "limpar conversa!", "limpar conversa", "apagar conversa", "conversa sumiu", "conversa salvar!", "historia conversa", "apagar historia", "conversa historia salvar", "limpar historia", "historia pergunta", "apagar pergunta", "conversa anterior"),
         new("conferir-lia", AssistantCommand.None,
             "Os números vêm sempre da base, nunca de um palpite. Abaixo de cada resposta está o recorte usado: produto, origem e período. O botão com o gráfico abre o mesmo recorte em Importações, para conferir.",
             "confiar pergunta tabela", "confiar pergunta numeros", "confiar", "confiar tabela", "confiar numeros", "confiar", "confiar lia", "confiar pergunta", "confiar lia pergunta", "confiar tabela lia", "confiar numeros lia", "lia corrigir pode", "confiar entender"),
@@ -412,7 +439,7 @@ public static partial class UsageHelp
             "Nada do que você escreve sai deste computador. As perguntas, o que eu aprendo e a base de Estoque ficam só aqui. A internet é usada para baixar os dados públicos do Comex Stat e as versões novas.",
             "alguem pergunta", "alguem conversa", "alguem dados", "alguem", "privacidade!", "fora", "enviar pergunta internet!", "enviar internet", "pergunta internet enviar lia!", "privacidade dados", "privacidade lia", "enviar dados fora", "fora dados", "fora pergunta", "enviar fora", "enviar dados internet", "enviar dados", "internet dados fora", "privacidade estoque", "fora lia", "enviar pergunta", "enviar pergunta fora", "enviar estoque", "enviar dados comex", "privacidade dados estoque"),
         new("ia", AssistantCommand.None,
-            "Não uso ChatGPT nem outro serviço da internet. Leio a pergunta com regras do próprio LIARTE e, quando não entendo, um modelo de linguagem instalado neste computador sugere outro jeito de perguntar. Os números vêm sempre da base.",
+            "Não uso ChatGPT nem outro serviço da internet. Leio a pergunta com regras do próprio LIARTE e, quando não entendo, um modelo de linguagem instalado neste computador ajuda a reconhecer o que você quis dizer. Os números vêm sempre da base.",
             "chatgpt!!", "chatgpt lia!!", "chatgpt usar!!", "chatgpt internet!!", "chatgpt enviar dados!!", "chatgpt enviar!!", "chatgpt lia enviar dados!!"),
         new("voz", AssistantCommand.None,
             "Por enquanto, só por escrito. Se preferir falar, o Windows digita por você: clique no campo da pergunta e tecle Windows + H.",
@@ -434,16 +461,22 @@ public static partial class UsageHelp
         new("ir-para", AssistantCommand.None,
             "A busca fica no alto da janela e abre com Ctrl+K. Digite parte do nome de um produto, NCM, país, tela, ação ou consulta salva e tecle Enter. A última linha leva o que você escreveu para mim.",
             "buscar tela", "buscar menu", "buscar aplicativo", "buscar onde tela",
-            "irpara!", "atalho irpara!", "irpara menu!", "irpara usar!", "irpara consulta"),
+            "atalho buscar!", "irpara!", "atalho irpara!", "irpara menu!", "irpara usar!", "irpara consulta"),
         new("lia-ao-lado", AssistantCommand.None,
             "Clique em “Lia”, no alto à direita, ou use Ctrl+L: a conversa abre ao lado da tela, e “Mostrar na tela” leva a resposta para ela. Em uma janela estreita, abro na tela inteira.",
             "aolado lia!", "aolado conversa", "aolado pergunta", "aolado tela", "aolado lia abrir!", "aolado lia tela!"),
+        new("painel", AssistantCommand.OpenAssistant,
+            "O painel à direita acompanha a última resposta com números: valor mês a mês, preço por kg e origens do mesmo recorte. Ele muda quando você pergunta outra coisa. Só aparece na minha tela, com a janela larga, e dá lugar a uma tabela com muitas colunas.",
+            "painel!", "painel oque!", "painel aolado!", "painel lia!", "painel aolado oque!", "painel sumiu!", "painel nao!", "painel aolado sumiu!", "painel aolado nao!", "painel usar!", "painel porque!", "painel lia oque!", "painel onde!", "painel lia sumiu!"),
         new("f5", AssistantCommand.None,
             "F5 refaz a consulta de Importações com os dados que já estão no computador. Para buscar meses novos, abra Preferências e clique em “Verificar atualizações”.",
             "f5!", "atalho f5!", "f5 atualizar!"),
         new("inicio", AssistantCommand.OpenHome,
             "Início mostra o último mês das importações, os preços que mais subiram e caíram, as maiores origens e os avisos do estoque. Tudo abre com um clique, e as setas ao lado do mês voltam aos anteriores. Os filtros das outras telas não mudam o Início.",
             "inicio oque", "inicio menu oque", "inicio usar", "inicio aplicativo"),
+        new("ponto-cor", AssistantCommand.OpenHome,
+            "Em Início, o ponto no fim de cada linha é o preço do mês mostrado: laranja na lista dos que subiram, azul na dos que caíram.",
+            "ponto-cor!!", "ponto-cor inicio!!", "ponto-cor grafico!!", "ponto-cor oque!!", "ponto-cor grafico oque!!", "ponto-cor inicio oque!!", "ponto-cor tema oque!!"),
         new("precos-inicio", AssistantCommand.OpenHome,
             "As listas comparam o preço CIF por quilo do mês com o do mês anterior. Entram produtos com pelo menos 50 toneladas em cada um dos dois meses e no máximo 1 % do valor sem peso publicado, para um lote pequeno não parecer uma alta. “Mudou a origem” avisa que a troca de país ajuda a explicar o preço.",
             "mudouorigem!!", "alerta mudouorigem!!", "inicio preco", "inicio produto", "inicio preco porque", "inicio produto sumiu", "inicio produto nao", "inicio produto nao porque"),
@@ -480,7 +513,7 @@ public static partial class UsageHelp
             "Os dois podem ficar instalados juntos: cada um tem a sua pasta e os seus dados. O LIARTE 6 ainda é uma prévia; o LIARTE 5 é a versão estável e gera a base .liarte usada em Estoque.",
             "liarte5 anterior", "aplicativo anterior", "liarte5", "~ liarte5!!", "liarte5!!", "liarte5 usar", "liarte5 instalar", "liarte5 dados", "liarte5 desinstalar", "liarte5 versao", "liarte5 oque recente", "liarte5 comparar", "liarte5 sumiu dados"),
         new("lento", AssistantCommand.None,
-            "Quando uso o modelo de linguagem, a primeira resposta demora mais e o LIARTE ocupa cerca de 1,8 GB de memória, devolvidos depois de dez minutos. Se continuar lento, feche outros programas e abra o LIARTE de novo.",
+            "Quando uso o modelo de linguagem, a primeira resposta demora mais e o LIARTE ocupa cerca de 2 GB de memória, devolvidos depois de dez minutos. Se continuar lento, feche outros programas e abra o LIARTE de novo.",
             "lento!", "quantos gigas computador", "quando lia", "lento", "lento aplicativo", "lento lia", "quantos gigas", "gigas", "gigas aplicativo", "quando pergunta", "lento computador", "lia quando", "lento porque", "gigas computador", "quando lia pergunta"),
         new("login", AssistantCommand.None,
             "O LIARTE não tem login nem senha: quem usa este computador com a sua conta do Windows abre o aplicativo.",
@@ -493,6 +526,15 @@ public static partial class UsageHelp
             "salvar colega", "colega usar aplicativo", "colega usar", "colega dados", "colega aplicativo", "colega computador", "enviar colega aplicativo", "colega aprendido", "lia colega"),
         new("idioma", AssistantCommand.None, "Por enquanto, o LIARTE está só em português.", "idioma", "idioma mudar", "idioma aplicativo", "idioma lia"),
         new("credito", AssistantCommand.None, "O LIARTE 6 ainda não tem a parte de Crédito. Hoje ele traz Importações, Estoque e a Lia.", "credito", "credito aplicativo", "credito menu", "credito sumiu", "credito quando"),
+        new("sair", AssistantCommand.None,
+            "Ao lado da tela, fecho no X ou com Ctrl+L. Para sair do LIARTE, use o X no alto à direita da janela.",
+            "sair", "sair!", "sair aplicativo", "sair lia"),
+        new("outro-computador", AssistantCommand.None,
+            "Instale o LIARTE no computador novo: os dados do Comex Stat são baixados de novo, sozinhos. As consultas salvas e o que eu aprendi ficam no computador antigo.",
+            "mudar computador", "mudar computador!", "computador recente", "mudar computador dados", "mudar computador aplicativo", "mudar computador recente"),
+        new("numero-mudou", AssistantCommand.None,
+            "Quando o Comex Stat publica um mês novo ou corrige um anterior, a base é atualizada e os números acompanham.",
+            "porque mudar numeros", "porque mudar dados", "porque mudar importacoes", "porque mudar tabela", "porque numeros diferenca", "porque mudar preco"),
         new("notificacoes", AssistantCommand.None,
             "O LIARTE não envia notificações nem agenda relatórios. Os dados se atualizam sozinhos com o aplicativo aberto, e em Estoque a parte “Alertas” mostra o que precisa de atenção.",
             "alerta enviar", "alerta notificar", "alerta enviar notificar", "notificar", "notificar excel", "notificar arquivo", "notificar enviar", "notificar exportar", "notificar recente", "notificar enviar arquivo", "notificar aplicativo", "notificar estoque", "notificar preco"),

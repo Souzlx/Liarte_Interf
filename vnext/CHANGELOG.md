@@ -2,6 +2,26 @@
 
 A mais recente vem primeiro. Todas são prévias; a versão estável do LIARTE é a [5.3.1](../docs/RELEASE_5.3.1.md).
 
+## 6.0.0-beta.18, 30/12/2026
+
+[Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.18)
+
+Traz também o que estava pronto como 6.0.0-beta.17, que não foi publicada separadamente.
+
+- Na tela da Lia, um **painel ao lado da conversa** acompanha a última resposta: valor mês a mês, preço por kg e origens do mesmo recorte. Ele não repete o que a resposta já mostra, troca junto com o assunto e fica parado durante uma conversa. **Abrir em Importações** leva o recorte para a tela.
+- Sem conversa, as perguntas sugeridas ficam no painel. Em janela estreita, ou diante de uma tabela larga, ele dá lugar à conversa.
+- Nos gráficos de linha, o último mês aparece sempre no eixo.
+- A Lia entende muito mais conversas escritas com erro, abreviação ou só uma figurinha: "bmo dia", "obrgada", "tô cançado", "👍". Quando as regras não conhecem a frase, o modelo instalado no computador ajuda a reconhecer o assunto. O texto da resposta continua sendo um dos que a Lia já tem.
+- Mais formas de pedir um número: "acetona 2024x2025", "acetona 24x25", "MEK 24 25", "3t25", "acetona mais MEK", "há 6 meses", "faz tempo que não vem MEK", "tô achando a acetona cara". Depois de uma resposta, também "qual a diferença?" e "soma os dois".
+- Acento, vírgula, hífen, aspas, cifrão e maiúsculas não mudam mais a resposta da Lia: "o que e MEK", "2914-11-00", "E.U.A.", "S. Paulo", "U$" e texto colado de um PDF são lidos como o esperado. "Acetona US$/kg" mostra o preço, e "acetona da UE", só a União Europeia.
+- A busca aberta logo que o programa inicia mostra os produtos e países assim que eles são lidos, sem perder a linha escolhida com as setas, e o produto aberto nesse momento continua na tela.
+- Novas explicações sobre o uso: de quem são os dados, como salvar uma resposta, comparar produtos, falhas e média no gráfico, sinal de menos, trocar de computador e por que um número mudou.
+- "O gráfico sumiu", "passei de ano", "1 min" e outras frases que não são perguntas não recebem mais um número.
+- Na conversa com a Lia, a barra de rolagem não passa mais por cima do texto em janelas estreitas.
+- Perguntas de cultura geral ("me conta a história do Brasil") e sobre como um produto é feito não recebem mais um número: a Lia diz que não é com ela e volta às importações.
+- Restaurar uma cópia espera alguns segundos quando a base está ocupada, em vez de falhar na primeira tentativa.
+- Quem fala em morrer, mesmo no meio de outra frase, recebe o telefone do CVV.
+
 ## 6.0.0-beta.16, 28/12/2026
 
 [Publicação](https://github.com/Souzlx/Liarte_Interf/releases/tag/v6.0.0-beta.16)

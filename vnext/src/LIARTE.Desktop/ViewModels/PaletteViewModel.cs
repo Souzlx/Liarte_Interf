@@ -89,6 +89,23 @@ public sealed partial class PaletteViewModel(Func<IReadOnlyList<PaletteEntry>> e
         IsOpen = true;
     }
 
+    /// <summary>Os nomes da base podem chegar com a busca já aberta. O que as setas escolheram continua escolhido.</summary>
+    public void Reload()
+    {
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        var chosen = _found.FirstOrDefault() == Selected ? null : Selected;
+        _all = entries();
+        Filter();
+        if (chosen is not null)
+        {
+            Selected = _found.FirstOrDefault(entry => (entry.Group, entry.Title, entry.Detail) == (chosen.Group, chosen.Title, chosen.Detail)) ?? Selected;
+        }
+    }
+
     [RelayCommand]
     public void Close() => IsOpen = false;
 

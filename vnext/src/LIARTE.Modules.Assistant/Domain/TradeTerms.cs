@@ -17,7 +17,7 @@ public static partial class TradeTerms
         *sh, sistema harmonizado, sh6, sh 6, hs code => SH é o Sistema Harmonizado, a classificação internacional de mercadorias que dá origem aos 6 primeiros dígitos do NCM.
         *sh4, sh 4, posicao do sh, posicao sh => SH4 são os 4 primeiros dígitos do NCM. Reúne vários produtos parecidos num grupo só.
         *sh2, sh 2, capitulo, capitulos, capitulo do sh => O capítulo são os 2 primeiros dígitos do NCM. O 29, por exemplo, reúne os produtos químicos orgânicos.
-        *urf, urfs, unidade da receita federal => URF é a Unidade da Receita Federal onde a carga foi liberada: um porto, um aeroporto ou uma fronteira.
+        *urf, urfs, local de entrada, unidade da receita federal => URF é a Unidade da Receita Federal onde a carga foi liberada: um porto, um aeroporto ou uma fronteira.
         *comex stat, comexstat, comex => Comex Stat é o portal do governo com as estatísticas do comércio exterior brasileiro.
         *frete, frete internacional => Frete é o custo do transporte internacional da mercadoria até o Brasil. Junto com o seguro, separa o valor FOB do CIF.
         *seguro, seguro internacional => Seguro é o que se paga para cobrir perdas e danos da carga na viagem até o Brasil. Junto com o frete, separa o valor FOB do CIF.

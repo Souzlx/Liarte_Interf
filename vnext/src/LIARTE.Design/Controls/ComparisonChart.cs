@@ -108,7 +108,7 @@ public sealed class ComparisonChart : MonthChart
             context.DrawText(marks[index], new Point(_left - 10 - marks[index].Width, y - (marks[index].Height / 2)));
         }
 
-        DrawMonths(context, points, X, bottom + 7, right);
+        DrawMonths(context, points, X, bottom + 7);
         if (Active >= 0 && Active < points.Count)
         {
             var x = Math.Round(X(Active)) + 0.5;
@@ -166,11 +166,11 @@ public sealed class ComparisonChart : MonthChart
     protected override string Reading(ChartPoint point) => $"{point.Label}, {point.Text}{(point.ReferenceText.Length > 0 ? " · " + point.ReferenceText : "")}";
 
     /// <summary>Os rótulos são contados a partir do mês mais recente, que sempre aparece.</summary>
-    private void DrawMonths(DrawingContext context, IReadOnlyList<ChartPoint> points, Func<int, double> x, double top, double right)
+    private void DrawMonths(DrawingContext context, IReadOnlyList<ChartPoint> points, Func<int, double> x, double top)
     {
         var labels = points.Select(point => Format(point.Label, 12, MutedBrush)).ToArray();
         var every = Math.Max(1, (int)Math.Ceiling((labels.Max(label => label.Width) + 10) / _slot));
-        var limit = right + 8;
+        var limit = Bounds.Width;
         for (var index = points.Count - 1; index >= 0; index -= every)
         {
             var left = Math.Clamp(x(index) - (labels[index].Width / 2), 0, Math.Max(0, Bounds.Width - labels[index].Width));

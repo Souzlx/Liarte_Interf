@@ -14,9 +14,12 @@ public sealed class ColumnChart : MonthChart
     public static readonly StyledProperty<IBrush?> EmphasisBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(EmphasisBrush));
     public static readonly StyledProperty<IBrush?> ReferenceBrushProperty = AvaloniaProperty.Register<ColumnChart, IBrush?>(nameof(ReferenceBrush));
 
+    /// <summary>Escreve o valor da maior coluna, que dá a escala quando não cabe um valor sobre cada uma.</summary>
+    public static readonly StyledProperty<bool> ShowsPeakProperty = AvaloniaProperty.Register<ColumnChart, bool>(nameof(ShowsPeak));
+
     static ColumnChart()
     {
-        AffectsRender<ColumnChart>(BarBrushProperty, EmphasisBrushProperty, ReferenceBrushProperty);
+        AffectsRender<ColumnChart>(BarBrushProperty, EmphasisBrushProperty, ReferenceBrushProperty, ShowsPeakProperty);
     }
 
     public IBrush? BarBrush
@@ -35,6 +38,12 @@ public sealed class ColumnChart : MonthChart
     {
         get => GetValue(ReferenceBrushProperty);
         set => SetValue(ReferenceBrushProperty, value);
+    }
+
+    public bool ShowsPeak
+    {
+        get => GetValue(ShowsPeakProperty);
+        set => SetValue(ShowsPeakProperty, value);
     }
 
     public override void Render(DrawingContext context)
@@ -139,6 +148,13 @@ public sealed class ColumnChart : MonthChart
                     context.DrawText(labels[index], new Point(left, plot.Bottom + 7));
                 }
             }
+        }
+
+        if (ShowsPeak && Active < 0 && maximum > 0)
+        {
+            var peak = Enumerable.Range(0, points.Count).First(index => points[index].Value == maximum);
+            var written = Format(points[peak].Text, 12.5, TextBrush, FontWeight.SemiBold);
+            context.DrawText(written, new Point(Math.Clamp(((peak + 0.5) * slot) - (written.Width / 2), 0, Math.Max(0, Bounds.Width - written.Width)), Y(maximum) - written.Height - 4));
         }
 
         if (Active >= 0 && Active < line.Length && line[Active] is { } reading)

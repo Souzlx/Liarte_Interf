@@ -30,6 +30,25 @@ public sealed partial class ConversationTests(ImportBaseFixture data)
         Assert.True(wrong.Count == 0, string.Join('\n', wrong));
     }
 
+    /// <summary>Um erro de digitação ou uma figurinha não escondem o que a pessoa quis dizer.</summary>
+    [Theory]
+    [InlineData("bmo dia", Topic.Greeting)]
+    [InlineData("obrgada", Topic.Thanks)]
+    [InlineData("tô cançado", Topic.Tired)]
+    [InlineData("q dia loco", Topic.Tired)]
+    [InlineData("👍", Topic.Agreement)]
+    [InlineData("😂", Topic.Laugh)]
+    [InlineData("❤️", Topic.Affection)]
+    [InlineData("😢", Topic.Sad)]
+    [InlineData("👋", Topic.Greeting)]
+    public async Task Erro_de_digitacao_e_figurinha_sao_entendidos(string said, Topic topic)
+    {
+        var reply = await data.Create(new ImportBaseFixture.MemoryLessons()).AskAsync(said, null, Token);
+        Assert.True(reply is { Answer: null, Unknown: "", Command: AssistantCommand.None });
+        var texts = Enumerable.Range(0, 12).SelectMany(turn => Enum.GetValues<Tone>().Select(tone => SmallTalk.Reply(new Talk([topic]), tone, Manner.Unknown with { Turn = turn }, ImportBaseFixture.Today.ToDateTime(new TimeOnly(9, 0))).Text.Split('!', '.', ',')[0]));
+        Assert.Contains(reply.Message.Split('!', '.', ',')[0], texts);
+    }
+
     /// <summary>Tudo o que recebe um número hoje continua recebendo, com ou sem cumprimento antes, e o número é o mesmo.</summary>
     [Fact]
     public async Task Nenhuma_pergunta_vira_conversa()

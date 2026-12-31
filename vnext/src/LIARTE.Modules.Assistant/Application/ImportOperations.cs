@@ -19,7 +19,8 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         question = question.Validated();
         if (question.Kind == QuestionKind.Records)
         {
-            return await RecordsAsync(question, revision, cancellationToken).ConfigureAwait(false);
+            var records = await RecordsAsync(question, revision, cancellationToken).ConfigureAwait(false);
+            return await snapshots.ReadSnapshotAsync(question.Selection.Period, records.Revision.Id, snapshot => records with { Overview = Overview(records, snapshot) }, cancellationToken).ConfigureAwait(false);
         }
 
         var period = question.Selection.Period;
@@ -27,7 +28,12 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
             ? new MonthRange(baseline.Start < period.Start ? baseline.Start : period.Start, baseline.End > period.End ? baseline.End : period.End)
             : question.Kind == QuestionKind.Steps ? Reach(question, revision.Coverage)
             : period;
-        return await snapshots.ReadSnapshotAsync(whole, revision.Id, snapshot => Answer(question, question.Except.Count == 0 ? snapshot : new ExceptSnapshot(snapshot, question.Except)), cancellationToken).ConfigureAwait(false);
+        return await snapshots.ReadSnapshotAsync(whole, revision.Id, snapshot =>
+        {
+            var read = question.Except.Count == 0 ? snapshot : new ExceptSnapshot(snapshot, question.Except);
+            var answer = Answer(question, read);
+            return answer with { Overview = Overview(answer, read) };
+        }, cancellationToken).ConfigureAwait(false);
     }
 
     private static Answer Answer(ImportQuestion question, IImportSnapshot snapshot) => question.Kind switch
@@ -378,7 +384,14 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         Notice = Notices(question),
     };
 
-    private static string Scope(ImportQuestion question, IReadOnlyList<string> codes)
+    private static string Scope(ImportQuestion question, IReadOnlyList<string> codes) =>
+        string.Join(" · ", new[] { Subject(question, codes), Span(question), question.Selection.Base == ImportBase.Municipal ? "base municipal" : "" }.Where(part => part.Length > 0));
+
+    private static string Span(ImportQuestion question) =>
+        question.Baseline is null ? question.Selection.Period.ShortLabel : $"{question.Selection.Period.ShortLabel} e {question.Baseline.ShortLabel}";
+
+    /// <summary>O recorte sem o período.</summary>
+    private static string Subject(ImportQuestion question, IReadOnlyList<string> codes)
     {
         var selection = question.Selection;
         var municipal = selection.Base == ImportBase.Municipal;
@@ -389,8 +402,6 @@ public sealed partial class ImportOperations(IImportReader reader, IImportSnapsh
         parts.Add(Part(question, Dimension.State, selection.States, "UFs"));
         parts.Add(Part(question, Dimension.Place, [.. selection.Places.Select(PlaceName)], municipal ? "municípios" : "URFs"));
         parts.AddRange(question.Except.Select(exclusion => $"sem {exclusion.Label}"));
-        parts.Add(question.Baseline is null ? selection.Period.ShortLabel : $"{selection.Period.ShortLabel} e {question.Baseline.ShortLabel}");
-        parts.Add(municipal ? "base municipal" : "");
         return string.Join(" · ", parts.Where(part => part.Length > 0));
     }
 

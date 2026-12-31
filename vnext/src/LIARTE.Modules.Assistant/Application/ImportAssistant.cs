@@ -34,13 +34,16 @@ public interface ILessonStore
 }
 
 /// <summary>
-/// Reconhece, neste computador, o tipo de uma pergunta que as regras não entenderam. Não vê a base, não escreve texto e
-/// não calcula: a frase sugerida é montada pelas regras.
+/// Reconhece, neste computador, o tipo de uma pergunta ou de uma conversa que as regras não entenderam. Não vê a base, não escreve texto e
+/// não calcula: a frase sugerida é montada pelas regras, e a resposta de uma conversa é um texto da Lia.
 /// </summary>
 public interface IIntentModel
 {
     /// <returns>O tipo, ou nulo quando não há modelo ou ele não tem confiança.</returns>
     Task<Intent?> GuessAsync(string question, CancellationToken cancellationToken);
+
+    /// <returns>O que a pessoa quis dizer, ou nulo quando é outro assunto, não há modelo ou ele não tem confiança.</returns>
+    Task<Topic?> SenseAsync(string said, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -54,6 +57,9 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
     /// <summary>Recusas que não dizem o que fazer; a explicação de uso, quando existe, ajuda mais.</summary>
     private static readonly string[] Hints = [QuestionReader.ExportHint, QuestionReader.ExclusionHint, QuestionReader.ReasonHint, QuestionReader.ReadOnlyHint, QuestionReader.ScopeHint];
 
+    /// <summary>Espera por uma sugestão quando a frase não fala de importações.</summary>
+    private static readonly TimeSpan ElsewhereLimit = TimeSpan.FromSeconds(4);
+
     private readonly ImportOperations _operations = new(reader, snapshots);
     private readonly Lock _saving = new();
     private (string Digest, QuestionReader Reader)? _prepared;
@@ -66,6 +72,7 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
     public async Task<Reply> AskAsync(string text, ImportQuestion? previous, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(text);
+        text = text.Length > QuestionReader.MaximumLength ? text : Typed.Clean(text);
         if (text.Length > QuestionReader.MaximumLength || Courtesy.Clean(text) is not { Crossed: true, Text: var clean })
         {
             return await ReadAsync(text, previous, canSuggest: true, cancellationToken).ConfigureAwait(false);
@@ -151,11 +158,23 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             return new Reply(null, $"{Greet(text)} {interpretation.Message}".TrimStart()) { Used = used, Informs = true };
         }
 
+        if (SmallTalk.IsAboutLia(taught) && !questions.IsAboutImports(taught))
+        {
+            return new Reply(null, Speak(new Talk([(canSuggest ? await model.SenseAsync(taught, cancellationToken).ConfigureAwait(false) : null) ?? Topic.Life]), text)) { Used = used };
+        }
+
         if (interpretation.Question is not { } question)
         {
             if (help is not null)
             {
                 return Explain(help, text, used);
+            }
+
+            // "Bmo dia" e "obrgada" são conversa com um erro de digitação.
+            var isElsewhere = interpretation.Untracked.Length == 0 && !questions.IsAboutImports(taught);
+            if (isElsewhere && SmallTalk.Respell(taught) is { } meant)
+            {
+                return new Reply(null, Speak(meant, text)) { Used = used };
             }
 
             // Só depois de a leitura desistir: uma dúvida de uso nunca toma o lugar de um número.
@@ -171,7 +190,6 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
 
             // "Meu cachorro morreu" e "quem descobriu o Brasil?" são conversa, não uma pergunta mal escrita.
             var isCommon = CommonWords.Knows(SearchText.Key(interpretation.Unknown).Split(' ')[0]);
-            var isElsewhere = interpretation.Untracked.Length == 0 && !questions.IsAboutImports(taught);
             if (isElsewhere && SmallTalk.Feel(taught, onlyFeelings: true) is { Topics.Count: > 0 } feeling)
             {
                 return new Reply(null, Speak(feeling, text)) { Used = used };
@@ -181,12 +199,18 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
             var without = questions.Without(taught, interpretation.Unknown, Today);
             var term = interpretation.IsLost ? TradeTerms.Mentioned(taught) : null;
             var suggestion = term is not null ? "" : without.Length > 0 && Associations.Knows(SearchText.Key(interpretation.Unknown)) ? without
-                : canSuggest ? await SuggestAsync(questions, taught, interpretation, cancellationToken).ConfigureAwait(false) : "";
+                : canSuggest ? await SuggestAsync(questions, taught, interpretation, isElsewhere, cancellationToken).ConfigureAwait(false) : "";
             suggestion = suggestion.Length > 0 || term is not null ? suggestion : without;
 
             // Ninguém precisa ensinar o que é "prazo": a Lia diz o que a base tem de mais próximo.
             var related = suggestion.Length == 0 && interpretation is { IsLost: true, Untracked: "" } ? term ?? Associations.Find(taught)
                 : interpretation is { Unknown: "", Untracked: "" } && suggestion.Length == 0 ? Associations.Messages.FirstOrDefault(message => message.StartsWith(interpretation.Message, StringComparison.Ordinal)) : null;
+            if (isElsewhere && canSuggest && suggestion.Length == 0 && (interpretation.IsLost ? related is null || Associations.IsElsewhere(related) || !SmallTalk.Asks(taught) : related is not null && !SmallTalk.Asks(taught)) && text.Contains(' ', StringComparison.Ordinal)
+                && await model.SenseAsync(taught, cancellationToken).ConfigureAwait(false) is { } sensed && (related is null || sensed != Topic.Help))
+            {
+                return new Reply(null, Speak(new Talk([sensed]), text)) { Used = used };
+            }
+
             if (isElsewhere && related is null && suggestion.Length == 0 && text.Any(char.IsLetter) && interpretation.IsLost && (interpretation.Unknown.Length > 0 || text.Contains(' ', StringComparison.Ordinal)) && (isCommon || interpretation.Unknown.Length == 0 || text.Count(letter => letter == ' ') > 2))
             {
                 return new Reply(null, Speak(SmallTalk.Feel(taught, onlyFeelings: false), text)) { Used = used };
@@ -207,9 +231,32 @@ public sealed class ImportAssistant(IImportReader reader, IImportSnapshotReader 
     /// Primeiro, um nome parecido com o que foi escrito. O modelo só é consultado se a frase tiver nomes ou assunto que
     /// as regras possam repetir por inteiro.
     /// </summary>
-    private async Task<string> SuggestAsync(QuestionReader questions, string text, Interpretation interpretation, CancellationToken cancellationToken) =>
+    private async Task<string> SuggestAsync(QuestionReader questions, string text, Interpretation interpretation, bool isElsewhere, CancellationToken cancellationToken) =>
         questions.Respell(text, interpretation.Unknown + interpretation.Untracked, Today) is { Length: > 0 } respelled && respelled != text ? respelled
-        : interpretation.IsLost && questions.CanRewrite(text, Today) && await model.GuessAsync(text, cancellationToken).ConfigureAwait(false) is { } intent ? questions.Rewrite(text, intent, Today) : "";
+        : interpretation.IsLost && questions.CanRewrite(text, Today) && await GuessAsync(text, isElsewhere, cancellationToken).ConfigureAwait(false) is { } intent ? questions.Rewrite(text, intent, Today) : "";
+
+    /// <summary>"Nosso cachorrinho partiu" não pergunta nada sobre a base, e quem conversa não deve esperar pelo preparo do modelo.</summary>
+    private async Task<Intent?> GuessAsync(string text, bool isElsewhere, CancellationToken cancellationToken)
+    {
+        if (!isElsewhere)
+        {
+            return await model.GuessAsync(text, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (!SmallTalk.Asks(text))
+        {
+            return null;
+        }
+
+        try
+        {
+            return await model.GuessAsync(text, cancellationToken).WaitAsync(ElsewhereLimit, time, cancellationToken).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>"Bom dia, quanto importamos da China?" recebe o cumprimento de volta, acima do número.</summary>
     private string Greet(string text)

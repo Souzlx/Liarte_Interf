@@ -23,13 +23,19 @@ public static partial class Associations
         so vem da, so vem do, so vem dos, so vem das, so vem de, vem so da, vem so do, vem so dos, vem so de, vem somente da, vem somente do, vem apenas da, vem apenas do, so compram da, so compram do, so compra da, so compra do, so compramos da, so compramos do, so chega da, so chega do, so chega por, so entra por, so entra pelo
 
         ! Não dou conselho de compra, mas ajudo a comparar: “preço da acetona por país”, “qual o mês mais barato para comprar acetona?” ou “preço da acetona mês a mês”. =>
-        vale a pena, vale apena, compensa, compensaria, esta compensando, ta compensando, devo comprar, devemos comprar, devo importar, devemos importar, deveriamos comprar, deveriamos importar, voce recomenda, voce aconselha, voce sugere, voce indicaria, e boa, e bom, e ruim, sao boas, sao bons, presta, prestam, me recomenda, me aconselha, qual sua opiniao, qual a sua opiniao, o que voce acha, e um bom negocio, e bom negocio, bom investimento, e confiavel comprar, posso confiar na china
+        na hora de comprar, hora de comprar, momento de comprar, bom momento para comprar, bom momento pra comprar, boa hora para comprar, boa hora pra comprar, vale a pena, vale apena, compensa, compensaria, esta compensando, ta compensando, devo comprar, devemos comprar, devo importar, devemos importar, deveriamos comprar, deveriamos importar, voce recomenda, voce aconselha, voce sugere, voce indicaria, e boa, e bom, e ruim, sao boas, sao bons, presta, prestam, me recomenda, me aconselha, qual sua opiniao, qual a sua opiniao, o que voce acha, e um bom negocio, e bom negocio, bom investimento, e confiavel comprar, posso confiar na china
+
+        ! Cultura geral não é o meu forte. Das importações eu entendo bem: “de onde vem a acetona?”. =>
+        descobrimento do brasil, descobrimento da america, independencia do brasil, historia do brasil, historia do mundo, historia da humanidade, proclamacao da republica, abolicao da escravatura, revolucao francesa, revolucao industrial, guerra mundial, guerra fria, imperio romano, idade media, pedro alvares cabral, cristovao colombo, dom pedro, tiradentes, napoleao, getulio vargas, aconteceu em 1500, quantas pessoas moram, quantas pessoas vivem, quantas pessoas tem, quantos paises existem, quantos estados existem, quantos estados tem o brasil, qual a moeda do, qual a moeda da, qual e a moeda do, qual e a moeda da, qual a lingua, que lingua, qual a capital, qual e a capital, a capital do, a capital da, capital de qual, quem descobriu, quem inventou, quem escreveu, quem pintou, quem ganhou o jogo, quem ganhou a copa, quem ganhou ontem, quem foi campeao, quantos habitantes, qual a populacao, qual o maior rio, quantos planetas, quem foi o primeiro presidente, em que ano nasceu, quando nasceu, quando morreu
+
+        ! Como cada produto é feito eu não sei. Sei quanto dele chega e de onde: “de onde vem a acetona?”. =>
+        como se fabrica, como fabrica, como fabricar, como fabricam, como e fabricado, como e fabricada, como se produz, como produzir, como produzem, como e produzido, como e produzida, de que e feito, de que e feita, do que e feito, do que e feita, formula quimica, formula molecular
 
         ! O LIARTE não tem mapas. Posso mostrar o que passou por ali, como “importações pelo porto de Santos”, ou “qual estado mais importa?”. =>
         onde fica, onde ficam, o que e o porto de, o que e o porto do, o que e o aeroporto de, em que estado fica, em que cidade fica, como chego, qual o endereco, em que pais fica, que distancia, qual a distancia, a que distancia
 
         A base não tem impostos nem alíquotas. Eles dependem do NCM e do estado; confira na Tarifa Externa Comum e com a área fiscal. Tenho o valor, o frete e o seguro: “valor, frete e seguro da acetona em 2025”. =>
-        imposto impostos tributo tributos tributacao tributario tributaria tributarios aliquota aliquotas taxa taxas taxado taxada taxar taxacao tarifa tarifas tarifaco sobretaxa isento isenta isencao desoneracao subsidio subsidios incentivo incentivos fiscal fiscais fisco sonegar sonegacao tributar encargo encargos creditos, credito tributario, quanto pago de imposto, carga tributaria
+        ii ipi icms pis cofins imposto impostos tributo tributos tributacao tributario tributaria tributarios aliquota aliquotas taxa taxas taxado taxada taxar taxacao tarifa tarifas tarifaco sobretaxa isento isenta isencao desoneracao subsidio subsidios incentivo incentivos fiscal fiscais fisco sonegar sonegacao tributar encargo encargos creditos, credito tributario, quanto pago de imposto, carga tributaria
 
         Para negociar, ajuda comparar com o que o mercado pagou: “preço da acetona por país”, “preço da acetona mês a mês” e “qual o mês mais barato para comprar acetona?”. =>
         negociar negociacao negociacoes negociou barganhar barganha pechinchar argumento argumentos economizar economizamos economizou economizando economia economias reduzir cortar enxugar proposta propostas, e justo, e justa, preco justo, uma cotacao minha
@@ -65,7 +71,7 @@ public static partial class Associations
         producao produzir produz produzem produziu produzida produzido fabricar fabricado fabricada fabricacao consumo consumir consumidor consumidores demanda oferta escassez excesso abastecimento desabastecimento varejo atacado nacional nacionais domestico domestica pib agronegocio safra colheita plantio reserva reservas jazida refinaria refinarias usinas capacidade
 
         A base mostra o que já foi importado. Não faço previsões. Para ver a direção até aqui: “preço da acetona mês a mês”. =>
-        faltar subira caira aumentara diminuira futuro futura futuros futuras futuramente previsao previsoes prever projecao projecoes projetado projetada tendencia tendencias expectativa expectativas esperado esperada perspectiva perspectivas prognostico planejar planejamento planejado estimar estimativa estimativas estimado cenarios simular simulacao hipotese aposta apostar advinhar adivinhar adivinha
+        faltar subira caira aumentara diminuira futuro futura futuros futuras futuramente previsao previsoes prever projecao projecoes projetado projetada tendencia tendencias expectativa expectativas esperado esperada perspectiva perspectivas prognostico planejar planejamento planejado estimar estimativa estimativas estimado cenarios simular simulacao hipotese aposta apostar advinhar adivinhar adivinha, daqui a um, daqui a dois, daqui a tres, daqui a alguns, daqui a pouco, no futuro
 
         A base mostra os números, não os motivos. Posso mostrar quando mudou e de onde vinha: “em quais meses o preço da acetona caiu?”. =>
         motivo motivos causa causas causou causado culpa culpado consequencia consequencias efeito efeitos impacto impactos influencia influenciou guerra guerras conflito conflitos ataque crise crises recessao pandemia covid greve greves bloqueio embargo sancao sancoes geopolitica geopolitico tensao politica politicas politico politicos governo governos lei leis legislacao decreto norma normas portaria resolucao regulamento regra regras noticia noticias novidade novidades jornal reportagem manchete fofoca
@@ -114,13 +120,13 @@ public static partial class Associations
         segundo segunda terceiro terceira quarto quinto sexto setimo oitavo nono decimo penultimo penultima, em segundo, em terceiro, vem depois
 
         Não filtro por um valor mínimo ou máximo. Mostro do maior para o menor: “importações de acetona por mês em 2025”. =>
-        acima abaixo limite minimamente superiores inferiores ultrapassa ultrapassou ultrapassam ultrapassaram excede excedeu supera-valor quase aproximadamente beirando
+        acima abaixo limite minimamente superiores inferiores ultrapassa ultrapassou ultrapassam ultrapassaram excede excedeu supera quase aproximadamente beirando, mais de, menos de, maior que, menor que, acima de, abaixo de
 
         Diga o começo e o fim do período: “importações de janeiro a março de 2025”. =>
-        antes depois durante inicio comeco meados final fim posterior anterior-a posteriores previo, antes de, depois de
+        antes depois durante inicio comeco meados final fim posterior posteriores previo, antes de, depois de, no verao, no inverno, no outono, na primavera, na pascoa, no natal, no carnaval, no reveillon, no ano novo, nas ferias, durante a pandemia, na pandemia, na epoca da pandemia, antes da pandemia, depois da pandemia, no fim do ano, no comeco do ano, decada passada, seculo passado, na decada, no seculo
 
         Comparo dois períodos e mostro a diferença: “compare 2024 com 2025”. =>
-        metade dobro triplo dobrou dobraram triplicou triplicaram falta faltam faltou sobrou sobra bater bateu recorde recordes
+        metade dobro triplo dobrou dobraram triplicou triplicaram falta faltam faltou sobrou sobra bater bateu recorde recordes, ja passamos, ja superamos, ja batemos, ja ultrapassamos, passamos do ano passado
 
         Para ver tudo, sem escolher, pergunte pela lista: “países que vendem acetona em 2025”. =>
         qualquer quaisquer alguns algumas algum alguma nenhum nenhuma ninguem alguem poucos poucas varios varias outro outra outros outras resto restante demais nada nunca
@@ -135,7 +141,7 @@ public static partial class Associations
         novo nova novos novas novato novatos estreante estreantes inedito inedita recente recentes
 
         Separo por produto, país, estado, local de entrada e mês: “importações de acetona por estado em 2025”. =>
-        projeto projetos departamento departamentos setor setores area areas segmento segmentos categoria categorias grupo grupos familia-de-produto linha linhas tipo tipos classe classes colecao numero numeros usa usam utiliza usado usada finalidade aplicacao
+        projeto projetos departamento departamentos setor setores area areas segmento segmentos categoria categorias grupo grupos linha linhas tipo tipos classe classes colecao numero numeros usa usam utiliza usado usada finalidade aplicacao
 
         A base é mensal. Não separa dia, semana nem hora. Posso mostrar mês a mês, como “acetona mês a mês em 2025”. =>
         dia dias diario diaria diarios diarias diariamente semana semanas semanal semanais semanalmente quinzena quinzenas quinzenal quinzenalmente hora horas horario horarios minuto minutos ontem anteontem amanha madrugada domingo sabado, fim de semana
@@ -157,6 +163,9 @@ public static partial class Associations
 
     /// <summary>Uma palavra comum, de qualquer assunto: não é nome de produto escrito errado nem precisa ser ensinada.</summary>
     public static bool Knows(string word) => Work.Contains(word) || Asides.Contains(word) || People.Contains(word);
+
+    /// <summary>O texto fala de um assunto sem relação com importações.</summary>
+    public static bool IsElsewhere(string message) => Subjects.Any(subject => subject.IsAside && subject.Message == message);
 
     /// <summary>Todas as palavras, para os testes.</summary>
     public static IEnumerable<string> All => [.. Work, .. Asides, .. People];

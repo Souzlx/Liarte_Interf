@@ -192,7 +192,7 @@ public sealed partial class QuestionReader
             _owner = owner;
             _today = today;
             _isShouting = !text.Any(char.IsLower);
-            var cleaned = FormattedNcm().Replace(text, "$1$2$3");
+            var cleaned = Spelled(FormattedNcm().Replace(text, "$1$2$3"));
             cleaned = ShortQuarter().Replace(cleaned, match =>
                 $"{match.Groups[1].Value}o {(match.Groups[2].Value is "T" or "t" ? "trimestre" : "semestre")} de {(match.Groups[3].Length == 2 ? "20" : "")}{match.Groups[3].Value}");
             cleaned = Reais().Replace(cleaned, "reais ");
@@ -225,6 +225,11 @@ public sealed partial class QuestionReader
 
         public ImportQuestion Build(ImportQuestion? previous)
         {
+            if (previous is not null && Resume(previous) is { } resumed)
+            {
+                return resumed;
+            }
+
             RefuseOtherSubjects();
             ReadCodes();
             ReadPlaces(qualifiedOnly: true);
@@ -388,6 +393,7 @@ public sealed partial class QuestionReader
 
             Follows = previous is not null && (Words.Continuations.Contains(Tokens[0].Key) || _opensWithout || IsFragment());
             Follows |= previous is not null && (Any("isso", "disso", "nisso", "ele", "ela", "eles", "elas", "dele", "dela", "deles", "delas") || (Words.Compare.Contains(Tokens[0].Key) && Contains(Tokens[0].Key, "com") && _codes.Count == 0));
+            Follows |= previous is not null && (_pointsBack || AsksWhich());
             var asked = by;
             by = Alone(_crosses ? CrossedWith(by!.Value, previous) : by);
 
@@ -743,6 +749,7 @@ public sealed partial class QuestionReader
                 AsksAboutSellers = _sellers || previous.AsksAboutSellers,
                 Selection = selection,
                 Cuts = named,
+                Before = kind == previous.Kind && previous.Cuts.Count == 0 && named.Count == 0 && (measure ?? previous.Measure) == previous.Measure ? previous.Selection : null,
                 RegionNotice = RegionNotice(named, across == Dimension.Continent ? across : by),
             }, orders, previous));
         }
@@ -827,6 +834,7 @@ public sealed partial class QuestionReader
 
         private void RefuseOtherSubjects()
         {
+            RefuseSpeech();
             if (Tokens.Exists(token => Words.Writes.Contains(token.Key) && !Words.Without.Contains(token.Key)))
             {
                 throw new NotUnderstoodException(ReadOnlyHint);
